@@ -8,6 +8,7 @@
 <meta name="claude:search" content="A dark, premium marketing homepage for a done-for-you website service for any local business, with a working Get website preview builder. Visitors say whether they have a Google Business Profile or answer a short questionnaire, and the page generates a unique site preview with color-theory palettes and distinct fonts. Also shows text-to-edit changes, two pricing plans and matching business cards in a branded box. Like a SaaS landing page at night in deep blue-black with electric blue and coral.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#060a16;--panel:#0d1428;--panel2:#121b36;--line:#1f2a4d;--ink:#eef2ff;--mute:#9aa6c8;--blue:#3d6bff;--blue2:#8aa6ff;--coral:#ff6b4a;--onc:#1d0a04;--deep:#13245f;--deep2:#1a3290;--deep3:#0a1230}
@@ -32,9 +33,9 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .ghost{background:none;color:var(--mute);padding:0 6px;min-height:44px;text-decoration:underline}
 .topbar{position:sticky;top:0;z-index:9;background:#060a16e6;backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px max(5vw,16px)}
 .topbar .wrap{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
-.logo{font:800 22px "Schibsted Grotesk",sans-serif;display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto}
+.logo{font-family:"Archivo",sans-serif;font-weight:800;font-stretch:125%;font-size:21px;letter-spacing:-.015em;display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto;color:var(--ink)}
 .topbar a.l{text-decoration:none;color:var(--mute)}.topbar a.l:hover{color:var(--ink)}
-@media(max-width:720px){.topbar a.l{display:none}}
+
 /* hero */
 .hero{position:relative;overflow:hidden;padding-bottom:0;background:radial-gradient(120% 80% at 70% 0%,var(--deep) 0%,var(--bg) 60%)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center;position:relative;z-index:2}
@@ -237,13 +238,81 @@ input[type=range]{padding:0;min-height:44px;border:0;background:none;accent-colo
 .cswitch button{min-height:32px;padding:0 10px;border-radius:999px;background:transparent;color:var(--mute);border:1px solid transparent;font:inherit;gap:6px}
 .cswitch button i{width:12px;height:12px;border-radius:50%;display:inline-block}
 .cswitch button[aria-pressed=true]{color:var(--ink);border-color:var(--line);background:#ffffff10}
+
+/* nav + mobile menu */
+.topbar .wrap{flex-wrap:nowrap;position:static}
+.topbar nav{display:flex;gap:24px;margin-left:auto}
+.topbar nav a{text-decoration:none;color:var(--mute)}.topbar nav a:hover{color:var(--ink)}
+.menu{display:none;background:transparent;border:1px solid var(--line);color:var(--ink);min-height:44px;width:44px;padding:0;border-radius:12px}
+.menu i,.menu i::before,.menu i::after{display:block;width:18px;height:2px;background:currentColor;position:relative;transition:transform .25s,background .25s}
+.menu i::before,.menu i::after{content:"";position:absolute;left:0}.menu i::before{top:-6px}.menu i::after{top:6px}
+.topbar.open .menu i{background:transparent}.topbar.open .menu i::before{transform:translateY(6px) rotate(45deg)}.topbar.open .menu i::after{transform:translateY(-6px) rotate(-45deg)}
+@media(max-width:900px){.menu{display:inline-flex}.topbar nav{display:none}.topbar #navgo{margin-left:auto}
+ .topbar.open nav{display:flex;flex-direction:column;gap:0;position:absolute;left:0;right:0;top:100%;background:var(--bg);box-shadow:0 30px 40px -20px #000;border-bottom:1px solid var(--line);padding:8px max(5vw,16px) 18px}
+ .topbar.open nav a{padding:14px 0;border-bottom:1px solid var(--line);font:600 20px "Schibsted Grotesk",sans-serif;color:var(--ink)}}
+#navgo .sh{display:none}#navgo{white-space:nowrap}.logo{flex:none}.topbar nav .navcta{display:none}
+@media(max-width:560px){.topbar #navgo{display:none}.menu{margin-left:auto}.topbar .wrap{gap:10px}.topbar.open nav .navcta{display:flex;margin-top:16px;border:0;color:var(--onc,#1d0a04);font:600 17px "Instrument Sans",sans-serif;justify-content:center}}
+@media(max-width:360px){.logo{font-size:17px;gap:6px}.ccg{width:28px;height:28px}}
+section[id],header[id]{scroll-margin-top:76px}
+/* animated mark: click, create, grow (5s loop) */
+.ccg{width:34px;height:34px;flex:none;overflow:visible}
+.ccg *{transform-box:fill-box}
+.ccg .k-c{fill:var(--ink);stroke:var(--bg);stroke-width:1.5;stroke-linejoin:round}
+.ccg .k-r{fill:none;stroke:var(--coral);stroke-width:2;transform-origin:center}
+.ccg .c-f{fill:none;stroke:var(--blue2);stroke-width:2.2;stroke-dasharray:110;stroke-dashoffset:110}
+.ccg .c-b{fill:var(--blue);transform-origin:left center}.ccg .c-b1{fill:var(--coral)}
+.ccg .g-b{fill:var(--blue);transform-origin:bottom}.ccg .g-b3{fill:var(--coral)}
+.ccg .g-a{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:50;stroke-dashoffset:50}
+.ccg .k,.ccg .c,.ccg .g{opacity:0}
+.ccg .k{animation:ccgK 5s infinite}.ccg .k-c{animation:ccgKc 5s cubic-bezier(.3,.7,.2,1) infinite;transform-origin:0 0}.ccg .k-r{animation:ccgKr 5s ease-out infinite}
+.ccg .c{animation:ccgC 5s infinite}.ccg .c-f{animation:ccgCf 5s ease-in-out infinite}
+.ccg .c-b1{animation:ccgB1 5s cubic-bezier(.2,.8,.2,1) infinite}.ccg .c-b2{animation:ccgB2 5s cubic-bezier(.2,.8,.2,1) infinite}.ccg .c-b3{animation:ccgB3 5s cubic-bezier(.2,.8,.2,1) infinite}
+.ccg .g{animation:ccgG 5s infinite}
+.ccg .g-b1{animation:ccgG1 5s cubic-bezier(.2,.8,.2,1) infinite}.ccg .g-b2{animation:ccgG2 5s cubic-bezier(.2,.8,.2,1) infinite}.ccg .g-b3{animation:ccgG3 5s cubic-bezier(.2,.8,.2,1) infinite}
+.ccg .g-a{animation:ccgGa 5s ease-out infinite}
+/* click 0-28% */
+@keyframes ccgK{0%{opacity:0}4%,24%{opacity:1}29%,100%{opacity:0}}
+@keyframes ccgKc{0%{transform:translate(14px,14px)}12%{transform:none}15%{transform:scale(.8)}19%,100%{transform:none}}
+@keyframes ccgKr{0%,14%{transform:scale(0);opacity:0}15%{opacity:1}26%,100%{transform:scale(2.4);opacity:0}}
+/* create 28-58% */
+@keyframes ccgC{0%,27%{opacity:0}30%,54%{opacity:1}58%,100%{opacity:0}}
+@keyframes ccgCf{0%,28%{stroke-dashoffset:110}40%,100%{stroke-dashoffset:0}}
+@keyframes ccgB1{0%,39%{transform:scaleX(0)}45%,100%{transform:none}}
+@keyframes ccgB2{0%,42%{transform:scaleX(0)}48%,100%{transform:none}}
+@keyframes ccgB3{0%,45%{transform:scaleX(0)}51%,100%{transform:none}}
+/* grow 58-92% */
+@keyframes ccgG{0%,57%{opacity:0}60%,88%{opacity:1}93%,100%{opacity:0}}
+@keyframes ccgG1{0%,59%{transform:scaleY(0)}66%,100%{transform:none}}
+@keyframes ccgG2{0%,62%{transform:scaleY(0)}69%,100%{transform:none}}
+@keyframes ccgG3{0%,65%{transform:scaleY(0)}72%,100%{transform:none}}
+@keyframes ccgGa{0%,70%{stroke-dashoffset:50}82%,100%{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.ccg .k,.ccg .c{display:none}.ccg .g{opacity:1!important}.ccg .g *{transform:none!important;stroke-dashoffset:0!important}}
+/* how it works */
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:30px;counter-reset:st}
+.how div{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,3vw,30px);transition:transform .3s,border-color .3s}
+.how div:hover{transform:translateY(-6px);border-color:var(--blue)}
+.how div::before{counter-increment:st;content:counter(st,decimal-leading-zero);display:block;font:800 44px/1 "Schibsted Grotesk",sans-serif;color:var(--blue);margin-bottom:16px}
+.how h3{margin:0 0 8px}.how p{margin:0;color:var(--mute)}
+@media(max-width:860px){.how{grid-template-columns:minmax(0,1fr)}}
+/* contact */
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:30px}
+.cgrid a{display:block;background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,3vw,30px);text-decoration:none;color:var(--ink);transition:transform .3s,border-color .3s}
+.cgrid a:hover{transform:translateY(-6px);border-color:var(--blue)}
+.cgrid b{display:block;color:var(--blue2);font-size:14px;margin-bottom:10px}.cgrid strong{font:700 clamp(18px,2vw,22px)/1.25 "Schibsted Grotesk",sans-serif;overflow-wrap:anywhere}
+.cgrid p{color:var(--mute);margin:10px 0 0}
+@media(max-width:860px){.cgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
 <div class="topbar"><div class="wrap">
-  <a class="logo" href="#top"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M15 2 27 8.5v13L15 28 3 21.5v-13Z" style="fill:var(--blue)"/><path d="M3 8.5 15 15l12-6.5M15 15v13" stroke="#060a16" stroke-width="2" fill="none"/><path d="m9 5.3 12 6.5" stroke="#ff6b4a" stroke-width="3"/></svg>ClickCreateGrow</a>
-  <a class="l" href="#any">Who it's for</a><a class="l" href="#why">Why us</a><a class="l" href="#roi">Pay for itself?</a><a class="l" href="#pricing">Pricing</a><a class="l" href="#cards">Cards</a>
-  <a class="btn pri" href="#builder" id="navgo">Get website preview</a>
+  <a class="logo" href="#top" aria-label="ClickCreateGrow, back to top">ClickCreateGrow<svg class="ccg" viewBox="0 0 40 40" aria-hidden="true">
+    <g class="k"><circle class="k-r" cx="17" cy="17" r="6"/><path class="k-c" d="M17 17l0 15 4-4 3.5 7 3-1.5-3.5-7h6z"/></g>
+    <g class="c"><rect class="c-f" x="6" y="8" width="28" height="24" rx="4"/><rect class="c-b c-b1" x="10" y="13" width="12" height="4" rx="2"/><rect class="c-b c-b2" x="10" y="20" width="20" height="3" rx="1.5"/><rect class="c-b c-b3" x="10" y="25" width="14" height="3" rx="1.5"/></g>
+    <g class="g"><rect class="g-b g-b1" x="8" y="22" width="6" height="12" rx="1.5"/><rect class="g-b g-b2" x="17" y="16" width="6" height="18" rx="1.5"/><rect class="g-b g-b3" x="26" y="9" width="6" height="25" rx="1.5"/><path class="g-a" d="M7 19 17 11l6 4 10-9m-6 0h6v6"/></g>
+  </svg></a>
+  <nav id="nav" aria-label="Main"><a href="#how">How it works</a><a href="#any">Examples</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a class="btn pri navcta" href="#builder">Get website preview</a></nav>
+  <a class="btn pri" href="#builder" id="navgo"><span class="lg">Get website preview</span><span class="sh">Free preview</span></a>
+  <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i></button>
 </div></div>
 
 <header class="hero band" id="top"><div class="glow" aria-hidden="true"></div><div class="wrap">
@@ -322,6 +391,16 @@ input[type=range]{padding:0;min-height:44px;border:0;background:none;accent-colo
   <p class="small" style="margin-top:12px">Prototype preview. Text is written from your answers; your photos, real reviews and checkout come in the next version.</p>
 </div></section>
 
+<section class="band" id="how"><div class="wrap">
+  <span class="kick rv">How it works</span>
+  <h2 class="rv d1">Three steps. No tech skills needed.</h2>
+  <div class="how">
+    <div class="rv"><h3>Get your free preview</h3><p>Find your business on Google or answer six quick questions. Your preview builds right on this page.</p></div>
+    <div class="rv d1"><h3>Make it yours</h3><p>Tell us what to change: photos, colors, wording. We adjust it until you love it.</p></div>
+    <div class="rv d2"><h3>Go live and grow</h3><p>Your site goes live on your own domain. After that, changes are just a text away.</p></div>
+  </div>
+</div></section>
+
 <section class="band" id="any"><div class="wrap">
   <span class="kick rv">Who it's for</span>
   <h2 class="rv d1">Pizza shop or law firm, it gets its own look</h2>
@@ -331,7 +410,7 @@ input[type=range]{padding:0;min-height:44px;border:0;background:none;accent-colo
   <p class="small" style="margin-top:12px">Example businesses are made up.</p>
 </div></section>
 
-<section class="band" id="why" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
+<section class="band" id="benefits" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
   <span class="kick rv">Why ClickCreateGrow</span>
   <h2 class="rv d1">Five things you won't get from a website template</h2>
   <div class="adv">
@@ -456,6 +535,16 @@ input[type=range]{padding:0;min-height:44px;border:0;background:none;accent-colo
   <details><summary>Will my site look like everyone else's?</summary><p>No. Colors start from your trade and shift with your name and the feel you pick, layouts vary, and fonts come from a hand-picked list instead of the defaults most builders use.</p></details>
   <details><summary>What happens if I cancel?</summary><p>You can cancel any month, no questions asked. Your domain is registered in your name, so it stays yours and we help you move it wherever you like.</p></details>
   <details><summary>I don't have a domain. Is that a problem?</summary><p>No. Every site gets a free web address right away, and you can add your own name, like yourbusiness.com, at checkout. We register it in your name.</p></details>
+</div></section>
+
+<section class="band" id="contact" style="background:var(--panel);border-block:1px solid var(--line)"><div class="wrap">
+  <span class="kick rv">Contact</span>
+  <h2 class="rv d1">Talk to a real person</h2>
+  <div class="cgrid">
+    <a class="rv" href="mailto:contact@clickcreategrow.com"><b>Email</b><strong>contact@clickcreategrow.com</strong><p>Questions, quotes or help with your site.</p></a>
+    <a class="rv d1" href="https://instagram.com/clickcreategrowco" rel="noopener"><b>Instagram</b><strong>@clickcreategrowco</strong><p>See our latest work and send us a message.</p></a>
+    <a class="rv d2" href="#builder"><b>Fastest way</b><strong>Get your free preview</strong><p>See your new site first. We follow up after.</p></a>
+  </div>
 </div></section>
 
 <section class="band final"><div class="wrap">
@@ -592,6 +681,7 @@ function work(done){const items=['Reading your profile','Pulling your hours, ser
 
 $('go').onclick=()=>show(1,true);
 $('navgo').onclick=()=>{if(st.s===0)show(1,true)};
+document.querySelector('.navcta').addEventListener('click',()=>{if(st.s===0)show(1,true)});
 $('yes').onclick=()=>{st.src='gbp';show(2,true);q.focus()};
 $('no').onclick=()=>{st.src='q';fillForm();show(4,true)};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>show(+b.dataset.back,true));
@@ -678,5 +768,8 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 <script>(()=>{const R=document.documentElement,B=[...document.querySelectorAll('.cswitch button')];
 const set=c=>{c?R.dataset.c=c:delete R.dataset.c;B.forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));try{localStorage.ccgColor=c}catch(e){}};
 B.forEach(b=>b.onclick=()=>set(b.dataset.c));let c='';try{c=new URLSearchParams(location.search).get('c')??localStorage.ccgColor??''}catch(e){}set(c)})()</script>
+<script>(()=>{const tb=document.querySelector('.topbar'),mb=tb.querySelector('.menu'),close=()=>{tb.classList.remove('open');mb.setAttribute('aria-expanded','false')};
+mb.onclick=()=>mb.setAttribute('aria-expanded',tb.classList.toggle('open'));tb.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',close));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&tb.classList.contains('open')){close();mb.focus()}})})()</script>
 </body>
 </html>
