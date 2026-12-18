@@ -230,9 +230,6 @@ input[type=range]{padding:0;min-height:44px;border:0;background:none;accent-colo
 [hidden]{display:none!important}
 
 /* color test switcher (temporary) */
-:root[data-c="azure"]{--blue:#1f8bff;--blue2:#8cc8ff;--deep:#0c2d5e;--deep2:#0f4590;--deep3:#081a33}
-:root[data-c="green"]{--coral:#2ee59d;--onc:#03251a}
-:root[data-c="gold"]{--coral:#ffb22e;--onc:#2a1a00}
 .cswitch{position:fixed;left:14px;bottom:14px;z-index:50;display:flex;gap:6px;align-items:center;background:#0d1428ee;border:1px solid var(--line);border-radius:999px;padding:6px 8px;font:600 13px "Instrument Sans",sans-serif;box-shadow:0 10px 30px #0008;max-width:calc(100vw - 28px);overflow-x:auto}
 .cswitch button{flex:none}
 .cswitch button{min-height:32px;padding:0 10px;border-radius:999px;background:transparent;color:var(--mute);border:1px solid transparent;font:inherit;gap:6px}
@@ -301,6 +298,51 @@ section[id],header[id]{scroll-margin-top:76px}
 .cgrid b{display:block;color:var(--blue2);font-size:14px;margin-bottom:10px}.cgrid strong{font:700 clamp(18px,2vw,22px)/1.25 "Schibsted Grotesk",sans-serif;overflow-wrap:anywhere}
 .cgrid p{color:var(--mute);margin:10px 0 0}
 @media(max-width:860px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== LIGHT + GLASS THEME (Jordan 2026-12-18: bright, white, see-through panels) ===== */
+:root{color-scheme:light;--bg:#fbfbfe;--panel:rgba(255,255,255,.58);--panel2:rgba(255,255,255,.75);--line:rgba(16,20,45,.1);--ink:#0d0f1a;--mute:#585e74;
+ --blue:#6b4dff;--blue2:#4f32e0;--coral:#ff5a36;--onc:#1d0a04;
+ --deep:color-mix(in srgb,var(--blue) 16%,#fff);--deep2:color-mix(in srgb,var(--blue) 22%,#fff);--deep3:color-mix(in srgb,var(--blue) 8%,#fff);
+ --glass:saturate(170%) blur(18px);--gshadow:0 1px 0 rgba(255,255,255,.9) inset,0 20px 50px -24px rgba(30,20,90,.25)}
+:root[data-c="green"]{--blue:#10b981;--blue2:#047857;--coral:#ff7a1a;--onc:#241000}
+:root[data-c="pink"]{--blue:#ff3d81;--blue2:#c8104f;--coral:#111827;--onc:#fff}
+:root[data-c="orange"]{--blue:#ff6a1f;--blue2:#c2410c;--coral:#111827;--onc:#fff}
+body{background:var(--bg)}
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;
+ background:radial-gradient(40% 35% at 12% 18%,color-mix(in srgb,var(--blue) 22%,transparent),transparent 70%),
+ radial-gradient(35% 30% at 88% 30%,color-mix(in srgb,var(--coral) 16%,transparent),transparent 70%),
+ radial-gradient(45% 40% at 70% 90%,color-mix(in srgb,var(--blue) 14%,transparent),transparent 70%)}
+.topbar{background:rgba(255,255,255,.6);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border-bottom:1px solid rgba(255,255,255,.7);box-shadow:0 8px 30px -20px rgba(30,20,90,.3)}
+.topbar.open nav{background:rgba(255,255,255,.92);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:0 30px 40px -20px rgba(30,20,90,.25)}
+.hero{background:radial-gradient(110% 80% at 75% 0%,var(--deep) 0%,transparent 60%)}
+.final{background:radial-gradient(80% 120% at 50% 100%,var(--deep2) 0%,transparent 70%)}
+.cards{background:linear-gradient(180deg,var(--deep3),transparent)}
+section[style*="var(--panel)"],#preview{background:rgba(255,255,255,.35)!important;-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border-color:rgba(255,255,255,.8)!important}
+.builder,.adv div,.plan,.how div,.cgrid a,.choice button,.phone,.inds button,.vibes span,.ticks li,.sec{background:var(--panel);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border:1px solid rgba(255,255,255,.85);box-shadow:var(--gshadow)}
+.builder{box-shadow:var(--gshadow),0 40px 80px -40px color-mix(in srgb,var(--blue) 40%,transparent)}
+.adv div,.plan,.how div,.cgrid a{border-color:rgba(255,255,255,.9)}
+.adv div:hover,.plan:hover,.how div:hover,.cgrid a:hover{border-color:var(--blue)}
+.plan.hot{border-color:var(--blue)}
+.hero p.lead,.ticks li{color:#3d4257}
+input,select,textarea{background:rgba(255,255,255,.85);border-color:rgba(16,20,45,.14)}
+input::placeholder,textarea::placeholder,#sug .src{color:#8a8fa3}
+.mini div{border-color:rgba(0,0,0,.06)}
+.frame{box-shadow:0 30px 60px -30px rgba(30,20,90,.35)}
+.fbar{background:#f1f1f6}.fbar i{background:#d5d6e0}.fbar span{background:#fff}
+.them{color:var(--mute)}
+.phone{background:rgba(255,255,255,.7);border:10px solid #fff;box-shadow:0 40px 80px -30px rgba(30,20,90,.35)}
+.msg.me{color:#fff;background:var(--blue)}
+.msg.us{background:#eef0f6}
+.marq{background:rgba(255,255,255,.4);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border-color:rgba(255,255,255,.8)}
+.marq div{color:#9aa0b5}
+#sug{background:#fff;box-shadow:0 20px 40px -10px rgba(30,20,90,.25)}
+.inds button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cswitch{background:rgba(255,255,255,.75);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);box-shadow:0 10px 30px rgba(30,20,90,.18)}
+.cswitch button[aria-pressed=true]{background:#fff}
+.ccg .k-c{stroke:#fff}
+.bars i[style*="#33406a"],.rbar i[style*="#33406a"]{background:#d9dbe6!important}
+.ba .hd::after{box-shadow:0 6px 20px rgba(0,0,0,.25)}
+footer{background:rgba(255,255,255,.4)}
 /* big screens (large monitors, TVs): scale the whole page up proportionally */
 .topbar{padding-inline:clamp(16px,2.5vw,40px)}
 @media(min-width:2000px){body{zoom:1.25}}
@@ -377,11 +419,11 @@ section[id],header[id]{scroll-margin-top:76px}
     </form>
   </section>
 </div>
-<svg class="city" viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A row of small shops at night: bakery, barber, dental, auto repair, cafe and florist, their windows lit">
+<svg class="city" viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A row of small shops: bakery, barber, dental, auto repair, cafe and florist, their windows lit">
   <defs><linearGradient id="win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset="1" stop-color="#ff9a6b"/></linearGradient><linearGradient id="wb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c0ff"/><stop offset="1" stop-color="#3d6bff"/></linearGradient></defs>
-  <path d="M0 120h60v-30h40v30h30V70h50v50h40V95h30v25h1000v100H0Z" fill="#0b1230"/>
+  <path d="M0 120h60v-30h40v30h30V70h50v50h40V95h30v25h1000v100H0Z" style="fill:color-mix(in srgb,var(--blue) 7%,#fff)"/>
   <g id="shops"></g>
-  <rect y="208" width="1200" height="12" fill="#121b36"/>
+  <rect y="208" width="1200" height="12" style="fill:color-mix(in srgb,var(--blue) 25%,#fff)"/>
 </svg>
 </header>
 
@@ -515,19 +557,19 @@ section[id],header[id]{scroll-margin-top:76px}
     <a class="btn pri" href="#builder">Start with your website</a>
   </div>
   <svg class="rv d2" viewBox="0 0 520 360" role="img" aria-label="An open shipping box holding a stack of business cards">
-    <ellipse cx="260" cy="322" rx="210" ry="22" fill="#000" opacity=".5"/>
-    <path d="M90 150 260 200v120L90 270Z" fill="#2a3f8f"/>
-    <path d="M430 150 260 200v120l170-50Z" fill="#1d2d6e"/>
-    <path d="M90 150 260 100l170 50-170 50Z" fill="#070c1c"/>
+    <ellipse cx="260" cy="322" rx="210" ry="22" fill="#000" opacity=".12"/>
+    <path d="M90 150 260 200v120L90 270Z" style="fill:color-mix(in srgb,var(--blue) 75%,#000)"/>
+    <path d="M430 150 260 200v120l170-50Z" style="fill:color-mix(in srgb,var(--blue) 55%,#000)"/>
+    <path d="M90 150 260 100l170 50-170 50Z" style="fill:color-mix(in srgb,var(--blue) 30%,#000)"/>
     <g transform="rotate(-8 260 120)">
       <rect x="170" y="40" width="190" height="112" rx="8" fill="#fff"/>
       <rect x="186" y="60" width="34" height="34" rx="8" style="fill:var(--blue)"/>
-      <rect x="232" y="64" width="100" height="10" rx="5" fill="#0b1530"/>
+      <rect x="232" y="64" width="100" height="10" rx="5" fill="#0d0f1a"/>
       <rect x="232" y="82" width="70" height="8" rx="4" fill="#8a96bd"/>
       <rect x="186" y="118" width="120" height="8" rx="4" style="fill:var(--coral)"/>
     </g>
     <path d="M90 150 40 210l170 50 50-60Z" style="fill:var(--blue)"/>
-    <path d="M430 150l50 60-170 50-50-60Z" fill="#2d52d6"/>
+    <path d="M430 150l50 60-170 50-50-60Z" style="fill:color-mix(in srgb,var(--blue) 85%,#fff)"/>
     <path d="M300 236l26-8 6 22-26 8Z" style="fill:var(--coral)"/>
     <text x="118" y="244" fill="#fff" font-family="Schibsted Grotesk,sans-serif" font-weight="800" font-size="15" transform="rotate(16 118 244)">ClickCreateGrow</text>
   </svg>
@@ -648,9 +690,9 @@ function siteHTML(a,d){
 /* night street of shops */
 const shops=[['Bakery',20,170,120,'#1a2a66'],['Barber',205,140,150,'#13205a'],['Dental',360,190,110,'#1d2f73'],['Auto repair',565,220,135,'#14215c'],['Café',800,150,125,'#1a2a66'],['Florist',965,215,145,'#13205a']];
 $('shops').innerHTML=shops.map(([n,x,w,h,c],i)=>{const y=208-h,ww=(w-50)/2;
-  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="6" fill="#2a3f8f"/>
-  <rect x="${x+14}" y="${y+16}" width="${w-28}" height="26" rx="4" fill="${i%2?'#3d6bff':'#ff6b4a'}"/>
-  <text x="${x+w/2}" y="${y+34}" text-anchor="middle" font-family="Schibsted Grotesk,sans-serif" font-weight="700" font-size="14" fill="${i%2?'#fff':'#1d0a04'}">${n}</text>
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" style="fill:color-mix(in srgb,var(--blue) ${[10,16,12,18,10,15][i]}%,#fff)"/><rect x="${x}" y="${y}" width="${w}" height="6" style="fill:color-mix(in srgb,var(--blue) 45%,#fff)"/>
+  <rect x="${x+14}" y="${y+16}" width="${w-28}" height="26" rx="4" style="fill:${i%2?'var(--blue)':'var(--coral)'}"/>
+  <text x="${x+w/2}" y="${y+34}" text-anchor="middle" font-family="Schibsted Grotesk,sans-serif" font-weight="700" font-size="14" style="fill:${i%2?'#fff':'var(--onc)'}">${n}</text>
   <rect x="${x+16}" y="${y+56}" width="${ww}" height="${h-56}" fill="url(#${i%2?'wb':'win'})" opacity=".9" class="${i%3==1?'lit':''}" style="animation-delay:${i*.9}s"/>
   <rect x="${x+34+ww}" y="${y+56}" width="${ww}" height="${h-70}" fill="url(#${i%2?'win':'wb'})" opacity=".75"/>
   <path d="M${x+10} ${y+50}h${w-20}l-8 10H${x+18}Z" fill="#ffffff22"/>`}).join('');
@@ -765,14 +807,14 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 }
 </script>
 <div class="cswitch" role="group" aria-label="Color test">
-  <button data-c="" aria-pressed="false"><i style="background:linear-gradient(90deg,#3d6bff 50%,#ff6b4a 50%)"></i>Now</button>
-  <button data-c="azure" aria-pressed="false"><i style="background:linear-gradient(90deg,#1f8bff 50%,#ff6b4a 50%)"></i>Bright blue</button>
-  <button data-c="green" aria-pressed="false"><i style="background:linear-gradient(90deg,#3d6bff 50%,#2ee59d 50%)"></i>Green</button>
-  <button data-c="gold" aria-pressed="false"><i style="background:linear-gradient(90deg,#3d6bff 50%,#ffb22e 50%)"></i>Gold</button>
+  <button data-c="" aria-pressed="false"><i style="background:linear-gradient(90deg,#6b4dff 50%,#ff5a36 50%)"></i>Violet</button>
+  <button data-c="green" aria-pressed="false"><i style="background:linear-gradient(90deg,#10b981 50%,#ff7a1a 50%)"></i>Green</button>
+  <button data-c="pink" aria-pressed="false"><i style="background:linear-gradient(90deg,#ff3d81 50%,#111827 50%)"></i>Pink</button>
+  <button data-c="orange" aria-pressed="false"><i style="background:linear-gradient(90deg,#ff6a1f 50%,#111827 50%)"></i>Orange</button>
 </div>
 <script>(()=>{const R=document.documentElement,B=[...document.querySelectorAll('.cswitch button')];
-const set=c=>{c?R.dataset.c=c:delete R.dataset.c;B.forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));try{localStorage.ccgColor=c}catch(e){}};
-B.forEach(b=>b.onclick=()=>set(b.dataset.c));let c='';try{c=new URLSearchParams(location.search).get('c')??localStorage.ccgColor??''}catch(e){}set(c)})()</script>
+const set=c=>{c?R.dataset.c=c:delete R.dataset.c;B.forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));try{localStorage.ccgColor2=c}catch(e){}};
+B.forEach(b=>b.onclick=()=>set(b.dataset.c));let c='';try{c=new URLSearchParams(location.search).get('c')??localStorage.ccgColor2??''}catch(e){}set(c)})()</script>
 <script>(()=>{const tb=document.querySelector('.topbar'),mb=tb.querySelector('.menu'),close=()=>{tb.classList.remove('open');mb.setAttribute('aria-expanded','false')};
 mb.onclick=()=>mb.setAttribute('aria-expanded',tb.classList.toggle('open'));tb.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',close));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tb.classList.contains('open')){close();mb.focus()}})})()</script>
