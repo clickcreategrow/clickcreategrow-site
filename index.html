@@ -343,6 +343,29 @@ input::placeholder,textarea::placeholder,#sug .src{color:#8a8fa3}
 .bars i[style*="#33406a"],.rbar i[style*="#33406a"]{background:#d9dbe6!important}
 .ba .hd::after{box-shadow:0 6px 20px rgba(0,0,0,.25)}
 footer{background:rgba(255,255,255,.4)}
+/* hero offer + stats */
+.hero h1 .gw{color:var(--blue)}
+.from{margin:18px 0 0;font-size:18px;color:var(--mute)}.from b{font:800 40px/1 "Schibsted Grotesk",sans-serif;color:var(--ink);margin:0 2px 0 6px}.from span{font-weight:600;color:var(--ink)}
+.checks{list-style:none;padding:0;margin:18px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px}
+.checks li{position:relative;padding-left:30px;font-weight:500}
+.checks li::before{content:"";position:absolute;left:0;top:2px;width:20px;height:20px;border-radius:50%;background:var(--blue)}
+.checks li::after{content:"";position:absolute;left:6px;top:7px;width:8px;height:4px;border-left:2px solid #fff;border-bottom:2px solid #fff;transform:rotate(-45deg)}
+@media(max-width:480px){.checks{grid-template-columns:minmax(0,1fr)}}
+.stat4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:30px}
+.stat4 div{background:var(--panel);-webkit-backdrop-filter:var(--glass);backdrop-filter:var(--glass);border:1px solid rgba(255,255,255,.9);box-shadow:var(--gshadow);border-radius:20px;padding:24px}
+.stat4 b{display:block;font:800 clamp(40px,4.5vw,58px)/1 "Schibsted Grotesk",sans-serif;color:var(--blue)}
+.stat4 p{margin:12px 0 10px}.stat4 small{color:var(--mute);font-size:13px}
+@media(max-width:900px){.stat4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.stat4{grid-template-columns:minmax(0,1fr)}}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.vs>div{border-radius:20px;padding:24px}
+.vs h3{margin:0 0 12px}.vs ul{list-style:none;padding:0;margin:0}.vs li{padding:8px 0 8px 28px;position:relative;border-top:1px solid var(--line)}
+.vs .no{background:rgba(255,255,255,.4);border:1px solid var(--line);color:var(--mute)}
+.vs .no li::before,.vs .no li::after{content:"";position:absolute;left:4px;top:18px;width:12px;height:2px;background:#c0392b;transform:rotate(45deg)}.vs .no li::after{transform:rotate(-45deg)}
+.vs .yes{background:var(--ink);color:#fff}.vs .yes li{border-color:rgba(255,255,255,.15)}
+.vs .yes li::before{content:"";position:absolute;left:3px;top:14px;width:12px;height:6px;border-left:2px solid var(--blue);border-bottom:2px solid var(--blue);transform:rotate(-45deg);filter:brightness(1.3)}
+@media(max-width:700px){.vs{grid-template-columns:minmax(0,1fr)}}
+.src{margin-top:16px}.src a{color:var(--mute)}
 /* big screens (large monitors, TVs): scale the whole page up proportionally */
 .topbar{padding-inline:clamp(16px,2.5vw,40px)}
 @media(min-width:2000px){body{zoom:1.25}}
@@ -365,9 +388,17 @@ footer{background:rgba(255,255,255,.4)}
 <header class="hero band" id="top"><div class="glow" aria-hidden="true"></div><div class="wrap">
   <div>
     <span class="kick">Websites for local businesses</span>
-    <h1><span>Custom websites</span> <span style="animation-delay:.12s">that bring you</span> <span style="animation-delay:.24s">more customers</span></h1>
-    <p class="lead">You run the business. We build, host and update the website that grows it, and you see yours free before you pay a cent. Find your business on Google or answer six quick questions. We design a site that looks like your business, not a template, and show you the whole thing right here. Love it, and it goes live. Want a change later? Just text us.</p>
-    <ul class="ticks"><li>Free preview</li><li>No call, no card</li><li>Any kind of business</li><li>Cancel anytime</li></ul>
+    <h1><span>Click.</span> <span style="animation-delay:.12s">Create.</span> <span class="gw" style="animation-delay:.24s">Grow.</span></h1>
+    <p class="lead"><b>Click</b> to see your free preview. We <b>create</b> a custom site made for your business. You <b>grow</b> while we handle the rest.</p>
+    <p class="from">As low as <b>$100</b><span>/month</span></p>
+    <ul class="checks">
+      <li>Custom 4-page website</li>
+      <li>Free preview, no card needed</li>
+      <li>Your own domain, in your name</li>
+      <li>Unlimited changes by text</li>
+      <li>Hosting and security included</li>
+      <li>No contract, cancel anytime</li>
+    </ul>
   </div>
   <section class="builder" id="builder" aria-live="polite">
     <div class="top"><span id="steplbl">Website preview</span><div class="prog" id="prog"><i></i><i></i><i></i></div></div>
@@ -428,6 +459,23 @@ footer{background:rgba(255,255,255,.4)}
 </header>
 
 <div class="marq" aria-label="Businesses we build for"><div id="marq"></div></div>
+
+<section class="band" id="why-web"><div class="wrap">
+  <span class="kick rv">Why a website matters</span>
+  <h2 class="rv d1">Customers check before they call.<br>Don't get passed over.</h2>
+  <p class="mute rv d2" style="max-width:62ch">No website makes a business look less real, and people quietly pick the one down the street. Here is what recent surveys of U.S. consumers found.</p>
+  <div class="stat4">
+    <div class="rv"><b data-n="70">70%</b><p>are more likely to do business with a company that has a website.</p><small>DreamHost, 2026<sup>1</sup></small></div>
+    <div class="rv d1"><b data-n="39">39%</b><p>have walked away from a business because it had no website.</p><small>DreamHost, 2026<sup>1</sup></small></div>
+    <div class="rv d2"><b data-n="67">67%</b><p>start on Google when looking for a local business.</p><small>DreamHost, 2026<sup>1</sup></small></div>
+    <div class="rv d3"><b data-n="54">54%</b><p>visit a business's website after reading a good review.</p><small>BrightLocal, 2026<sup>2</sup></small></div>
+  </div>
+  <div class="vs rv">
+    <div class="no"><h3>Without a website</h3><ul><li>Looks less trustworthy</li><li>Hard to find on Google</li><li>Customers can't check your hours, prices or work</li><li>Leads go to competitors</li></ul></div>
+    <div class="yes"><h3>With ClickCreateGrow</h3><ul><li>Looks established and professional</li><li>Shows up when people search</li><li>Hours, services and photos in one place</li><li>Calls and bookings come to you</li></ul></div>
+  </div>
+  <p class="small src"><sup>1</sup> <a href="https://www.dreamhost.com/blog/dreamhost-2026-local-business-trust-index/" rel="noopener">DreamHost 2026 Local Business Trust Index</a>, survey of 1,201 U.S. adults, Nov 2025. <sup>2</sup> <a href="https://www.brightlocal.com/research/local-consumer-review-survey/" rel="noopener">BrightLocal Local Consumer Review Survey 2026</a>, 1,002 U.S. adults.</p>
+</div></section>
 
 <section class="band" id="preview" hidden><div class="wrap">
   <div class="pbar">
