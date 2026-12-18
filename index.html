@@ -366,6 +366,28 @@ footer{background:rgba(255,255,255,.4)}
 .vs .yes li::before{content:"";position:absolute;left:3px;top:14px;width:12px;height:6px;border-left:2px solid var(--blue);border-bottom:2px solid var(--blue);transform:rotate(-45deg);filter:brightness(1.3)}
 @media(max-width:700px){.vs{grid-template-columns:minmax(0,1fr)}}
 .src{margin-top:16px}.src a{color:var(--mute)}
+/* hero: bigger left side (Jordan 2026-12-18) */
+.hero .wrap{max-width:1440px;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+@media(max-width:1100px){.hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hk{font:700 clamp(20px,2.1vw,28px)/1.2 "Schibsted Grotesk",sans-serif;letter-spacing:-.01em;margin-bottom:14px}
+.hero h1{font-size:clamp(52px,7.6vw,112px);line-height:.98;letter-spacing:-.03em}
+.hero p.lead{font-size:clamp(19px,1.6vw,24px);max-width:36ch}
+.from{font-size:clamp(18px,1.5vw,22px)}.from b{font-size:clamp(44px,4vw,60px);margin:0 2px 0 0}
+.checks{font-size:clamp(16px,1.25vw,19px);gap:12px 28px}
+.checks li::before{top:3px}.checks li::after{top:8px}
+/* lead words animate with the logo mark (same 5s loop) */
+.lead .w1,.lead .w2,.lead .w3{position:relative;display:inline-block;color:var(--ink)}
+.lead .w1::after,.lead .w2::after,.lead .w3::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:3px;border-radius:2px;background:var(--blue);transform:scaleX(0);transform-origin:left}
+.lead .w1{animation:wd1 5s infinite}.lead .w1::after{animation:wl1 5s infinite}
+.lead .w2{animation:wd2 5s infinite}.lead .w2::after{animation:wl2 5s infinite}
+.lead .w3{animation:wd3 5s infinite}.lead .w3::after{animation:wl3 5s infinite}
+@keyframes wd1{0%,2%{color:var(--ink);transform:none}8%,24%{color:var(--blue);transform:translateY(-3px)}30%,100%{color:var(--ink);transform:none}}
+@keyframes wl1{0%,4%{transform:scaleX(0)}14%,24%{transform:scaleX(1);transform-origin:left}30%,100%{transform:scaleX(0);transform-origin:right}}
+@keyframes wd2{0%,28%{color:var(--ink);transform:none}34%,54%{color:var(--blue);transform:translateY(-3px)}60%,100%{color:var(--ink);transform:none}}
+@keyframes wl2{0%,30%{transform:scaleX(0)}42%,54%{transform:scaleX(1);transform-origin:left}60%,100%{transform:scaleX(0);transform-origin:right}}
+@keyframes wd3{0%,58%{color:var(--ink);transform:none}64%,88%{color:var(--blue);transform:translateY(-3px)}94%,100%{color:var(--ink);transform:none}}
+@keyframes wl3{0%,60%{transform:scaleX(0)}72%,88%{transform:scaleX(1);transform-origin:left}94%,100%{transform:scaleX(0);transform-origin:right}}
 /* big screens (large monitors, TVs): scale the whole page up proportionally */
 .topbar{padding-inline:clamp(16px,2.5vw,40px)}
 @media(min-width:2000px){body{zoom:1.25}}
@@ -387,10 +409,10 @@ footer{background:rgba(255,255,255,.4)}
 
 <header class="hero band" id="top"><div class="glow" aria-hidden="true"></div><div class="wrap">
   <div>
-    <span class="kick">Websites for local businesses</span>
+    <span class="kick hk">You run the business. We grow it.</span>
     <h1><span>Click.</span> <span style="animation-delay:.12s">Create.</span> <span class="gw" style="animation-delay:.24s">Grow.</span></h1>
-    <p class="lead"><b>Click</b> to see your free preview. We <b>create</b> a custom site made for your business. You <b>grow</b> while we handle the rest.</p>
-    <p class="from">As low as <b>$100</b><span>/month</span></p>
+    <p class="lead"><b class="w1">Click</b> to see your free preview. We <b class="w2">create</b> a custom site made for your business. You <b class="w3">grow</b> while we handle the rest.</p>
+    <p class="from"><b>$100</b><span>/month,</span> everything included.</p>
     <ul class="checks">
       <li>Custom 4-page website</li>
       <li>Free preview, no card needed</li>
