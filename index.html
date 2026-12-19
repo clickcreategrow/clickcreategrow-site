@@ -303,7 +303,7 @@ section[id],header[id]{scroll-margin-top:76px}
 
 /* ===== LIGHT + GLASS THEME (Jordan 2026-12-18: bright, white, see-through panels) ===== */
 :root{color-scheme:light;--bg:#fbfbfe;--panel:rgba(255,255,255,.58);--panel2:rgba(255,255,255,.75);--line:rgba(16,20,45,.1);--ink:#0d0f1a;--mute:#585e74;
- --blue:#7C3AED;--blue2:#5b21b6;--coral:#ff5a36;--onc:#1d0a04;
+ --blue:#7C3AED;--blue2:#5b21b6;--coral:#7C3AED;--onc:#ffffff;
  --deep:color-mix(in srgb,var(--blue) 16%,#fff);--deep2:color-mix(in srgb,var(--blue) 22%,#fff);--deep3:color-mix(in srgb,var(--blue) 8%,#fff);
  --glass:saturate(170%) blur(18px);--gshadow:0 1px 0 rgba(255,255,255,.9) inset,0 20px 50px -24px rgba(30,20,90,.25)}
 :root[data-c="green"]{--blue:#10b981;--blue2:#047857;--coral:#ff7a1a;--onc:#241000}
@@ -431,8 +431,9 @@ footer{background:rgba(255,255,255,.4)}
 .topbar,.topbar.sm{background:rgba(14,15,18,.9);-webkit-backdrop-filter:saturate(120%) blur(18px);backdrop-filter:saturate(120%) blur(18px);border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 10px 30px -18px rgba(0,0,0,.6)}
 .topbar .ccg .k-c{stroke:#111216}
 .topbar nav a{color:rgba(255,255,255,.7);transition:color .2s}.topbar nav a:hover{color:#fff}
-.topbar #navgo,.topbar .navcta{background:#fff;color:#0d0e12;box-shadow:none;transition:transform .2s,background .2s}
-.topbar #navgo:hover,.topbar .navcta:hover{background:#e9e9ee;transform:translateY(-1px)}
+.topbar #navgo,.topbar .navcta{background:#7C3AED;color:#fff;box-shadow:0 6px 20px -8px rgba(124,58,237,.8);transition:transform .2s,background .2s}
+.topbar #navgo:hover,.topbar .navcta:hover{background:#6d28d9;transform:translateY(-1px)}
+.pri{background:#7C3AED;color:#fff;box-shadow:0 8px 24px -10px rgba(124,58,237,.7)}.pri:hover{background:#6d28d9;filter:none}
 .menu{border-color:rgba(255,255,255,.18)}
 .topbar.open nav{background:rgba(17,18,22,.97)}
 .smoke{transform:translate3d(0,calc(var(--sy,0) * 1px),0);will-change:transform}
@@ -938,15 +939,8 @@ function start(data){if(data&&data.a){st=Object.assign(st,data);if(st.s===3)st.s
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<div class="cswitch" role="group" aria-label="Color test">
-  <button data-c="" aria-pressed="false"><i style="background:linear-gradient(90deg,#7C3AED 50%,#ff5a36 50%)"></i>Violet</button>
-  <button data-c="green" aria-pressed="false"><i style="background:linear-gradient(90deg,#10b981 50%,#ff7a1a 50%)"></i>Green</button>
-  <button data-c="pink" aria-pressed="false"><i style="background:linear-gradient(90deg,#ff3d81 50%,#111827 50%)"></i>Pink</button>
-  <button data-c="orange" aria-pressed="false"><i style="background:linear-gradient(90deg,#ff6a1f 50%,#111827 50%)"></i>Orange</button>
-</div>
-<script>(()=>{const R=document.documentElement,B=[...document.querySelectorAll('.cswitch button')];
-const set=c=>{c?R.dataset.c=c:delete R.dataset.c;B.forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));try{localStorage.ccgColor2=c}catch(e){}};
-B.forEach(b=>b.onclick=()=>set(b.dataset.c));let c='';try{c=new URLSearchParams(location.search).get('c')??localStorage.ccgColor2??''}catch(e){}set(c)})()</script>
+
+
 <script>(()=>{const tb=document.querySelector('.topbar'),mb=tb.querySelector('.menu'),close=()=>{tb.classList.remove('open');mb.setAttribute('aria-expanded','false')};
 mb.onclick=()=>mb.setAttribute('aria-expanded',tb.classList.toggle('open'));tb.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',close));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tb.classList.contains('open')){close();mb.focus()}})})()</script>
