@@ -580,6 +580,22 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
 .mcar{background:#16161A}
 .mst li.ok::before{background:#16161A;border-color:#16161A}
 .mcap b{background:rgba(255,255,255,.18)}
+/* phone demo section */
+.pdemo .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(30px,6vw,90px);align-items:center}
+.pdemo h2{margin:0 0 14px}
+.lead2{font-size:clamp(17px,1.4vw,20px);color:var(--mute);margin:0 0 26px;max-width:34em}
+.psteps{list-style:none;padding:0;margin:0;display:grid;gap:6px;max-width:32em}
+.psteps li{position:relative;padding:12px 14px 12px 58px;border-radius:14px;transition:background .4s,box-shadow .4s}
+.psteps li::before{content:attr(data-n);position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;background:rgba(22,22,26,.08);color:#16161A;transition:background .4s,color .4s}
+.psteps b{display:block;font-weight:600;color:var(--ink)}.psteps span{display:block;font-size:15px;color:var(--mute)}
+.psteps li.on{background:rgba(255,255,255,.8);box-shadow:0 10px 30px -14px rgba(22,22,26,.35)}
+.psteps li.on::before{background:#16161A;color:#fff}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0}.pcap{position:static;display:none}
+.pmock{position:relative;width:min(100%,330px);aspect-ratio:260/520;user-select:none}
+.pscene{position:absolute;left:0;top:0;width:260px;height:520px;transform:scale(var(--K,1));transform-origin:0 0;font-family:"Segoe UI","Instrument Sans",system-ui,sans-serif}
+.pmock .ph{left:10px;top:10px;margin-left:0;transform:none;transition:none}
+@media(max-width:900px){.pdemo .wrap{grid-template-columns:minmax(0,1fr);gap:22px}.psteps{display:none}.lead2{margin-bottom:0}.pcap{display:flex}.pmock{width:min(64vw,280px)}}
+.mhero small,.phero small{color:rgba(255,255,255,.78)}
 </style>
 </head>
 <body>
@@ -608,7 +624,7 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
     </ul>
   </div>
 <div class="rcol">
-  <div class="mock" id="mock" role="img" aria-label="Short demo video: on a computer and then a phone, someone clicks Get website preview, answers a question and sees their finished website">
+  <div class="mock" id="mock" role="img" aria-label="Short demo video: on a computer, someone opens the browser, clicks Get website preview, answers a question and sees their finished website">
     <div class="scene" id="scene">
       <div class="wall2"></div>
       <div class="dicons"><span><i class="fi"></i>Recycle Bin</span><span><i class="fi f2"></i>Documents</span></div>
@@ -626,20 +642,6 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
           <span class="mrip" id="mrip"></span>
         </div></div>
       </div>
-      <!-- phone -->
-      <div class="ph" id="ph"><div class="phs">
-        <div class="pst"><b id="ptime">9:41</b><span class="pbat"></span></div>
-        <div class="purl"><i class="lock"></i>clickcreategrow.com</div>
-        <div class="pv">
-          <div class="ptop"><b class="mlogo">ClickCreate<em>Grow</em></b><span class="pham"></span></div>
-          <div class="phero"><small>You run the business. We grow it.</small><strong>Click.<br>Create.<br><em>Grow.</em></strong><span class="ml"></span><span class="ml s"></span><span class="mbtn" id="pcta">Get website preview</span></div>
-          <div class="psheet" id="pp1"><h4>Do you have a Google Business Profile?</h4><span class="popt" id="pyes">Yes, I have one</span><span class="popt">No, not yet</span></div>
-          <div class="psheet" id="pp2"><h4>Find your business</h4><div class="min"><span id="ptype"></span><i class="mcar"></i></div><span class="mfind" id="pfind">Find my business</span></div>
-          <div class="psheet" id="pp3"><h4>Building your preview</h4><ul class="mst"><li>Reading your profile</li><li>Picking your colors</li><li>Writing your pages</li></ul></div>
-          <div class="psite" id="psite"><div class="psite-in" id="psitein"></div><span class="mlive" id="plive">Love it? Go live</span><span class="mbadge" id="pbadge">Your site is live</span></div>
-        </div>
-        <span class="ptap" id="ptap"></span>
-      </div></div>
       <!-- taskbar -->
       <div class="task" id="task"><span class="tk st"><i></i><i></i><i></i><i></i></span><span class="tk srch">Search</span><span class="tk br" id="tkbr"><i></i></span><span class="tk fo"></span><span class="tk ml2"></span><span class="clock"><b id="clk">9:41 AM</b><small id="cld">12/19/2026</small></span></div>
       <svg class="mcur" id="mcur" viewBox="0 0 14 22" aria-hidden="true"><path d="M1 1v17l4.6-4 3.4 7.5 2.6-1.2-3.2-7.3H14Z" fill="#fff" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>
@@ -707,6 +709,37 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
 </header>
 
 <div class="marq" aria-label="Businesses we build for"><div id="marq"></div></div>
+
+<section class="band pdemo" id="phone-demo"><div class="wrap">
+  <div class="ptxt">
+    <span class="kick rv">Works on your phone too</span>
+    <h2 class="rv">No computer? No problem.</h2>
+    <p class="lead2 rv">Do it right from your phone, even between customers. Same steps, same custom site.</p>
+    <ol class="psteps" id="psteps">
+      <li data-n="1"><b>Tap Get website preview</b><span>Free, no card needed.</span></li>
+      <li data-n="2"><b>Tell us about your business</b><span>Paste your Google listing or answer a few questions.</span></li>
+      <li data-n="3"><b>We design your site</b><span>Colors, fonts and words picked for your business.</span></li>
+      <li data-n="4"><b>Scroll through your new site</b><span>See exactly what customers will see.</span></li>
+      <li data-n="5"><b>Love it? It goes live</b><span>On your own domain, in your name.</span></li>
+    </ol>
+  </div>
+  <div class="pcol"><div class="mcap pcap" aria-hidden="true"><b id="pcapn">1</b><span id="pcapt">Tap Get website preview</span></div>
+  <div class="pmock" id="pmock" role="img" aria-label="Short demo video: on a phone, someone taps Get website preview, answers a question and sees their finished website"><div class="pscene">
+      <div class="ph" id="ph"><div class="phs">
+        <div class="pst"><b id="ptime">9:41</b><span class="pbat"></span></div>
+        <div class="purl"><i class="lock"></i>clickcreategrow.com</div>
+        <div class="pv">
+          <div class="ptop"><b class="mlogo">ClickCreate<em>Grow</em></b><span class="pham"></span></div>
+          <div class="phero"><small>You run the business. We grow it.</small><strong>Click.<br>Create.<br><em>Grow.</em></strong><span class="ml"></span><span class="ml s"></span><span class="mbtn" id="pcta">Get website preview</span></div>
+          <div class="psheet" id="pp1"><h4>Do you have a Google Business Profile?</h4><span class="popt" id="pyes">Yes, I have one</span><span class="popt">No, not yet</span></div>
+          <div class="psheet" id="pp2"><h4>Find your business</h4><div class="min"><span id="ptype"></span><i class="mcar"></i></div><span class="mfind" id="pfind">Find my business</span></div>
+          <div class="psheet" id="pp3"><h4>Building your preview</h4><ul class="mst"><li>Reading your profile</li><li>Picking your colors</li><li>Writing your pages</li></ul></div>
+          <div class="psite" id="psite"><div class="psite-in" id="psitein"></div><span class="mlive" id="plive">Love it? Go live</span><span class="mbadge" id="pbadge">Your site is live</span></div>
+        </div>
+        <span class="ptap" id="ptap"></span>
+      </div></div>
+  </div></div></div>
+</div></section>
 
 <section class="band" id="why-web"><div class="wrap">
   <span class="kick rv">Why a website matters</span>
@@ -1105,8 +1138,8 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  const SC=$('scene'),C=$('mcur'),cap=$('mcapt'),capn=$('mcapn'),ST=$('mstage');
  const fit=()=>{const w=M.getBoundingClientRect().width;if(w)M.style.setProperty('--K',(w/800).toFixed(4))};fit();new ResizeObserver(fit).observe(M);
  const K=()=>+getComputedStyle(M).getPropertyValue('--K')||1;
- const tick=()=>{const d=new Date();const t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});$('clk').textContent=t;$('cld').textContent=d.toLocaleDateString('en-US');$('ptime').textContent=t.replace(/\s?[AP]M/,'')};tick();setInterval(tick,30000);
- const a=samples[0],d=design(a,0);[d.fd,d.fb].forEach(font);const sh=siteHTML(a,d);$('msitein').innerHTML=sh;$('psitein').innerHTML=sh;
+ const tick=()=>{const d=new Date();const t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});$('clk').textContent=t;$('cld').textContent=d.toLocaleDateString('en-US');($('ptime')||{}).textContent=t.replace(/\s?[AP]M/,'')};tick();setInterval(tick,30000);
+ const a=samples[0],d=design(a,0);[d.fd,d.fb].forEach(font);const sh=siteHTML(a,d);$('msitein').innerHTML=sh;
  const ctr=el=>{const s=SC.getBoundingClientRect(),r=el.getBoundingClientRect(),k=K();return[(r.left+r.width/2-s.left)/k,(r.top+r.height/2-s.top)/k]};
  const moveXY=(x,y)=>C.style.transform=`translate(${x}px,${y}px)`;
  const moveTo=el=>{const [x,y]=ctr(el);moveXY(x-2,y-2)};
@@ -1115,25 +1148,22 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  const rip=el=>{const R=$('mrip'),sr=ST.getBoundingClientRect(),r=el.getBoundingClientRect(),k=K()*1.175*(parseFloat((ST.style.transform.match(/scale\(([\d.]+)\)$/)||[0,1])[1]));
    R.style.left=((r.left+r.width/2-sr.left)/k)+'px';R.style.top=((r.top+r.height/2-sr.top)/k)+'px';R.classList.remove('go');void R.offsetWidth;R.classList.add('go')};
  const press=(el,ripple=true)=>{el.classList.add('press');if(ripple)rip(el);setTimeout(()=>el.classList.remove('press'),200)};
- const P=$('ptap'),PS=M.querySelector('.phs');
- const tapAt=el=>{const s=PS.getBoundingClientRect(),r=el.getBoundingClientRect(),k=K();P.style.left=((r.left+r.width/2-s.left)/k)+'px';P.style.top=((r.top+r.height/2-s.top)/k)+'px'};
- const tap=el=>{P.classList.remove('go');void P.offsetWidth;P.classList.add('go');el.classList.add('press');setTimeout(()=>el.classList.remove('press'),220)};
  const say=(n,t)=>{capn.textContent=n;cap.textContent=t};
  const on=(id,v)=>$(id).classList.toggle('on',v);
  const T=[];let t=0;const at=(ms,f)=>{t=ms;T.push(setTimeout(f,ms))};const after=(ms,f)=>at(t+ms,f);
  const typeInto=(id,txt,step=55)=>{for(let i=1;i<=txt.length;i++)after(i===1?0:step,()=>$(id).textContent=txt.slice(0,i))};
  function reset(){T.splice(0).forEach(clearTimeout);t=0;
-  ['mp1','mp2','mp3','msite','mlive','mbadge','pp1','pp2','pp3','psite','plive','pbadge','ph'].forEach(i=>on(i,false));
-  M.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));$('mtype').textContent='';$('ptype').textContent='';
-  M.querySelectorAll('.mst li').forEach(l=>l.classList.remove('ok'));$('msitein').style.transform='';$('psitein').style.marginTop='0';
-  unzoom();$('win').classList.add('off');$('tkbr').classList.remove('act','hov');C.style.opacity=1;P.classList.remove('show')}
+  ['mp1','mp2','mp3','msite','mlive','mbadge'].forEach(i=>on(i,false));
+  M.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));$('mtype').textContent='';
+  M.querySelectorAll('.mst li').forEach(l=>l.classList.remove('ok'));$('msitein').style.transform='';
+  unzoom();$('win').classList.add('off');$('tkbr').classList.remove('act','hov');C.style.opacity=1}
  function run(){reset();
   say(1,'Open your browser');moveXY(470,330);
-  at(500,()=>moveTo($('tkbr')));
-  after(1000,()=>$('tkbr').classList.add('hov'));
+  at(400,()=>moveTo($('tkbr')));
+  after(800,()=>$('tkbr').classList.add('hov'));
   after(250,()=>{$('tkbr').classList.add('act');$('win').classList.remove('off')});
-  after(900,()=>{say(2,'Go to clickcreategrow.com');moveXY(430,300)});
-  after(700,()=>zoom(1.7,-400,-4));
+  after(700,()=>{say(2,'Go to clickcreategrow.com');moveXY(430,300)});
+  after(500,()=>zoom(1.7,-400,-4));
   after(1000,()=>moveTo($('mcta')));
   after(1000,()=>press($('mcta')));
   after(600,()=>{unzoom();on('mp1',true);say(3,'Tell us about your business')});
@@ -1146,34 +1176,52 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   after(500,()=>{on('mp2',false);on('mp3',true);say(4,'We design your site');moveXY(640,420)});
   [0,1,2].forEach(i=>after(600,()=>M.querySelectorAll('.mst li')[i].classList.add('ok')));
   after(800,()=>{on('mp3',false);on('msite',true);say(5,'See your new website')});
-  after(1200,()=>$('msitein').style.transform='scale(.582) translateY(-640px)');
-  after(3000,()=>{$('msitein').style.transform='';on('mlive',true);say(6,'Love it? It goes live')});
+  after(900,()=>$('msitein').style.transform='scale(.582) translateY(-640px)');
+  after(2600,()=>{$('msitein').style.transform='';on('mlive',true);say(6,'Love it? It goes live')});
   after(700,()=>moveTo($('mlive')));
   after(1000,()=>{press($('mlive'));on('mbadge',true)});
-  /* phone */
-  after(2200,()=>{$('win').classList.add('off');C.style.opacity=0;say(1,'Same on your phone');on('ph',true)});
-  after(1100,()=>{tapAt($('pcta'));P.classList.add('show')});
-  after(900,()=>tap($('pcta')));
-  after(500,()=>{on('pp1',true);say(2,'Tell us about your business')});
-  after(700,()=>tapAt($('pyes')));
-  after(900,()=>{tap($('pyes'));$('pyes').classList.add('sel')});
-  after(500,()=>{on('pp1',false);on('pp2',true)});
-  after(500,()=>{});typeInto('ptype',a.name,50);
-  after(300,()=>tapAt($('pfind')));
-  after(800,()=>tap($('pfind')));
-  after(500,()=>{on('pp2',false);on('pp3',true);say(3,'We design your site');P.classList.remove('show')});
-  [0,1,2].forEach(i=>after(550,()=>M.querySelectorAll('#pp3 .mst li')[i].classList.add('ok')));
-  after(700,()=>{on('pp3',false);on('psite',true);say(4,'See your new website')});
-  after(1000,()=>$('psite'+'in').style.marginTop='-60px');
-  after(2700,()=>{$('psitein').style.marginTop='0';on('plive',true);say(5,'Love it? It goes live')});
-  after(600,()=>{tapAt($('plive'));P.classList.add('show')});
-  after(900,()=>{tap($('plive'));on('pbadge',true)});
-  after(2400,()=>{on('ph',false)});
-  after(900,run)}
+  after(2600,run)}
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){reset();$('win').classList.remove('off');on('msite',true);say(1,'Your custom site, ready to look at')}else run();
  const open=()=>{document.querySelector('.hero').classList.add('building');T.splice(0).forEach(clearTimeout);if(st.s===0)show(1,true)};
  document.querySelectorAll('a[href="#builder"],#navgo,.navcta').forEach(el=>el.addEventListener('click',open));
  M.addEventListener('click',open);
+}}
+
+/* phone demo section: plays while on screen */
+{const PM=$('pmock');if(PM){
+ const fit=()=>{const w=PM.getBoundingClientRect().width;if(w)PM.style.setProperty('--K',(w/260).toFixed(4))};fit();new ResizeObserver(fit).observe(PM);
+ const K=()=>+getComputedStyle(PM).getPropertyValue('--K')||1;
+ const a=samples[0];$('psitein').innerHTML=siteHTML(a,design(a,0));
+ const P=$('ptap'),PS=PM.querySelector('.phs'),LI=[...document.querySelectorAll('#psteps li')];
+ const tapAt=el=>{const s=PS.getBoundingClientRect(),r=el.getBoundingClientRect(),k=K();P.style.left=((r.left+r.width/2-s.left)/k)+'px';P.style.top=((r.top+r.height/2-s.top)/k)+'px'};
+ const tap=el=>{P.classList.remove('go');void P.offsetWidth;P.classList.add('go');el.classList.add('press');setTimeout(()=>el.classList.remove('press'),220)};
+ const step=n=>{LI.forEach((l,i)=>l.classList.toggle('on',i===n-1));$('pcapn').textContent=n;$('pcapt').textContent=LI[n-1].querySelector('b').textContent};
+ const on=(id,v)=>$(id).classList.toggle('on',v);
+ const T=[];let t=0;const at=(ms,f)=>{t=ms;T.push(setTimeout(f,ms))};const after=(ms,f)=>at(t+ms,f);
+ const typeInto=(id,txt,step=50)=>{for(let i=1;i<=txt.length;i++)after(i===1?0:step,()=>$(id).textContent=txt.slice(0,i))};
+ function reset(){T.splice(0).forEach(clearTimeout);t=0;['pp1','pp2','pp3','psite','plive','pbadge'].forEach(i=>on(i,false));on('ph',true);
+  PM.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));$('ptype').textContent='';PM.querySelectorAll('.mst li').forEach(l=>l.classList.remove('ok'));
+  $('psitein').style.marginTop='0';P.classList.remove('show');step(1)}
+ function run(){reset();
+  at(700,()=>{tapAt($('pcta'));P.classList.add('show')});
+  after(900,()=>tap($('pcta')));
+  after(500,()=>{on('pp1',true);step(2)});
+  after(700,()=>tapAt($('pyes')));
+  after(900,()=>{tap($('pyes'));$('pyes').classList.add('sel')});
+  after(500,()=>{on('pp1',false);on('pp2',true)});
+  after(500,()=>{});typeInto('ptype',a.name);
+  after(300,()=>tapAt($('pfind')));
+  after(800,()=>tap($('pfind')));
+  after(500,()=>{on('pp2',false);on('pp3',true);step(3);P.classList.remove('show')});
+  [0,1,2].forEach(i=>after(550,()=>PM.querySelectorAll('.mst li')[i].classList.add('ok')));
+  after(700,()=>{on('pp3',false);on('psite',true);step(4)});
+  after(900,()=>$('psitein').style.marginTop='-60px');
+  after(2700,()=>{$('psitein').style.marginTop='0';on('plive',true);step(5)});
+  after(600,()=>{tapAt($('plive'));P.classList.add('show')});
+  after(900,()=>{tap($('plive'));on('pbadge',true)});
+  after(2600,run)}
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){reset();on('psite',true);step(4)}
+ else{reset();new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!T.length)run();else if(!v)reset()},{threshold:.35}).observe(PM)}
 }}
 function save(){window.claude?.hot?.snapshot?.(()=>st)}
 function start(data){if(data&&data.a){st=Object.assign(st,data);if(st.s===3)st.s=4;fillForm();show(st.s);if(st.shown)render(false)}else show(0);demo(st.demo||0)}
