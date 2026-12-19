@@ -605,6 +605,25 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
 .bpick button{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:2px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(22,22,26,.88)}
 .bpick button[aria-pressed=true]{border-color:#fff}
 .hero{padding-bottom:clamp(70px,9vw,140px)}.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:clamp(140px,16vw,280px);background:linear-gradient(180deg,transparent,#fbfbfe);pointer-events:none;z-index:1}
+/* hero: lighter, see-through smoke (Jordan 2026-12-19) */
+.hero{background:linear-gradient(90deg,rgba(23,24,28,.84) 0%,rgba(30,32,37,.8) 25%,rgba(44,46,52,.72) 45%,rgba(90,93,100,.45) 58%,rgba(170,172,178,.2) 70%,rgba(226,227,231,.06) 85%,transparent 100%)}
+.smoke::before{opacity:.3}
+@media(max-width:900px){.hero{background:linear-gradient(180deg,rgba(23,24,28,.84) 0%,rgba(30,32,37,.8) 35%,rgba(44,46,52,.74) 55%,rgba(90,93,100,.45) 66%,rgba(185,187,193,.18) 78%,transparent 92%)}}
+/* marble background option */
+:root[data-bg="marble"] .hero{background:#f7f6f4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' viewBox='0 0 1600 1000' preserveAspectRatio='xMidYMid slice'%3E%3Cfilter id='v' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0022 .0065' numOctaves='6' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .42 0 0 0 0 .45 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 0 0 0 .04 .55 .04 0 0 0 0 .3 0 0 0 0 .4 .02 0 0'/%3E%3C/feComponentTransfer%3E%3CfeGaussianBlur stdDeviation='.6'/%3E%3C/filter%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0018' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .62 0 0 0 0 .62 0 0 0 0 .64 0 0 0 -.7 .4'/%3E%3C/filter%3E%3Crect width='1600' height='1000' filter='url(%23c)'/%3E%3Crect width='1600' height='1000' filter='url(%23v)'/%3E%3C/svg%3E") center/cover no-repeat}
+:root[data-bg="marble"] .smoke{display:none}
+:root[data-bg="marble"] .hero .wrap>div:first-child{--ink:#16161A;--mute:#55575f;color:#16161A}
+:root[data-bg="marble"] .hero .wrap>div:first-child h1{color:#16161A}
+:root[data-bg="marble"] .hero h1 .gw{color:var(--acc-lo)}
+:root[data-bg="marble"] .hero .wrap>div:first-child .hk{color:#55575f}
+:root[data-bg="marble"] .hero .wrap>div:first-child p.lead{color:#3a3c43}
+:root[data-bg="marble"] .hero .wrap>div:first-child .lead .w1,:root[data-bg="marble"] .hero .wrap>div:first-child .lead .w2,:root[data-bg="marble"] .hero .wrap>div:first-child .lead .w3{--blue:var(--acc-lo)}
+:root[data-bg="marble"] .lead .w1::after,:root[data-bg="marble"] .lead .w2::after,:root[data-bg="marble"] .lead .w3::after{background:var(--acc)}
+:root[data-bg="marble"] .checks li::before{background:#16161A}:root[data-bg="marble"] .checks li::after{border-color:#fff}
+.bpick .sep{width:1px;height:20px;background:rgba(255,255,255,.25);margin:0 4px}
+.bpick .bgb{width:auto;height:28px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font:600 12px "Instrument Sans",sans-serif;box-shadow:none;border:1px solid transparent}
+.bpick .bgb[aria-pressed=true]{background:#fff;color:#16161A}
+@media(max-width:560px){.bpick>span{display:none}}
 </style>
 </head>
 <body>
@@ -1226,8 +1245,10 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 <script>(()=>{const tb=document.querySelector('.topbar'),mb=tb.querySelector('.menu'),close=()=>{tb.classList.remove('open');mb.setAttribute('aria-expanded','false')};
 mb.onclick=()=>mb.setAttribute('aria-expanded',tb.classList.toggle('open'));tb.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',close));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tb.classList.contains('open')){close();mb.focus()}})})()</script>
-<div class="bpick" role="group" aria-label="Pick a blue (temporary)"><span>Pick a blue</span><button data-b="azure" title="Azure" style="background:#1A73E8"></button><button data-b="sky" title="Sky" style="background:#38BDF8"></button><button data-b="electric" title="Electric" style="background:#3B5BFF"></button><button data-b="aqua" title="Aqua" style="background:#22D3EE"></button></div>
-<script>(()=>{const r=document.documentElement,bs=document.querySelectorAll('.bpick button'),set=b=>{r.dataset.b=b;bs.forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===b));try{localStorage.setItem('ccg-blue',b)}catch(e){}};
-let b='azure';try{b=localStorage.getItem('ccg-blue')||b}catch(e){}set(b);bs.forEach(x=>x.onclick=()=>set(x.dataset.b))})()</script>
+<div class="bpick" role="group" aria-label="Pick a blue (temporary)"><span>Pick a blue</span><button data-b="azure" title="Azure" style="background:#1A73E8"></button><button data-b="sky" title="Sky" style="background:#38BDF8"></button><button data-b="electric" title="Electric" style="background:#3B5BFF"></button><button data-b="aqua" title="Aqua" style="background:#22D3EE"></button><i class="sep"></i><button class="bgb" data-bg="smoke">Smoke</button><button class="bgb" data-bg="marble">Marble</button></div>
+<script>(()=>{const r=document.documentElement,bs=document.querySelectorAll('.bpick button[data-b]'),set=b=>{r.dataset.b=b;bs.forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===b));try{localStorage.setItem('ccg-blue',b)}catch(e){}};
+let b='azure';try{b=localStorage.getItem('ccg-blue')||b}catch(e){}set(b);bs.forEach(x=>x.onclick=()=>set(x.dataset.b));
+const gs=document.querySelectorAll('.bpick .bgb'),sg=g=>{r.dataset.bg=g;gs.forEach(x=>x.setAttribute('aria-pressed',x.dataset.bg===g));try{localStorage.setItem('ccg-bg',g)}catch(e){}};
+let g='smoke';try{g=localStorage.getItem('ccg-bg')||g}catch(e){}sg(g);gs.forEach(x=>x.onclick=()=>sg(x.dataset.bg))})()</script>
 </body>
 </html>
