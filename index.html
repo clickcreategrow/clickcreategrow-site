@@ -402,6 +402,18 @@ footer{background:rgba(255,255,255,.4)}
 .hero .wrap{z-index:2}.hero .glow{z-index:1}
 @media(max-width:900px){.wall{left:-20%;right:-30%;opacity:.16}.hero::before{background:color-mix(in srgb,var(--bg) 55%,transparent)}}
 @media (prefers-reduced-motion:reduce){.wcol{animation:none}}
+/* gray glass top bar + gray hero (Jordan 2026-12-19) */
+.topbar{background:rgba(52,55,64,.55);-webkit-backdrop-filter:saturate(140%) blur(16px);backdrop-filter:saturate(140%) blur(16px);border-bottom:1px solid rgba(255,255,255,.12);box-shadow:none;transition:background .4s,padding .3s}
+.topbar.sm{background:rgba(52,55,64,.6)}
+.topbar .logo{color:#fff}.topbar .ccg .k-c{fill:#fff;stroke:#34373f}
+.topbar nav a{color:rgba(255,255,255,.82)}.topbar nav a:hover{color:#fff}
+.topbar #navgo,.topbar .navcta{background:#0b0c10;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.14)}
+.topbar #navgo:hover,.topbar .navcta:hover{filter:none;background:#000}
+.menu{color:#fff;border-color:rgba(255,255,255,.3)}
+.topbar.open nav{background:rgba(44,46,54,.97);-webkit-backdrop-filter:saturate(140%) blur(18px);backdrop-filter:saturate(140%) blur(18px);box-shadow:0 30px 40px -20px rgba(0,0,0,.35)}
+.topbar.open nav a{color:#fff;border-color:rgba(255,255,255,.14)}
+.topbar.open nav .navcta{color:#fff}
+.hero{--bg:#e6e7eb;background:#e6e7eb}
 /* big screens (large monitors, TVs): scale the whole page up proportionally */
 .topbar{padding-inline:clamp(16px,2.5vw,40px)}
 @media(min-width:2000px){body{zoom:1.25}}
