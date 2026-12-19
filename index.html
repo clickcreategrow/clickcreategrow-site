@@ -515,7 +515,7 @@ footer{background:rgba(255,255,255,.4)}
 .ptap{border:0;background:rgba(124,58,237,.45);width:34px;height:34px;margin:-17px 0 0 -17px;transition:left .7s cubic-bezier(.5,0,.2,1),top .7s cubic-bezier(.5,0,.2,1)}
 .ptap.show{opacity:1}.ptap.go{animation:ptap .5s ease-out}
 @keyframes mrip{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(2.2)}}
-@keyframes ptap{0%{opacity:1;transform:scale(1)}40%{transform:scale(.7);background:rgba(124,58,237,.7)}100%{opacity:1;transform:scale(1)}}
+@keyframes ptap{0%{opacity:1;transform:scale(1)}40%{transform:scale(.7);background:rgba(22,22,26,.45)}100%{opacity:1;transform:scale(1)}}
 /* taskbar */
 .task{position:absolute;left:0;right:0;bottom:0;height:42px;background:rgba(32,34,44,.82);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);display:flex;align-items:center;justify-content:center;gap:6px;border-top:1px solid rgba(255,255,255,.08)}
 .tk{width:32px;height:32px;border-radius:6px;display:grid;place-items:center;position:relative}
@@ -562,6 +562,24 @@ footer{background:rgba(255,255,255,.4)}
 @media(min-width:2000px){body{zoom:1.25}}
 @media(min-width:2500px){body{zoom:1.5}}
 @media(min-width:3200px){body{zoom:2}}
+/* 60-30-10: violet only on buttons, "Grow", logo */
+body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),transparent 70%),radial-gradient(45% 40% at 70% 90%,rgba(124,58,237,.05),transparent 70%)}
+.checks li::before{background:#fff}.checks li::after{border-color:#16161A}
+.hero .wrap>div:first-child .hk{color:rgba(255,255,255,.78)}
+.hero .wrap>div:first-child .lead .w1,.hero .wrap>div:first-child .lead .w2,.hero .wrap>div:first-child .lead .w3{--blue:#fff}
+.lead .w1::after,.lead .w2::after,.lead .w3::after{background:#9F6BFF}
+.stat4 b,.how div::before{color:#16161A}
+.marq span::after,.marq span:nth-child(3n)::after{background:#c4c4cc}
+.vs .yes li::before{border-color:#fff;filter:none}
+.topbar #navgo,.topbar .navcta{box-shadow:none}
+.pri{box-shadow:0 4px 12px -6px rgba(124,58,237,.45)}
+.mlive{box-shadow:0 4px 12px -6px rgba(0,0,0,.35)}
+.wall2{background:radial-gradient(60% 70% at 70% 60%,#5b8def 0%,transparent 60%),radial-gradient(50% 60% at 30% 40%,#7fa7e8 0%,transparent 60%),radial-gradient(40% 50% at 85% 20%,#a9d4f5 0%,transparent 60%),linear-gradient(135deg,#0c1d3d,#13305e 60%,#0f2a52)}
+.ptap{background:rgba(22,22,26,.28)}.mrip{border-color:rgba(22,22,26,.55)}
+.sel{border-color:#16161A!important;background:#f2f2f4!important}
+.mcar{background:#16161A}
+.mst li.ok::before{background:#16161A;border-color:#16161A}
+.mcap b{background:rgba(255,255,255,.18)}
 </style>
 </head>
 <body>
