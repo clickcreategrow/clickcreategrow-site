@@ -388,20 +388,6 @@ footer{background:rgba(255,255,255,.4)}
 @keyframes wl2{0%,30%{transform:scaleX(0)}42%,54%{transform:scaleX(1);transform-origin:left}60%,100%{transform:scaleX(0);transform-origin:right}}
 @keyframes wd3{0%,58%{color:var(--ink);transform:none}64%,88%{color:var(--blue);transform:translateY(-3px)}94%,100%{color:var(--ink);transform:none}}
 @keyframes wl3{0%,60%{transform:scaleX(0)}72%,88%{transform:scaleX(1);transform-origin:left}94%,100%{transform:scaleX(0);transform-origin:right}}
-/* hero background: wall of example sites scrolling behind glass */
-.wall{position:absolute;top:-120px;bottom:-60px;left:30%;right:-12%;display:flex;gap:22px;z-index:0;pointer-events:none;
- transform:perspective(1600px) rotateX(16deg) rotateY(-14deg) rotateZ(6deg);transform-origin:center;
- -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 34%,#000 80%,transparent),linear-gradient(180deg,transparent,#000 14%,#000 78%,transparent);-webkit-mask-composite:source-in;
- mask-image:linear-gradient(90deg,transparent 0,#000 34%,#000 80%,transparent),linear-gradient(180deg,transparent,#000 14%,#000 78%,transparent);mask-composite:intersect;opacity:.85}
-.wcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:22px;animation:wallup 60s linear infinite}
-.wcol:nth-child(2){animation-duration:75s;animation-direction:reverse}.wcol:nth-child(3){animation-duration:52s}.wcol:nth-child(4){animation-duration:68s;animation-direction:reverse}
-@keyframes wallup{to{transform:translateY(-50%)}}
-.wc{flex:none;height:var(--wh,300px);border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 24px 50px -20px rgba(30,20,90,.35),0 0 0 1px rgba(16,20,45,.06)}
-.wc .wi{width:1100px;transform:scale(var(--ws,.3));transform-origin:0 0;pointer-events:none}
-.hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,var(--bg) 0%,color-mix(in srgb,var(--bg) 85%,transparent) 38%,transparent 70%)}
-.hero .wrap{z-index:2}.hero .glow{z-index:1}
-@media(max-width:900px){.wall{left:-20%;right:-30%;opacity:.16}.hero::before{background:color-mix(in srgb,var(--bg) 55%,transparent)}}
-@media (prefers-reduced-motion:reduce){.wcol{animation:none}}
 /* gray glass top bar + gray hero (Jordan 2026-12-19) */
 .topbar{background:rgba(52,55,64,.55);-webkit-backdrop-filter:saturate(140%) blur(16px);backdrop-filter:saturate(140%) blur(16px);border-bottom:1px solid rgba(255,255,255,.12);box-shadow:none;transition:background .4s,padding .3s}
 .topbar.sm{background:rgba(52,55,64,.6)}
@@ -413,7 +399,11 @@ footer{background:rgba(255,255,255,.4)}
 .topbar.open nav{background:rgba(44,46,54,.97);-webkit-backdrop-filter:saturate(140%) blur(18px);backdrop-filter:saturate(140%) blur(18px);box-shadow:0 30px 40px -20px rgba(0,0,0,.35)}
 .topbar.open nav a{color:#fff;border-color:rgba(255,255,255,.14)}
 .topbar.open nav .navcta{color:#fff}
-.hero{--bg:#e6e7eb;background:#e6e7eb}
+.hero{--bg:#e6e7eb;background:linear-gradient(90deg,#b8bbc3 0%,#c8cad1 22%,#dddee3 48%,#eaebee 70%,#eff0f2 100%)}.hero .glow{display:none}
+/* left side sits higher (Jordan 2026-12-19) */
+.hero{padding-top:clamp(28px,4vw,60px)}
+.hero .wrap{align-items:start}
+.hero .hk{margin-top:0}
 /* big screens (large monitors, TVs): scale the whole page up proportionally */
 .topbar{padding-inline:clamp(16px,2.5vw,40px)}
 @media(min-width:2000px){body{zoom:1.25}}
@@ -433,7 +423,7 @@ footer{background:rgba(255,255,255,.4)}
   <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i></button>
 </div></div>
 
-<header class="hero band" id="top"><div class="wall" id="wall" aria-hidden="true"><div class="wcol"></div><div class="wcol"></div><div class="wcol"></div><div class="wcol"></div></div><div class="glow" aria-hidden="true"></div><div class="wrap">
+<header class="hero band" id="top"><div class="glow" aria-hidden="true"></div><div class="wrap">
   <div>
     <span class="kick hk">You run the business. We grow it.</span>
     <h1><span>Click.</span> <span style="animation-delay:.12s">Create.</span> <span class="gw" style="animation-delay:.24s">Grow.</span></h1>
@@ -897,12 +887,6 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   $('rinb').style.width=(inc/mx*100)+'%';$('rcb').style.width=(100/mx*100)+'%';$('rnet').textContent=(inc-100<0?'\u2212':'')+f(Math.abs(inc-100))};
  $('jv').addEventListener('input',upd);$('jn').addEventListener('input',upd);upd();}
 
-/* hero wall of example sites */
-{const W=$('wall');if(W){const cols=[...W.children],ex=[...samples];
- const cards=i=>{const a=ex[i%ex.length],d=design(a,(i*7)%3);[d.fd,d.fb].forEach(font);return `<div class="wc"><div class="wi">${siteHTML(a,d)}</div></div>`};
- cols.forEach((c,k)=>{let h='';for(let j=0;j<3;j++)h+=cards(k*2+j+k);c.innerHTML=h+h});
- const fit=()=>{const w=cols[0].getBoundingClientRect().width;if(!w)return;W.style.setProperty('--ws',(w/1100).toFixed(4));W.style.setProperty('--wh',Math.round(w*1.25)+'px')};
- fit();new ResizeObserver(fit).observe(W)}}
 function save(){window.claude?.hot?.snapshot?.(()=>st)}
 function start(data){if(data&&data.a){st=Object.assign(st,data);if(st.s===3)st.s=4;fillForm();show(st.s);if(st.shown)render(false)}else show(0);demo(st.demo||0)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
