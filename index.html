@@ -450,6 +450,52 @@ footer{background:rgba(255,255,255,.4)}
 @media(max-width:560px){.lgw{font-size:17px}.lgi{height:28px}}
 @media(max-width:360px){.lgw{font-size:15px}}
 @media (prefers-reduced-motion:reduce){.lgi *{animation:none!important}}
+/* hero demo "video" (mock walkthrough) */
+.rcol{position:relative;min-width:0}
+.hero:not(.building) .builder{display:none}.hero.building .mock{display:none}
+.mock{position:relative;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 40px 80px -30px rgba(10,10,20,.45),0 0 0 1px rgba(255,255,255,.6);user-select:none}
+.mbar{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#f1f1f5;border-bottom:1px solid #e4e4ea;font-size:12px;color:#777}
+.mbar i{width:10px;height:10px;border-radius:50%;background:#d6d6de}.mbar span{margin-left:8px;background:#fff;border-radius:6px;padding:2px 10px}
+.mview{position:relative;height:calc(400px * var(--k,1));overflow:hidden;background:#fbfbfd}
+.mstage{position:absolute;left:0;top:0;width:640px;height:400px;transform:scale(var(--k,1));transform-origin:0 0}
+.mstage>*{transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.mzoom{position:absolute;inset:0}
+.mtop{position:absolute;left:0;right:0;top:0;height:46px;display:flex;align-items:center;gap:14px;padding:0 16px;background:#16161A;color:#fff}
+.mlogo{font:800 15px Montserrat,sans-serif;letter-spacing:-.02em}.mlogo em{font-style:normal;color:#9F6BFF}
+.mnav{flex:1;height:6px;margin:0 30px;background:linear-gradient(90deg,#ffffff40 0 18%,transparent 18% 24%,#ffffff40 24% 40%,transparent 40% 46%,#ffffff40 46% 60%,transparent 60%)}
+.mcta,.mbtn,.mfind,.mlive{background:#7C3AED;color:#fff;font:600 12px "Instrument Sans",sans-serif;border-radius:8px;padding:8px 12px;white-space:nowrap;transition:transform .15s,filter .15s}
+.mcta.press,.mfind.press,.mlive.press,#myes.press{transform:scale(.9);filter:brightness(1.15)}
+.mhero{position:absolute;left:0;right:0;top:46px;bottom:0;padding:40px 34px;background:linear-gradient(90deg,#1b1c21,#34373e 45%,#c9cbd1 75%,#eef0f2);color:#fff;display:flex;flex-direction:column;gap:10px}
+.mhero small{color:#C4A8FF;font-weight:700;font-size:13px}
+.mhero strong{font:800 46px/1 "Schibsted Grotesk",sans-serif;letter-spacing:-.03em}.mhero strong em{font-style:normal;color:#A47CFF}
+.mhero .ml{display:block;width:260px;height:8px;border-radius:4px;background:#ffffff55}.mhero .ml.s{width:190px}
+.mhero .mbtn{align-self:flex-start;margin-top:8px}
+.mpanel{position:absolute;left:140px;top:92px;width:360px;padding:24px;border-radius:16px;background:#fff;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);color:#16161A;opacity:0;transform:translateY(16px) scale(.97);pointer-events:none}
+.mpanel.on{opacity:1;transform:none}
+.mpanel h4{margin:0 0 16px;font:700 19px/1.2 "Schibsted Grotesk",sans-serif}
+.mch{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mch span{border:1px solid #e2e2ea;border-radius:10px;padding:22px 12px 12px;font-weight:600;font-size:14px;background:#f7f7fa;transition:transform .15s,border-color .2s}
+#myes.press,#myes.sel{border-color:#7C3AED;background:#f3edff}
+.min{border:1px solid #d9d9e3;border-radius:10px;padding:11px 12px;font-size:15px;min-height:44px;display:flex;align-items:center;margin-bottom:14px}
+.mcar{width:2px;height:18px;background:#7C3AED;margin-left:2px;animation:blink 1s steps(1) infinite}
+.mfind{display:inline-block}
+.mst{list-style:none;margin:0;padding:0}.mst li{display:flex;align-items:center;gap:10px;padding:8px 0;color:#999;font-size:14px;transition:color .3s}
+.mst li::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid #ddd;flex:none;transition:all .3s}
+.mst li.ok{color:#16161A}.mst li.ok::before{background:#7C3AED;border-color:#7C3AED;box-shadow:inset 0 0 0 3px #fff}
+.msite{position:absolute;left:0;right:0;top:46px;bottom:0;overflow:hidden;background:#fff;opacity:0;transform:translateY(30px)}
+.msite.on{opacity:1;transform:none}
+.msite-in{width:1100px;transform:scale(.582);transform-origin:0 0;transition:transform 2.6s cubic-bezier(.45,0,.2,1)}
+.msite-in .g{pointer-events:none}
+.mlive{position:absolute;right:18px;bottom:16px;box-shadow:0 10px 30px -8px rgba(124,58,237,.8);opacity:0;transform:translateY(10px)}
+.mlive.on{opacity:1;transform:none}
+.mbadge{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8);background:#16161A;color:#fff;font:700 18px "Schibsted Grotesk",sans-serif;padding:14px 22px;border-radius:14px;opacity:0;transition:all .4s cubic-bezier(.2,.8,.2,1)}
+.mbadge::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#22c55e;margin-right:10px;box-shadow:0 0 0 4px #22c55e40}
+.mbadge.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.mrip{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #7C3AED;opacity:0;pointer-events:none}
+.mrip.go{animation:mrip .6s ease-out}
+@keyframes mrip{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(2.2)}}
+.mcur{position:absolute;left:0;top:0;width:20px;height:auto;z-index:5;transition:transform .9s cubic-bezier(.5,0,.2,1);filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));pointer-events:none}
+.mcap{position:absolute;left:12px;bottom:12px;display:flex;align-items:center;gap:8px;background:rgba(22,22,26,.85);color:#fff;font:600 13px "Instrument Sans",sans-serif;padding:6px 12px 6px 6px;border-radius:999px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:opacity .3s;z-index:6}
+.mcap b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#7C3AED;font-size:12px}
 /* big screens (large monitors, TVs): scale the whole page up proportionally */
 .topbar{padding-inline:clamp(16px,2.5vw,40px)}
 @media(min-width:2000px){body{zoom:1.25}}
@@ -481,6 +527,21 @@ footer{background:rgba(255,255,255,.4)}
       <li>Hosting and security included</li>
       <li>No contract, cancel anytime</li>
     </ul>
+  </div>
+<div class="rcol">
+  <div class="mock" id="mock" role="img" aria-label="Short demo: clicking Get website preview, answering a question, and seeing a finished website preview">
+    <div class="mbar"><i></i><i></i><i></i><span>clickcreategrow.com</span></div>
+    <div class="mview" id="mview"><div class="mstage" id="mstage">
+      <div class="mtop"><b class="mlogo">ClickCreate<em>Grow</em></b><span class="mnav"></span><span class="mcta" id="mcta">Get website preview</span></div>
+      <div class="mhero"><small>You run the business. We grow it.</small><strong>Click. Create.<br><em>Grow.</em></strong><span class="ml"></span><span class="ml s"></span><span class="mbtn">Get website preview</span></div>
+      <div class="mpanel" id="mp1"><h4>Do you have a Google Business Profile?</h4><div class="mch"><span id="myes">Yes, I have one</span><span>No, not yet</span></div></div>
+      <div class="mpanel" id="mp2"><h4>Find your business</h4><div class="min"><span id="mtype"></span><i class="mcar"></i></div><span class="mfind" id="mfind">Find my business</span></div>
+      <div class="mpanel" id="mp3"><h4>Building your preview</h4><ul class="mst"><li>Reading your profile</li><li>Picking colors for your business</li><li>Writing your pages</li></ul></div>
+      <div class="msite" id="msite"><div class="msite-in" id="msitein"></div><span class="mlive" id="mlive">Love it? Go live</span><span class="mbadge" id="mbadge">Your site is live</span></div>
+      <span class="mrip" id="mrip"></span>
+    </div></div>
+    <svg class="mcur" id="mcur" viewBox="0 0 14 22" aria-hidden="true"><path d="M1 1v17l4.6-4 3.4 7.5 2.6-1.2-3.2-7.3H14Z" fill="#16161A" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    <div class="mcap" id="mcap"><b id="mcapn">1</b><span id="mcapt">Click "Get website preview"</span></div>
   </div>
   <section class="builder" id="builder" aria-live="polite">
     <div class="top"><span id="steplbl">Website preview</span><div class="prog" id="prog"><i></i><i></i><i></i></div></div>
@@ -531,6 +592,7 @@ footer{background:rgba(255,255,255,.4)}
       <div class="acts"><button class="pri" type="submit">Build my preview</button><button class="ghost" type="button" data-back="1">Back</button></div>
     </form>
   </section>
+  </div>
 </div>
 <svg class="city" viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A row of small shops: bakery, barber, dental, auto repair, cafe and florist, their windows lit">
   <defs><linearGradient id="win" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a8"/><stop offset="1" stop-color="#ff9a6b"/></linearGradient><linearGradient id="wb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9c0ff"/><stop offset="1" stop-color="#3d6bff"/></linearGradient></defs>
@@ -934,6 +996,52 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
 /* smoke parallax: drifts slower than the page and thins out as you scroll */
 {const sm=document.querySelector('.smoke');if(sm&&!matchMedia('(prefers-reduced-motion: reduce)').matches){let t=0;
  addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;const y=Math.min(scrollY,1200);sm.style.setProperty('--sy',(y*.35).toFixed(1));sm.style.opacity=(1-y/1400).toFixed(3)})},{passive:true})}}
+/* hero demo video: scripted walkthrough, loops */
+{const M=$('mock');if(M){
+ const V=$('mview'),S=$('mstage'),C=$('mcur'),cap=$('mcapt'),capn=$('mcapn');
+ const fit=()=>{const w=V.getBoundingClientRect().width;if(w)M.style.setProperty('--k',(w/640).toFixed(4))};fit();new ResizeObserver(fit).observe(V);
+ const a=samples[0],d=design(a,0);[d.fd,d.fb].forEach(font);$('msitein').innerHTML=siteHTML(a,d);
+ let z={s:1,x:0,y:0};const k=()=>+getComputedStyle(M).getPropertyValue('--k')||1;
+ const zoom=(s,ox,oy)=>{z={s,x:ox,y:oy};S.style.transition='transform .9s cubic-bezier(.5,0,.2,1)';S.style.transform=`scale(${k()}) translate(${ox}px,${oy}px) scale(${s})`;S.style.transformOrigin='0 0'};
+ const unzoom=()=>{z={s:1,x:0,y:0};S.style.transform=''};
+ const pt=(x,y)=>{const kk=k();const X=(x*z.s+z.x*z.s/z.s)*1;return[(z.x+x*z.s)*kk,(z.y+y*z.s)*kk+ (M.querySelector('.mbar').offsetHeight)]};
+ const move=(x,y)=>{const [X,Y]=pt(x,y);C.style.transform=`translate(${X}px,${Y}px)`};
+ const rip=(x,y)=>{const R=$('mrip');R.style.left=x+'px';R.style.top=y+'px';R.classList.remove('go');void R.offsetWidth;R.classList.add('go')};
+ const press=(el,x,y)=>{el.classList.add('press');rip(x,y);setTimeout(()=>el.classList.remove('press'),180)};
+ const say=(n,t)=>{capn.textContent=n;cap.textContent=t};
+ const on=(id,v)=>$(id).classList.toggle('on',v);
+ const T=[];const at=(ms,f)=>T.push(setTimeout(f,ms));
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function run(){T.splice(0).forEach(clearTimeout);
+  ['mp1','mp2','mp3','msite','mlive','mbadge'].forEach(i=>on(i,false));$('myes').classList.remove('sel');$('mtype').textContent='';
+  [...M.querySelectorAll('.mst li')].forEach(l=>l.classList.remove('ok'));$('msitein').style.transform='';unzoom();
+  say(1,'Click "Get website preview"');move(300,330);
+  if(reduce){on('msite',true);say(3,'Your custom site, ready to look at');return}
+  at(700,()=>zoom(1.7,-400,-6));
+  at(1000,()=>move(560,24));
+  at(2100,()=>press($('mcta'),570,22));
+  at(2700,()=>{unzoom();on('mp1',true);say(2,'Tell us about your business');move(330,300)});
+  at(3700,()=>move(220,232));
+  at(4500,()=>{press($('myes'),230,240);$('myes').classList.add('sel')});
+  at(5100,()=>{on('mp1',false);on('mp2',true);move(420,300)});
+  const name=a.name;for(let i=1;i<=name.length;i++)at(5400+i*55,()=>$('mtype').textContent=name.slice(0,i));
+  at(5600+name.length*55,()=>move(205,213));
+  at(6500+name.length*55,()=>press($('mfind'),220,212));
+  const t0=7000+name.length*55;
+  at(t0,()=>{on('mp2',false);on('mp3',true);say(3,'We design it for you');move(560,330)});
+  [0,1,2].forEach(i=>at(t0+500+i*600,()=>M.querySelectorAll('.mst li')[i].classList.add('ok')));
+  at(t0+2400,()=>{on('mp3',false);on('msite',true);say(3,'Your custom site, ready to look at')});
+  at(t0+3400,()=>{$('msitein').style.transform='scale(.582) translateY(-760px)'});
+  at(t0+6200,()=>{$('msitein').style.transform='';on('mlive',true);say(4,'Love it? It goes live')});
+  at(t0+6700,()=>move(560,370));
+  at(t0+7700,()=>{press($('mlive'),565,370);on('mbadge',true)});
+  at(t0+10200,run)}
+ let started=false;const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&!started){started=true;run()}}),{threshold:.3});io2.observe(M);
+ /* real builder opens when someone clicks a preview button */
+ const open=()=>{document.querySelector('.hero').classList.add('building');T.splice(0).forEach(clearTimeout);if(st.s===0)show(1,true)};
+ document.querySelectorAll('a[href="#builder"],#navgo,.navcta').forEach(el=>el.addEventListener('click',open));
+ M.addEventListener('click',open);M.style.cursor='pointer';
+}}
 function save(){window.claude?.hot?.snapshot?.(()=>st)}
 function start(data){if(data&&data.a){st=Object.assign(st,data);if(st.s===3)st.s=4;fillForm();show(st.s);if(st.shown)render(false)}else show(0);demo(st.demo||0)}
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
