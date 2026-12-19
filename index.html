@@ -399,7 +399,28 @@ footer{background:rgba(255,255,255,.4)}
 .topbar.open nav{background:rgba(44,46,54,.97);-webkit-backdrop-filter:saturate(140%) blur(18px);backdrop-filter:saturate(140%) blur(18px);box-shadow:0 30px 40px -20px rgba(0,0,0,.35)}
 .topbar.open nav a{color:#fff;border-color:rgba(255,255,255,.14)}
 .topbar.open nav .navcta{color:#fff}
-.hero{--bg:#e6e7eb;background:linear-gradient(90deg,#b8bbc3 0%,#c8cad1 22%,#dddee3 48%,#eaebee 70%,#eff0f2 100%)}.hero .glow{display:none}
+.hero{--bg:#e6e7eb;isolation:isolate;background:linear-gradient(90deg,#17181c 0%,#22242a 22%,#34373e 38%,#6e7179 52%,#b9bbc1 66%,#e2e3e7 80%,#eef0f2 100%)}.hero .glow{display:none}
+/* smoke: noise texture + drifting soft clouds */
+.smoke{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.smoke::before{content:"";position:absolute;inset:-20%;opacity:.4;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1600' height='1000' viewBox='0 0 1600 1000' preserveAspectRatio='none'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0045' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.1 -.42'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+ background-size:100% 100%;background-repeat:no-repeat;-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 45%,transparent 75%);mask-image:linear-gradient(90deg,#000 0%,#000 45%,transparent 75%);animation:smk 40s ease-in-out infinite}
+@keyframes smk{50%{transform:translate(4%,-3%) scale(1.06)}}
+.smoke i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.22),transparent);animation:puff 26s ease-in-out infinite alternate}
+.smoke i:nth-child(1){width:60vw;height:40vw;left:-15vw;top:-10vw}
+.smoke i:nth-child(2){width:50vw;height:35vw;left:10vw;top:20vw;animation-duration:32s;animation-delay:-8s}
+.smoke i:nth-child(3){width:45vw;height:30vw;left:30vw;top:-5vw;animation-duration:38s;animation-delay:-14s;background:radial-gradient(closest-side,rgba(255,255,255,.16),transparent)}
+@keyframes puff{50%{transform:translate(6vw,-3vw) scale(1.15)}100%{transform:translate(-4vw,4vw) scale(.95)}}
+.hero .wrap{z-index:2}.hero .city{position:relative;z-index:1}
+/* light text on the dark side */
+.hero .wrap>div:first-child{--ink:#fff;--mute:rgba(255,255,255,.72);color:#fff}
+.hero .wrap>div:first-child .hk{color:color-mix(in srgb,var(--blue) 45%,#fff)}
+.hero .wrap>div:first-child h1{color:#fff}.hero h1 .gw{color:color-mix(in srgb,var(--blue) 70%,#fff)}
+.hero .wrap>div:first-child p.lead{color:rgba(255,255,255,.8)}
+.hero .wrap>div:first-child .lead .w1,.hero .wrap>div:first-child .lead .w2,.hero .wrap>div:first-child .lead .w3{--blue:color-mix(in srgb,#6b4dff 55%,#fff)}
+@media(max-width:900px){.hero{background:linear-gradient(180deg,#17181c 0%,#22242a 30%,#34373e 50%,#6e7179 62%,#b9bbc1 72%,#e2e3e7 82%,#eef0f2 100%)}
+ .smoke::before{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 50%,transparent 70%);mask-image:linear-gradient(180deg,#000 0%,#000 50%,transparent 70%)}}
+@media (prefers-reduced-motion:reduce){.smoke::before,.smoke i{animation:none}}
 /* left side sits higher (Jordan 2026-12-19) */
 .hero{padding-top:clamp(28px,4vw,60px)}
 .hero .wrap{align-items:start}
@@ -423,7 +444,7 @@ footer{background:rgba(255,255,255,.4)}
   <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i></button>
 </div></div>
 
-<header class="hero band" id="top"><div class="glow" aria-hidden="true"></div><div class="wrap">
+<header class="hero band" id="top"><div class="smoke" aria-hidden="true"><i></i><i></i><i></i></div><div class="glow" aria-hidden="true"></div><div class="wrap">
   <div>
     <span class="kick hk">You run the business. We grow it.</span>
     <h1><span>Click.</span> <span style="animation-delay:.12s">Create.</span> <span class="gw" style="animation-delay:.24s">Grow.</span></h1>
