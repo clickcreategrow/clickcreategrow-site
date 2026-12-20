@@ -794,6 +794,58 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
 .also a{padding:7px 13px;border-radius:999px;background:#fff;border:1px solid rgba(11,18,32,.12);color:#0B1220;text-decoration:none;font-weight:600;font-size:13.5px;transition:border-color .2s}.also a:hover{border-color:var(--acc)}
 .svtrack{align-items:flex-start}.svview{transition:height .5s cubic-bezier(.2,.8,.2,1)}
 @media(max-width:560px){.brandgrid{grid-template-columns:minmax(0,1fr)}.brandgrid .art-merch{grid-column:auto}.brandgrid .art{height:150px}}
+/* stat visuals (v5) */
+.nstats>div{display:flex;flex-direction:column}
+.viz{height:110px;margin-bottom:18px;display:flex;align-items:center}
+.ring svg{width:104px;height:104px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10}.ring .tr{stroke:rgba(255,255,255,.1)}
+.ring .fg{stroke:var(--acc-hi);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset 1.6s cubic-bezier(.2,.8,.2,1) .15s}
+.np.go .ring .fg{stroke-dashoffset:calc(100 - var(--p))}
+.waffle{display:grid;grid-template-columns:repeat(20,9px);grid-auto-rows:9px;gap:3px;align-content:center}
+.waffle i{border-radius:2px;background:rgba(255,255,255,.12);transition:background .3s}
+.np.go .waffle i.on{background:#ff5b5b;transition-delay:calc(var(--k) * 12ms)}
+.people{gap:6px;flex-wrap:wrap;max-width:230px}.people span{width:28px;height:28px;opacity:.95}
+.people svg{width:100%;height:100%;fill:rgba(255,255,255,.14);transition:fill .35s}
+.np.go .people span.on svg{fill:var(--acc-hi);transition-delay:calc(var(--k) * 90ms)}
+.people.p4{gap:10px}.people.p4 span{width:46px;height:46px}
+.hbars{flex-direction:column;align-items:stretch;justify-content:center;gap:12px;width:100%}
+.hbars>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;font-size:12.5px;color:rgba(255,255,255,.7)}
+.hbars span{grid-column:1}.hbars b{grid-column:2;grid-row:1/3;align-self:end;font:700 14px/1 "Instrument Sans",sans-serif!important;color:#fff!important;letter-spacing:0!important}
+.hbars i{grid-column:1;height:12px;border-radius:6px;background:rgba(255,255,255,.08);position:relative;overflow:hidden}
+.hbars i::after{content:"";position:absolute;inset:0;width:var(--w);border-radius:6px;background:rgba(255,255,255,.35);transform:scaleX(0);transform-origin:left;transition:transform 1.4s cubic-bezier(.2,.8,.2,1) .2s}
+.hbars i.hi::after{background:var(--acc-hi)}
+.np.go .hbars i::after{transform:scaleX(1)}
+.gsearch{flex-direction:column;align-items:stretch;justify-content:center;gap:14px;width:100%}
+.gbar{display:flex;align-items:center;gap:10px;background:#fff;color:#3c4043;border-radius:999px;padding:10px 14px;font-size:13.5px;box-shadow:0 6px 18px -8px rgba(0,0,0,.6)}
+.gbar svg{width:16px;height:16px;fill:none;stroke:#5f6368;stroke-width:2.2;stroke-linecap:round}
+.gbar span{overflow:hidden;white-space:nowrap;border-right:2px solid #3c4043;width:0;animation:none}
+.np.go .gbar span{animation:gtype 1.4s steps(15) .2s forwards,blink 1s steps(1) 1.6s infinite}
+@keyframes gtype{to{width:15ch}}
+.gfill{height:12px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}.gfill i{display:block;height:100%;width:var(--w);background:var(--acc-hi);border-radius:6px;transform:scaleX(0);transform-origin:left;transition:transform 1.4s cubic-bezier(.2,.8,.2,1) .9s}
+.np.go .gfill i{transform:scaleX(1)}
+@media (prefers-reduced-motion:reduce){.ring .fg,.waffle i,.people svg,.hbars i::after,.gfill i{transition:none!important}.gbar span{width:auto}}
+/* realistic brand examples (v5) */
+.bg2{grid-template-columns:repeat(2,minmax(0,1fr))}.bg2 .art{height:210px}.bg2 .art-gear{grid-column:span 2;height:240px}
+.art-logos{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto;gap:10px;padding:16px}
+.lt{border-radius:14px;display:grid;place-items:center;box-shadow:0 10px 22px -12px rgba(11,18,32,.4)}.lt img{width:62%;height:auto}
+.lt.w{background:#fff}.lt.d{background:#16161A}.lt.wide{grid-column:span 2;background:#fff;padding:12px}.lt.wide img{width:78%}
+.art-cards{background:linear-gradient(150deg,#d9dce2,#c5c9d1);perspective:900px}
+.rc{position:absolute;width:62%;aspect-ratio:3.5/2;border-radius:5px;box-shadow:0 1px 1px rgba(0,0,0,.15),0 8px 16px -6px rgba(0,0,0,.35),0 24px 40px -18px rgba(0,0,0,.45);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.rc::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E"),linear-gradient(135deg,rgba(255,255,255,.14),transparent 45%)}
+.rc.back{background:#121317;display:grid;place-items:center;transform:translate(-22%,-14%) rotateX(18deg) rotateZ(-12deg)}.rc.back img{width:56%}
+.rc.front{background:#fbfbf9;transform:translate(16%,14%) rotateX(14deg) rotateZ(5deg);padding:7% 8%;display:flex;flex-direction:column;justify-content:space-between}
+.rcl{width:62%;height:auto}.rct{display:flex;flex-direction:column;gap:1px;font-size:clamp(6.5px,.62vw,9px);color:#3a3d45;line-height:1.45}.rct b{color:#16161A;font-size:1.15em;margin-bottom:3px;letter-spacing:.01em}
+.svis:hover .rc.back{transform:translate(-25%,-18%) rotateX(14deg) rotateZ(-15deg)}.svis:hover .rc.front{transform:translate(19%,16%) rotateX(10deg) rotateZ(7deg)}
+.art-gear{background:linear-gradient(160deg,#eceef2,#d8dbe1);gap:0;align-items:flex-end;padding-bottom:6px}
+.art-gear .tee{height:96%;width:auto;filter:drop-shadow(0 18px 22px rgba(0,0,0,.28))}
+.art-gear .cap{height:52%;width:auto;margin-left:-18px;margin-bottom:10px;filter:drop-shadow(0 14px 16px rgba(0,0,0,.3))}
+@media(max-width:560px){.bg2{grid-template-columns:minmax(0,1fr)}.bg2 .art-gear{grid-column:auto}.rct{font-size:7.5px}}
+.rc{container-type:inline-size}.rct{font-size:5.4cqw!important}.rcl{width:58%}
+.art-cards .rc{width:66%}
+.art-gear .cap{height:46%;margin-left:-10px;margin-bottom:12px}
+.rc.back{place-items:start}.rc.back img{width:30%;margin:12% 0 0 14%}
+.waffle{grid-template-rows:repeat(5,9px)}.waffle i{height:9px;width:9px;display:block}
+.people{max-width:172px}.people.p4{max-width:none}
 </style>
 </head>
 <body>
@@ -989,7 +1041,7 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
       <div class="stxt">
         <span class="tg2 soon">Coming soon</span>
         <h3>Logo, business cards and merch</h3>
-        <p>Look the part everywhere. A logo made for you, cards that match your site, and gear for your crew, all in the same colors.</p>
+        <p>Look the part everywhere. A logo made for you, cards that match your site, and gear for your crew, all in the same colors. Here's ours.</p>
         <div class="cols2">
           <div><h4>How it works</h4><ol class="mini-steps"><li>Tell us about your business</li><li>Pick from logo options</li><li>Preview cards and merch on screen</li><li>Shipped to your door</li></ol></div>
           <div><h4>What you can get</h4><ul class="mini-ticks"><li>Logo design</li><li>Business cards in a branded box</li><li>Shirts and hats for your crew</li><li>Stickers for the truck</li></ul></div>
@@ -997,15 +1049,55 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
         <a class="btn hsec" href="#contact">Get notified</a>
       </div>
       <div class="svis">
-        <div class="brandgrid">
-          <div class="art art-logo" aria-hidden="true"><span class="lg1">SR</span><span class="lg2"><i></i></span><span class="lg3">S</span></div>
-          <div class="art art-card" aria-hidden="true"><div class="bc back"><b>SUMMIT</b><small>ROOFING</small></div><div class="bc front"><b>Dave Moreno</b><small>Owner</small><span>(305) 555-0123<br>summitroofing.com</span></div></div>
-          <div class="art art-merch" aria-hidden="true">
-            <svg viewBox="0 0 200 150"><path d="M70 22l-34 18 12 26 12-6v76h80V60l12 6 12-26-34-18c-4 12-14 18-30 18S74 34 70 22Z" fill="#0B1220"/><text x="100" y="88" text-anchor="middle" fill="#fff" font-family="Montserrat,sans-serif" font-weight="800" font-size="14">SUMMIT</text><rect x="86" y="96" width="28" height="3" rx="1.5" class="ac"/></svg>
-            <svg viewBox="0 0 120 90" class="hat"><path d="M20 58c0-26 18-42 40-42s40 16 40 42Z" class="acf"/><path d="M8 60h104c0 8-10 12-24 12H30C16 72 8 68 8 60Z" fill="#0B1220"/><text x="60" y="48" text-anchor="middle" fill="#fff" font-family="Montserrat,sans-serif" font-weight="800" font-size="12">SR</text></svg>
+        <div class="brandgrid bg2">
+          <div class="art art-logos" aria-hidden="true">
+            <div class="lt w"><img src="/assets/brand/icon.svg" alt=""></div>
+            <div class="lt d"><img src="/assets/brand/icon-dark-bg.svg" alt=""></div>
+            <div class="lt wide"><img src="/assets/brand/logo-horizontal.svg" alt=""></div>
+          </div>
+          <div class="art art-cards" aria-hidden="true">
+            <div class="rc back"><img src="/assets/brand/icon-dark-bg.svg" alt=""></div>
+            <div class="rc front"><img class="rcl" src="/assets/brand/logo-horizontal.svg" alt=""><div class="rct"><b>Websites for local business</b><span>contact@clickcreategrow.com</span><span>clickcreategrow.com</span><span>@clickcreategrowco</span></div></div>
+          </div>
+          <div class="art art-gear" aria-hidden="true">
+            <svg class="tee" viewBox="0 0 300 300">
+              <defs>
+                <linearGradient id="teeg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c0d10"/><stop offset=".25" stop-color="#1c1e24"/><stop offset=".55" stop-color="#22252c"/><stop offset=".8" stop-color="#17191e"/><stop offset="1" stop-color="#0b0c0f"/></linearGradient>
+                <linearGradient id="teesh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".07"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient>
+                <filter id="fab" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+                <clipPath id="teec"><path id="teep" d="M108 30c8 14 24 22 42 22s34-8 42-22l52 20c10 4 18 11 23 20l26 52-44 22-14-26v150c0 6-4 10-10 11-25 4-50 6-75 6s-50-2-75-6c-6-1-10-5-10-11V118l-14 26-44-22 26-52c5-9 13-16 23-20Z"/></clipPath>
+              </defs>
+              <ellipse cx="150" cy="290" rx="110" ry="8" fill="#000" opacity=".18"/>
+              <g clip-path="url(#teec)">
+                <rect width="300" height="300" fill="url(#teeg)"/>
+                <path d="M92 118c4 50 2 100-4 168M208 118c-4 50-2 100 4 168" stroke="#000" stroke-opacity=".35" stroke-width="10" fill="none" style="filter:blur(4px)"/>
+                
+                <rect width="300" height="300" fill="url(#teesh)"/>
+                <rect width="300" height="300" filter="url(#fab)"/>
+                <path d="M108 30c8 14 24 22 42 22s34-8 42-22" stroke="#2c2f36" stroke-width="9" fill="none"/>
+                <path d="M57 118l-14 26M243 118l14 26" stroke="#000" stroke-opacity=".5" stroke-width="2"/>
+                <image href="/assets/brand/icon-dark-bg.svg" x="126" y="84" width="48" height="39" opacity=".93"/>
+              </g>
+              <path d="M108 30c8 14 24 22 42 22s34-8 42-22" stroke="#000" stroke-opacity=".6" stroke-width="1.5" fill="none" transform="translate(0 5)"/>
+            </svg>
+            <svg class="cap" viewBox="0 0 250 150">
+              <defs>
+                <radialGradient id="capg" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#2d3038"/><stop offset=".55" stop-color="#16181d"/><stop offset="1" stop-color="#07080a"/></radialGradient>
+                <linearGradient id="brim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#23262d"/><stop offset=".5" stop-color="#121418"/><stop offset="1" stop-color="#040405"/></linearGradient>
+              </defs>
+              <ellipse cx="120" cy="142" rx="112" ry="6" fill="#000" opacity=".2"/>
+              <path d="M78 112C60 112 22 116 8 124c-8 5-6 11 4 12 22 2 54-2 82-10Z" fill="url(#brim)"/>
+              <path d="M12 126c24-6 52-9 76-10" stroke="#fff" stroke-opacity=".1" stroke-width="1.2" stroke-dasharray="2.5 2.5" fill="none"/>
+              <path d="M66 116C64 60 104 24 150 24c46 0 78 34 80 84 0 6-2 10-8 12-40 8-104 8-150 2-4-1-6-3-6-6Z" fill="url(#capg)"/>
+              <path d="M150 24c-22 22-34 56-36 96M150 24c14 26 20 58 18 96M150 24c28 18 46 46 56 86" stroke="#000" stroke-opacity=".5" stroke-width="1.6" fill="none"/>
+              <path d="M150 24c-22 22-34 56-36 96" stroke="#fff" stroke-opacity=".07" stroke-width="1" fill="none" transform="translate(1.6 0)"/>
+              <ellipse cx="150" cy="25" rx="7" ry="3" fill="#2a2d34"/>
+              <path d="M70 118c46 6 110 6 154-2" stroke="#000" stroke-opacity=".6" stroke-width="3" fill="none"/>
+              <image href="/assets/brand/icon-dark-bg.svg" x="78" y="52" width="46" height="37" transform="rotate(-6 101 70)"/>
+            </svg>
           </div>
         </div>
-        <p class="small" style="text-align:center;margin-top:10px">Example brand is made up.</p>
+        <p class="small" style="text-align:center;margin-top:10px">Shown with our own brand. Yours would match your business.</p>
       </div>
     </article>
 
@@ -1018,10 +1110,10 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
     <span class="kick">The numbers · Websites</span>
     <h2>Customers check before they call.</h2>
     <div class="nstats">
-      <div><b>70%</b><p>are more likely to do business with a company that has a website.</p><small>DreamHost, 2026<sup>1</sup></small></div>
-      <div><b>67%</b><p>start on Google when looking for a local business.</p><small>DreamHost, 2026<sup>1</sup></small></div>
-      <div><b>54%</b><p>visit a business's website after reading a good review.</p><small>BrightLocal, 2026<sup>2</sup></small></div>
-      <div><b>39%</b><p>have walked away from a business because it had no website.</p><small>DreamHost, 2026<sup>1</sup></small></div>
+      <div><div class="viz ring" style="--p:70"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="tr"/><circle cx="50" cy="50" r="42" class="fg" pathLength="100"/></svg></div><b data-c="70">70%</b><p>are more likely to do business with a company that has a website.</p><small>DreamHost, 2026<sup>1</sup></small></div>
+      <div><div class="viz gsearch"><div class="gbar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><span>plumber near me</span></div><div class="gfill"><i style="--w:67%"></i></div></div><b data-c="67">67%</b><p>start on Google when looking for a local business.</p><small>DreamHost, 2026<sup>1</sup></small></div>
+      <div><div class="viz hbars"><div><span>After a good review</span><i style="--w:54%" class="hi"></i><b>54%</b></div></div><b data-c="54">54%</b><p>visit a business's website after reading a good review.</p><small>BrightLocal, 2026<sup>2</sup></small></div>
+      <div><div class="viz people"><span class="on" style="--k:0"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:1"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:2"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:3"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="" style="--k:4"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="" style="--k:5"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="" style="--k:6"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="" style="--k:7"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="" style="--k:8"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="" style="--k:9"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span></div><b data-c="39">39%</b><p>have walked away from a business because it had no website.</p><small>DreamHost, 2026<sup>1</sup></small></div>
     </div>
     <p class="small src"><sup>1</sup> <a href="https://www.dreamhost.com/blog/dreamhost-2026-local-business-trust-index/" rel="noopener">DreamHost 2026 Local Business Trust Index</a>, 1,201 U.S. adults, Nov 2025. <sup>2</sup> <a href="https://www.brightlocal.com/research/local-consumer-review-survey/" rel="noopener">BrightLocal Local Consumer Review Survey 2026</a>, 1,002 U.S. adults.</p>
   </div>
@@ -1029,10 +1121,10 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
     <span class="kick">The numbers · Missed calls</span>
     <h2>A missed call is usually a missed job.</h2>
     <div class="nstats">
-      <div><b>62%</b><p>of calls to small businesses went unanswered in a 30-day study of 85 businesses.</p><small>411 Locals, 2016<sup>3</sup></small></div>
-      <div><b>87%</b><p>of people check a new text within 15 minutes.</p><small>EZ Texting, 2026<sup>4</sup></small></div>
-      <div><b>~70%</b><p>expect a business to reply within an hour.</p><small>EZ Texting, 2026<sup>4</sup></small></div>
-      <div><b>21x</b><p>more likely to qualify a lead when you reach out within 5 minutes instead of 30.</p><small>Lead Response Management Study<sup>5</sup></small></div>
+      <div><div class="viz waffle" style="--n:62"><i class="on" style="--k:0"></i><i class="on" style="--k:1"></i><i class="on" style="--k:2"></i><i class="on" style="--k:3"></i><i class="on" style="--k:4"></i><i class="on" style="--k:5"></i><i class="on" style="--k:6"></i><i class="on" style="--k:7"></i><i class="on" style="--k:8"></i><i class="on" style="--k:9"></i><i class="on" style="--k:10"></i><i class="on" style="--k:11"></i><i class="on" style="--k:12"></i><i class="on" style="--k:13"></i><i class="on" style="--k:14"></i><i class="on" style="--k:15"></i><i class="on" style="--k:16"></i><i class="on" style="--k:17"></i><i class="on" style="--k:18"></i><i class="on" style="--k:19"></i><i class="on" style="--k:20"></i><i class="on" style="--k:21"></i><i class="on" style="--k:22"></i><i class="on" style="--k:23"></i><i class="on" style="--k:24"></i><i class="on" style="--k:25"></i><i class="on" style="--k:26"></i><i class="on" style="--k:27"></i><i class="on" style="--k:28"></i><i class="on" style="--k:29"></i><i class="on" style="--k:30"></i><i class="on" style="--k:31"></i><i class="on" style="--k:32"></i><i class="on" style="--k:33"></i><i class="on" style="--k:34"></i><i class="on" style="--k:35"></i><i class="on" style="--k:36"></i><i class="on" style="--k:37"></i><i class="on" style="--k:38"></i><i class="on" style="--k:39"></i><i class="on" style="--k:40"></i><i class="on" style="--k:41"></i><i class="on" style="--k:42"></i><i class="on" style="--k:43"></i><i class="on" style="--k:44"></i><i class="on" style="--k:45"></i><i class="on" style="--k:46"></i><i class="on" style="--k:47"></i><i class="on" style="--k:48"></i><i class="on" style="--k:49"></i><i class="on" style="--k:50"></i><i class="on" style="--k:51"></i><i class="on" style="--k:52"></i><i class="on" style="--k:53"></i><i class="on" style="--k:54"></i><i class="on" style="--k:55"></i><i class="on" style="--k:56"></i><i class="on" style="--k:57"></i><i class="on" style="--k:58"></i><i class="on" style="--k:59"></i><i class="on" style="--k:60"></i><i class="on" style="--k:61"></i><i class="" style="--k:62"></i><i class="" style="--k:63"></i><i class="" style="--k:64"></i><i class="" style="--k:65"></i><i class="" style="--k:66"></i><i class="" style="--k:67"></i><i class="" style="--k:68"></i><i class="" style="--k:69"></i><i class="" style="--k:70"></i><i class="" style="--k:71"></i><i class="" style="--k:72"></i><i class="" style="--k:73"></i><i class="" style="--k:74"></i><i class="" style="--k:75"></i><i class="" style="--k:76"></i><i class="" style="--k:77"></i><i class="" style="--k:78"></i><i class="" style="--k:79"></i><i class="" style="--k:80"></i><i class="" style="--k:81"></i><i class="" style="--k:82"></i><i class="" style="--k:83"></i><i class="" style="--k:84"></i><i class="" style="--k:85"></i><i class="" style="--k:86"></i><i class="" style="--k:87"></i><i class="" style="--k:88"></i><i class="" style="--k:89"></i><i class="" style="--k:90"></i><i class="" style="--k:91"></i><i class="" style="--k:92"></i><i class="" style="--k:93"></i><i class="" style="--k:94"></i><i class="" style="--k:95"></i><i class="" style="--k:96"></i><i class="" style="--k:97"></i><i class="" style="--k:98"></i><i class="" style="--k:99"></i></div><b data-c="62">62%</b><p>of calls to small businesses went unanswered in a 30-day study of 85 businesses.</p><small>411 Locals, 2016<sup>3</sup></small></div>
+      <div><div class="viz ring" style="--p:87"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="tr"/><circle cx="50" cy="50" r="42" class="fg" pathLength="100"/></svg></div><b data-c="87">87%</b><p>of people check a new text within 15 minutes.</p><small>EZ Texting, 2026<sup>4</sup></small></div>
+      <div><div class="viz people"><span class="on" style="--k:0"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:1"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:2"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:3"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:4"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:5"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:6"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="" style="--k:7"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="" style="--k:8"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="" style="--k:9"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span></div><b>~70%</b><p>expect a business to reply within an hour.</p><small>EZ Texting, 2026<sup>4</sup></small></div>
+      <div><div class="viz hbars"><div><span>Within 5 min</span><i style="--w:100%" class="hi"></i><b>21x</b></div><div><span>After 30 min</span><i style="--w:5%" class=""></i><b>1x</b></div></div><b data-c="21">21x</b><p>more likely to qualify a lead when you reach out within 5 minutes instead of 30.</p><small>Lead Response Management Study<sup>5</sup></small></div>
     </div>
     <p class="small src"><sup>3</sup> <a href="https://411locals.us/small-business-owners-dont-answer-62-of-phone-calls/" rel="noopener">411 Locals call study</a>, 85 businesses in 58 industries. <sup>4</sup> <a href="https://www.eztexting.com/press/press-releases/2026-consumer-texting-behavior-report" rel="noopener">EZ Texting 2026 Consumer Texting Behavior Report</a>, 959 U.S. adults, Jan 2026. <sup>5</sup> Dr. James Oldroyd and InsideSales.com, Lead Response Management Study.</p>
   </div>
@@ -1040,8 +1132,8 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
     <span class="kick">The numbers · Reaching out</span>
     <h2>Businesses do answer when you reach out.</h2>
     <div class="nstats n2">
-      <div><b>82%</b><p>of B2B buyers accept meetings, at least sometimes, with sellers who reach out to them.</p><small>RAIN Group<sup>6</sup></small></div>
-      <div><b>21x</b><p>more likely to qualify a lead when you follow up within 5 minutes instead of 30. We send replies to you right away.</p><small>Lead Response Management Study<sup>5</sup></small></div>
+      <div><div class="viz ring" style="--p:82"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="tr"/><circle cx="50" cy="50" r="42" class="fg" pathLength="100"/></svg></div><b data-c="82">82%</b><p>of B2B buyers accept meetings, at least sometimes, with sellers who reach out to them.</p><small>RAIN Group<sup>6</sup></small></div>
+      <div><div class="viz hbars"><div><span>Within 5 min</span><i style="--w:100%" class="hi"></i><b>21x</b></div><div><span>After 30 min</span><i style="--w:5%" class=""></i><b>1x</b></div></div><b data-c="21">21x</b><p>more likely to qualify a lead when you follow up within 5 minutes instead of 30. We send replies to you right away.</p><small>Lead Response Management Study<sup>5</sup></small></div>
     </div>
     <p class="small src"><sup>6</sup> <a href="https://www.td.org/insights/what-works-when-trying-to-create-sales-discussions" rel="noopener">RAIN Group Center for Sales Research</a>, 488 B2B buyers. <sup>5</sup> Dr. James Oldroyd and InsideSales.com, Lead Response Management Study.</p>
   </div>
@@ -1049,9 +1141,9 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
     <span class="kick">The numbers · Your brand</span>
     <h2>People remember who looks the part.</h2>
     <div class="nstats n3">
-      <div><b>79%</b><p>of U.S. consumers have a more favorable impression of a business after getting a branded item from it.</p><small>ASI, 2026<sup>7</sup></small></div>
-      <div><b>3 in 4</b><p>are more likely to do business with a company that gives them branded merch.</p><small>ASI, 2026<sup>7</sup></small></div>
-      <div><b>3-4x</b><p>more likely to have excellent brand visibility when a business presents its brand consistently.</p><small>Lucidpress and Demand Metric, 2016<sup>8</sup></small></div>
+      <div><div class="viz ring" style="--p:79"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="tr"/><circle cx="50" cy="50" r="42" class="fg" pathLength="100"/></svg></div><b data-c="79">79%</b><p>of U.S. consumers have a more favorable impression of a business after getting a branded item from it.</p><small>ASI, 2026<sup>7</sup></small></div>
+      <div><div class="viz people p4"><span class="on" style="--k:0"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:1"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:2"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="" style="--k:3"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span></div><b>3 in 4</b><p>are more likely to do business with a company that gives them branded merch.</p><small>ASI, 2026<sup>7</sup></small></div>
+      <div><div class="viz hbars"><div><span>Consistent brand</span><i style="--w:100%" class="hi"></i><b>3-4x</b></div><div><span>Inconsistent</span><i style="--w:28%" class=""></i><b>1x</b></div></div><b>3-4x</b><p>more likely to have excellent brand visibility when a business presents its brand consistently.</p><small>Lucidpress and Demand Metric, 2016<sup>8</sup></small></div>
     </div>
     <p class="small src"><sup>7</sup> <a href="https://members.asicentral.com/news/strategy/march-2026/asi-s-2026-ad-impressions-study-5-compelling-takeaways" rel="noopener">ASI 2026 Ad Impressions Study</a>. <sup>8</sup> <a href="https://www.prweb.com/releases/2016/11/prweb13829874.htm" rel="noopener">Lucidpress and Demand Metric, The Impact of Brand Consistency</a>.</p>
   </div>
@@ -1462,6 +1554,14 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){reset();on('psite',true);step(4)}
  else{reset();new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!T.length)run();else if(!v)reset()},{threshold:.35}).observe(PM)}
 }}
+/* numbers: animate visuals when panel is visible */
+{const NS=$('numbers');if(NS){let seen=false;
+ const count=np=>np.querySelectorAll('b[data-c]').forEach(b=>{const end=+b.dataset.c,suf=b.textContent.replace(/[\d.]/g,''),t0=performance.now(),d=1300;
+  const f=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);b.textContent=Math.round(end*e)+suf;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
+ const play=()=>{const np=NS.querySelector('.np:not([hidden])');if(!np)return;np.classList.remove('go');void np.offsetWidth;np.classList.add('go');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)count(np)};
+ new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!seen){seen=true;play()}if(!v)seen=false},{threshold:.3}).observe(NS);
+ window.ccgPlayNumbers=()=>{if(seen)play()};
+}}
 /* services slider + synced numbers */
 {const tr=$('svtrack');if(tr){
  const tabs=[...document.querySelectorAll('.svtabs button')],dots=[...document.querySelectorAll('#svdots i')],nps=[...document.querySelectorAll('#numbers .np')],N=tabs.length;let cur=0;
@@ -1470,7 +1570,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  const sizeV=()=>{const sl=tr.children[cur];if(sl)$('svview').style.height=sl.offsetHeight+'px'};new ResizeObserver(sizeV).observe(tr);
  const go=(i,focus)=>{cur=(i+N)%N;tr.style.transform=`translateX(${-cur*100}%)`;
   tabs.forEach((t,k)=>{t.setAttribute('aria-selected',k===cur);t.tabIndex=k===cur?0:-1});dots.forEach((d,k)=>d.classList.toggle('on',k===cur));
-  nps.forEach((n,k)=>n.hidden=k!==cur);
+  nps.forEach((n,k)=>{n.hidden=k!==cur;if(k!==cur)n.classList.remove('go')});window.ccgPlayNumbers&&ccgPlayNumbers();
   const ph=$('mcphone'),fu=$('svfunnel');ph.classList.remove('in');fu.classList.remove('in');
   if(cur===1)setTimeout(()=>ph.classList.add('in'),350);if(cur===2)setTimeout(()=>fu.classList.add('in'),350);
   [...tr.children].forEach((s,k)=>s.inert=k!==cur);
