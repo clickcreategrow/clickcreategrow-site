@@ -736,6 +736,64 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
 .hcta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}.hcta .btn{min-height:52px;padding:0 26px;font-size:16.5px}
 .hsec{background:#fff;color:#0B1220;border:1px solid rgba(11,18,32,.14);box-shadow:0 1px 2px rgba(11,18,32,.05)}.hsec:hover{border-color:rgba(11,18,32,.35)}
 @media(max-width:480px){.hcta .btn{flex:1 1 100%}}
+/* services slider (v4, 2026-12-20) */
+.svhead{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px}.svhead h2{margin:6px 0 0}
+.svnav{display:flex;gap:10px;flex:none}
+.arw{width:52px;height:52px;min-height:0;padding:0;border-radius:50%;background:#fff;border:1px solid rgba(11,18,32,.14);display:grid;place-items:center;box-shadow:0 1px 2px rgba(11,18,32,.06);transition:background .2s,border-color .2s,transform .2s}
+.arw svg{width:22px;height:22px;fill:none;stroke:#0B1220;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.arw:focus-visible{outline:3px solid var(--acc);outline-offset:2px}@media(hover:hover){.arw:hover{background:#0B1220;border-color:#0B1220}.arw:hover svg{stroke:#fff}}.arw:active{transform:scale(.94)}
+.svtabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:18px;padding-bottom:2px}.svtabs::-webkit-scrollbar{display:none}
+.svtabs button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(11,18,32,.05);color:#4b5263;font:600 14.5px "Instrument Sans",sans-serif;border:1px solid transparent;transition:background .25s,color .25s}
+.svtabs button i{font-style:normal;opacity:.55;margin-right:8px;font-size:12.5px}
+.svtabs button[aria-selected=true]{background:#0B1220;color:#fff}
+.svview{overflow:hidden;border-radius:28px;background:#fff;border:1px solid rgba(11,18,32,.08);box-shadow:0 30px 70px -40px rgba(11,18,32,.35);touch-action:pan-y}
+.svtrack{display:flex;transition:transform .65s cubic-bezier(.2,.8,.2,1)}
+.slide{flex:0 0 100%;min-width:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(24px,4vw,56px)}
+.stxt h3{font-size:clamp(26px,2.6vw,36px);line-height:1.1;margin:14px 0 12px;letter-spacing:-.02em}
+.stxt>p{color:var(--mute);font-size:17px;margin:0 0 22px;max-width:36em}
+.tg2{display:inline-block;font:600 12.5px "Instrument Sans",sans-serif;padding:5px 12px;border-radius:999px}
+.tg2.inc{background:#0B1220;color:#fff}.tg2.add{background:color-mix(in srgb,var(--acc) 12%,#fff);color:var(--acc-lo2)}.tg2.soon{background:rgba(11,18,32,.07);color:#4b5263}
+.cols2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-bottom:26px}
+.cols2 h4{margin:0 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#4b5263}
+.mini-steps{list-style:none;padding:0;margin:0;counter-reset:m;display:grid;gap:9px}
+.mini-steps li{counter-increment:m;position:relative;padding-left:32px;font-size:15.5px}
+.mini-steps li::before{content:counter(m);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--acc) 12%,#fff);color:var(--acc-lo2);font:700 12px/22px "Instrument Sans",sans-serif;text-align:center}
+.mini-ticks{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+.mini-ticks li{position:relative;padding-left:28px;font-size:15.5px}
+.mini-ticks li::before{content:"";position:absolute;left:3px;top:6px;width:11px;height:6px;border-left:2px solid var(--acc);border-bottom:2px solid var(--acc);transform:rotate(-45deg)}
+.svis{min-width:0;display:flex;flex-direction:column;align-items:center}
+.sbrowser{width:100%;border-radius:14px;overflow:hidden;background:#fff;border:1px solid rgba(11,18,32,.1);box-shadow:0 30px 60px -30px rgba(11,18,32,.45)}
+.sbar{display:flex;align-items:center;gap:6px;padding:10px 12px;background:#eef0f4;border-bottom:1px solid rgba(11,18,32,.08)}.sbar i{width:9px;height:9px;border-radius:50%;background:#cfd3da}.sbar span{margin-left:10px;font-size:12px;color:#4b5263;background:#fff;border-radius:6px;padding:4px 10px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sframe{position:relative;aspect-ratio:16/11;overflow:hidden}
+.sin{position:absolute;left:0;top:0;width:1100px;transform-origin:0 0;animation:svscroll 16s ease-in-out infinite}
+@keyframes svscroll{0%,12%{translate:0 0}45%,58%{translate:0 -38%}88%,100%{translate:0 0}}
+.pages4{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;justify-content:center}.pages4 span{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(11,18,32,.06);color:#4b5263}.pages4 span.on{background:#0B1220;color:#fff}
+.slide .phone2{width:min(100%,320px)}
+.slide .funnel{width:100%;box-shadow:none;background:#f5f7fa;border-color:rgba(11,18,32,.06)}
+.brandgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}.brandgrid .art{height:170px}.brandgrid .art-merch{grid-column:span 2}
+.svfoot{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:18px;flex-wrap:wrap}
+.dots{display:flex;gap:7px}.dots i{width:8px;height:8px;border-radius:4px;background:rgba(11,18,32,.18);transition:width .35s,background .35s}.dots i.on{width:26px;background:#0B1220}
+.cue{display:inline-flex;align-items:center;gap:8px;font-weight:600;color:#0B1220;text-decoration:none;font-size:15px}
+.cue svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+@media(max-width:900px){.slide{grid-template-columns:minmax(0,1fr)}.svis{order:-1}}
+@media(max-width:560px){.cols2{grid-template-columns:minmax(0,1fr)}.svnav .arw{width:44px;height:44px}.svhead{align-items:center}.slide{padding:20px}.stxt .btn{width:100%}}
+/* numbers panel */
+#numbers .np{animation:npin .5s ease}@keyframes npin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#numbers h2{margin:8px 0 clamp(26px,4vw,44px);max-width:20em}
+.nstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.nstats.n2{grid-template-columns:repeat(2,minmax(0,1fr))}.nstats.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.nstats>div{padding:26px;border-radius:20px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.nstats b{display:block;font:800 clamp(44px,4.6vw,64px)/1 "Schibsted Grotesk",sans-serif;letter-spacing:-.03em;color:#fff}
+.nstats>div:first-child b{color:var(--acc-hi)}
+.nstats p{margin:14px 0 10px;font-size:15.5px;color:rgba(255,255,255,.85)}.nstats small{color:var(--mute);font-size:12.5px}
+#numbers .src{margin-top:22px}
+@media(max-width:1000px){.nstats,.nstats.n3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.nstats,.nstats.n2,.nstats.n3{grid-template-columns:minmax(0,1fr)}}
+/* hero: other services */
+.also{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px;font-size:14.5px;color:#4b5263}
+.also a{padding:7px 13px;border-radius:999px;background:#fff;border:1px solid rgba(11,18,32,.12);color:#0B1220;text-decoration:none;font-weight:600;font-size:13.5px;transition:border-color .2s}.also a:hover{border-color:var(--acc)}
+.svtrack{align-items:flex-start}.svview{transition:height .5s cubic-bezier(.2,.8,.2,1)}
+@media(max-width:560px){.brandgrid{grid-template-columns:minmax(0,1fr)}.brandgrid .art-merch{grid-column:auto}.brandgrid .art{height:150px}}
 </style>
 </head>
 <body>
@@ -743,7 +801,7 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
   <a class="logo" href="#top" aria-label="ClickCreateGrow, back to top"><svg class="lgi" viewBox="0 0 360 290" aria-hidden="true"><defs><mask id="mhdr" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="290"><rect width="360" height="290" fill="#fff"/><path d="M98 174C150 150 222 100 276 50L258 25L344 14L318 92L299 69C242 122 168 196 112 184Q98 181 98 174Z" fill="#000" stroke="#000" stroke-width="16" stroke-linejoin="round"/><path d="M232.0 186.0 L257.6 264.7 L272.0 240.7 L297.6 268.7 L307.2 259.7 L282.9 232.4 L307.4 224.4Z" fill="#000" stroke="#000" stroke-width="14" stroke-linejoin="round"/></mask></defs>
 <g class="hg" mask="url(#mhdr)" fill="#FFFFFF"><path d="M240 20H140A122 122 0 0 0 140 264H236V212H140A70 70 0 0 1 140 72H206Z"/><path d="M210 165L255 120H340V208Q340 244 306 250H285V165Z"/></g>
 <path class="ha" d="M98 174C150 150 222 100 276 50L258 25L344 14L318 92L299 69C242 122 168 196 112 184Q98 181 98 174Z" style="fill:var(--acc-hi)"/><path class="hc" d="M232.0 186.0 L257.6 264.7 L272.0 240.7 L297.6 268.7 L307.2 259.7 L282.9 232.4 L307.4 224.4Z" fill="#FFFFFF" stroke-linejoin="round"/></svg><span class="lgw">ClickCreate<b>Grow</b></span></a>
-  <nav id="nav" aria-label="Main"><a href="#services">Services</a><a href="#examples">Examples</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a class="btn pri navcta" href="#builder">Get website preview</a></nav>
+  <nav id="nav" aria-label="Main"><a href="#services">Services</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a class="btn pri navcta" href="#builder">Get website preview</a></nav>
   <a class="btn pri" href="#builder" id="navgo"><span class="lg">Get website preview</span><span class="sh">Free preview</span></a>
   <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i></button>
 </div></div>
@@ -753,7 +811,7 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
     <span class="kick hk">You run the business. We grow it.</span>
     <h1><span>Click.</span> <span style="animation-delay:.12s">Create.</span> <span class="gw" style="animation-delay:.24s">Grow.</span></h1>
     <p class="lead"><b class="w1">Click</b> to see your free preview. We <b class="w2">create</b> a custom site made for your business. You <b class="w3">grow</b> while we handle the rest.</p>
-    <p class="from"><b>$100</b><span>/month,</span> everything included.</p>
+    <p class="from"><b>$100</b><span>/month</span> for your website.</p>
     <ul class="checks">
       <li>Custom 4-page website</li>
       <li>Free preview, no card needed</li>
@@ -762,7 +820,8 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
       <li>Hosting and security included</li>
       <li>No contract, cancel anytime</li>
     </ul>
-    <div class="hcta"><a class="btn pri" href="#builder">Get website preview</a><a class="btn hsec" href="#examples">See examples</a></div>
+    <div class="hcta"><a class="btn pri" href="#builder">Get website preview</a><a class="btn hsec" href="#services">See all services</a></div>
+    <div class="also"><span>We also do:</span><a href="#services" data-go="1">Missed-call text back</a><a href="#services" data-go="2">Lead finder</a><a href="#services" data-go="3">Logos, cards and merch</a></div>
   </div>
 <div class="rcol">
   <div class="mock" id="mock" role="img" aria-label="Short demo video: on a computer, someone opens the browser, clicks Get website preview, answers a question and sees their finished website">
@@ -845,74 +904,157 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
 
 
 <section class="band" id="services"><div class="wrap">
-  <div class="sh2">
-    <span class="kick rv">What we do</span>
-    <h2 class="rv d1">Everything a local business needs to get found, get called and get paid.</h2>
-    <p class="mute rv d2">Start with a website. Add the tools that bring in more work when you're ready.</p>
+  <div class="svhead">
+    <div>
+      <span class="kick rv">What we do</span>
+      <h2 class="rv d1">Get found. Get called. Get paid.</h2>
+    </div>
+    <div class="svnav rv d1"><button type="button" class="arw" id="svprev" aria-label="Previous service"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="arw" id="svnext" aria-label="Next service"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
   </div>
-  <div class="bento">
-    <a class="bx b-web rv" href="#examples">
-      <span class="tg inc">Included</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8M12 18v3"/></svg>
-      <h3>A custom website</h3>
-      <p>Designed for your business, hosted, secured and kept up to date. Changes by text, anytime.</p>
-      <div class="bweb" aria-hidden="true"><i></i><i></i><i></i><b></b><b class="s"></b><em></em></div>
-    </a>
-    <a class="bx b-call rv d1" href="#missed-calls">
-      <span class="tg add">Add-on</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/><path d="M15 3l6 6M21 3l-6 6"/></svg>
-      <h3>Missed-call text back</h3>
-      <p>Miss a call on the job? The caller gets a text in seconds and books a callback on your calendar.</p>
-    </a>
-    <a class="bx b-lead rv d2" href="#leads">
-      <span class="tg add">Add-on</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M8 11h6M11 8v6"/></svg>
-      <h3>Lead finder</h3>
-      <p>We find businesses that need what you sell and reach out for you. Replies land in your inbox.</p>
-    </a>
-    <a class="bx b-logo rv" href="#brand">
-      <span class="tg soon">Coming soon</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5Z"/></svg>
-      <h3>Logo design</h3>
-      <p>No logo yet? Get one made for you, with options to pick from.</p>
-    </a>
-    <a class="bx b-card rv d1" href="#brand">
-      <span class="tg soon">Coming soon</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h6M6 14h9"/></svg>
-      <h3>Business cards</h3>
-      <p>Cards that match your site, printed and shipped to your door.</p>
-    </a>
-    <a class="bx b-merch rv d2" href="#brand">
-      <span class="tg soon">Coming soon</span>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3l-5 3 2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0Z"/></svg>
-      <h3>Branded merch</h3>
-      <p>Shirts, hats and stickers with your logo, for your crew and your customers.</p>
-    </a>
+  <div class="svtabs rv d1" role="tablist" aria-label="Services">
+    <button type="button" role="tab" aria-selected="true" aria-controls="sv0" data-i="0"><i>01</i>Custom website</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="sv1" data-i="1"><i>02</i>Missed-call text back</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="sv2" data-i="2"><i>03</i>Lead finder</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="sv3" data-i="3"><i>04</i>Logo, cards and merch</button>
   </div>
+  <div class="svview rv d2" id="svview"><div class="svtrack" id="svtrack">
+
+    <article class="slide" id="sv0" role="tabpanel" aria-label="Custom website">
+      <div class="stxt">
+        <span class="tg2 inc">Our main service · $100/month</span>
+        <h3>A custom website, built for your business</h3>
+        <p>Not a template. A site designed around your trade, your area and your customers, hosted and kept up to date for you.</p>
+        <div class="cols2">
+          <div><h4>How it works</h4><ol class="mini-steps"><li>Get your free preview</li><li>Tell us what to change</li><li>Go live on your own domain</li></ol></div>
+          <div><h4>What you get</h4><ul class="mini-ticks"><li>4 pages: Home, Services, About, Contact</li><li>Your domain, in your name</li><li>Hosting and security</li><li>Unlimited changes by text</li><li>Monthly report: calls, forms, visits</li></ul></div>
+        </div>
+        <a class="btn pri" href="#builder">Get website preview</a>
+      </div>
+      <div class="svis">
+        <div class="sbrowser"><div class="sbar"><i></i><i></i><i></i><span>nonnaluciapizzeria.com</span></div><div class="sframe" id="svsite"><div class="sin" id="svsitein"></div></div></div>
+        <div class="pages4"><span class="on">Home</span><span>Services</span><span>About</span><span>Contact</span></div>
+      </div>
+    </article>
+
+    <article class="slide" id="sv1" role="tabpanel" aria-label="Missed-call text back">
+      <div class="stxt">
+        <span class="tg2 add">Add-on · ask about pricing</span>
+        <h3>Missed-call text back</h3>
+        <p>On a roof when the phone rings? The caller gets a text from your business number within seconds, picks a callback time, and it lands on your calendar. They never move on to the next name on Google.</p>
+        <div class="cols2">
+          <div><h4>How it works</h4><ol class="mini-steps"><li>You miss a call</li><li>They get a text right away</li><li>They tap a callback time</li><li>It's on your calendar</li></ol></div>
+          <div><h4>Why it matters</h4><ul class="mini-ticks"><li>Keeps the job you would have lost</li><li>Works while you're on the job</li><li>Your number, your words</li><li>Name, number and need on every booking</li></ul></div>
+        </div>
+        <a class="btn hsec" href="#contact">Ask about missed-call text back</a>
+      </div>
+      <div class="svis">
+        <div class="phone2" id="mcphone" aria-label="Example: a missed call followed by an automatic text and a booked callback">
+          <div class="p2s">
+            <div class="p2top"><b>Maria R.</b><small>(305) 555-0148</small></div>
+            <div class="p2body">
+              <div class="mc">Missed call<small>2:14 PM</small></div>
+              <div class="m2 us">Hi, this is Dave from Summit Roofing. Sorry I missed you, I'm probably up on a job. When's a good time for a callback?<br><br>1. Today 4:30 PM<br>2. Tomorrow 9:00 AM<br>3. Tomorrow 1:00 PM</div>
+              <div class="m2 me">2</div>
+              <div class="m2 us">You're booked for tomorrow at 9:00 AM. Talk soon!</div>
+              <div class="cal"><i></i><div><b>Callback: Maria R.</b><span>Tomorrow, 9:00 AM · Roof estimate</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="slide" id="sv2" role="tabpanel" aria-label="Lead finder">
+      <div class="stxt">
+        <span class="tg2 add">Add-on · ask about pricing</span>
+        <h3>Lead finder</h3>
+        <p>Sell to other businesses, like vending, cleaning, landscaping, IT or catering? We find the ones in your area that fit, write each one a personal email, and send the replies to you.</p>
+        <div class="cols2">
+          <div><h4>How it works</h4><ol class="mini-steps"><li>We find businesses near you</li><li>We pick the ones that fit</li><li>We write each a personal email</li><li>Replies go straight to you</li></ol></div>
+          <div><h4>What's included</h4><ul class="mini-ticks"><li>Targets by area, industry and size</li><li>Written for each business, not a blast</li><li>Sent from a separate address</li><li>Opt-out and legal rules handled</li></ul></div>
+        </div>
+        <a class="btn hsec" href="#contact">Ask about lead finder</a>
+      </div>
+      <div class="svis">
+        <div class="funnel" id="svfunnel" role="img" aria-label="Example lead finder results: 240 businesses found, 85 good fits, 85 personal emails sent, 9 replies">
+          <div class="fr"><i style="--w:100%"></i><b>240</b><span>businesses found near you</span></div>
+          <div class="fr"><i style="--w:62%"></i><b>85</b><span>are a good fit for what you sell</span></div>
+          <div class="fr"><i style="--w:62%"></i><b>85</b><span>personal emails sent for you</span></div>
+          <div class="fr hot"><i style="--w:22%"></i><b>9</b><span>replies, sent straight to you</span></div>
+          <small>Example numbers for illustration, not a promise of results.</small>
+        </div>
+      </div>
+    </article>
+
+    <article class="slide" id="sv3" role="tabpanel" aria-label="Logo, cards and merch">
+      <div class="stxt">
+        <span class="tg2 soon">Coming soon</span>
+        <h3>Logo, business cards and merch</h3>
+        <p>Look the part everywhere. A logo made for you, cards that match your site, and gear for your crew, all in the same colors.</p>
+        <div class="cols2">
+          <div><h4>How it works</h4><ol class="mini-steps"><li>Tell us about your business</li><li>Pick from logo options</li><li>Preview cards and merch on screen</li><li>Shipped to your door</li></ol></div>
+          <div><h4>What you can get</h4><ul class="mini-ticks"><li>Logo design</li><li>Business cards in a branded box</li><li>Shirts and hats for your crew</li><li>Stickers for the truck</li></ul></div>
+        </div>
+        <a class="btn hsec" href="#contact">Get notified</a>
+      </div>
+      <div class="svis">
+        <div class="brandgrid">
+          <div class="art art-logo" aria-hidden="true"><span class="lg1">SR</span><span class="lg2"><i></i></span><span class="lg3">S</span></div>
+          <div class="art art-card" aria-hidden="true"><div class="bc back"><b>SUMMIT</b><small>ROOFING</small></div><div class="bc front"><b>Dave Moreno</b><small>Owner</small><span>(305) 555-0123<br>summitroofing.com</span></div></div>
+          <div class="art art-merch" aria-hidden="true">
+            <svg viewBox="0 0 200 150"><path d="M70 22l-34 18 12 26 12-6v76h80V60l12 6 12-26-34-18c-4 12-14 18-30 18S74 34 70 22Z" fill="#0B1220"/><text x="100" y="88" text-anchor="middle" fill="#fff" font-family="Montserrat,sans-serif" font-weight="800" font-size="14">SUMMIT</text><rect x="86" y="96" width="28" height="3" rx="1.5" class="ac"/></svg>
+            <svg viewBox="0 0 120 90" class="hat"><path d="M20 58c0-26 18-42 40-42s40 16 40 42Z" class="acf"/><path d="M8 60h104c0 8-10 12-24 12H30C16 72 8 68 8 60Z" fill="#0B1220"/><text x="60" y="48" text-anchor="middle" fill="#fff" font-family="Montserrat,sans-serif" font-weight="800" font-size="12">SR</text></svg>
+          </div>
+        </div>
+        <p class="small" style="text-align:center;margin-top:10px">Example brand is made up.</p>
+      </div>
+    </article>
+
+  </div></div>
+  <div class="svfoot"><div class="dots" id="svdots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div><a class="cue" href="#numbers">Scroll down for the numbers behind it <svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a></div>
 </div></section>
 
-<section class="band" id="why-web"><div class="wrap">
-  <div class="split">
-    <div>
-      <span class="kick rv">Why a website matters</span>
-      <h2 class="rv d1">Customers check before they call.</h2>
-      <p class="mute rv d2">No website makes a business look less real, and people quietly pick the one down the street. Here is what recent surveys of U.S. consumers found.</p>
-      <div class="big rv d2"><b data-n="70">70%</b><span>are more likely to do business with a company that has a website.<small>DreamHost, 2026<sup>1</sup></small></span></div>
+<section class="band dark" id="numbers"><div class="wrap">
+  <div class="np on" data-i="0">
+    <span class="kick">The numbers · Websites</span>
+    <h2>Customers check before they call.</h2>
+    <div class="nstats">
+      <div><b>70%</b><p>are more likely to do business with a company that has a website.</p><small>DreamHost, 2026<sup>1</sup></small></div>
+      <div><b>67%</b><p>start on Google when looking for a local business.</p><small>DreamHost, 2026<sup>1</sup></small></div>
+      <div><b>54%</b><p>visit a business's website after reading a good review.</p><small>BrightLocal, 2026<sup>2</sup></small></div>
+      <div><b>39%</b><p>have walked away from a business because it had no website.</p><small>DreamHost, 2026<sup>1</sup></small></div>
     </div>
-    <div class="chart rv d1" role="img" aria-label="Bar chart: 70% more likely to use a business with a website, 67% start on Google, 54% visit the website after a good review, 39% walked away because there was no website">
-      <h3>What customers do</h3>
-      <div class="cr"><span>More likely to use a business with a website</span><i style="--w:70%"></i><b>70%</b></div>
-      <div class="cr"><span>Start on Google to find a local business</span><i style="--w:67%"></i><b>67%</b></div>
-      <div class="cr"><span>Visit the website after reading a good review</span><i style="--w:54%"></i><b>54%</b></div>
-      <div class="cr neg"><span>Walked away because there was no website</span><i style="--w:39%"></i><b>39%</b></div>
-      <small>Sources: DreamHost 2026<sup>1</sup>, BrightLocal 2026<sup>2</sup></small>
+    <p class="small src"><sup>1</sup> <a href="https://www.dreamhost.com/blog/dreamhost-2026-local-business-trust-index/" rel="noopener">DreamHost 2026 Local Business Trust Index</a>, 1,201 U.S. adults, Nov 2025. <sup>2</sup> <a href="https://www.brightlocal.com/research/local-consumer-review-survey/" rel="noopener">BrightLocal Local Consumer Review Survey 2026</a>, 1,002 U.S. adults.</p>
+  </div>
+  <div class="np" data-i="1" hidden>
+    <span class="kick">The numbers · Missed calls</span>
+    <h2>A missed call is usually a missed job.</h2>
+    <div class="nstats">
+      <div><b>62%</b><p>of calls to small businesses went unanswered in a 30-day study of 85 businesses.</p><small>411 Locals, 2016<sup>3</sup></small></div>
+      <div><b>87%</b><p>of people check a new text within 15 minutes.</p><small>EZ Texting, 2026<sup>4</sup></small></div>
+      <div><b>~70%</b><p>expect a business to reply within an hour.</p><small>EZ Texting, 2026<sup>4</sup></small></div>
+      <div><b>21x</b><p>more likely to qualify a lead when you reach out within 5 minutes instead of 30.</p><small>Lead Response Management Study<sup>5</sup></small></div>
     </div>
+    <p class="small src"><sup>3</sup> <a href="https://411locals.us/small-business-owners-dont-answer-62-of-phone-calls/" rel="noopener">411 Locals call study</a>, 85 businesses in 58 industries. <sup>4</sup> <a href="https://www.eztexting.com/press/press-releases/2026-consumer-texting-behavior-report" rel="noopener">EZ Texting 2026 Consumer Texting Behavior Report</a>, 959 U.S. adults, Jan 2026. <sup>5</sup> Dr. James Oldroyd and InsideSales.com, Lead Response Management Study.</p>
   </div>
-  <div class="vs rv">
-    <div class="no"><h3>Without a website</h3><ul><li>Looks less trustworthy</li><li>Hard to find on Google</li><li>Customers can't check your hours, prices or work</li><li>Leads go to competitors</li></ul></div>
-    <div class="yes"><h3>With ClickCreateGrow</h3><ul><li>Looks established and professional</li><li>Shows up when people search</li><li>Hours, services and photos in one place</li><li>Calls and bookings come to you</li></ul></div>
+  <div class="np" data-i="2" hidden>
+    <span class="kick">The numbers · Reaching out</span>
+    <h2>Businesses do answer when you reach out.</h2>
+    <div class="nstats n2">
+      <div><b>82%</b><p>of B2B buyers accept meetings, at least sometimes, with sellers who reach out to them.</p><small>RAIN Group<sup>6</sup></small></div>
+      <div><b>21x</b><p>more likely to qualify a lead when you follow up within 5 minutes instead of 30. We send replies to you right away.</p><small>Lead Response Management Study<sup>5</sup></small></div>
+    </div>
+    <p class="small src"><sup>6</sup> <a href="https://www.td.org/insights/what-works-when-trying-to-create-sales-discussions" rel="noopener">RAIN Group Center for Sales Research</a>, 488 B2B buyers. <sup>5</sup> Dr. James Oldroyd and InsideSales.com, Lead Response Management Study.</p>
   </div>
-  <p class="small src"><sup>1</sup> <a href="https://www.dreamhost.com/blog/dreamhost-2026-local-business-trust-index/" rel="noopener">DreamHost 2026 Local Business Trust Index</a>, survey of 1,201 U.S. adults, Nov 2025. <sup>2</sup> <a href="https://www.brightlocal.com/research/local-consumer-review-survey/" rel="noopener">BrightLocal Local Consumer Review Survey 2026</a>, 1,002 U.S. adults.</p>
+  <div class="np" data-i="3" hidden>
+    <span class="kick">The numbers · Your brand</span>
+    <h2>People remember who looks the part.</h2>
+    <div class="nstats n3">
+      <div><b>79%</b><p>of U.S. consumers have a more favorable impression of a business after getting a branded item from it.</p><small>ASI, 2026<sup>7</sup></small></div>
+      <div><b>3 in 4</b><p>are more likely to do business with a company that gives them branded merch.</p><small>ASI, 2026<sup>7</sup></small></div>
+      <div><b>3-4x</b><p>more likely to have excellent brand visibility when a business presents its brand consistently.</p><small>Lucidpress and Demand Metric, 2016<sup>8</sup></small></div>
+    </div>
+    <p class="small src"><sup>7</sup> <a href="https://members.asicentral.com/news/strategy/march-2026/asi-s-2026-ad-impressions-study-5-compelling-takeaways" rel="noopener">ASI 2026 Ad Impressions Study</a>. <sup>8</sup> <a href="https://www.prweb.com/releases/2016/11/prweb13829874.htm" rel="noopener">Lucidpress and Demand Metric, The Impact of Brand Consistency</a>.</p>
+  </div>
 </div></section>
 
 <section class="band" id="preview" hidden><div class="wrap">
@@ -924,97 +1066,13 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
   <p class="small" style="margin-top:12px">Prototype preview. Text is written from your answers; your photos, real reviews and checkout come in the next version.</p>
 </div></section>
 
-<section class="band" id="examples"><div class="wrap">
+<section class="band" id="examples" hidden><div class="wrap">
   <span class="kick rv">Examples</span>
   <h2 class="rv d1">Pizza shop or law firm, it gets its own look</h2>
   <p class="mute">Tap a business. Each one gets colors chosen for its trade, its own type pairing and its own layout. Scroll inside the frame to see the full site.</p>
   <div class="inds" id="inds" role="group" aria-label="Example businesses"></div>
   <div class="frame rv d2"><div class="fbar"><i></i><i></i><i></i><span id="durl">example.com</span></div><div class="demo" id="demo"></div></div>
   <p class="small" style="margin-top:12px">Example businesses are made up.</p>
-</div></section>
-
-<section class="band dark" id="missed-calls"><div class="wrap">
-  <div class="split">
-    <div>
-      <span class="kick rv">Missed-call text back</span>
-      <h2 class="rv d1">Miss the call.<br>Keep the customer.</h2>
-      <p class="lead2 rv d2">When you can't pick up, the caller gets a text from your business number within seconds. They pick a callback time, and it lands on your calendar. You call back when you're off the job, and the customer never went to the next name on Google.</p>
-      <ol class="flow rv d2">
-        <li><b>You miss a call</b><span>On a job, driving, or after hours.</span></li>
-        <li><b>They get a text right away</b><span>From your number, in your words.</span></li>
-        <li><b>They pick a time</b><span>Tap a reply. No app, no link to figure out.</span></li>
-        <li><b>It's on your calendar</b><span>With their name, number and what they need.</span></li>
-      </ol>
-    </div>
-    <div class="phone2 rv d1" id="mcphone" aria-label="Example: a missed call followed by an automatic text and a booked callback">
-      <div class="p2s">
-        <div class="p2top"><b>Maria R.</b><small>(305) 555-0148</small></div>
-        <div class="p2body">
-          <div class="mc">Missed call<small>2:14 PM</small></div>
-          <div class="m2 us">Hi, this is Dave from Summit Roofing. Sorry I missed you, I'm probably up on a job. When's a good time for a callback?<br><br>1. Today 4:30 PM<br>2. Tomorrow 9:00 AM<br>3. Tomorrow 1:00 PM</div>
-          <div class="m2 me">2</div>
-          <div class="m2 us">You're booked for tomorrow at 9:00 AM. Talk soon!</div>
-          <div class="cal"><i></i><div><b>Callback: Maria R.</b><span>Tomorrow, 9:00 AM · Roof estimate</span></div></div>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="stats3">
-    <div class="rv"><div class="donut" style="--p:62"><b>62%</b></div><p>of calls to small businesses went unanswered in a 30-day study of 85 businesses.</p><small>411 Locals, 2016<sup>3</sup></small></div>
-    <div class="rv d1"><div class="donut" style="--p:87"><b>87%</b></div><p>of people check a new text within 15 minutes.</p><small>EZ Texting, 2026<sup>4</sup></small></div>
-    <div class="rv d2"><div class="donut" style="--p:70"><b>~70%</b></div><p>expect a business to reply within an hour.</p><small>EZ Texting, 2026<sup>4</sup></small></div>
-    <div class="rv d3"><div class="mult"><b>21x</b></div><p>more likely to qualify a lead when you reach out within 5 minutes instead of 30.</p><small>Lead Response Management Study<sup>5</sup></small></div>
-  </div>
-  <p class="small src"><sup>3</sup> <a href="https://411locals.us/small-business-owners-dont-answer-62-of-phone-calls/" rel="noopener">411 Locals call study</a>, 85 businesses in 58 industries. <sup>4</sup> <a href="https://www.eztexting.com/press/press-releases/2026-consumer-texting-behavior-report" rel="noopener">EZ Texting 2026 Consumer Texting Behavior Report</a>, 959 U.S. adults, Jan 2026. <sup>5</sup> Dr. James Oldroyd and InsideSales.com, Lead Response Management Study. Example conversation is made up.</p>
-</div></section>
-
-<section class="band" id="leads"><div class="wrap">
-  <div class="split rev">
-    <div class="funnel rv" role="img" aria-label="Example lead finder results: 240 businesses found, 85 good fits, 85 personal emails sent, 9 replies">
-      <div class="fr"><i style="--w:100%"></i><b>240</b><span>businesses found near you</span></div>
-      <div class="fr"><i style="--w:62%"></i><b>85</b><span>are a good fit for what you sell</span></div>
-      <div class="fr"><i style="--w:62%"></i><b>85</b><span>personal emails sent for you</span></div>
-      <div class="fr hot"><i style="--w:22%"></i><b>9</b><span>replies, sent straight to you</span></div>
-      <small>Example numbers for illustration, not a promise of results.</small>
-    </div>
-    <div>
-      <span class="kick rv">Lead finder</span>
-      <h2 class="rv d1">Sell to other businesses? We'll find them for you.</h2>
-      <p class="lead2 rv d2">Vending machines, cleaning, landscaping, IT, catering: if your customers are businesses, they're already listed on Google Maps. We find the ones in your area that fit, write each one a personal email, and send the replies to you.</p>
-      <ul class="ticks2 rv d2">
-        <li>Targets picked by area, industry and size</li>
-        <li>Each email written for that business, not a blast</li>
-        <li>Sent from a separate address, so your main email stays protected</li>
-        <li>Opt-out and legal requirements handled</li>
-      </ul>
-    </div>
-  </div>
-</div></section>
-
-<section class="band" id="brand"><div class="wrap">
-  <div class="sh2 c">
-    <span class="tag">Coming soon</span>
-    <h2 class="rv d1">Look the part, everywhere.</h2>
-    <p class="mute rv d2">Your logo, your cards and your gear, all matching your new site.</p>
-  </div>
-  <div class="trio">
-    <div class="tc rv">
-      <div class="art art-logo" aria-hidden="true"><span class="lg1">SR</span><span class="lg2"><i></i></span><span class="lg3">S</span></div>
-      <h3>Logo design</h3><p>No logo yet? Tell us about your business and pick from a few options made for you. We polish the one you love.</p>
-    </div>
-    <div class="tc rv d1">
-      <div class="art art-card" aria-hidden="true"><div class="bc back"><b>SUMMIT</b><small>ROOFING</small></div><div class="bc front"><b>Dave Moreno</b><small>Owner</small><span>(305) 555-0123<br>summitroofing.com</span></div></div>
-      <h3>Business cards</h3><p>Designed to match your site, previewed on screen, then printed and shipped to your door in a box worth keeping.</p>
-    </div>
-    <div class="tc rv d2">
-      <div class="art art-merch" aria-hidden="true">
-        <svg viewBox="0 0 200 150"><path d="M70 22l-34 18 12 26 12-6v76h80V60l12 6 12-26-34-18c-4 12-14 18-30 18S74 34 70 22Z" fill="#0B1220"/><text x="100" y="88" text-anchor="middle" fill="#fff" font-family="Montserrat,sans-serif" font-weight="800" font-size="14">SUMMIT</text><rect x="86" y="96" width="28" height="3" rx="1.5" class="ac"/></svg>
-        <svg viewBox="0 0 120 90" class="hat"><path d="M20 58c0-26 18-42 40-42s40 16 40 42Z" class="acf"/><path d="M8 60h104c0 8-10 12-24 12H30C16 72 8 68 8 60Z" fill="#0B1220"/><text x="60" y="48" text-anchor="middle" fill="#fff" font-family="Montserrat,sans-serif" font-weight="800" font-size="12">SR</text></svg>
-      </div>
-      <h3>Branded merch</h3><p>Shirts and hats for your crew, stickers for the truck. Your logo, your colors.</p>
-    </div>
-  </div>
-  <p class="small" style="text-align:center;margin-top:16px">Example brand is made up.</p>
 </div></section>
 
 <section class="band" id="how"><div class="wrap">
@@ -1088,7 +1146,7 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
   </div>
   <div class="addons rv">
     <h3>Add when you're ready</h3>
-    <div><a href="#missed-calls"><b>Missed-call text back</b><span>Ask about pricing</span></a><a href="#leads"><b>Lead finder</b><span>Ask about pricing</span></a><a href="#brand"><b>Logo, cards and merch</b><span>Coming soon</span></a></div>
+    <div><a href="#services" data-go="1"><b>Missed-call text back</b><span>Ask about pricing</span></a><a href="#services" data-go="2"><b>Lead finder</b><span>Ask about pricing</span></a><a href="#services" data-go="3"><b>Logo, cards and merch</b><span>Coming soon</span></a></div>
   </div>
 </div></section>
 
@@ -1403,6 +1461,30 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   after(2600,run)}
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){reset();on('psite',true);step(4)}
  else{reset();new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!T.length)run();else if(!v)reset()},{threshold:.35}).observe(PM)}
+}}
+/* services slider + synced numbers */
+{const tr=$('svtrack');if(tr){
+ const tabs=[...document.querySelectorAll('.svtabs button')],dots=[...document.querySelectorAll('#svdots i')],nps=[...document.querySelectorAll('#numbers .np')],N=tabs.length;let cur=0;
+ const a=samples[0];$('svsitein').innerHTML=siteHTML(a,design(a,0));
+ const fit=()=>{const f=$('svsite');if(f.clientWidth)$('svsitein').style.transform=`scale(${f.clientWidth/1100})`};fit();new ResizeObserver(fit).observe($('svsite'));
+ const sizeV=()=>{const sl=tr.children[cur];if(sl)$('svview').style.height=sl.offsetHeight+'px'};new ResizeObserver(sizeV).observe(tr);
+ const go=(i,focus)=>{cur=(i+N)%N;tr.style.transform=`translateX(${-cur*100}%)`;
+  tabs.forEach((t,k)=>{t.setAttribute('aria-selected',k===cur);t.tabIndex=k===cur?0:-1});dots.forEach((d,k)=>d.classList.toggle('on',k===cur));
+  nps.forEach((n,k)=>n.hidden=k!==cur);
+  const ph=$('mcphone'),fu=$('svfunnel');ph.classList.remove('in');fu.classList.remove('in');
+  if(cur===1)setTimeout(()=>ph.classList.add('in'),350);if(cur===2)setTimeout(()=>fu.classList.add('in'),350);
+  [...tr.children].forEach((s,k)=>s.inert=k!==cur);
+  sizeV();
+  if(focus)tabs[cur].focus();
+  const ti=tabs[cur];ti.parentElement.scrollTo({left:ti.offsetLeft-ti.parentElement.offsetLeft-16,behavior:'smooth'})};
+ tabs.forEach((t,k)=>t.onclick=()=>go(k));
+ $('svprev').onclick=()=>go(cur-1);$('svnext').onclick=()=>go(cur+1);
+ document.querySelector('.svtabs').addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1,true);if(e.key==='ArrowLeft')go(cur-1,true)});
+ let x0=null,y0=0;const v=$('svview');
+ v.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+ v.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))go(cur+(dx<0?1:-1));x0=null});
+ document.querySelectorAll('[data-go]').forEach(l=>l.addEventListener('click',()=>go(+l.dataset.go)));
+ go(0);
 }}
 function save(){window.claude?.hot?.snapshot?.(()=>st)}
 function start(data){if(data&&data.a){st=Object.assign(st,data);if(st.s===3)st.s=4;fillForm();show(st.s);if(st.shown)render(false)}else show(0);demo(st.demo||0)}
