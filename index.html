@@ -846,6 +846,27 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
 .rc.back{place-items:start}.rc.back img{width:30%;margin:12% 0 0 14%}
 .waffle{grid-template-rows:repeat(5,9px)}.waffle i{height:9px;width:9px;display:block}
 .people{max-width:172px}.people.p4{max-width:none}
+/* numbers carousel (auto, 6s) */
+.nwrap{display:grid}.nwrap>.np{grid-area:1/1;transition:opacity .5s,visibility .5s}.nwrap>.np:not(.cur){opacity:0;visibility:hidden}#numbers .np{animation:none}
+.npills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:clamp(22px,3vw,34px)}
+.npills button{position:relative;overflow:hidden;min-height:40px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.1);font:600 14px "Instrument Sans",sans-serif}
+.npills button[aria-selected=true]{color:#fff;border-color:rgba(255,255,255,.25)}
+.npills i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--acc-hi);transform:scaleX(0);transform-origin:left}
+.npills button[aria-selected=true] i{animation:nprog var(--dur,6s) linear forwards}
+#numbers.paused .npills button[aria-selected=true] i{animation-play-state:paused}
+@keyframes nprog{to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.npills i{display:none}}
+@media(max-width:560px){
+ .nstats,.nstats.n2,.nstats.n3{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .nstats>div{padding:14px}.viz{height:auto;min-height:64px;margin-bottom:10px}
+ .ring svg{width:64px;height:64px}
+ .waffle{grid-template-columns:repeat(10,7px);grid-template-rows:repeat(10,7px);gap:2px}.waffle i{width:7px;height:7px}
+ .people{gap:4px;max-width:120px}.people span{width:18px;height:18px}.people.p4 span{width:26px;height:26px}.people.p4{gap:6px}
+ .hbars>div{font-size:10.5px}.hbars i{height:8px}
+ .gbar{padding:7px 10px;font-size:11px}.gbar svg{width:12px;height:12px}
+ .nstats b{font-size:34px}.nstats p{font-size:13px;margin:8px 0 6px}.nstats small{font-size:11px}
+ .npills{gap:6px}.npills button{min-height:36px;padding:0 12px;font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -1106,8 +1127,10 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
 </div></section>
 
 <section class="band dark" id="numbers"><div class="wrap">
+  <div class="npills" role="tablist" aria-label="Statistics"><button type="button" role="tab" data-i="0">Websites<i></i></button><button type="button" role="tab" data-i="1">Missed calls<i></i></button><button type="button" role="tab" data-i="2">Reaching out<i></i></button><button type="button" role="tab" data-i="3">Your brand<i></i></button></div>
+  <div class="nwrap">
   <div class="np on" data-i="0">
-    <span class="kick">The numbers · Websites</span>
+    <span class="kick">Statistics for websites</span>
     <h2>Customers check before they call.</h2>
     <div class="nstats">
       <div><div class="viz ring" style="--p:70"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="tr"/><circle cx="50" cy="50" r="42" class="fg" pathLength="100"/></svg></div><b data-c="70">70%</b><p>are more likely to do business with a company that has a website.</p><small>DreamHost, 2026<sup>1</sup></small></div>
@@ -1117,8 +1140,8 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
     </div>
     <p class="small src"><sup>1</sup> <a href="https://www.dreamhost.com/blog/dreamhost-2026-local-business-trust-index/" rel="noopener">DreamHost 2026 Local Business Trust Index</a>, 1,201 U.S. adults, Nov 2025. <sup>2</sup> <a href="https://www.brightlocal.com/research/local-consumer-review-survey/" rel="noopener">BrightLocal Local Consumer Review Survey 2026</a>, 1,002 U.S. adults.</p>
   </div>
-  <div class="np" data-i="1" hidden>
-    <span class="kick">The numbers · Missed calls</span>
+  <div class="np" data-i="1">
+    <span class="kick">Statistics for missed calls</span>
     <h2>A missed call is usually a missed job.</h2>
     <div class="nstats">
       <div><div class="viz waffle" style="--n:62"><i class="on" style="--k:0"></i><i class="on" style="--k:1"></i><i class="on" style="--k:2"></i><i class="on" style="--k:3"></i><i class="on" style="--k:4"></i><i class="on" style="--k:5"></i><i class="on" style="--k:6"></i><i class="on" style="--k:7"></i><i class="on" style="--k:8"></i><i class="on" style="--k:9"></i><i class="on" style="--k:10"></i><i class="on" style="--k:11"></i><i class="on" style="--k:12"></i><i class="on" style="--k:13"></i><i class="on" style="--k:14"></i><i class="on" style="--k:15"></i><i class="on" style="--k:16"></i><i class="on" style="--k:17"></i><i class="on" style="--k:18"></i><i class="on" style="--k:19"></i><i class="on" style="--k:20"></i><i class="on" style="--k:21"></i><i class="on" style="--k:22"></i><i class="on" style="--k:23"></i><i class="on" style="--k:24"></i><i class="on" style="--k:25"></i><i class="on" style="--k:26"></i><i class="on" style="--k:27"></i><i class="on" style="--k:28"></i><i class="on" style="--k:29"></i><i class="on" style="--k:30"></i><i class="on" style="--k:31"></i><i class="on" style="--k:32"></i><i class="on" style="--k:33"></i><i class="on" style="--k:34"></i><i class="on" style="--k:35"></i><i class="on" style="--k:36"></i><i class="on" style="--k:37"></i><i class="on" style="--k:38"></i><i class="on" style="--k:39"></i><i class="on" style="--k:40"></i><i class="on" style="--k:41"></i><i class="on" style="--k:42"></i><i class="on" style="--k:43"></i><i class="on" style="--k:44"></i><i class="on" style="--k:45"></i><i class="on" style="--k:46"></i><i class="on" style="--k:47"></i><i class="on" style="--k:48"></i><i class="on" style="--k:49"></i><i class="on" style="--k:50"></i><i class="on" style="--k:51"></i><i class="on" style="--k:52"></i><i class="on" style="--k:53"></i><i class="on" style="--k:54"></i><i class="on" style="--k:55"></i><i class="on" style="--k:56"></i><i class="on" style="--k:57"></i><i class="on" style="--k:58"></i><i class="on" style="--k:59"></i><i class="on" style="--k:60"></i><i class="on" style="--k:61"></i><i class="" style="--k:62"></i><i class="" style="--k:63"></i><i class="" style="--k:64"></i><i class="" style="--k:65"></i><i class="" style="--k:66"></i><i class="" style="--k:67"></i><i class="" style="--k:68"></i><i class="" style="--k:69"></i><i class="" style="--k:70"></i><i class="" style="--k:71"></i><i class="" style="--k:72"></i><i class="" style="--k:73"></i><i class="" style="--k:74"></i><i class="" style="--k:75"></i><i class="" style="--k:76"></i><i class="" style="--k:77"></i><i class="" style="--k:78"></i><i class="" style="--k:79"></i><i class="" style="--k:80"></i><i class="" style="--k:81"></i><i class="" style="--k:82"></i><i class="" style="--k:83"></i><i class="" style="--k:84"></i><i class="" style="--k:85"></i><i class="" style="--k:86"></i><i class="" style="--k:87"></i><i class="" style="--k:88"></i><i class="" style="--k:89"></i><i class="" style="--k:90"></i><i class="" style="--k:91"></i><i class="" style="--k:92"></i><i class="" style="--k:93"></i><i class="" style="--k:94"></i><i class="" style="--k:95"></i><i class="" style="--k:96"></i><i class="" style="--k:97"></i><i class="" style="--k:98"></i><i class="" style="--k:99"></i></div><b data-c="62">62%</b><p>of calls to small businesses went unanswered in a 30-day study of 85 businesses.</p><small>411 Locals, 2016<sup>3</sup></small></div>
@@ -1128,8 +1151,8 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
     </div>
     <p class="small src"><sup>3</sup> <a href="https://411locals.us/small-business-owners-dont-answer-62-of-phone-calls/" rel="noopener">411 Locals call study</a>, 85 businesses in 58 industries. <sup>4</sup> <a href="https://www.eztexting.com/press/press-releases/2026-consumer-texting-behavior-report" rel="noopener">EZ Texting 2026 Consumer Texting Behavior Report</a>, 959 U.S. adults, Jan 2026. <sup>5</sup> Dr. James Oldroyd and InsideSales.com, Lead Response Management Study.</p>
   </div>
-  <div class="np" data-i="2" hidden>
-    <span class="kick">The numbers · Reaching out</span>
+  <div class="np" data-i="2">
+    <span class="kick">Statistics for reaching out to businesses</span>
     <h2>Businesses do answer when you reach out.</h2>
     <div class="nstats n2">
       <div><div class="viz ring" style="--p:82"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="tr"/><circle cx="50" cy="50" r="42" class="fg" pathLength="100"/></svg></div><b data-c="82">82%</b><p>of B2B buyers accept meetings, at least sometimes, with sellers who reach out to them.</p><small>RAIN Group<sup>6</sup></small></div>
@@ -1137,8 +1160,8 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
     </div>
     <p class="small src"><sup>6</sup> <a href="https://www.td.org/insights/what-works-when-trying-to-create-sales-discussions" rel="noopener">RAIN Group Center for Sales Research</a>, 488 B2B buyers. <sup>5</sup> Dr. James Oldroyd and InsideSales.com, Lead Response Management Study.</p>
   </div>
-  <div class="np" data-i="3" hidden>
-    <span class="kick">The numbers · Your brand</span>
+  <div class="np" data-i="3">
+    <span class="kick">Statistics for your brand</span>
     <h2>People remember who looks the part.</h2>
     <div class="nstats n3">
       <div><div class="viz ring" style="--p:79"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="tr"/><circle cx="50" cy="50" r="42" class="fg" pathLength="100"/></svg></div><b data-c="79">79%</b><p>of U.S. consumers have a more favorable impression of a business after getting a branded item from it.</p><small>ASI, 2026<sup>7</sup></small></div>
@@ -1147,6 +1170,7 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
     </div>
     <p class="small src"><sup>7</sup> <a href="https://members.asicentral.com/news/strategy/march-2026/asi-s-2026-ad-impressions-study-5-compelling-takeaways" rel="noopener">ASI 2026 Ad Impressions Study</a>. <sup>8</sup> <a href="https://www.prweb.com/releases/2016/11/prweb13829874.htm" rel="noopener">Lucidpress and Demand Metric, The Impact of Brand Consistency</a>.</p>
   </div>
+</div>
 </div></section>
 
 <section class="band" id="preview" hidden><div class="wrap">
@@ -1554,13 +1578,20 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){reset();on('psite',true);step(4)}
  else{reset();new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!T.length)run();else if(!v)reset()},{threshold:.35}).observe(PM)}
 }}
-/* numbers: animate visuals when panel is visible */
-{const NS=$('numbers');if(NS){let seen=false;
- const count=np=>np.querySelectorAll('b[data-c]').forEach(b=>{const end=+b.dataset.c,suf=b.textContent.replace(/[\d.]/g,''),t0=performance.now(),d=1300;
-  const f=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);b.textContent=Math.round(end*e)+suf;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
- const play=()=>{const np=NS.querySelector('.np:not([hidden])');if(!np)return;np.classList.remove('go');void np.offsetWidth;np.classList.add('go');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)count(np)};
- new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!seen){seen=true;play()}if(!v)seen=false},{threshold:.3}).observe(NS);
- window.ccgPlayNumbers=()=>{if(seen)play()};
+/* numbers: auto-rotating panels with animated visuals */
+{const NS=$('numbers');if(NS){const nps=[...NS.querySelectorAll('.np')],pills=[...NS.querySelectorAll('.npills button')],RM=matchMedia('(prefers-reduced-motion: reduce)').matches,DUR=6000;let cur=0,vis=false,hover=false,tm=null,left=DUR,t0=0;
+ const count=np=>np.querySelectorAll('b[data-c]').forEach(b=>{const end=+b.dataset.c;if(b.dataset.s==null)b.dataset.s=b.textContent.replace(/[\d.]/g,'');const suf=b.dataset.s,s0=performance.now(),d=1300,tok=b._t=(b._t||0)+1;
+  const f=t=>{if(b._t!==tok)return;const k=Math.max(0,Math.min(1,(t-s0)/d)),e=1-Math.pow(1-k,3);b.textContent=Math.round(end*e)+suf;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);setTimeout(()=>{if(b._t===tok)b.textContent=end+suf},d+100)});
+ const sched=()=>{clearTimeout(tm);if(RM||!vis||hover)return;t0=Date.now();tm=setTimeout(()=>show(cur+1),left)};
+ const show=(i)=>{cur=(i+nps.length)%nps.length;nps.forEach((n,k)=>{n.classList.toggle('cur',k===cur);n.classList.remove('go');n.setAttribute('aria-hidden',k!==cur)});
+  pills.forEach((p,k)=>{p.setAttribute('aria-selected',k===cur);const bar=p.querySelector('i');bar.style.animation='none';void bar.offsetWidth;bar.style.animation=''});
+  if(vis){const np=nps[cur];void np.offsetWidth;np.classList.add('go');if(!RM)count(np)}
+  left=DUR;sched()};
+ pills.forEach((p,k)=>p.onclick=()=>show(k));
+ NS.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse')return;hover=true;left=Math.max(800,left-(Date.now()-t0));clearTimeout(tm);NS.classList.add('paused')});
+ NS.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;hover=false;NS.classList.remove('paused');sched()});
+ new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!vis){vis=true;show(cur)}else if(!v&&vis){vis=false;clearTimeout(tm)}},{threshold:.3}).observe(NS);
+ window.ccgNumShow=i=>show(i);show(0);
 }}
 /* services slider + synced numbers */
 {const tr=$('svtrack');if(tr){
@@ -1570,7 +1601,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  const sizeV=()=>{const sl=tr.children[cur];if(sl)$('svview').style.height=sl.offsetHeight+'px'};new ResizeObserver(sizeV).observe(tr);
  const go=(i,focus)=>{cur=(i+N)%N;tr.style.transform=`translateX(${-cur*100}%)`;
   tabs.forEach((t,k)=>{t.setAttribute('aria-selected',k===cur);t.tabIndex=k===cur?0:-1});dots.forEach((d,k)=>d.classList.toggle('on',k===cur));
-  nps.forEach((n,k)=>{n.hidden=k!==cur;if(k!==cur)n.classList.remove('go')});window.ccgPlayNumbers&&ccgPlayNumbers();
+  window.ccgNumShow&&ccgNumShow(cur);
   const ph=$('mcphone'),fu=$('svfunnel');ph.classList.remove('in');fu.classList.remove('in');
   if(cur===1)setTimeout(()=>ph.classList.add('in'),350);if(cur===2)setTimeout(()=>fu.classList.add('in'),350);
   [...tr.children].forEach((s,k)=>s.inert=k!==cur);
