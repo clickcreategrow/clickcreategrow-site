@@ -1036,6 +1036,9 @@ html{scroll-padding-top:0}section[id],header[id]{scroll-margin-top:60px}
 @media(max-width:560px){.wk{grid-template-columns:minmax(0,1fr)}.wkc.wkbig .wkv{aspect-ratio:16/10}}
 html.lk-new #our-work{background:#fff}
 html.lk-new #how{background:#f5f5f7!important}html.lk-new #how .how div{background:#fff!important}
+.gs-soon{display:inline-block;margin-left:6px;font:600 11.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-style:normal;padding:2px 8px;border-radius:999px;background:#fff4e5;color:#9a5b00;vertical-align:2px}
+.gs-opt.soon .pr{color:#86868b}
+.gs-opts{max-height:none}
 </style>
 </head>
 <body>
@@ -1176,7 +1179,7 @@ html.lk-new #how{background:#f5f5f7!important}html.lk-new #how .how div{backgrou
 
     <article class="slide" id="sv1" role="tabpanel" aria-label="Missed-call text back">
       <div class="stxt">
-        <span class="tg2 add">Add-on · ask about pricing</span>
+        <span class="tg2 add">Add-on · $50/month · Coming soon</span>
         <h3>Missed-call text back</h3>
         <p>On a roof when the phone rings? The caller gets a text from your business number within seconds, picks a callback time, and it lands on your calendar. They never move on to the next name on Google.</p>
         <div class="cols2">
@@ -1203,7 +1206,7 @@ html.lk-new #how{background:#f5f5f7!important}html.lk-new #how .how div{backgrou
 
     <article class="slide" id="sv2" role="tabpanel" aria-label="Lead finder">
       <div class="stxt">
-        <span class="tg2 add">Add-on · ask about pricing</span>
+        <span class="tg2 add">Add-on · $200/month · Coming soon</span>
         <h3>Lead finder</h3>
         <p>Sell to other businesses, like vending, cleaning, landscaping, IT or catering? We find the ones in your area that fit, write each one a personal email, and send the replies to you.</p>
         <div class="cols2">
@@ -1225,7 +1228,7 @@ html.lk-new #how{background:#f5f5f7!important}html.lk-new #how .how div{backgrou
 
     <article class="slide" id="sv3" role="tabpanel" aria-label="Logo, cards and merch">
       <div class="stxt">
-        <span class="tg2 soon">Coming soon</span>
+        <span class="tg2 add">Logo $100 · 100 cards $49</span>
         <h3>Logo, business cards and merch</h3>
         <p>Look the part everywhere. A logo made for you, cards that match your site, and gear for your crew, all in the same colors. Here's ours.</p>
         <div class="cols2">
@@ -1445,7 +1448,7 @@ html.lk-new #how{background:#f5f5f7!important}html.lk-new #how .how div{backgrou
   </div>
   <div class="addons rv">
     <h3>Add when you're ready</h3>
-    <div><a href="#services" data-go="1"><b>Missed-call text back</b><span>Ask about pricing</span></a><a href="#services" data-go="2"><b>Lead finder</b><span>Ask about pricing</span></a><a href="#services" data-go="3"><b>Logo, cards and merch</b><span>Coming soon</span></a></div>
+    <div><a href="#services" data-go="1"><b>Missed-call text back</b><span>$50/month · Coming soon</span></a><a href="#services" data-go="2"><b>Lead finder</b><span>$200/month · Coming soon</span></a><a href="#services" data-go="3"><b>Logo, cards and merch</b><span>Logo $100 · 100 cards $49 · Merch by quote</span></a></div>
   </div>
 </div></section>
 
@@ -1497,7 +1500,7 @@ html.lk-new #how{background:#f5f5f7!important}html.lk-new #how .how div{backgrou
     <div class="gs-opts" id="gsopts"></div>
     <div class="gs-sum"><div><small>Your price</small><b id="gstot">$100<span>/month</span></b><em id="gsq"></em></div>
       <div class="gs-acts"><a class="btn pri" id="gssend" href="mailto:contact@clickcreategrow.com">Send my request</a><a class="btn sec" id="gsprev" href="#builder">Start with a free website preview</a></div></div>
-    <p class="gs-fine">No contract. Nothing is charged until you approve your website.</p>
+    <p class="gs-fine">No contract. Monthly services cancel anytime. Nothing is charged until you approve your work.</p>
   </form>
 </dialog>
 
@@ -1739,16 +1742,25 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  M.addEventListener('click',open);
 }}
 
-/* get started picker. PRICES: put a number to show it, or null to show "Quote" */
-{const PRICES={web:{n:100,u:'/month'},mct:null,lead:null,brand:null};
- const OPTS=[['web','Custom website','4 pages, hosting, your own domain and unlimited changes by text'],['mct','Missed-call text back','Missed calls get a text right away and can book a time'],['lead','Lead finder','We find businesses that fit and reach out for you'],['brand','Logo, cards and merch','A logo, business cards, shirts and hats that match']];
- const D=$('startdlg'),O=$('gsopts');
- O.innerHTML=OPTS.map(([k,t,d])=>{const p=PRICES[k];return `<label class="gs-opt"><input type="checkbox" value="${k}" ${k==='web'?'checked':''}><span class="bx2"></span><b>${t}</b><small>${d}</small><span class="pr">${p?'$'+p.n+'<span>'+p.u+'</span>':'Quote<span>we\'ll price it</span>'}</span></label>`}).join('');
- const upd=()=>{const on=[...O.querySelectorAll('input:checked')].map(i=>i.value),tot=on.reduce((a,k)=>a+(PRICES[k]?PRICES[k].n:0),0),q=on.filter(k=>!PRICES[k]).map(k=>OPTS.find(o=>o[0]===k)[1]);
-  $('gstot').innerHTML=on.length?(tot?'$'+tot+'<span>/month</span>':'Quote'):'$0';
-  $('gsq').textContent=q.length?(tot?'Plus a quote for ':'We\'ll send a quote for ')+q.join(', ').replace(/, ([^,]*)$/,' and $1')+'.':'';
-  $('gsprev').hidden=!on.includes('web');
-  const body=['Hi, I\'d like to get started with:','',...on.map(k=>'- '+OPTS.find(o=>o[0]===k)[1]+(PRICES[k]?' ($'+PRICES[k].n+PRICES[k].u+')':' (quote)')),'','Business name:','City:','Best phone number:'].join('\n');
+/* pricing picker. Edit prices here: n = price, u = '/month' or ' one time', soon = coming soon (not charged), n:null = quote */
+{const OPTS=[
+  {k:'web',t:'Custom website',d:'4 pages, hosting, your own domain and unlimited changes by text',n:100,u:'/month'},
+  {k:'mct',t:'Missed-call text back',d:'Missed calls get a text right away and can book a time',n:50,u:'/month',soon:1},
+  {k:'lead',t:'Lead finder',d:'We find businesses that fit and reach out for you',n:200,u:'/month',soon:1},
+  {k:'logo',t:'Logo design',d:'A custom logo with files for your site, cards and social media',n:100,u:' one time'},
+  {k:'cards',t:'Business cards',d:'100 printed cards that match your brand, shipping included',n:49,u:' one time'},
+  {k:'merch',q:'merch',t:'Shirts, hats and merch',d:'Priced by item and quantity',n:null}];
+ const D=$('startdlg'),O=$('gsopts'),F=o=>o.n==null?'Quote':'$'+o.n+(o.u==='/month'?'/mo':' once'),and=a=>a.join(', ').replace(/, ([^,]*)$/,' and $1');
+ O.innerHTML=OPTS.map(o=>`<label class="gs-opt${o.soon?' soon':''}"><input type="checkbox" value="${o.k}" ${o.k==='web'?'checked':''}><span class="bx2"></span><b>${o.t}${o.soon?' <i class="gs-soon">Coming soon</i>':''}</b><small>${o.d}</small><span class="pr">${o.n==null?'Quote<span>by order</span>':'$'+o.n+'<span>'+o.u.trim()+'</span>'}</span></label>`).join('');
+ const upd=()=>{const on=OPTS.filter(o=>O.querySelector(`input[value="${o.k}"]`).checked),live=on.filter(o=>!o.soon),
+   mo=live.filter(o=>o.u==='/month').reduce((x,o)=>x+o.n,0),once=live.filter(o=>o.n!=null&&o.u!=='/month').reduce((x,o)=>x+o.n,0),
+   q=live.filter(o=>o.n==null).map(o=>o.q||o.t.toLowerCase()),soon=on.filter(o=>o.soon).map(o=>o.t);
+  $('gstot').innerHTML=mo?'$'+mo+'<span>/month</span>':once?'$'+once+'<span>one time</span>':q.length?'Quote':'$0';
+  const lines=[];if(mo&&once)lines.push('Plus $'+once+' one time.');if(q.length)lines.push((mo||once?'Plus a quote for ':'We\'ll send a quote for ')+and(q)+'.');
+  if(soon.length)lines.push(and(soon)+(soon.length>1?' are':' is')+' coming soon. We\'ll let you know when '+(soon.length>1?'they\'re':'it\'s')+' ready. Not charged.');
+  $('gsq').textContent=lines.join(' ');
+  $('gsprev').hidden=!on.some(o=>o.k==='web');
+  const body=['Hi, I\'d like to get started with:','',...on.map(o=>'- '+o.t+' ('+(o.soon?'coming soon, let me know':F(o))+')'),'','Business name:','City:','Best phone number:'].join('\n');
   $('gssend').href='mailto:contact@clickcreategrow.com?subject='+encodeURIComponent('Getting started with ClickCreateGrow')+'&body='+encodeURIComponent(body);
   $('gssend').classList.toggle('dis',!on.length)};
  O.addEventListener('change',upd);upd();
