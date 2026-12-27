@@ -994,6 +994,48 @@ html.lk-new footer.ft{background:#000}
 .gs-acts .btn{border-radius:999px}
 .gs-fine{margin:16px 0 0;font-size:13px;color:#86868b}
 @media(max-width:520px){.gs-acts{width:100%}.gs-opt{padding:14px}}
+
+/* top-right "See pricing": quieter than the main blue button */
+.topbar #navgo,.topbar .navcta{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.35)!important;box-shadow:none!important;transform:none!important}
+@media(hover:hover){.topbar #navgo:hover,.topbar .navcta:hover{border-color:#fff!important;background:rgba(255,255,255,.06)!important}}
+
+/* adaptive top bar (New look): always the opposite of the section behind it */
+html.lk-new .topbar{transition:background-color .22s ease,border-color .22s ease}
+html.lk-new .topbar.lt,html.lk-new .topbar.lt.sm{background:#fff!important;border-bottom:1px solid #e5e5ea!important}
+html.lk-new .topbar.lt .hg,html.lk-new .topbar.lt .hc{fill:#16161A}
+html.lk-new .topbar.lt .ha{fill:#2563EB!important}
+html.lk-new .topbar.lt .lgw{color:#16161A}html.lk-new .topbar.lt .lgw b{color:#2563EB}
+html.lk-new .topbar.lt nav a{color:#3a3a3c}@media(hover:hover){html.lk-new .topbar.lt nav a:hover{color:#000}}
+html.lk-new .topbar.lt #navgo,html.lk-new .topbar.lt .navcta{color:#1d1d1f!important;border-color:rgba(0,0,0,.25)!important}
+@media(hover:hover){html.lk-new .topbar.lt #navgo:hover,html.lk-new .topbar.lt .navcta:hover{border-color:#1d1d1f!important;background:rgba(0,0,0,.04)!important}}
+html.lk-new .topbar.lt .menu{color:#1d1d1f;border-color:rgba(0,0,0,.18)}
+html.lk-new .topbar.lt.open nav{background:#fff!important;box-shadow:0 30px 40px -20px rgba(0,0,0,.25)}
+html.lk-new .topbar.lt.open nav a{color:#1d1d1f;border-color:#e5e5ea}
+html.lk-new .topbar.lt.open nav .navcta{color:#1d1d1f!important}
+html.lk-new .topbar:not(.lt) .menu{color:#fff;border-color:rgba(255,255,255,.25)}
+html{scroll-padding-top:0}section[id],header[id]{scroll-margin-top:60px}
+
+/* our work (v6) */
+.wkhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 40px;margin-bottom:clamp(24px,4vw,40px)}.wkhead h2{margin:6px 0 0}.wkhead p{max-width:40ch;margin:0}
+.wk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,24px)}
+.wkc{margin:0}.wkc.wkbig{grid-column:1/-1}
+.wkf{display:block;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08),0 24px 50px -30px rgba(0,0,0,.45);color:inherit;text-decoration:none;outline-offset:3px}
+.wkb{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;background:#ececef;border-bottom:1px solid #dcdce0}.wkb i{width:9px;height:9px;border-radius:50%;background:#ff5f57}.wkb i:nth-child(2){background:#febc2e}.wkb i:nth-child(3){background:#28c840}
+.wkb em{flex:1;margin:0 36px 0 10px;height:20px;border-radius:6px;background:#fff;font:500 11.5px/20px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-style:normal;color:#3a3a3c;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wkv{display:block;position:relative;aspect-ratio:16/10;overflow:hidden}.wkc.wkbig .wkv{aspect-ratio:16/7}
+.wkv img{position:absolute;left:0;top:0;width:100%;height:auto;transition:transform 5s cubic-bezier(.45,.05,.25,1)}
+@media(hover:hover){.wkf:hover .wkv img{transform:translateY(calc(-100% + var(--vh,0px)))}}
+.wkf:focus-visible .wkv img,.wkf.on .wkv img{transform:translateY(calc(-100% + var(--vh,0px)))}
+.wkf:hover .wkv img,.wkf.on .wkv img{transition-duration:6s}
+.wkc figcaption{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;padding:14px 4px 0}
+.wkc figcaption b{font-size:17px}.wkc figcaption small{grid-column:1/-1;color:var(--mute);font-size:14.5px}
+.wkc figcaption a{grid-column:1/-1;font-size:14.5px;font-weight:600;color:#2563EB;text-decoration:none;margin-top:2px}.wkc figcaption a:hover{text-decoration:underline}
+.wkt{justify-self:start;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.06);color:#3a3a3c}.wkt.real{background:#e8f0fe;color:#1D4ED8}
+.wkn{margin-top:18px;color:var(--mute)}
+@media(max-width:900px){.wk{grid-template-columns:repeat(2,minmax(0,1fr))}.wkc.wkbig .wkv{aspect-ratio:16/9}}
+@media(max-width:560px){.wk{grid-template-columns:minmax(0,1fr)}.wkc.wkbig .wkv{aspect-ratio:16/10}}
+html.lk-new #our-work{background:#fff}
+html.lk-new #how{background:#f5f5f7!important}html.lk-new #how .how div{background:#fff!important}
 </style>
 </head>
 <body>
@@ -1001,8 +1043,8 @@ html.lk-new footer.ft{background:#000}
   <a class="logo" href="#top" aria-label="ClickCreateGrow, back to top"><svg class="lgi" viewBox="0 0 360 290" aria-hidden="true"><defs><mask id="mhdr" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="290"><rect width="360" height="290" fill="#fff"/><path d="M98 174C150 150 222 100 276 50L258 25L344 14L318 92L299 69C242 122 168 196 112 184Q98 181 98 174Z" fill="#000" stroke="#000" stroke-width="16" stroke-linejoin="round"/><path d="M232.0 186.0 L257.6 264.7 L272.0 240.7 L297.6 268.7 L307.2 259.7 L282.9 232.4 L307.4 224.4Z" fill="#000" stroke="#000" stroke-width="14" stroke-linejoin="round"/></mask></defs>
 <g class="hg" mask="url(#mhdr)" fill="#FFFFFF"><path d="M240 20H140A122 122 0 0 0 140 264H236V212H140A70 70 0 0 1 140 72H206Z"/><path d="M210 165L255 120H340V208Q340 244 306 250H285V165Z"/></g>
 <path class="ha" d="M98 174C150 150 222 100 276 50L258 25L344 14L318 92L299 69C242 122 168 196 112 184Q98 181 98 174Z" style="fill:var(--acc-hi)"/><path class="hc" d="M232.0 186.0 L257.6 264.7 L272.0 240.7 L297.6 268.7 L307.2 259.7 L282.9 232.4 L307.4 224.4Z" fill="#FFFFFF" stroke-linejoin="round"/></svg><span class="lgw">ClickCreate<b>Grow</b></span></a>
-  <nav id="nav" aria-label="Main"><a href="#services">Services</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a class="btn pri navcta" href="#start">Get started</a></nav>
-  <a class="btn pri" href="#start" id="navgo"><span class="lg">Get started</span><span class="sh">Get started</span></a>
+  <nav id="nav" aria-label="Main"><a href="#services">Services</a><a href="#our-work">Our work</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a class="btn navcta" href="#start">See pricing</a></nav>
+  <a class="btn" href="#start" id="navgo"><span class="lg">See pricing</span><span class="sh">See pricing</span></a>
   <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i></button>
 </div></div>
 
@@ -1127,7 +1169,7 @@ html.lk-new footer.ft{background:#000}
         <a class="btn pri" href="#builder">Get website preview</a>
       </div>
       <div class="svis">
-        <div class="sbrowser"><div class="sbar"><i></i><i></i><i></i><span>okaforfamilydental.com</span></div><div class="sframe" id="svsite"><div class="sin" id="svsitein"></div></div></div>
+        <div class="sbrowser"><div class="sbar"><i></i><i></i><i></i><span>biscaynehome.com</span></div><div class="sframe" id="svsite"><div class="sin" id="svsitein"></div></div></div>
         <div class="pages4"><span class="on">Home</span><span>Services</span><span>About</span><span>Contact</span></div>
       </div>
     </article>
@@ -1296,6 +1338,23 @@ html.lk-new footer.ft{background:#000}
 </div>
 </div></section>
 
+<section class="band" id="our-work"><div class="wrap">
+  <div class="wkhead"><div><span class="kick rv">Our work</span>
+  <h2 class="rv d1">Every business gets its own look</h2></div>
+  <p class="mute rv d1">One live client site and three sample designs. Hover or tap a site to scroll through it.</p></div>
+  <div class="wk">
+    <figure class="wkc wkbig rv"><a class="wkf" href="https://cruzrehabpro.com" target="_blank" rel="noopener" aria-label="Cruz RehabPro website, opens in a new tab"><span class="wkb"><i></i><i></i><i></i><em>cruzrehabpro.com</em></span><span class="wkv"><img src="/assets/examples/cruz-rehabpro.jpg" alt="Cruz RehabPro homepage: kitchen and bathroom remodeling in Miami-Dade" loading="lazy" width="1200" height="2150"></span></a>
+      <figcaption><span class="wkt real">Client site</span><b>Cruz RehabPro</b><small>Kitchen and bathroom remodeling · Miami-Dade</small><a href="https://cruzrehabpro.com" target="_blank" rel="noopener">Visit the live site</a></figcaption></figure>
+    <figure class="wkc rv d1"><div class="wkf" tabindex="0"><span class="wkb"><i></i><i></i><i></i><em>luciaspizzeria.com</em></span><span class="wkv"><img src="/assets/examples/lucias-pizzeria.jpg" alt="Sample design for a pizzeria" loading="lazy" width="1200" height="2084"></span></div>
+      <figcaption><span class="wkt">Sample design</span><b>Lucia's Pizzeria</b><small>Restaurant · Coral Gables</small></figcaption></figure>
+    <figure class="wkc rv d1"><div class="wkf" tabindex="0"><span class="wkb"><i></i><i></i><i></i><em>fadedistrict.com</em></span><span class="wkv"><img src="/assets/examples/fade-district.jpg" alt="Sample design for a barbershop" loading="lazy" width="1200" height="1899"></span></div>
+      <figcaption><span class="wkt">Sample design</span><b>Fade District Barbers</b><small>Barbershop · Hialeah</small></figcaption></figure>
+    <figure class="wkc rv d2"><div class="wkf" tabindex="0"><span class="wkb"><i></i><i></i><i></i><em>biscaynehome.com</em></span><span class="wkv"><img src="/assets/examples/biscayne-home.jpg" alt="Sample design for a plumbing and electrical company" loading="lazy" width="1200" height="1684"></span></div>
+      <figcaption><span class="wkt">Sample design</span><b>Biscayne Home Services</b><small>Plumbing and electrical · Miami</small></figcaption></figure>
+  </div>
+  <p class="small wkn">Sample designs use made-up businesses to show different styles. Photos from Unsplash.</p>
+</div></section>
+
 <section class="band" id="preview" hidden><div class="wrap">
   <div class="pbar">
     <div><h2 id="ptitle">Your preview</h2><p class="mute" id="why" style="max-width:70ch"></p><div class="chips" id="chips"></div></div>
@@ -1434,8 +1493,8 @@ html.lk-new footer.ft{background:#000}
 <dialog class="gs-dlg" id="startdlg" aria-labelledby="gsT">
   <form method="dialog" class="gs-in" id="gsf">
     <button type="submit" class="gs-x" aria-label="Close" value="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-    <h2 id="gsT">What do you need?</h2>
-    <p class="gs-sub">Pick one or more. You'll see your price right here.</p>
+    <h2 id="gsT">Pricing</h2>
+    <p class="gs-sub">Pick what you need. Your price updates as you go.</p>
     <div class="gs-opts" id="gsopts"></div>
     <div class="gs-sum"><div><small>Your price</small><b id="gstot">$100<span>/month</span></b><em id="gsq"></em></div>
       <div class="gs-acts"><a class="btn pri" id="gssend" href="mailto:contact@clickcreategrow.com">Send my request</a><a class="btn sec" id="gsprev" href="#builder">Start with a free website preview</a></div></div>
@@ -1637,7 +1696,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
 {const M=$('mock');if(M){
  const VS=$('vstage'),CAM=$('vcam'),CUR=$('vcur'),W=960,H=600;
  const fit=()=>{const w=M.getBoundingClientRect().width;if(w)VS.style.transform=`scale(${(w/W).toFixed(4)})`};fit();new ResizeObserver(fit).observe(M);
- const list=[samples[0],samples[1],samples[3]];let n=0,T=[],t=0,cx=760,cy=470,live=true,rq=0,t0=0,TOTAL=1;
+ const list=[{name:"Lucia's Pizzeria",city:'Coral Gables, FL',img:'/assets/examples/lucias-pizzeria.jpg',url:'luciaspizzeria.com',h:2084},{name:'Fade District Barbers',city:'Hialeah, FL',img:'/assets/examples/fade-district.jpg',url:'fadedistrict.com',h:1899},{name:'Biscayne Home Services',city:'Miami, FL',img:'/assets/examples/biscayne-home.jpg',url:'biscaynehome.com',h:1684}];list.forEach(x=>{const i=new Image();i.src=x.img});let n=0,T=[],t=0,cx=760,cy=470,live=true,rq=0,t0=0,TOTAL=1;
  const at=(ms,f)=>{t=ms;T.push(setTimeout(f,ms))},after=(ms,f)=>at(t+ms,f);
  const pos=el=>{const c=CAM.getBoundingClientRect(),r=el.getBoundingClientRect(),k=c.width/W;return[(r.left-c.left+r.width/2)/k,(r.top-c.top+r.height/2)/k]};
  const place=(x,y)=>{cx=x;cy=y;CUR.style.transform=`translate(${x}px,${y}px)`};
@@ -1650,9 +1709,9 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  const stat=(txt)=>{const S=$('vstat');S.textContent=txt||'';S.classList.toggle('on',!!txt)};
  function reset(){T.splice(0).forEach(clearTimeout);t=0;cancelAnimationFrame(rq);zoom(null);stat('');
   $('vfind').classList.add('on');$('vsite').classList.remove('on');$('vsug').classList.remove('on');$('vtype').textContent='';$('vin').classList.remove('foc');
-  $('vurl').textContent='clickcreategrow.com/preview';$('vsin').style.transition='none';$('vsin').style.transform='';}
- function run(){reset();const a=list[n%list.length],d=design(a,0);n++;[d.fd,d.fb].forEach(font);
-  const sin=$('vsin');sin.innerHTML=siteHTML(a,d);const parts=[...sin.firstElementChild.children];parts.forEach(p=>p.classList.add('vpart'));
+  $('vurl').textContent='clickcreategrow.com/preview';$('vsin').style.transition='none';$('vsin').style.transform='';$('vsin').style.clipPath='';}
+ function run(){reset();const a=list[n%list.length];n++;
+  const sin=$('vsin'),IH=Math.round(a.h*W/1200);sin.innerHTML=`<img src="${a.img}" alt="" width="${W}" height="${IH}" style="display:block;width:${W}px;height:${IH}px">`;sin.style.clipPath='inset(0 0 100% 0)';const parts=[64,560,1000,IH];
   $('vsn').textContent=a.name;$('vsc').textContent=a.city;
   const q=a.name;let typed=0;t0=performance.now();
   at(500,()=>goTo($('vin'),-150,4));
@@ -1664,17 +1723,17 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   after(500,()=>goTo($('vgo')));
   after(850,()=>zoom($('vgo'),1.18));
   after(450,()=>click($('vgo')));
-  after(350,()=>{zoom(null);$('vfind').classList.remove('on');$('vsite').classList.add('on');$('vurl').textContent=slug(a.name);stat('Building your site');glide(870,560)});
-  parts.forEach((p,i)=>after(i?420:300,()=>p.classList.add('in')));
+  after(350,()=>{zoom(null);$('vfind').classList.remove('on');$('vsite').classList.add('on');$('vurl').textContent=a.url;stat('Building your site');glide(870,560)});
+  parts.forEach((h,i)=>after(i?480:300,()=>{sin.style.transition='clip-path .5s cubic-bezier(.2,.8,.2,1)';sin.style.clipPath=`inset(0 0 calc(100% - ${h}px) 0)`}));
   after(500,()=>stat('Preview ready'));
-  after(900,()=>{const h=sin.scrollHeight-(H-44);sin.style.transition='transform 4.2s cubic-bezier(.45,.05,.25,1)';sin.style.transform=`translateY(${-Math.max(0,h)}px)`;stat('')});
+  after(900,()=>{const h=IH-(H-44);sin.style.clipPath='none';sin.style.transition='transform 4.6s cubic-bezier(.45,.05,.25,1)';sin.style.transform=`translateY(${-Math.max(0,h)}px)`;stat('')});
   after(4700,()=>{sin.style.transition='transform 1.3s cubic-bezier(.6,0,.2,1)';sin.style.transform=''});
   after(1900,()=>{M.classList.add('fade')});
   after(400,()=>{M.classList.remove('fade');run()});
   TOTAL=t;}
  const prog=()=>{if(live){$('vprog').style.transform=`scaleX(${Math.min(1,(performance.now()-t0)/TOTAL)})`}requestAnimationFrame(prog)};
  place(cx,cy);
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){const a=list[0],d=design(a,0);[d.fd,d.fb].forEach(font);$('vsin').innerHTML=siteHTML(a,d);$('vsin').querySelectorAll('.g>*').forEach(p=>p.classList.add('vpart','in'));$('vfind').classList.remove('on');$('vsite').classList.add('on');$('vurl').textContent=slug(a.name);CUR.style.display='none'}
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){const a=list[0];$('vsin').innerHTML=`<img src="${a.img}" alt="" style="display:block;width:${W}px">`;$('vfind').classList.remove('on');$('vsite').classList.add('on');$('vurl').textContent=a.url;CUR.style.display='none'}
  else{let started=false;new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!started){started=true;run();prog()}else if(v&&!live){live=true;run()}else if(!v&&started){live=false;reset()}},{threshold:.15}).observe(M)}
  const open=()=>{document.querySelector('.hero').classList.add('building');live=false;reset();if(st.s===0)show(1,true)};
  document.querySelectorAll('a[href="#builder"]').forEach(el=>el.addEventListener('click',open));
@@ -1699,6 +1758,18 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  $('gsprev').addEventListener('click',()=>{D.close();document.querySelector('.hero').classList.add('building');if(st.s===0)show(1,true)});
  D.addEventListener('click',e=>{if(e.target===D)D.close()});
  $('fyr').textContent=new Date().getFullYear();}
+
+/* adaptive top bar */
+{const tb=document.querySelector('.topbar'),H=document.documentElement;let rq=0;
+ const darks=()=>[...document.querySelectorAll('.hero,.band.dark,.final,footer.ft')];
+ const upd=()=>{rq=0;if(!H.classList.contains('lk-new')){tb.classList.remove('lt');return}const y=tb.getBoundingClientRect().bottom+6;
+  tb.classList.toggle('lt',darks().some(d=>{if(d.hidden||!d.offsetHeight)return false;const r=d.getBoundingClientRect();return r.top<=y&&r.bottom>y}))};
+ const q=()=>{if(!rq)rq=requestAnimationFrame(upd)};
+ addEventListener('scroll',q,{passive:true});addEventListener('resize',q);new MutationObserver(q).observe(H,{attributes:true,attributeFilter:['class']});upd();}
+
+/* our work: scroll distance per card, tap to scroll on phones */
+{document.querySelectorAll('.wkf').forEach(f=>{const v=f.querySelector('.wkv'),set=()=>f.style.setProperty('--vh',v.clientHeight+'px');set();new ResizeObserver(set).observe(v);
+  if(!matchMedia('(hover:hover)').matches&&f.tagName!=='A')f.addEventListener('click',()=>f.classList.toggle('on'))})}
 /* phone demo section: plays while on screen */
 {const PM=$('pmock');if(PM){
  const fit=()=>{const w=PM.getBoundingClientRect().width;if(w)PM.style.setProperty('--K',(w/260).toFixed(4))};fit();new ResizeObserver(fit).observe(PM);
@@ -1753,7 +1824,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
 /* services slider + synced numbers */
 {const tr=$('svtrack');if(tr){
  const tabs=[...document.querySelectorAll('.svtabs button')],dots=[...document.querySelectorAll('#svdots i')],nps=[...document.querySelectorAll('#numbers .np')],N=tabs.length;let cur=0;
- const a=samples[2];$('svsitein').innerHTML=siteHTML(a,design(a,0));
+ $('svsitein').innerHTML='<img src="/assets/examples/biscayne-home.jpg" alt="" width="1100" style="display:block;width:1100px;height:auto">';
  const fit=()=>{const f=$('svsite');if(f.clientWidth)$('svsitein').style.transform=`scale(${f.clientWidth/1100})`};fit();new ResizeObserver(fit).observe($('svsite'));
  const sizeV=()=>{const sl=tr.children[cur];if(sl)$('svview').style.height=sl.offsetHeight+'px'};new ResizeObserver(sizeV).observe(tr);
  const go=(i,focus)=>{cur=(i+N)%N;tr.style.transform=`translateX(${-cur*100}%)`;
