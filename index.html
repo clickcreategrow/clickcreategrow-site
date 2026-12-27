@@ -867,6 +867,21 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
  .nstats b{font-size:34px}.nstats p{font-size:13px;margin:8px 0 6px}.nstats small{font-size:11px}
  .npills{gap:6px}.npills button{min-height:36px;padding:0 12px;font-size:13px}
 }
+
+/* v6 finish pass */
+@media(min-width:900px){.hero{padding-bottom:clamp(40px,4.5vw,72px)}}
+.btn.sec{background:#fff;color:#0B1220;border:1px solid rgba(11,18,32,.14);box-shadow:0 1px 2px rgba(11,18,32,.05);-webkit-backdrop-filter:none;backdrop-filter:none}
+@media(hover:hover){.btn.sec:hover{border-color:rgba(11,18,32,.35)}}
+#faq summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px}
+#faq summary::-webkit-details-marker{display:none}
+#faq summary::after{content:"";flex:none;width:28px;height:28px;border-radius:50%;background:#eef2f8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B1220' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M12 6v12M6 12h12'/%3E%3C/svg%3E") center/14px no-repeat;transition:transform .25s,background-color .25s}
+#faq details[open] summary::after{transform:rotate(45deg);background-color:#dde6f5}
+#faq details p{max-width:64ch}
+.want{margin-top:22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 28px;padding:clamp(20px,3vw,32px);border-radius:20px;background:#0B1220;color:#fff}
+.want h3{margin:0 0 6px;font-size:clamp(20px,2.2vw,26px);color:#fff}
+.want p{margin:0;color:rgba(255,255,255,.72);max-width:52ch}
+.want .acts{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+@media(max-width:560px){.want .acts{width:100%}.want .btn{width:100%}}
 </style>
 </head>
 <body>
@@ -1179,7 +1194,8 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
     <div class="acts" style="margin:0"><button class="pri" id="again">Try another design</button><button class="sec" id="edit">Edit answers</button></div>
   </div>
   <div class="frame"><div class="fbar"><i></i><i></i><i></i><span id="url">yourbusiness.com</span></div><div id="site"></div></div>
-  <p class="small" style="margin-top:12px">Prototype preview. Text is written from your answers; your photos, real reviews and checkout come in the next version.</p>
+  <div class="want"><div><h3>Like it? Let's make it real.</h3><p>Send it to us and we'll finish it with your real photos, reviews and details. You see the final site before you pay anything.</p></div><div class="acts"><a class="btn pri" id="wantmail" href="mailto:contact@clickcreategrow.com">Email us this preview</a><a class="btn sec" href="https://ig.me/m/clickcreategrowco" rel="noopener" target="_blank">Message us on Instagram</a></div></div>
+  <p class="small" style="margin-top:12px">Prototype preview. Text is written from your answers. Your photos and real reviews are added when we build the final site.</p>
 </div></section>
 
 <section class="band" id="examples" hidden><div class="wrap">
@@ -1267,7 +1283,8 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
 </div></section>
 
 <section class="band" id="faq"><div class="wrap" style="max-width:820px">
-  <h2>Questions</h2>
+  <span class="kick rv">FAQ</span>
+  <h2 class="rv d1">Questions</h2>
   <details><summary>Do I need to know anything about websites?</summary><p>No. If you can answer a few questions about your business, you can get a site. Design, hosting and the technical parts are on us.</p></details>
   <details><summary>Why ask about my Google Business Profile?</summary><p>It already has your name, hours, address, photos and reviews. Pulling from it means less typing for you and a site that matches what customers see on Maps.</p></details>
   <details><summary>Will my site look like everyone else's?</summary><p>No. Colors start from your trade and shift with your name and the feel you pick, layouts vary, and fonts come from a hand-picked list instead of the defaults most builders use.</p></details>
@@ -1383,8 +1400,8 @@ function siteHTML(a,d){
 
 
 /* state */
-let st={s:0,src:'',a:{name:'',ind:'plumbing',city:'',phone:'',desc:'',vibe:'warm'},seed:0,shown:false,demo:0};
-$('ind').innerHTML=Object.entries(IND).map(([k,v])=>`<option value="${k}">${v.l}</option>`).join('');
+let st={s:0,src:'',a:{name:'',ind:'',city:'',phone:'',desc:'',vibe:'warm'},seed:0,shown:false,demo:0};
+$('ind').innerHTML='<option value="" disabled>Choose one</option>'+Object.entries(IND).map(([k,v])=>`<option value="${k}">${v.l}</option>`).join('');
 $('vibes').innerHTML=Object.entries(VIBE).map(([k,v])=>`<label><input type="radio" name="vibe" id="v-${k}" value="${k}"><span>${v.n}</span></label>`).join('');
 const fields=['name','ind','city','phone','desc'];
 function readForm(){fields.forEach(f=>st.a[f]=$(f).value);const v=document.querySelector('input[name=vibe]:checked');st.a.vibe=v?v.value:'warm'}
@@ -1403,6 +1420,7 @@ function render(scroll){
   const I=IND[st.a.ind]||IND.other;
   $('why').textContent=`We started from a ${I.h<0?'color drawn from your name':'hue that says '+I.why} (${d.h}° on the color wheel), then used a ${d.hn.toLowerCase()} scheme for a ${VIBE[st.a.vibe].n.toLowerCase()} feel. Headings are set in ${d.fd}, body text in ${d.fb}. Every color pair passes contrast checks so it's easy to read.`;
   $('chips').innerHTML=[['Main',d.p],['Accent',d.a],['Soft',d.s],['Text',d.k]].map(([n,c])=>`<span class="chip"><i style="background:${c}"></i>${n} ${c}</span>`).join('');
+  {const a=st.a,body=['Hi, I made a website preview on clickcreategrow.com and would like to talk about it.','','Business: '+(a.name||''),'Type: '+((IND[a.ind]||IND.other).l),'City or area: '+(a.city||''),'Phone: '+(a.phone||''),'What makes us different: '+(a.desc||''),'Feel: '+((VIBE[a.vibe]||{}).n||''),'Design number: '+st.seed].join('\n');$('wantmail').href='mailto:contact@clickcreategrow.com?subject='+encodeURIComponent('Website preview: '+(a.name||'my business'))+'&body='+encodeURIComponent(body)}
   $('preview').hidden=false;st.shown=true;save();
   if(scroll)$('preview').scrollIntoView({block:'start'});
 }
@@ -1425,6 +1443,7 @@ $('find').onclick=()=>{const v=q.value.trim(),u=$('gbp').value.trim();sug.hidden
   show(3);work(()=>{fillForm();show(4,true)})};
 $('qf').addEventListener('submit',e=>{e.preventDefault();readForm();
   if(!st.a.name.trim()){$('qerr').textContent='Add your business name so we can put it on the site.';$('name').focus();return}
+  if(!st.a.ind){$('qerr').textContent='Pick what kind of business it is so the colors and wording fit.';$('ind').focus();return}
   $('qerr').textContent='';st.seed=0;render(true)});
 $('qf').addEventListener('input',()=>{readForm();save()});
 $('again').onclick=()=>{st.seed++;render(false)};
