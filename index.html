@@ -1442,6 +1442,76 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
 .gpnr{display:flex;align-items:center;gap:14px}.gpskip{min-height:48px}
 .gpwarn{margin:0 auto 22px;max-width:40ch;padding:12px 16px;border-radius:12px;background:#fff7e6;color:#7a4b00;font-size:15px}.gpwarn a{color:inherit}
 @media(max-width:560px){.gpir{grid-template-columns:minmax(0,1fr) 40px}.gpir input:nth-child(2){grid-column:1;grid-row:2}.gpir .gprm{grid-row:1/3;grid-column:2}}
+
+/* ===== phone layout (Jordan 2026-12-28: felt tight and claustrophobic) =====
+   Desktop is untouched. On phones: wider gutters, more space between blocks,
+   fewer things on screen at once, shorter lists. */
+@media (max-width:700px){
+  html.lk-new section.band,html.lk-new header.hero,html.lk-new footer{padding-left:24px!important;padding-right:24px!important}
+  html.lk-new section.band{padding-top:76px!important;padding-bottom:76px!important}
+  html.lk-new body{font-size:17px;line-height:1.55}
+  html.lk-new section.band h2{font-size:clamp(30px,8.4vw,36px)!important;line-height:1.12!important;letter-spacing:-.02em;margin-bottom:16px!important}
+  html.lk-new section.band p{line-height:1.6}
+  /* hero: one idea per line, the button above the fold */
+  html.lk-new .hero{padding-top:44px!important;padding-bottom:64px!important}
+  html.lk-new .hero h1{font-size:clamp(46px,13vw,56px)!important;margin:10px 0 18px!important}
+  html.lk-new .hero .lead{font-size:18px;margin-bottom:22px}
+  html.lk-new .hero .from{margin-bottom:18px}
+  html.lk-new .hero .checks{gap:12px!important;margin-bottom:30px}
+  html.lk-new .hero .checks li:nth-child(n+4){display:none}
+  html.lk-new .hero .hcta{display:flex;flex-direction:column;gap:12px}
+  html.lk-new .hero .hcta .btn{width:100%;justify-content:center;min-height:54px}
+  html.lk-new .hero .also{display:none}
+  /* services: the tabs scroll, each slide shows the key points only */
+  html.lk-new .svtabs{margin:26px -24px 22px!important;padding:0 24px!important;gap:10px!important}
+  html.lk-new .slide .stxt{padding:4px 0 0!important}
+  html.lk-new .slide h3{font-size:25px!important;line-height:1.2;margin-bottom:12px}
+  html.lk-new .slide .stxt>p{margin-bottom:22px}
+  html.lk-new .slide .cols2{display:block!important}
+  html.lk-new .slide .cols2>div:first-child{display:none}
+  html.lk-new .slide .mini-ticks li:nth-child(n+4){display:none}
+  html.lk-new .slide .mini-ticks{gap:12px!important;margin-bottom:26px}
+  html.lk-new .slide h4{margin-bottom:14px}
+  html.lk-new .slide .svis{margin-top:34px}
+  /* why it matters: statement and what we do; the extra line goes */
+  html.lk-new #numbers .sts{display:none!important}
+  html.lk-new #numbers .stq{font-size:26px!important;line-height:1.25!important}
+  html.lk-new #numbers .stw{margin-top:18px!important}
+  html.lk-new #numbers .stv{margin-top:28px!important;max-width:320px;height:270px;overflow:hidden;align-items:flex-start}
+  html.lk-new #stp1 .stv>*{transform:scale(.56);transform-origin:top center}
+  html.lk-new #stp2 .stv>*{transform:scale(.7);transform-origin:top center}
+  html.lk-new #numbers .stnav{margin-bottom:26px!important}
+  /* our work, reviews, start now */
+  html.lk-new .wkhead p{margin-bottom:30px}
+  html.lk-new .wkg{gap:28px!important}
+  /* how it works */
+  html.lk-new #how .hwpick{gap:10px!important;margin:6px 0 30px!important}
+  /* pays for itself: the comparison becomes a short list */
+  html.lk-new .cmp thead{display:none}
+  html.lk-new .cmp,html.lk-new .cmp tbody{display:block!important;width:100%}
+  html.lk-new .cmp tr{display:flex!important;align-items:baseline;justify-content:space-between;gap:16px;padding:18px 20px!important;margin:0 0 10px!important;border-radius:16px}
+  html.lk-new .cmp tr th{display:block;padding:0!important;font-size:17px}
+  html.lk-new .cmp tr th small{display:none!important}
+  html.lk-new .cmp td{display:none!important}
+  html.lk-new .cmp td[data-l="Monthly"]{display:block!important;padding:0!important;text-align:right;font-weight:600;max-width:52%}
+  html.lk-new .cmp td[data-l="Monthly"]::before{display:none!important}
+  html.lk-new .cmph{margin-top:56px!important;margin-bottom:18px!important}
+  /* pricing */
+  html.lk-new #pricing .plan{padding:28px 24px!important}
+  html.lk-new #pricing .plan li{margin-bottom:12px}
+  html.lk-new #pricing .plan.d2{display:none!important}
+  /* faq */
+  html.lk-new #faq summary{padding-top:20px!important;padding-bottom:20px!important}
+  /* footer: drop the long trade list */
+  html.lk-new footer .fwide{display:none!important}
+  html.lk-new footer{padding-top:56px!important}
+  /* pricing page and preview form: same gutters as the page */
+  .ppw,.gpw{padding-left:24px!important;padding-right:24px!important}
+  /* the look switch folds into one small button */
+  .lkpick{right:14px;bottom:14px}
+  .lkpick:not(.open) button{display:none}
+  .lkpick:not(.open) span{padding:6px 12px;color:#fff;cursor:pointer}
+}
 </style>
 </head>
 <body>
@@ -2537,6 +2607,6 @@ mb.onclick=()=>mb.setAttribute('aria-expanded',tb.classList.toggle('open'));tb.q
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tb.classList.contains('open')){close();mb.focus()}})})()</script>
 <script>(function(){if(/(^|\.)clickcreategrow\.com$/.test(location.hostname))return;var d=document.createElement('div');d.className='lkpick';d.setAttribute('role','group');d.setAttribute('aria-label','Compare looks');
 var H0=document.documentElement,cur=H0.classList.contains('lk-classic')?'classic':H0.classList.contains('lk-navy')?'navy':H0.classList.contains('lk-white')?'white':'new';d.innerHTML='<span>Look</span><button type="button" data-l="white">White</button><button type="button" data-l="new">Black</button><button type="button" data-l="navy">Navy</button>';
-d.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===cur);b.onclick=function(){var l=b.dataset.l;try{localStorage.setItem('ccgLook2',l)}catch(e){}var h=document.documentElement;h.classList.toggle('lk-new',l!=='classic');h.classList.toggle('lk-white',l==='white'||l==='navy');h.classList.toggle('lk-navy',l==='navy');window.dispatchEvent(new Event('scroll'));h.classList.toggle('lk-classic',l==='classic');d.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.l===l)})}});document.body.appendChild(d)})()</script>
+d.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===cur);b.onclick=function(){var l=b.dataset.l;try{localStorage.setItem('ccgLook2',l)}catch(e){}var h=document.documentElement;h.classList.toggle('lk-new',l!=='classic');h.classList.toggle('lk-white',l==='white'||l==='navy');h.classList.toggle('lk-navy',l==='navy');window.dispatchEvent(new Event('scroll'));h.classList.toggle('lk-classic',l==='classic');d.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.l===l)})}});d.querySelector('span').onclick=function(){d.classList.toggle('open')};document.body.appendChild(d)})()</script>
 </body>
 </html>
