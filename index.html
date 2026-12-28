@@ -1497,6 +1497,14 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
   html.lk-new #numbers cite,html.lk-new #numbers .stc{font-size:12px;color:#8a93a6!important}
   html.lk-new #numbers .stw{font-size:14px;line-height:1.55;color:#c7cdd8!important;margin-top:12px!important}
   html.lk-new #numbers .stw b{color:#fff}
+  html.lk-new #numbers .stt,html.lk-new #numbers .stq,html.lk-new #numbers .stw,html.lk-new #numbers cite{max-width:none!important}
+  html.lk-new #numbers .stt{display:block}
+
+  /* services (big-site pass): the main website card leads; add-ons use a quiet text link, like Apple's "Learn more" links */
+  html.lk-new #services .slide#sv0{border:2px solid #2563EB;box-shadow:0 14px 34px -22px rgba(37,99,235,.55)}
+  html.lk-new #services .slide .btn.hsec{width:auto!important;min-height:0!important;padding:6px 4px!important;border:0!important;background:none!important;box-shadow:none!important;color:#2563EB!important;font-size:15px;font-weight:600}
+  html.lk-new #services .slide .btn.hsec::after{content:" \203A";font-size:18px;line-height:1}
+  html.lk-new #services .slide .stxt>p{margin-bottom:10px}
 
   /* our work */
   html.lk-new .wkhead{text-align:center}
@@ -2289,7 +2297,7 @@ $('mini').innerHTML=samples.slice(0,3).map(a=>{const d=design(a,0);return`<div s
 
 /* motion */
 document.documentElement.classList.add('js');
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.2});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:0,rootMargin:'0px 0px -12% 0px'});
 document.querySelectorAll('.rv,.phone,.bars').forEach(e=>io.observe(e));
 const kinds=Object.values(IND).filter(v=>v.h>=0).map(v=>v.l);
 let auto=true,ai=0;
