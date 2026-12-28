@@ -59,5 +59,12 @@ test('live Google info', async () => {
   assert.equal((await (await p.get('/google?n=6')).json()).photos.length, 1, 'only the photos still free today'); const last = await (await p.get('/google?n=6')).json(); assert.equal(last.photos.length, 0); assert.equal(last.rating, 4.6);
   assert.equal((await p.get('/google?n=6')).status, 404, 'lookups stop at their daily limit'); await wait(300); assert.match(mails(s.log()) + s.log(), /reached today's free limit/);
 });
+test('works fully without a Google key', async () => {
+  const s = await up(8808, { GOOGLE_PLACES_KEY: '' }), q = await fetch(s.o + '/places?q=marlin&s=abcdefgh1'); assert.equal(q.status, 503); assert.equal((await q.json()).error, 'not_configured');
+  for (const placeId of ['', 'FAKE_place_0001']) { // the second was picked while a key existed
+    const p = await s.open((await s.post(lead('plumber', { placeId }))).url), page = await p.until(/id="ccg-data"/);
+    assert.ok(!/ccgGoogle\s*=|Google Maps|data-google/.test(page), 'no trace of Google on the page'); assert.match(page, /_a\/stock\/plumb/); assert.equal((await p.get('/google?n=6')).status, 404);
+  }
+});
 const res = await Promise.all(T.map(async ([n, f]) => { try { await f(); return `ok   ${n}`; } catch (e) { return `FAIL ${n}\n     ${e.message.slice(0, 900)}`; } }));
 console.log(res.join('\n')); for (const p of procs) try { process.kill(-p.pid); } catch {} process.exit(res.some(x => x.startsWith('FAIL')) ? 1 : 0);

@@ -8,7 +8,8 @@ Nothing here is deployed yet. Do the steps below in order.
 
 ## Setup
 
-1. **Google Places key, set up so it can't cost anything.**
+1. **Google Places key, set up so it can't cost anything. Optional, can be added any time after launch.** Without it the form is plain typing and previews use uploads and stock photos. Adding the secret turns search and Google info on with no other change.
+   - Google may ask for a one-time validation prepayment at signup (we were asked for $30). Google says it isn't a fee: it becomes account credit and the unused part can be refunded. https://docs.cloud.google.com/billing/docs/how-to/payment-methods
    1. In Google Cloud, on the free trial: new project used only for this, enable only "Places API (New)", create a key restricted to that API. While the trial lasts (90 days), Google doesn't charge the card. When it ends, Google stops until the account is upgraded; it never upgrades by itself.
    2. Google Maps Platform > Quotas > Places API (New), "per day" rows. Google may not allow editing these during the trial. In that case, do it right after upgrading and keep the key out of the Worker until it is done:
 
@@ -28,10 +29,11 @@ Nothing here is deployed yet. Do the steps below in order.
 6. **R2** bucket `clickcreategrow-media` (private) already exists. Uncomment the R2 and Images blocks in `wrangler.toml`.
 7. Secrets, then deploy:
    ```
-   npx wrangler secret put GOOGLE_PLACES_KEY
    npx wrangler secret put ANTHROPIC_API_KEY
    npx wrangler secret put TURNSTILE_SECRET
    npx wrangler deploy
+   # later, when there is a Google key:
+   npx wrangler secret put GOOGLE_PLACES_KEY
    ```
 8. **Preview addresses.** Add a proxied `*` DNS record (AAAA `100::`) and uncomment `routes` in `wrangler.toml`. Names that aren't previews pass straight through. Check www, the site and email afterwards.
 9. **Site binding.** Pages project > Settings > Bindings: service binding `PREVIEWS` → `clickcreategrow-previews`.
