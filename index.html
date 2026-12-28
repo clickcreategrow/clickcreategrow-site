@@ -914,7 +914,7 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
 .vsin .g .gh{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important}.vsin .g.L2 .gh{grid-template-columns:minmax(0,1fr)!important}.vsin .g .ab{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
 .vpart{opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .55s cubic-bezier(.2,.8,.2,1)}.vpart.in{opacity:1;transform:none}
 .vstat{position:absolute;right:14px;top:9px;padding:7px 12px;border-radius:999px;background:rgba(29,29,31,.86);color:#fff;font-size:13px;font-weight:500;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s}.vstat.on{opacity:1;transform:none}
-.vcur{position:absolute;left:0;top:0;width:15px;height:23px;z-index:5;transition:scale .12s;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}.vcur.dn{scale:.86}
+.vcur{position:absolute;left:0;top:0;width:15px;height:23px;z-index:5;transform-origin:1px 1px;transition:scale .12s;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}.vcur.dn{scale:.94}
 .vclk{position:absolute;width:34px;height:34px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(0,0,0,.18);opacity:0;pointer-events:none;z-index:4}.vclk.go{animation:vck .45s ease-out}@keyframes vck{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.4)}}
 .vprog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.08);z-index:6}.vprog i{display:block;height:100%;background:#2563EB;transform-origin:0 0;transform:scaleX(0)}
 .vcap{margin:14px 2px 0;font-size:14.5px;color:#6e6e73;text-align:center}
@@ -1298,15 +1298,15 @@ html.lk-navy .rvsoon{border-color:rgba(255,255,255,.16)}
 .c2ok li{display:flex;align-items:center;gap:7px}
 .c2ok li::before{content:"";width:14px;height:8px;border-left:2px solid #2563EB;border-bottom:2px solid #2563EB;transform:rotate(-45deg) translateY(-3px)}
 .c2ng{margin:14px 0 0!important;font-size:14px}
-html.lk-white .cta2{background:#fff!important}
-.c2box{width:100%;max-width:1080px;margin:0 auto;padding:clamp(44px,6vw,80px) clamp(22px,5vw,64px);border-radius:28px;background:#2563EB;color:#fff;display:flex;flex-direction:column;align-items:center;text-align:center}
+html.lk-white .cta2{background:#000!important}
+.c2box{width:100%;max-width:1080px;margin:0 auto;padding:clamp(24px,4vw,56px) 0;color:#fff;display:flex;flex-direction:column;align-items:center;text-align:center}
 .cta2 .c2box h2{color:#fff!important;margin:0 0 14px;max-width:18ch}
 .cta2 .c2box h2::after{display:none!important}
-.cta2 .c2box p{color:rgba(255,255,255,.86)!important;max-width:44ch;margin:0 0 28px;font-size:clamp(16px,1.4vw,19px);line-height:1.55}
-.c2btn{background:#fff!important;color:#1d4ed8!important;border:0!important;min-height:54px;padding:0 34px;border-radius:999px;font-weight:600;font-size:17px;transition:transform .12s,background .15s}
-.c2btn:hover{background:#eef3ff!important}.c2btn:active{transform:scale(.97)}
-.cta2 .c2box .c2ok{color:rgba(255,255,255,.9);margin-top:26px}
-.cta2 .c2box .c2ok li::before{border-color:#fff!important}
+.cta2 .c2box p{color:#a1a1a6!important;max-width:44ch;margin:0 0 28px;font-size:clamp(16px,1.4vw,19px);line-height:1.55}
+.c2btn{background:#2563EB!important;color:#fff!important;border:0!important;min-height:54px;padding:0 34px;border-radius:999px;font-weight:600;font-size:17px;transition:transform .12s,background .15s}
+.c2btn:hover{background:#3B82F6!important}.c2btn:active{transform:scale(.97)}
+.cta2 .c2box .c2ok{color:#d2d2d7;margin-top:26px}
+.cta2 .c2box .c2ok li::before{border-color:#60A5FA!important}
 html.lk-navy #services,html.lk-navy .band.dark,html.lk-navy #our-work,html.lk-navy #how,html.lk-navy #roi,html.lk-navy #faq,html.lk-navy #pricing,html.lk-navy #contact,html.lk-navy .final,html.lk-navy #reviews,html.lk-navy #numbers{background:#0E1420!important}
 html.lk-navy .cta2{background:#151C2B!important}html.lk-navy .c2ok li::before{border-color:#4C8BFF}
 html.lk-navy .svtabs button[aria-selected=true]{background:#F4F6FA!important;color:#0E1420!important;border-color:#F4F6FA!important}
@@ -1419,7 +1419,7 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
 /* hero demo v3 */
 .vshot{width:100%;height:auto;display:block}
 .vtyp{position:absolute;z-index:3;width:281px;font:11.3px/16px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1d1d1f;background:#fff;padding-right:3px;opacity:0;white-space:nowrap}
-.vtyp.on{opacity:1}.vtyp.on:not(.vkeep)::after{content:"";display:inline-block;width:1px;height:13px;background:#2563EB;vertical-align:-2px;margin-left:1px;animation:vbl 1s steps(1) infinite}
+.vtyp.ml{white-space:normal;line-height:13.7px;height:auto}.vtyp.ml{white-space:normal;line-height:13.7px;height:auto}.vtyp.ml{white-space:normal;line-height:13.7px;height:auto}.vtyp.ml{white-space:normal;line-height:13.7px;height:auto}.vtyp.on{opacity:1}.vtyp.on:not(.vkeep)::after{content:"";display:inline-block;width:1px;height:13px;background:#2563EB;vertical-align:-2px;margin-left:1px;animation:vbl 1s steps(1) infinite}
 @keyframes vbl{50%{opacity:0}}
 .vgap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.94);text-align:center}
 .vgap b{font:800 44px/1 "Schibsted Grotesk",sans-serif;letter-spacing:-.02em;color:#1d1d1f}.vgap span{font-size:17px;color:#6e6e73}
@@ -1482,7 +1482,7 @@ html.is-phone .pdemo{display:block}
 .psh.on{opacity:1}
 .phd{position:absolute;left:0;top:0;width:393px;height:57px;background-size:393px auto;background-position:0 0;z-index:2}
 .pty{position:absolute;z-index:3;width:300px;text-align:left;height:26px;font:17px/26px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1d1d1f;background:#fff;opacity:0;white-space:nowrap;overflow:hidden}
-.pty.on{opacity:1}.pty.on:not(.pkeep)::after{content:"";display:inline-block;width:2px;height:21px;background:#2563EB;vertical-align:-4px;margin-left:1px;animation:vbl 1s steps(1) infinite}
+.pty.ml{white-space:normal;line-height:20.5px;height:auto}.pty.ml{white-space:normal;line-height:20.5px;height:auto}.pty.ml{white-space:normal;line-height:20.5px;height:auto}.pty.ml{white-space:normal;line-height:20.5px;height:auto}.pty.on{opacity:1}.pty.on:not(.pkeep)::after{content:"";display:inline-block;width:2px;height:21px;background:#2563EB;vertical-align:-4px;margin-left:1px;animation:vbl 1s steps(1) infinite}
 .ptap{position:absolute;z-index:5;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(60,60,67,.28);box-shadow:0 0 0 1.5px rgba(255,255,255,.7);opacity:0;pointer-events:none}
 .ptap.go{animation:ptp .5s ease-out}@keyframes ptp{0%{opacity:0;transform:scale(.55)}25%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
 .psaf{position:absolute;left:0;right:0;bottom:0;height:139px;background:#f6f6f8;border-top:1px solid #e3e3e8;padding:10px 14px 0}
@@ -1645,11 +1645,11 @@ html.is-android .pnt{border-radius:22px;background:#fff}html.is-android .pnt img
   <div>
     <span class="kick hk">You run the business. We grow it.</span>
     <h1><span>Click.</span> <span style="animation-delay:.12s">Create.</span> <span class="gw" style="animation-delay:.24s">Grow.</span></h1>
-    <p class="lead"><b class="w1">Click</b> to see your free preview. We <b class="w2">create</b> a custom site made for your business. You <b class="w3">grow</b> while we handle the rest.</p>
-    <p class="from"><b>$100</b><span>/month</span> for your website.</p>
+    <p class="lead"><b class="w1">Click</b> to see your new home page, free. We <b class="w2">create</b> a custom site made for your business. You <b class="w3">grow</b> while we handle the rest.</p>
+    <p class="from"><b>$200</b><span>/month</span> for your website.</p>
     <ul class="checks">
-      <li><b class="ph-only">$100</b>a month, up to 4 pages</li>
-      <li><b class="ph-only">Free</b>preview, no card needed</li>
+      <li><b class="ph-only">$200</b>a month, up to 4 pages</li>
+      <li><b class="ph-only">Free</b>home page preview, no card</li>
       <li><b class="ph-only">Yours</b>domain, in your name</li>
       <li>Unlimited changes by text</li>
       <li>Hosting and security included</li>
@@ -1663,15 +1663,15 @@ html.is-android .pnt{border-radius:22px;background:#fff}html.is-android .pnt img
     <div class="vstage" id="vstage"><div class="vcam" id="vcam">
       <div class="vbar"><span class="vdots"><i></i><i></i><i></i></span><span class="vurl"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4.5a3 3 0 0 1 6 0V6" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="1.5" y="6" width="9" height="7" rx="1.6" fill="currentColor"/></svg><b id="vurl">clickcreategrow.com/preview</b></span><span class="vsp"></span></div>
       <div class="vview">
-        <img class="vsc vshot" data-k="home" src="/assets/demo/home.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f1" src="/assets/demo/f1.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f1b" src="/assets/demo/f1b.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f2" src="/assets/demo/f2.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f2b" src="/assets/demo/f2b.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f3" src="/assets/demo/f3.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f3b" src="/assets/demo/f3b.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f4" src="/assets/demo/f4.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f4b" src="/assets/demo/f4b.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f5" src="/assets/demo/f5.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f5b" src="/assets/demo/f5b.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f6" src="/assets/demo/f6.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f7" src="/assets/demo/f7.jpg" alt="" width="1440" height="1100" decoding="async">
+        <img class="vsc vshot" data-k="home" src="/assets/demo/home.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f1" data-src="/assets/demo/f1.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f2" data-src="/assets/demo/f2.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f3" data-src="/assets/demo/f3.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f4" data-src="/assets/demo/f4.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f5" data-src="/assets/demo/f5.jpg" alt="" width="1440" height="1264" decoding="async"><img class="vsc vshot" data-k="f6" data-src="/assets/demo/f6.jpg" alt="" width="1440" height="1264" decoding="async"><img class="vsc vshot" data-k="f7" data-src="/assets/demo/f7.jpg" alt="" width="1440" height="1370" decoding="async"><img class="vsc vshot" data-k="f8" data-src="/assets/demo/f8.jpg" alt="" width="1440" height="1370" decoding="async"><img class="vsc vshot" data-k="f9" data-src="/assets/demo/f9.jpg" alt="" width="1440" height="1370" decoding="async"><img class="vsc vshot" data-k="f10" data-src="/assets/demo/f10.jpg" alt="" width="1440" height="1542" decoding="async"><img class="vsc vshot" data-k="f11" data-src="/assets/demo/f11.jpg" alt="" width="1440" height="1542" decoding="async"><img class="vsc vshot" data-k="f12" data-src="/assets/demo/f12.jpg" alt="" width="1440" height="1542" decoding="async"><img class="vsc vshot" data-k="f13" data-src="/assets/demo/f13.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f14" data-src="/assets/demo/f14.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f15" data-src="/assets/demo/f15.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f16" data-src="/assets/demo/f16.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f17" data-src="/assets/demo/f17.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f18" data-src="/assets/demo/f18.jpg" alt="" width="1440" height="1100" decoding="async">
         <span class="vtyp" id="vtyp"></span>
-        <div class="vsc vgap" id="vgap"><b>Within 72 hours</b><span>Your preview lands in your inbox.</span></div>
+        <div class="vsc vgap" id="vgap"><b>Within 72 hours</b><span>Your home page lands in your inbox.</span></div>
         <div class="vsc vmail" id="vmail"><div class="vml">
           <div class="vmh"><b>Inbox</b><span>1 new</span></div>
-          <div class="vmr" id="vmr"><span class="vmav">C</span><span class="vmt"><b>ClickCreateGrow</b><span><b>Your new website is ready to see</b> · Hi Lucia, your preview for Lucia's Pizzeria is ready...</span></span><em>9:02 AM</em></div>
+          <div class="vmr" id="vmr"><span class="vmav">C</span><span class="vmt"><b>ClickCreateGrow</b><span><b>Your new home page is ready to see</b> · Hi Lucia, your home page for Lucia's Pizzeria is ready...</span></span><em>9:02 AM</em></div>
           <div class="vmr old"><span class="vmav g">S</span><span class="vmt"><b>Supplier</b><span>Your order has shipped</span></span><em>Yesterday</em></div>
           <div class="vmr old"><span class="vmav g">B</span><span class="vmt"><b>Bank</b><span>Your monthly statement is ready</span></span><em>Mon</em></div>
-          <div class="vmo" id="vmo"><span class="vmav">C</span><div><b>ClickCreateGrow</b><small>to lucia@luciaspizzeria.com</small><h5>Your new website is ready to see</h5><p>Hi Lucia,</p><p>Your preview for Lucia's Pizzeria is ready. Take a look, then reply and tell us anything you want changed.</p><span class="vmb" id="vmb">See my website</span></div></div>
+          <div class="vmo" id="vmo"><span class="vmav">C</span><div><b>ClickCreateGrow</b><small>to lucia@luciaspizzeria.com</small><h5>Your new home page is ready to see</h5><p>Hi Lucia,</p><p>Your new home page for Lucia's Pizzeria is ready. Take a look, then reply and tell us anything you want changed. Love it? Start your plan and we build the rest.</p><span class="vmb" id="vmb">See my website</span></div></div>
         </div></div>
         <div class="vsc vsite" id="vsite"><div class="vsin" id="vsin"></div></div>
       </div>
@@ -1681,15 +1681,15 @@ html.is-android .pnt{border-radius:22px;background:#fff}html.is-android .pnt img
     </div></div>
     <div class="vprog"><i id="vprog"></i></div>
   </div>
-  <p class="vcap" id="vcap">Tell us about your business. Get your preview in 72 hours.</p>
+  <p class="vcap" id="vcap">Tell us about your business. Get your free home page in 72 hours.</p>
   <div class="pdemo" id="pdemo" role="img" aria-label="Short video on a phone: tap Get website preview, fill in your business, pick your pages, add your email, and your preview arrives by email">
     <div class="pfr" id="pfr"><div class="pscr" id="pscr"><div class="pstage" id="pstage">
       <div class="pst"><b>9:41</b><span class="pisl"></span><span class="pico"><svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.3-1.4A10.6 10.6 0 0 0 8 .3 10.6 10.6 0 0 0 .7 3.2L2 4.6a8.7 8.7 0 0 1 6-2.4Zm0 3.7c1.3 0 2.5.5 3.4 1.3l1.3-1.4A6.9 6.9 0 0 0 8 4a6.9 6.9 0 0 0-4.7 1.8l1.3 1.4C5.5 6.4 6.7 5.9 8 5.9Zm0 3.6a1.6 1.6 0 1 0 0 2.4 1.6 1.6 0 0 0 0-2.4Z"/></svg><span class="pbat"><i></i></span></span></div>
       <div class="pab"><span>clickcreategrow.com</span></div>
-      <div class="pvw" id="pvw"><img class="psh" data-k="m0" data-src="/assets/demo/phone/m0.jpg" alt="" width="393" height="659" decoding="async"><img class="psh" data-k="m1" data-src="/assets/demo/phone/m1.jpg" alt="" width="393" height="812" decoding="async"><img class="psh" data-k="m1b" data-src="/assets/demo/phone/m1b.jpg" alt="" width="393" height="812" decoding="async"><img class="psh" data-k="m2" data-src="/assets/demo/phone/m2.jpg" alt="" width="393" height="1248" decoding="async"><img class="psh" data-k="m2b" data-src="/assets/demo/phone/m2b.jpg" alt="" width="393" height="1248" decoding="async"><img class="psh" data-k="m3" data-src="/assets/demo/phone/m3.jpg" alt="" width="393" height="1236" decoding="async"><img class="psh" data-k="m4" data-src="/assets/demo/phone/m4.jpg" alt="" width="393" height="824" decoding="async"><img class="psh" data-k="m4b" data-src="/assets/demo/phone/m4b.jpg" alt="" width="393" height="848" decoding="async"><img class="psh" data-k="m5" data-src="/assets/demo/phone/m5.jpg" alt="" width="393" height="691" decoding="async"><img class="psh" data-k="m5b" data-src="/assets/demo/phone/m5b.jpg" alt="" width="393" height="691" decoding="async"><img class="psh" data-k="m6" data-src="/assets/demo/phone/m6.jpg" alt="" width="393" height="684" decoding="async"><img class="psh" data-k="m6b" data-src="/assets/demo/phone/m6b.jpg" alt="" width="393" height="684" decoding="async"><img class="psh" data-k="m7" data-src="/assets/demo/phone/m7.jpg" alt="" width="393" height="659" decoding="async"><span class="phd" id="phd"></span><span class="pty" id="pty"></span><span class="ptap" id="ptap"></span></div>
+      <div class="pvw" id="pvw"><img class="psh" data-k="m0" data-src="/assets/demo/phone/m0.jpg" alt="" width="393" height="659" decoding="async"><img class="psh" data-k="m1" data-src="/assets/demo/phone/m1.jpg" alt="" width="393" height="852" decoding="async"><img class="psh" data-k="m2" data-src="/assets/demo/phone/m2.jpg" alt="" width="393" height="852" decoding="async"><img class="psh" data-k="m3" data-src="/assets/demo/phone/m3.jpg" alt="" width="393" height="1288" decoding="async"><img class="psh" data-k="m4" data-src="/assets/demo/phone/m4.jpg" alt="" width="393" height="1288" decoding="async"><img class="psh" data-k="m5" data-src="/assets/demo/phone/m5.jpg" alt="" width="393" height="1275" decoding="async"><img class="psh" data-k="m6" data-src="/assets/demo/phone/m6.jpg" alt="" width="393" height="1275" decoding="async"><img class="psh" data-k="m7" data-src="/assets/demo/phone/m7.jpg" alt="" width="393" height="1380" decoding="async"><img class="psh" data-k="m8" data-src="/assets/demo/phone/m8.jpg" alt="" width="393" height="1380" decoding="async"><img class="psh" data-k="m9" data-src="/assets/demo/phone/m9.jpg" alt="" width="393" height="1380" decoding="async"><img class="psh" data-k="m10" data-src="/assets/demo/phone/m10.jpg" alt="" width="393" height="1552" decoding="async"><img class="psh" data-k="m11" data-src="/assets/demo/phone/m11.jpg" alt="" width="393" height="1552" decoding="async"><img class="psh" data-k="m12" data-src="/assets/demo/phone/m12.jpg" alt="" width="393" height="1552" decoding="async"><img class="psh" data-k="m13" data-src="/assets/demo/phone/m13.jpg" alt="" width="393" height="731" decoding="async"><img class="psh" data-k="m14" data-src="/assets/demo/phone/m14.jpg" alt="" width="393" height="731" decoding="async"><img class="psh" data-k="m15" data-src="/assets/demo/phone/m15.jpg" alt="" width="393" height="788" decoding="async"><img class="psh" data-k="m16" data-src="/assets/demo/phone/m16.jpg" alt="" width="393" height="788" decoding="async"><img class="psh" data-k="m17" data-src="/assets/demo/phone/m17.jpg" alt="" width="393" height="788" decoding="async"><img class="psh" data-k="m18" data-src="/assets/demo/phone/m18.jpg" alt="" width="393" height="659" decoding="async"><span class="phd" id="phd"></span><span class="pty" id="pty"></span><span class="ptap" id="ptap"></span></div>
       <div class="psaf"><span class="ppill"><em>AA</em><b>clickcreategrow.com</b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2v3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ptools"><svg viewBox="0 0 24 24" style="opacity:1"><path d="M15 4l-8 8 8 8"/></svg><svg viewBox="0 0 24 24" style="opacity:0.35"><path d="M9 4l8 8-8 8"/></svg><svg viewBox="0 0 24 24" style="opacity:1"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v9h14v-9"/></svg><svg viewBox="0 0 24 24" style="opacity:1"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/></svg><svg viewBox="0 0 24 24" style="opacity:1"><path d="M7 7h11v11H7zM4 15V4h11"/></svg></span></div>
       <span class="phome"></span>
-      <div class="pnt" id="pnt"><img src="/assets/brand/apple-touch-icon-180.png" alt="" width="38" height="38"><div><p><b>Mail</b><em>now</em></p><strong>ClickCreateGrow</strong><span>Your new website is ready to see. Hi Lucia, your preview for Lucia's Pizzeria is ready.</span></div></div>
+      <div class="pnt" id="pnt"><img src="/assets/brand/apple-touch-icon-180.png" alt="" width="38" height="38"><div><p><b>Mail</b><em>now</em></p><strong>ClickCreateGrow</strong><span>Your new home page is ready to see. Hi Lucia, take a look at your home page for Lucia's Pizzeria.</span></div></div>
     </div></div></div>
     <p class="pcap" id="pcap">Tap Get website preview</p>
   </div>
@@ -1768,7 +1768,7 @@ html.is-android .pnt{border-radius:22px;background:#fff}html.is-android .pnt img
 
     <article class="slide" id="sv0" role="tabpanel" aria-label="Custom website">
       <div class="stxt">
-        <span class="tg2 inc">Our main service · $100/month</span>
+        <span class="tg2 inc">Our main service · $200/month</span>
         <h3>A custom website, built for your business</h3>
         <p>Not a template. A site designed around your trade, your area and your customers, hosted and kept up to date for you.</p>
         <div class="cols2">
@@ -1976,10 +1976,10 @@ html.is-android .pnt{border-radius:22px;background:#fff}html.is-android .pnt img
 (function(){var r=document.getElementById('reviews'),g=document.getElementById('rvgrid'),z=document.getElementById('rvsoon');if(g.querySelector('.rvc')){z.remove();return}if(!/(^|\.)clickcreategrow\.com$/.test(location.hostname))r.hidden=false})()</script>
 
 <section class="band cta2" id="start-now"><div class="wrap"><div class="c2box rv">
-  <h2>See every price before you start.</h2>
-  <p>Pick the services you need and your total adds up as you go. Your website preview is free.</p>
-  <a class="btn c2btn" href="#start">See pricing</a>
-  <ul class="c2ok"><li>Free website preview</li><li>No card needed</li><li>No contract</li><li>Cancel monthly plans anytime</li></ul>
+  <h2>Get started now. Your preview is free.</h2>
+  <p>Tell us about your business in a few quick steps. We build your home page and email it to you within 72 hours. Love it? Start your plan and we build the rest.</p>
+  <a class="btn pri c2btn" href="#builder">Get started now</a>
+  <ul class="c2ok"><li>No card needed</li><li>No contract</li><li>Cancel anytime</li><li>Your domain stays yours</li></ul>
 </div></div></section>
 <section class="band" id="preview" hidden><div class="wrap">
   <div class="pbar">
@@ -2010,7 +2010,7 @@ html.is-android .pnt{border-radius:22px;background:#fff}html.is-android .pnt img
     <li><span class="hwn">Step 2</span><h3 id="hw2t"></h3><p id="hw2p"></p></li>
     <li><span class="hwn">Step 3</span><h3 id="hw3t"></h3><p id="hw3p"></p><p class="hwsoon" id="hwsoon" hidden>Coming soon. Tap Notify me on the pricing page and we'll tell you when it's ready.</p></li>
   </ol>
-  <div class="hwgo rv d2"><a class="btn pri" id="hwbtn" href="#builder">Get website preview</a><span id="hwprice">$100 a month. No contract.</span></div>
+  <div class="hwgo rv d2"><a class="btn pri" id="hwbtn" href="#builder">Get website preview</a><span id="hwprice">$200 a month. No contract.</span></div>
 </div></section>
 
 <section class="band txt" hidden><div class="wrap">
@@ -2038,14 +2038,14 @@ html.is-android .pnt{border-radius:22px;background:#fff}html.is-android .pnt img
   <h2 class="rv">One job a month pays for it.</h2>
   <div class="pay rv d1">
     <div class="payin">
-      <label for="jv">Say one job is worth <output id="jvo">$300</output> to you.</label>
-      <input type="range" id="jv" min="50" max="2000" step="25" value="300">
+      <label for="jv">Say one job is worth <output id="jvo">$500</output> to you.</label>
+      <input type="range" id="jv" min="50" max="2000" step="25" value="500">
       <div class="payends"><span>$50</span><span>$2,000</span></div>
     </div>
     <dl class="payout">
-      <div><dt>1 extra job</dt><dd id="pj">$300</dd></div>
-      <div><dt>Your plan</dt><dd>&minus;$100</dd></div>
-      <div class="tot"><dt>Left over</dt><dd id="pl">$200</dd></div>
+      <div><dt>1 extra job</dt><dd id="pj">$500</dd></div>
+      <div><dt>Your plan</dt><dd>&minus;$200</dd></div>
+      <div class="tot"><dt>Left over</dt><dd id="pl">$300</dd></div>
     </dl>
   </div>
   <p class="paynote rv">Simple math, not a promise of results.</p>
@@ -2056,7 +2056,7 @@ html.is-android .pnt{border-radius:22px;background:#fff}html.is-android .pnt img
       <tr><th scope="row">Do nothing<small>Customers who search find someone else.</small></th><td data-l="Upfront">$0</td><td data-l="Monthly">$0</td><td data-l="Contract">None</td><td data-l="Who does the work">Nobody</td></tr>
       <tr><th scope="row">Build it yourself<small>Site builders, templates, late nights.</small></th><td data-l="Upfront">$0</td><td data-l="Monthly">Builder fees</td><td data-l="Contract">Varies</td><td data-l="Who does the work">You</td></tr>
       <tr><th scope="row">Hire an agency<small>Good work, on their schedule.</small></th><td data-l="Upfront">Often thousands</td><td data-l="Monthly">Extra for hosting and changes</td><td data-l="Contract">Often</td><td data-l="Who does the work">Them, when they get to it</td></tr>
-      <tr class="us"><th scope="row">ClickCreateGrow<small>Built and run for you.</small></th><td data-l="Upfront">$0</td><td data-l="Monthly">$100</td><td data-l="Contract">None, cancel anytime</td><td data-l="Who does the work">Us. You text the changes.</td></tr>
+      <tr class="us"><th scope="row">ClickCreateGrow<small>Built and run for you.</small></th><td data-l="Upfront">$0</td><td data-l="Monthly">$200</td><td data-l="Contract">None, cancel anytime</td><td data-l="Who does the work">Us. You text the changes.</td></tr>
     </tbody>
   </table></div>
 </div></section>
@@ -2064,11 +2064,11 @@ html.is-android .pnt{border-radius:22px;background:#fff}html.is-android .pnt img
 <section class="band" id="pricing"><div class="wrap">
   <span class="kick rv">Pricing</span>
   <h2 class="rv d1">One simple price. Everything included.</h2>
-  <p class="mute">The preview is always free. Every site includes up to 4 pages you pick. Extra pages are $30 each, one time.</p>
+  <p class="mute">The home page preview is always free. Once you start your plan, your site gets up to 4 pages you pick. Extra pages are $30 each, one time.</p>
   <div class="plans">
     <div class="plan hot rv">
       <h3>Monthly</h3><p class="mute">We build it, host it and keep it fresh.</p>
-      <div class="price">$100<small> a month</small></div>
+      <div class="price">$200<small> a month</small></div>
       <p class="small">No setup fee. No contract. Cancel anytime.</p>
       <ul><li>Full multi-page site for your business</li><li>Hosting, security and a free web address</li><li>Unlimited changes by text</li><li>Up to 4 pages you pick, extra pages $30 one time</li><li>Monthly report: calls, form requests, visits</li></ul>
       <a class="btn pri" href="#builder">Start with a free preview</a>
@@ -2092,14 +2092,14 @@ html.is-android .pnt{border-radius:22px;background:#fff}html.is-android .pnt img
     <div class="fqh"><h2 class="rv">Questions, answered.</h2><p class="rv d1">Something else? Email <a href="mailto:contact@clickcreategrow.com">contact@clickcreategrow.com</a> or message <a href="https://instagram.com/clickcreategrowco" rel="noopener" target="_blank">@clickcreategrowco</a> on Instagram.</p></div>
     <div class="fql">
     <details><summary>How many pages do I get?</summary><p>Up to 4, and you pick them. Most businesses go with Home, Services, About and Contact, but you can swap in Gallery, Reviews, Where we are or anything else. Smaller things like reviews, hours or a map can sit on your Home page with their own menu link. Need more pages? They are $30 each, one time.</p></details>
-    <details><summary>Is the preview really free?</summary><p>Yes. Tell us about your business and we email your preview within 72 hours. It costs nothing and needs no card. You only pay if you want it to go live.</p></details>
-    <details><summary>Who owns the site and the domain?</summary><p>Your domain is registered in your name from day one, so it stays yours. If you ever leave, it goes with you and we help you move it.</p></details>
+    <details><summary>Is the preview really free?</summary><p>Yes. Tell us about your business and we build your home page and email it to you within 72 hours. It costs nothing and needs no card. If you love it, you start your plan and we build the rest of your pages.</p></details>
+    <details><summary>Who owns the site and the domain?</summary><p>The domain is yours. It is registered in your name from day one. The website is part of your monthly plan: we build it, host it and keep it running for you. It isn't sold separately. If you ever leave, your domain goes with you and we help you move it.</p></details>
     <details><summary>I already have a website. Can you still help?</summary><p>Yes. We build you a new one and point your current domain at it, so your web address stays the same.</p></details>
     <details><summary>Do I need to get on a call?</summary><p>No. Everything can happen by text or email. If you would rather talk, we can do that too.</p></details>
     <details><summary>Can I change things later?</summary><p>As often as you need. Text us what to change, like new photos, prices or hours, and we update it for you.</p></details>
     <details><summary>Will this get me on Google?</summary><p>Every site is built with the basics search engines look for: fast pages, clear titles, and your services and area spelled out. Nobody can honestly promise first place on Google, so we don't.</p></details>
     <details><summary>How do I know it's working?</summary><p>You get a short report each month with your visits, calls and form requests.</p></details>
-    <details><summary>What happens if I cancel?</summary><p>You can cancel any month, no questions asked. Your domain stays yours.</p></details>
+    <details><summary>What happens if I cancel?</summary><p>You can cancel any month, no questions asked. The website comes down when your last paid month ends, and your domain stays yours.</p></details>
     <details><summary>Do I need to know anything about websites?</summary><p>No. If you can answer a few questions about your business, you can get a site. Design, hosting and the technical parts are on us.</p></details>
     <details><summary>How does missed-call text back work?</summary><p>When a call to your business number goes unanswered, the caller gets a text from that same number with a few times to call back. When they pick one, it lands on your calendar with their name and number. It is coming soon.</p></details>
     <details><summary>Is the lead finder spam?</summary><p>No. We pick a short list of businesses that actually fit what you sell, write each one a personal email, send a few a day from a separate address, and include a clear way to opt out, as the law requires. It is coming soon.</p></details>
@@ -2110,7 +2110,7 @@ html.is-android .pnt{border-radius:22px;background:#fff}html.is-android .pnt img
 
 
 <section class="band final" id="contact"><div class="wrap">
-  <h2 class="rv">See your new website before you pay a cent.</h2>
+  <h2 class="rv">Your new website is one short form away.</h2>
   <p class="mute">Free to see. Nothing owed unless you love it.</p>
   <a class="btn pri" href="#builder">Get website preview</a>
   <p class="fcon">Questions first? Email <a href="mailto:contact@clickcreategrow.com">contact@clickcreategrow.com</a> or message <a href="https://instagram.com/clickcreategrowco" rel="noopener" target="_blank">@clickcreategrowco</a> on Instagram.</p>
@@ -2136,7 +2136,7 @@ html.is-android .pnt{border-radius:22px;background:#fff}html.is-android .pnt img
     <form id="gpform" novalidate autocomplete="on">
       <section class="gps on" data-g="1">
         <h1 id="gpT">Let's see your new website.</h1>
-        <p class="gpl">Tell us about your business and we'll build your free preview. Your preview in 72 hours. No card, no call.</p>
+        <p class="gpl">Tell us about your business and we'll build your home page for free. You'll get the link within 72 hours. No card, no call.</p>
         <div class="gpf gpcity"><label for="gpbiz"><span>Business name</span></label>
           <input id="gpbiz" name="business" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gpbl" autocomplete="off" required placeholder="Lucia's Pizzeria">
           <ul class="gpcl" id="gpbl" role="listbox" aria-label="Businesses on Google Maps" hidden></ul></div>
@@ -2183,7 +2183,7 @@ html.is-android .pnt{border-radius:22px;background:#fff}html.is-android .pnt img
       </section>
       <section class="gps" data-g="6">
         <h2>Where should we send it?</h2>
-        <p class="gpl">We'll email you a link to your preview within 72 hours.</p>
+        <p class="gpl">We'll email you a link to your free home page within 72 hours.</p>
         <label class="gpf"><span>Your name</span><input name="name" autocomplete="name" required></label>
         <label class="gpf"><span>Email</span><input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
         <label class="gpk" id="gpperm" hidden><input type="checkbox" name="perm" value="yes"><span>The photos, videos and logo I share are mine, or I have permission to use them.</span></label>
@@ -2192,8 +2192,8 @@ html.is-android .pnt{border-radius:22px;background:#fff}html.is-android .pnt img
       </section>
       <section class="gps gpdone" data-g="7" tabindex="-1">
         <div class="gpok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-        <h2>Got it. We're building your preview.</h2>
-        <p class="gpl">We'll email the link to <b id="gpem"></b> within 72 hours. Nothing to pay unless you love it.</p>
+        <h2>Got it. We're building your home page.</h2>
+        <p class="gpl">We'll email the link to <b id="gpem"></b> within 72 hours. Love it? Start your plan and we build the rest of your site.</p>
         <p class="gpwarn" id="gpfwarn" hidden>Your photos and videos didn't upload. Please reply to our email with them, or send them to <a href="https://ig.me/m/clickcreategrowco" target="_blank" rel="noopener">@clickcreategrowco</a> on Instagram.</p>
         <button type="button" class="btn pri" data-gclose>Back to site</button>
       </section>
@@ -2240,7 +2240,7 @@ html.is-android .pnt{border-radius:22px;background:#fff}html.is-android .pnt img
     </form>
   </div>
   <div class="ppbar"><div class="ppbw">
-    <div class="ppsum"><small>Your plan</small><b id="pptot">$100<span>/month</span></b><em id="ppq"></em></div>
+    <div class="ppsum"><small>Your plan</small><b id="pptot">$200<span>/month</span></b><em id="ppq"></em></div>
     <div class="ppacts"><a class="btn pri" id="ppprev" href="#builder" data-close>Get my free preview</a><button type="button" class="btn pri" id="ppsend">Continue</button></div>
   </div></div>
 </div>
@@ -2427,11 +2427,11 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  const a=samples[5];$('baft').innerHTML=siteHTML(a,design(a,0));}}
 /* roi */
 {const jv=$('jv');if(jv){const f=n=>'$'+Math.round(n).toLocaleString('en-US');
- const upd=()=>{const v=+jv.value;$('jvo').textContent=f(v);$('pj').textContent=f(v);$('pl').textContent=(v<100?'\u2212':'')+f(Math.abs(v-100))};
+ const upd=()=>{const v=+jv.value;$('jvo').textContent=f(v);$('pj').textContent=f(v);$('pl').textContent=(v<200?'\u2212':'')+f(Math.abs(v-200))};
  jv.addEventListener('input',upd);upd();}}
 /* how it works picker */
 {const box=document.querySelector('.hwpick');if(box){
- const HW={web:['See your free preview','Tell us about your business in a few quick steps. Your preview lands in your inbox within 72 hours, and we change it until you love it.','Go live','Your site goes live on your own domain. After that, changes are just a text away.','Get website preview','#builder','$100 a month. No contract.'],
+ const HW={web:['See your home page free','Tell us your business name, what you do and what you like. We build your home page and email you the link within 72 hours.','Love it? We build the rest','Start your plan and we build your other pages, then put it all live on your own domain. After that, changes are just a text away.','Get website preview','#builder','$200 a month. No contract.'],
  mct:['We set it up on your number','When a call goes unanswered, the caller gets a text from your number with a few times to call back. You write the message.','Keep the job','They pick a time and it lands on your calendar with their name and number.','See pricing','#start','$50 a month, added to your website.',1],
  lead:['Tell us who you sell to','We build a short list of businesses in your area that fit what you sell.','Replies come to you','We write each one a personal email, send a few a day, and forward every reply to you.','See pricing','#start','$200 a month.',1],
  logo:['Pick from a few directions','We design a few options from what you tell us about your business.','Get your files','We refine the one you like, then send every file for print, web and social.','See pricing','#start','$100 one time.'],
@@ -2446,96 +2446,95 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
 {const sm=document.querySelector('.smoke');if(sm&&!matchMedia('(prefers-reduced-motion: reduce)').matches){let t=0;
  addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;const y=Math.min(scrollY,1200);sm.style.setProperty('--sy',(y*.35).toFixed(1));sm.style.opacity=(1-y/1400).toFixed(3)})},{passive:true})}}
 
-/* phone hero demo: same flow, on a phone, with taps instead of a cursor */
+/* phone hero demo: same flow on a phone, every step filled in, with taps instead of a cursor */
 {const D=$('pdemo');if(D){
  const ST=$('pstage'),SC=$('pscr'),VW=$('pvw'),TAP=$('ptap'),TY=$('pty'),HD=$('phd'),NT=$('pnt'),CAP=$('pcap');
- const B={"go": [197, 395, 20], "biz": [197, 386, 22], "city": [197, 487, 22], "next1": [304, 744, 236], "rest": [110, 294, 22], "next2": [304, 1181, 236], "next3": [304, 1168, 236], "gal": [283, 459, 238], "next4": [304, 780, 236], "logo": [197, 508, 22], "next5": [304, 623, 236], "nm": [197, 360, 22], "em": [197, 461, 22], "send": [272, 618, 172]},VH=659;
+ const B={"go":[197,395,0,0,0,0],"biz":[197,386,22,360,349,52],"city":[197,487,22,461,349,52],"n1":[304,744,236,718,135,52],"rest":[110,294,22,271,175,46],"n2":[304,1181,236,1155,135,52],"about":[197,350,22,302,349,96],"colhave":[117,535,22,512,190,46],"coltext":[197,637,22,611,349,52],"site":[173,799,22,776,301,46],"like":[173,853,22,830,301,46],"drop":[197,1117,22,1039,349,156],"where":[209,1292,109,1269,199,46],"pnote":[209,1344,109,1321,199,46],"n3":[304,1444,236,1418,135,52],"logo":[197,420,22,376,349,87],"n5":[304,623,236,597,135,52],"nm":[197,360,22,334,349,52],"em":[197,461,22,435,349,52],"perm":[32,530,22,506,20,48],"send":[272,681,172,655,199,52]},HT={"m0":659,"m1":852,"m2":852,"m3":1288,"m4":1288,"m5":1275,"m6":1275,"m7":1380,"m8":1380,"m9":1380,"m10":1552,"m11":1552,"m12":1552,"m13":731,"m14":731,"m15":788,"m16":788,"m17":788,"m18":659},S=[["cap","Tap Get website preview"],["tap","go"],["show","m1"],["cap","Type your business name and city"],["tap","biz"],["type","biz","Lucia's Pizzeria"],["tap","city"],["type","city","Coral Gables, FL"],["clear"],["show","m2"],["cap","Tap Continue"],["tap","n1"],["show","m3"],["cap","Pick what you do"],["tap","rest"],["show","m4"],["cap","Tap Continue"],["tap","n2"],["show","m5"],["cap","Tell us about your business"],["tap","about"],["type","about","Family owned since 2009. Wood-fired oven, and we cater parties and weddings."],["clear"],["show","m6"],["cap","Pick your colors"],["tap","colhave"],["show","m7"],["tap","coltext"],["type","coltext","Deep red, cream and gold"],["clear"],["show","m8"],["cap","Add a website you like"],["tap","site"],["type","site","apple.com"],["tap","like"],["type","like","Big food photos"],["clear"],["show","m9"],["cap","Add your photos"],["tap","drop"],["show","m10"],["cap","Tell us where each photo goes"],["tap","where"],["show","m11"],["tap","pnote"],["type","pnote","Use this one big"],["clear"],["show","m12"],["cap","Tap Continue"],["tap","n3"],["show","m13"],["cap","Pick a logo option"],["tap","logo"],["show","m14"],["cap","Tap Continue"],["tap","n5"],["show","m15"],["cap","Add your name and email"],["tap","nm"],["type","nm","Lucia Romano"],["tap","em"],["type","em","lucia@luciaspizzeria.com"],["clear"],["show","m16"],["cap","Confirm you can use the photos"],["tap","perm"],["show","m17"],["cap","Tap Send my request"],["tap","send"],["cap","Done. No card, no call."],["show","m18"]],ML=["about"],VH=659;
  const fit=()=>{const w=SC.getBoundingClientRect().width;if(w)ST.style.transform=`scale(${(w/393).toFixed(4)})`};new ResizeObserver(fit).observe(SC);
  const sh={};D.querySelectorAll('.psh').forEach(i=>sh[i.dataset.k]=i);
- let OFF=0,T=[],t=0,cur='m0';
+ let T=[],t=0;
  const at=(ms,f)=>{t=ms;T.push(setTimeout(f,ms))},after=(ms,f)=>at(t+ms,f);
  const cap=x=>{CAP.classList.add('out');setTimeout(()=>{CAP.textContent=x;CAP.classList.remove('out')},220)};
- const show=k=>{cur=k;OFF=0;Object.values(sh).forEach(i=>{const on=i.dataset.k===k;i.classList.toggle('on',on);if(on){i.style.transition='none';i.style.transform=''}});HD.style.backgroundImage=`url(${sh[k].getAttribute('src')})`};
- const scr=(k,off)=>{OFF=off;const i=sh[k];i.style.transition='transform .6s cubic-bezier(.45,.05,.25,1)';i.style.transform=`translateY(${-off}px)`};
- const toBtn=k=>{const h=+sh[cur].getAttribute('height');const need=Math.max(0,Math.min(h-VH,B[k][1]-VH+110));if(need>OFF)scr(cur,need)};
- const tap=k=>{TAP.style.left=B[k][0]+'px';TAP.style.top=(B[k][1]-OFF)+'px';TAP.classList.remove('go');void TAP.offsetWidth;TAP.classList.add('go')};
- const type=(k,txt)=>{after(0,()=>{TY.style.left=(B[k][2]+17)+'px';TY.style.top=(B[k][1]-OFF-13)+'px';TY.textContent='';TY.classList.add('on')});for(let i=1;i<=txt.length;i++)after(i===1?250:55+Math.round(Math.random()*70)+(txt[i-2]===' '?60:0),()=>TY.textContent=txt.slice(0,i))};
- const keep=(k,txt)=>{const sp=document.createElement('span');sp.className='pty on pkeep';sp.style.left=(B[k][2]+17)+'px';sp.style.top=(B[k][1]-OFF-13)+'px';sp.textContent=txt;VW.appendChild(sp);TY.classList.remove('on');TY.textContent=''};
+ const show=k=>{Object.values(sh).forEach(i=>{const on=i.dataset.k===k;i.classList.toggle('on',on);if(on){i.style.transition='none';i.style.transform=''}});HD.style.backgroundImage=`url(${sh[k].getAttribute('src')})`};
+ const scr=(k,off)=>{const i=sh[k];i.style.transition='transform .9s cubic-bezier(.45,.05,.25,1)';i.style.transform=`translateY(${-off}px)`};
+ const tapAt=(x,y)=>{TAP.style.left=x+'px';TAP.style.top=y+'px';TAP.classList.remove('go');void TAP.offsetWidth;TAP.classList.add('go')};
+ const pos=(el,k,off)=>{const b=B[k];el.style.left=(b[2]+17)+'px';if(ML.includes(k)){el.classList.add('ml');el.style.top=(b[3]+13-off)+'px';el.style.width=(b[4]-30)+'px'}else{el.classList.remove('ml');el.style.top=(b[1]-off-13)+'px';el.style.width=''}};
  const clearKeep=()=>D.querySelectorAll('.pkeep').forEach(e=>e.remove());
  function reset(){T.splice(0).forEach(clearTimeout);t=0;clearKeep();TY.classList.remove('on');NT.classList.remove('on');show('m0');CAP.textContent='Tap Get website preview'}
- function run(){reset();
-  at(900,()=>tap('go'));after(350,()=>{show('m1');cap('Type your business name and city')});
-  after(700,()=>tap('biz'));type('biz',"Lucia's Pizzeria");after(200,()=>keep('biz',"Lucia's Pizzeria"));
-  after(250,()=>tap('city'));type('city','Coral Gables, FL');after(300,()=>{clearKeep();TY.classList.remove('on');show('m1b');cap('Tap Continue')});
-  after(300,()=>toBtn('next1'));after(800,()=>tap('next1'));after(300,()=>{show('m2');cap('Pick what you do')});
-  after(800,()=>tap('rest'));after(200,()=>show('m2b'));after(400,()=>{toBtn('next2');cap('Tap Continue')});after(850,()=>tap('next2'));after(300,()=>{show('m3');cap('Add colors or photos, or skip it')});
-  after(1100,()=>toBtn('next3'));after(900,()=>tap('next3'));after(300,()=>{show('m4');cap('Pick your pages')});
-  after(800,()=>tap('gal'));after(200,()=>show('m4b'));after(400,()=>toBtn('next4'));after(800,()=>tap('next4'));after(300,()=>{show('m5');cap('Pick a logo option')});
-  after(800,()=>tap('logo'));after(200,()=>show('m5b'));after(400,()=>toBtn('next5'));after(700,()=>tap('next5'));after(300,()=>{show('m6');cap('Add your name and email')});
-  after(700,()=>tap('nm'));type('nm','Lucia');after(200,()=>keep('nm','Lucia'));
-  after(250,()=>tap('em'));type('em','lucia@luciaspizzeria.com');after(300,()=>{clearKeep();TY.classList.remove('on');show('m6b');cap('Tap Send my request')});
-  after(300,()=>toBtn('send'));after(800,()=>tap('send'));after(300,()=>{show('m7');cap('Done. No card, no call.')});
-  after(2200,()=>{NT.classList.add('on');cap('Your preview arrives by email')});
-  after(3600,()=>NT.classList.remove('on'));after(900,run)}
- let started=false,live=false;
+ function run(){reset();let cur='m0',off=0;at(1000,()=>{});
+  for(const st of S){const [op,k,txt]=st;
+   if(op==='cap'){const c=k;after(0,()=>cap(c))}
+   else if(op==='show'){const id=k;after(380,()=>show(id));cur=id;off=0;after(700,()=>{})}
+   else if(op==='tap'){const b=B[k],h=HT[cur];
+    if(b[1]-off<80||b[1]-off>VH-90){const o=Math.max(0,Math.min(h-VH,b[1]-VH*.6));if(o!==off){const id=cur;off=o;after(150,()=>scr(id,o));after(950,()=>{})}}
+    const x=b[0],y=b[1]-off;after(650,()=>tapAt(x,y));after(260,()=>{})}
+   else if(op==='type'){const o=off,kk=k;after(0,()=>{pos(TY,kk,o);TY.textContent='';TY.classList.add('on')});const fast=txt.length>30;
+    for(let i=1;i<=txt.length;i++)after(i===1?300:(fast?38:70)+Math.round(Math.random()*(fast?40:70))+(txt[i-2]===' '?50:0),()=>TY.textContent=txt.slice(0,i));
+    after(350,()=>{const sp=document.createElement('span');sp.className='pty on pkeep';pos(sp,kk,o);sp.textContent=txt;VW.appendChild(sp);TY.classList.remove('on');TY.textContent=''})}
+   else if(op==='clear')after(200,()=>{clearKeep();TY.classList.remove('on')})}
+  after(2400,()=>{NT.classList.add('on');cap('Your home page arrives by email')});
+  after(4000,()=>NT.classList.remove('on'));after(1000,run)}
+ let live=false;
  const load=()=>{D.querySelectorAll('.psh[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')})};
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){load();fit();show('m6b');o.disconnect()}}).observe(D)}
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){load();fit();show('m18');o.disconnect()}}).observe(D)}
  else new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!live){live=true;load();fit();run()}else if(!v&&live){live=false;reset()}},{threshold:.2}).observe(D)}}
-/* hero demo v3 (2026-12-28): walks through the real Get website preview flow, the email, then the finished site */
+/* hero demo v4 (2026-12-28): the real Get website preview flow, every step filled in, at a readable pace.
+   Screens are real screenshots (assets/demo/f*.jpg, made by a capture script); B = where each field or button sits on them. */
 {const M=$('mock');if(M){
- const VS=$('vstage'),CUR=$('vcur'),W=960,H=600,K=960/1440,B={"biz": [720, 418, 492], "city": [720, 519, 492], "next1": [881, 777, 813], "rest": [580, 311, 492], "next2": [881, 974, 813], "next3": [881, 1158, 813], "gal": [647, 491, 602], "next4": [881, 734, 813], "logo": [720, 509, 492], "next5": [881, 624, 813], "nm": [720, 393, 492], "em": [720, 494, 492], "send": [849, 650, 749]};
+ const VS=$('vstage'),CUR=$('vcur'),W=960,H=600,VH=556,K=960/1440;
+ const B={"go":[175,663,0,0,0,0],"biz":[720,444,492,418,456,52],"city":[720,545,492,519,456,52],"n1":[881,802,813,776,135,52],"rest":[580,311,492,288,175,46],"n2":[881,974,813,948,135,52],"about":[720,393,492,345,456,96],"colhave":[587,577,492,554,190,46],"coltext":[720,679,492,653,456,52],"site":[583,842,492,818,182,48],"like":[791,842,682,818,218,48],"drop":[720,1107,492,1029,456,156],"where":[732,1282,579,1259,306,46],"pnote":[732,1334,579,1311,306,46],"n3":[881,1434,813,1408,135,52],"logo":[720,429,492,394,456,70],"n5":[881,624,813,598,135,52],"nm":[720,418,492,392,456,52],"em":[720,519,492,493,456,52],"perm":[502,588,492,564,20,48],"send":[849,739,749,713,199,52]},HT={"f1":1100,"f2":1100,"f3":1100,"f4":1100,"f5":1264,"f6":1264,"f7":1370,"f8":1370,"f9":1370,"f10":1542,"f11":1542,"f12":1542,"f13":1100,"f14":1100,"f15":1100,"f16":1100,"f17":1100,"f18":1100},S=[["cap","Tap Get website preview"],["tap","go"],["show","f1"],["cap","Type your business name and city"],["tap","biz"],["type","biz","Lucia's Pizzeria"],["tap","city"],["type","city","Coral Gables, FL"],["clear"],["show","f2"],["cap","Tap Continue"],["tap","n1"],["show","f3"],["cap","Pick what you do"],["tap","rest"],["show","f4"],["cap","Tap Continue"],["tap","n2"],["show","f5"],["cap","Tell us about your business"],["tap","about"],["type","about","Family owned since 2009. Wood-fired oven, and we cater parties and weddings."],["clear"],["show","f6"],["cap","Pick your colors"],["tap","colhave"],["show","f7"],["tap","coltext"],["type","coltext","Deep red, cream and gold"],["clear"],["show","f8"],["cap","Add a website you like"],["tap","site"],["type","site","apple.com"],["tap","like"],["type","like","Big food photos"],["clear"],["show","f9"],["cap","Add your photos"],["tap","drop"],["show","f10"],["cap","Tell us where each photo goes"],["tap","where"],["show","f11"],["tap","pnote"],["type","pnote","Use this one big"],["clear"],["show","f12"],["cap","Tap Continue"],["tap","n3"],["show","f13"],["cap","Pick a logo option"],["tap","logo"],["show","f14"],["cap","Tap Continue"],["tap","n5"],["show","f15"],["cap","Add your name and email"],["tap","nm"],["type","nm","Lucia Romano"],["tap","em"],["type","em","lucia@luciaspizzeria.com"],["clear"],["show","f16"],["cap","Confirm you can use the photos"],["tap","perm"],["show","f17"],["cap","Tap Send my request"],["tap","send"],["cap","Done. No card, no call."],["show","f18"]],ML=["about"];HT.home=834;
  const fit=()=>{const w=M.getBoundingClientRect().width;if(w)VS.style.transform=`scale(${(w/W).toFixed(4)})`};fit();new ResizeObserver(fit).observe(M);
  const shots={};M.querySelectorAll('.vshot').forEach(i=>shots[i.dataset.k]=i);
- let OFF=0;const P=k=>[B[k][0]*K,44+B[k][1]*K-OFF];
- const scr=(id,off)=>{OFF=off;const i=shots[id];i.style.transition='transform .6s cubic-bezier(.45,.05,.25,1)';i.style.transform=`translateY(${-off}px)`};
+ const load=()=>Object.values(shots).forEach(i=>{if(i.dataset.src){i.src=i.dataset.src;i.removeAttribute('data-src')}});
  let T=[],t=0,cx=640,cy=420,rq=0,live=true,t0=0,TOTAL=1;
  const at=(ms,f)=>{t=ms;T.push(setTimeout(f,ms))},after=(ms,f)=>at(t+ms,f);
  const place=(x,y)=>{cx=x;cy=y;CUR.style.transform=`translate(${x}px,${y}px)`};
- function glide(x,y,dur){const x0=cx,y0=cy,dx=x-x0,dy=y-y0,dist=Math.hypot(dx,dy),d=dur||Math.min(900,320+dist*.8),bend=(dx>0?-1:1)*Math.min(40,dist*.1),s0=performance.now();cancelAnimationFrame(rq);
-  const f=now=>{const k=Math.min(1,(now-s0)/d),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,arc=Math.sin(Math.PI*e)*bend;place(x0+dx*e-dy/(dist||1)*arc,y0+dy*e+dx/(dist||1)*arc);if(k<1)rq=requestAnimationFrame(f)};rq=requestAnimationFrame(f);return d}
- const to=k=>{const [x,y]=P(k);return glide(x,y)};
- const click=()=>{const C=$('vclk');C.style.left=cx+'px';C.style.top=cy+'px';C.classList.remove('go');void C.offsetWidth;C.classList.add('go');CUR.classList.add('dn');setTimeout(()=>CUR.classList.remove('dn'),140)};
- const show=id=>{OFF=0;Object.values(shots).forEach(i=>{i.classList.toggle('on',i.dataset.k===id);if(i.dataset.k===id){i.style.transition='none';i.style.transform=''}});['vgap','vmail','vsite'].forEach(x=>$(x).classList.toggle('on',x===id))};
+ /* a calm, human-looking move: ease in and out along a very slight curve, no overshoot */
+ function glide(x0,y0,x,y,d){const dx=x-x0,dy=y-y0,dist=Math.hypot(dx,dy)||1,bend=(dx>0?-1:1)*Math.min(16,dist*.05),s0=performance.now();cancelAnimationFrame(rq);
+  const f=now=>{const k=Math.min(1,(now-s0)/d),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,arc=Math.sin(Math.PI*e)*bend;place(x0+dx*e-dy/dist*arc,y0+dy*e+dx/dist*arc);if(k<1)rq=requestAnimationFrame(f)};rq=requestAnimationFrame(f)}
+ const dur=(x0,y0,x,y)=>Math.round(Math.min(1250,550+Math.hypot(x-x0,y-y0)*.75));
+ const click=()=>{const C=$('vclk');C.style.left=cx+'px';C.style.top=cy+'px';C.classList.remove('go');void C.offsetWidth;C.classList.add('go');CUR.classList.add('dn');setTimeout(()=>CUR.classList.remove('dn'),160)};
+ const show=id=>{Object.values(shots).forEach(i=>{const on=i.dataset.k===id;i.classList.toggle('on',on);if(on){i.style.transition='none';i.style.transform=''}});['vgap','vmail','vsite'].forEach(x=>$(x).classList.toggle('on',x===id))};
+ const scr=(id,off)=>{const i=shots[id];i.style.transition='transform .9s cubic-bezier(.45,.05,.25,1)';i.style.transform=`translateY(${-off}px)`};
  const url=u=>{$('vurl').textContent=u};
  const TY=$('vtyp');
- const type=(k,txt)=>{after(0,()=>{const [,y]=P(k);TY.style.left=((B[k][2]+17)*K)+'px';TY.style.top=(y-44-8)+'px';TY.textContent='';TY.classList.add('on')});for(let i=1;i<=txt.length;i++)after(i===1?250:45+Math.round(Math.random()*70)+(txt[i-2]===' '?60:0),()=>TY.textContent=txt.slice(0,i));after(250,()=>{})};
- const keep=(k,txt)=>{const sp=document.createElement('span');sp.className='vtyp on vkeep';const [,y]=P(k);sp.style.left=((B[k][2]+17)*K)+'px';sp.style.top=(y-44-8)+'px';sp.textContent=txt;TY.parentNode.appendChild(sp);TY.classList.remove('on');TY.textContent=''};
+ const pos=(el,k,off)=>{const b=B[k];if(ML.includes(k)){el.classList.add('ml');el.style.left=((b[2]+17)*K)+'px';el.style.top=((b[3]+13)*K-off)+'px';el.style.width=((b[4]-30)*K)+'px'}else{el.classList.remove('ml');el.style.left=((b[2]+17)*K)+'px';el.style.top=(b[1]*K-off-8)+'px';el.style.width=''}};
  const clearKeep=()=>M.querySelectorAll('.vkeep').forEach(e=>e.remove());
  function reset(){T.splice(0).forEach(clearTimeout);t=0;cancelAnimationFrame(rq);clearKeep();TY.classList.remove('on');$('vmo').classList.remove('on');$('vmr').classList.remove('sel');
   $('vsin').style.transition='none';$('vsin').style.transform='';show('home');url('clickcreategrow.com');place(640,420)}
  function run(){reset();t0=performance.now();
   const sin=$('vsin'),IH=Math.round(3335*W/1920);if(!sin.firstChild)sin.innerHTML=`<img src="/assets/examples/lucias-pizzeria.jpg" alt="" width="${W}" height="${IH}" style="display:block;width:${W}px;height:${IH}px">`;
-  at(600,()=>glide(115,486));after(950,click);after(250,()=>{show('f1');url('clickcreategrow.com/#get-preview')});
-  after(500,()=>to('biz'));after(800,click);type('biz',"Lucia's Pizzeria");after(200,()=>keep('biz',"Lucia's Pizzeria"));
-  after(150,()=>to('city'));after(700,click);type('city','Coral Gables, FL');after(250,()=>{clearKeep();TY.classList.remove('on');show('f1b')});
-  after(200,()=>scr('f1b',60));after(500,()=>to('next1'));after(800,click);after(200,()=>show('f2'));
-  after(400,()=>to('rest'));after(800,click);after(120,()=>show('f2b'));after(300,()=>scr('f2b',175));after(650,()=>to('next2'));after(800,click);after(200,()=>show('f3'));
-  after(900,()=>scr('f3',240));after(900,()=>to('next3'));after(800,click);after(200,()=>show('f3b'));
-  after(400,()=>to('gal'));after(800,click);after(120,()=>show('f4'));after(350,()=>to('next4'));after(800,click);after(200,()=>show('f4b'));
-  after(400,()=>to('logo'));after(750,click);after(120,()=>show('f5'));after(350,()=>to('next5'));after(800,click);after(200,()=>show('f5b'));
-  after(400,()=>to('nm'));after(700,click);type('nm','Lucia');after(150,()=>keep('nm','Lucia'));
-  after(100,()=>to('em'));after(600,click);type('em','lucia@luciaspizzeria.com');after(250,()=>{clearKeep();TY.classList.remove('on');show('f6')});
-  after(200,()=>scr('f6',80));  after(600,()=>to('send'));after(850,click);after(250,()=>show('f7'));
-  after(2000,()=>{show('vgap');glide(900,560,900)});
-  after(2100,()=>{show('vmail');url('Inbox')});
-  after(600,()=>{const r=$('vmr').getBoundingClientRect(),c=VS.getBoundingClientRect(),k=c.width/W;glide((r.left-c.left)/k+300,(r.top-c.top+r.height/2)/k)});
-  after(950,()=>{click();$('vmr').classList.add('sel')});after(250,()=>$('vmo').classList.add('on'));
-  after(1300,()=>{const r=$('vmb').getBoundingClientRect(),c=VS.getBoundingClientRect(),k=c.width/W;glide((r.left-c.left+r.width/2)/k,(r.top-c.top+r.height/2)/k)});
-  after(1000,click);after(300,()=>{show('vsite');url('luciaspizzeria.clickcreategrow.com');glide(900,560,700)});
-  after(1200,()=>{sin.style.transition='transform 5s cubic-bezier(.45,.05,.25,1)';sin.style.transform=`translateY(${-(IH-(H-44))}px)`});
-  after(5600,()=>{sin.style.transition='transform 1.2s cubic-bezier(.6,0,.2,1)';sin.style.transform=''});
-  after(1700,()=>M.classList.add('fade'));after(400,()=>{M.classList.remove('fade');run()});
+  /* plan every move ahead of time, so each step knows where the cursor and the page will be */
+  let cur='home',off=0,px=640,py=420;at(900,()=>{});
+  for(const st of S){const [op,k,txt]=st;
+   if(op==='show'){const id=k;after(380,()=>{show(id);url('clickcreategrow.com/#get-preview')});cur=id;off=0;after(700,()=>{})}
+   else if(op==='tap'){const b=B[k],y=b[1]*K,h=HT[cur]*K;
+    if(y-off<70||y-off>VH-80){const o=Math.max(0,Math.min(h-VH,y-VH*.55));if(o!==off){const id=cur;off=o;after(150,()=>scr(id,o));after(950,()=>{})}}
+    const x=b[0]*K,ty=44+y-off,d=dur(px,py,x,ty),x0=px,y0=py;after(120,()=>glide(x0,y0,x,ty,d));px=x;py=ty;after(d+260,click);after(260,()=>{})}
+   else if(op==='type'){const o=off,kk=k;after(0,()=>{pos(TY,kk,o);TY.textContent='';TY.classList.add('on')});const fast=txt.length>30;
+    for(let i=1;i<=txt.length;i++)after(i===1?300:(fast?38:70)+Math.round(Math.random()*(fast?40:70))+(txt[i-2]===' '?50:0),()=>TY.textContent=txt.slice(0,i));
+    after(350,()=>{const sp=document.createElement('span');sp.className='vtyp on vkeep';pos(sp,kk,o);sp.textContent=txt;TY.parentNode.appendChild(sp);TY.classList.remove('on');TY.textContent=''})}
+   else if(op==='clear')after(200,()=>{clearKeep();TY.classList.remove('on')})}
+  after(2200,()=>{show('vgap');glide(cx,cy,900,560,900)});
+  after(2300,()=>{show('vmail');url('Inbox')});
+  after(700,()=>{const r=$('vmr').getBoundingClientRect(),c=VS.getBoundingClientRect(),k=c.width/W,x=(r.left-c.left)/k+300,y=(r.top-c.top+r.height/2)/k;glide(cx,cy,x,y,dur(cx,cy,x,y))});
+  after(1300,()=>{click();$('vmr').classList.add('sel')});after(300,()=>$('vmo').classList.add('on'));
+  after(1600,()=>{const r=$('vmb').getBoundingClientRect(),c=VS.getBoundingClientRect(),k=c.width/W,x=(r.left-c.left+r.width/2)/k,y=(r.top-c.top+r.height/2)/k;glide(cx,cy,x,y,dur(cx,cy,x,y))});
+  after(1300,click);after(350,()=>{show('vsite');url('luciaspizzeria.clickcreategrow.com');glide(cx,cy,900,560,800)});
+  after(1300,()=>{sin.style.transition='transform 6s cubic-bezier(.45,.05,.25,1)';sin.style.transform=`translateY(${-(IH-(H-44))}px)`});
+  after(6600,()=>{sin.style.transition='transform 1.2s cubic-bezier(.6,0,.2,1)';sin.style.transform=''});
+  after(1800,()=>M.classList.add('fade'));after(400,()=>{M.classList.remove('fade');run()});
   TOTAL=t}
  const prog=()=>{if(live)$('vprog').style.transform=`scaleX(${Math.min(1,(performance.now()-t0)/TOTAL)})`;requestAnimationFrame(prog)};
  place(cx,cy);
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){show('f7');CUR.style.display='none'}
- else{let started=false;new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!started){started=true;run();prog()}else if(v&&!live){live=true;run()}else if(!v&&started){live=false;reset()}},{threshold:.15}).observe(M)}
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){load();show('f18');CUR.style.display='none'}
+ else{let started=false;new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!started){started=true;load();run();prog()}else if(v&&!live){live=true;run()}else if(!v&&started){live=false;reset()}},{threshold:.15}).observe(M)}
 }}
 /* pricing page. Edit prices here: n = price, u = 'mo' or 'once', soon = coming soon (not charged), n:null = quote */
 {const SV=[
- {k:'web',g:'Monthly',t:'Custom website',n:100,u:'mo',extra:'Extra pages $30 each, one time',
+ {k:'web',g:'Monthly',t:'Custom website',n:200,u:'mo',extra:'Extra pages $30 each, one time',
   d:'A site designed for your business, not a template. We build it, host it and keep it up to date, so you never have to touch it.',
-  how:['Get your free preview','Tell us what to change','Go live on your own domain'],
+  how:['See your home page free','Love it? Start your plan','We build the rest and go live'],
   get:['Up to 4 pages you pick, like Home, Services, About, Contact','Your own domain, in your name','Hosting and security included','Unlimited changes by text','Monthly report: calls, forms, visits']},
  {k:'mct',g:'Monthly',t:'Missed-call text back',n:50,u:'mo',soon:1,
   d:'When you can\'t pick up, the caller gets a text from your business within seconds, so they don\'t call the next company on Google.',
@@ -2663,10 +2662,10 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  P.querySelectorAll('.gpcs').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button.gpc');if(!b)return;if(g.dataset.one)g.querySelectorAll('.gpc').forEach(x=>x.setAttribute('aria-pressed',x===b));else b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
   const n=g.dataset.name;if(n==='pages')pagesNote();if(n==='trade'){$('gpother').hidden=b.dataset.v!=='Something else';if(!$('gpother').hidden)F.elements.tradeOther.focus()}
   if(n==='colors')$('gpcolt').hidden=b.dataset.v!=='I have colors in mind';if(n==='logo')$('gplogodrop').hidden=b.dataset.v!=='Upload';err('')}));
- const go=k=>{s=k;if(k===6)tsLoad();if(k===3){$('gpmh').textContent=placeId?'More photos and videos':'Photos and videos';$('gpmp').textContent=placeId?'Besides what\'s on your Google profile, anything else you want on your site? Tell us where each one goes.':'Upload anything you want on your site, and tell us where each one goes.'}
+ const go=k=>{if(k===4)k=s>4?3:5;/* pages are picked after payment now */s=k;if(k===6)tsLoad();if(k===3){$('gpmh').textContent=placeId?'More photos and videos':'Photos and videos';$('gpmp').textContent=placeId?'Besides what\'s on your Google profile, anything else you want on your site? Tell us where each one goes.':'Upload anything you want on your site, and tell us where each one goes.'}
   if(k===5)logoOpts();if(k===6)permShow();
   steps.forEach(x=>x.classList.toggle('on',+x.dataset.g===k));const f=k<=N;$('gpnav').hidden=!f;$('gpstep').hidden=!f;P.querySelector('.gpbar').hidden=!f;
-  $('gpfill').style.width=(Math.min(k,N)/N*100)+'%';$('gpstep').textContent='Step '+k+' of '+N;$('gpback').style.visibility=k>1&&f?'visible':'hidden';$('gpnext').textContent=k===N?'Send my request':'Continue';$('gpskip').hidden=!(k===3||k===4||k===5);err('');P.scrollTop=0;
+  const sk=k>4?k-1:k;$('gpfill').style.width=(Math.min(sk,N-1)/(N-1)*100)+'%';$('gpstep').textContent='Step '+sk+' of '+(N-1);$('gpback').style.visibility=k>1&&f?'visible':'hidden';$('gpnext').textContent=k===N?'Send my request':'Continue';$('gpskip').hidden=!(k===3||k===4||k===5);err('');P.scrollTop=0;
   const t=steps.find(x=>+x.dataset.g===k);const inp=t.querySelector('input[required]');if(inp&&f&&matchMedia('(hover:hover)').matches)inp.focus({preventScroll:true});else if(!f)t.focus({preventScroll:true})};
  const check=()=>{const bad=[];const need=(n,ok)=>{const el=F.elements[n];const v=ok===undefined?!!val(n):ok;el.setAttribute('aria-invalid',!v);if(!v)bad.push(el)};
   if(s===1)need('business');
@@ -2678,7 +2677,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  const data=up=>({id:ID,business:val('business'),city:val('city'),link:val('link'),trade:picked('trade')[0]||'',tradeOther:picked('trade')[0]==='Something else'?val('tradeOther'):'',
   colors:{choice:picked('colors')[0]||'Pick for me',text:val('colorText')},inspo:[...$('gpinspo').children].map(r=>{const i=r.querySelectorAll('input');return{site:i[0].value.trim(),like:i[1].value.trim()}}).filter(x=>x.site||x.like),
   media:files.map((f,k)=>({name:f.file.name,size:f.file.size,type:f.file.type,section:f.section,note:f.note.trim(),key:up&&up.media[k]||null})),
-  pages:['Home',...picked('pages')],logo:{choice:picked('logo')[0]||'',file:logoFile?{name:logoFile.name,size:logoFile.size,type:logoFile.type,key:up&&up.logo||null}:null},
+  pages:['Home'],logo:{choice:picked('logo')[0]||'',file:logoFile?{name:logoFile.name,size:logoFile.size,type:logoFile.type,key:up&&up.logo||null}:null},
   name:val('name'),email:val('email'),mediaPermission:F.elements.perm.checked,placeId,about:val('about'),addons:window.ccgAddons||[],turnstile:tsToken(),page:location.href});
  const mail=d=>'mailto:contact@clickcreategrow.com?subject='+encodeURIComponent('Website preview request: '+d.business)+'&body='+encodeURIComponent(['Business: '+d.business,'City: '+(d.city||'-'),'About us: '+(d.about||'-'),'Link: '+(d.link||'-'),'Type: '+d.trade+(d.tradeOther?' ('+d.tradeOther+')':''),'Colors: '+d.colors.choice+(d.colors.text?' ('+d.colors.text+')':''),'Sites I like: '+(d.inspo.map(x=>x.site+(x.like?' ('+x.like+')':'')).join('; ')||'-'),'Photos/videos: '+(d.media.length?d.media.map(m=>m.name+' -> '+m.section+(m.note?' ('+m.note+')':'')).join('; ')+' (attached)':'none'),'Pages: '+d.pages.join(', '),'Logo: '+d.logo.choice,'','Name: '+d.name,'Email: '+d.email].join('\n'));
  /* uploads go to /api/upload; until storage exists it answers 503 and we say so */
