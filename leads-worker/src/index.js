@@ -26,8 +26,6 @@ export default {
       '',
       `Name: ${d.name}`,
       `Email: ${d.email}`,
-      `Mobile: ${d.phone}`,
-      `OK to text: ${d.sms ? 'yes' : 'no'}`,
       `Has permission for media: ${d.mediaPermission ? 'yes' : 'no'}`,
       '',
       `Request id: ${d.id}`,

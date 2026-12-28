@@ -10,7 +10,7 @@ export async function onRequestPost({ request, env }) {
   let d;
   try { d = JSON.parse(raw); } catch { return json({ ok: false, error: 'bad_json' }, 400); }
   const str = (v, max = 500) => String(v ?? '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ' ').trim().slice(0, max);
-  const ok = str(d.business) && str(d.trade) && str(d.name) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str(d.email)) && str(d.phone).replace(/\D/g, '').length >= 10;
+  const ok = str(d.business) && str(d.trade) && str(d.name) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str(d.email));
   if (!ok) return json({ ok: false, error: 'missing_fields' }, 400);
   if (!env.LEADS) return json({ ok: false, error: 'not_configured' }, 503);
   try {

@@ -1984,8 +1984,6 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
         <p class="gpl">We'll email you a link to your preview within 72 hours.</p>
         <label class="gpf"><span>Your name</span><input name="name" autocomplete="name" required></label>
         <label class="gpf"><span>Email</span><input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
-        <label class="gpf"><span>Mobile number</span><input name="phone" type="tel" autocomplete="tel" required placeholder="(305) 555-0148"></label>
-        <label class="gpk"><input type="checkbox" name="sms" value="yes"><span>OK to text me about my preview. You don't need to agree to get one. Message and data rates may apply. Reply STOP anytime.</span></label>
         <label class="gpk" id="gpperm" hidden><input type="checkbox" name="perm" value="yes"><span>The photos, videos and logo I share, and the ones on my Google profile, are mine or I have permission to use them.</span></label>
         <p class="gpn">By sending this you agree to our <a href="/privacy.html" target="_blank" rel="noopener">privacy policy</a>. Nothing to pay unless you love it.</p>
       </section>
@@ -2223,7 +2221,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;const y=Math.min(scrollY,1200);sm.style.setProperty('--sy',(y*.35).toFixed(1));sm.style.opacity=(1-y/1400).toFixed(3)})},{passive:true})}}
 /* hero demo v3 (2026-12-28): walks through the real Get website preview flow, the email, then the finished site */
 {const M=$('mock');if(M){
- const VS=$('vstage'),CUR=$('vcur'),W=960,H=600,K=960/1440,B={"biz": [720, 418, 492], "city": [720, 519, 492], "next1": [881, 800, 813], "rest": [580, 311, 492], "next2": [881, 974, 813], "next3": [881, 1007, 813], "gal": [647, 491, 602], "next4": [881, 734, 813], "logo": [720, 509, 492], "next5": [881, 624, 813], "nm": [720, 393, 492], "em": [720, 494, 492], "ph": [720, 595, 492], "send": [849, 828, 749]};
+ const VS=$('vstage'),CUR=$('vcur'),W=960,H=600,K=960/1440,B={"biz": [720, 418, 492], "city": [720, 519, 492], "next1": [881, 800, 813], "rest": [580, 311, 492], "next2": [881, 974, 813], "next3": [881, 1007, 813], "gal": [647, 491, 602], "next4": [881, 734, 813], "logo": [720, 509, 492], "next5": [881, 624, 813], "nm": [720, 393, 492], "em": [720, 494, 492], "send": [849, 650, 749]};
  const fit=()=>{const w=M.getBoundingClientRect().width;if(w)VS.style.transform=`scale(${(w/W).toFixed(4)})`};fit();new ResizeObserver(fit).observe(M);
  const shots={};M.querySelectorAll('.vshot').forEach(i=>shots[i.dataset.k]=i);
  let OFF=0;const P=k=>[B[k][0]*K,44+B[k][1]*K-OFF];
@@ -2254,9 +2252,8 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   after(400,()=>to('gal'));after(800,click);after(120,()=>show('f4'));after(350,()=>to('next4'));after(800,click);after(200,()=>show('f4b'));
   after(400,()=>to('logo'));after(750,click);after(120,()=>show('f5'));after(350,()=>to('next5'));after(800,click);after(200,()=>show('f5b'));
   after(400,()=>to('nm'));after(700,click);type('nm','Lucia');after(150,()=>keep('nm','Lucia'));
-  after(100,()=>to('em'));after(600,click);type('em','lucia@luciaspizzeria.com');after(150,()=>keep('em','lucia@luciaspizzeria.com'));
-  after(100,()=>to('ph'));after(600,click);type('ph','(305) 555-0148');after(250,()=>{clearKeep();TY.classList.remove('on');show('f6')});
-  after(200,()=>scr('f6',80));after(600,()=>to('send'));after(850,click);after(250,()=>show('f7'));
+  after(100,()=>to('em'));after(600,click);type('em','lucia@luciaspizzeria.com');after(250,()=>{clearKeep();TY.classList.remove('on');show('f6')});
+  after(200,()=>scr('f6',80));  after(600,()=>to('send'));after(850,click);after(250,()=>show('f7'));
   after(2000,()=>{show('vgap');glide(900,560,900)});
   after(2100,()=>{show('vmail');url('Inbox')});
   after(600,()=>{const r=$('vmr').getBoundingClientRect(),c=VS.getBoundingClientRect(),k=c.width/W;glide((r.left-c.left)/k+300,(r.top-c.top+r.height/2)/k)});
@@ -2380,15 +2377,15 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   if(s===1)need('business');
   if(s===2){if(!picked('trade').length){err('Pick the closest one, or choose Something else.');return false}if(picked('trade')[0]==='Something else')need('tradeOther')}
   if(s===5&&picked('logo')[0]==='Upload'&&!logoFile){err('Choose your logo file, or pick another option.');return false}
-  if(s===6){need('name');need('email',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email')));need('phone',val('phone').replace(/\D/g,'').length>=10);
+  if(s===6){need('name');need('email',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email')));
    if(!bad.length&&!$('gpperm').hidden&&(files.length||logoFile)&&!F.elements.perm.checked){err('Please confirm you can use the photos, videos and logo you shared.');return false}}
-  if(bad.length){err(s===6&&bad.some(b=>b.name==='email')?'Check your email address.':s===6&&bad.some(b=>b.name==='phone')?'Check your mobile number.':'Fill in the highlighted field.');bad[0].focus();return false}return true};
+  if(bad.length){err(s===6&&bad.some(b=>b.name==='email')?'Check your email address.':'Fill in the highlighted field.');bad[0].focus();return false}return true};
  const data=up=>({id:ID,business:val('business'),city:val('city'),link:val('link'),trade:picked('trade')[0]||'',tradeOther:picked('trade')[0]==='Something else'?val('tradeOther'):'',
   colors:{choice:picked('colors')[0]||'Pick for me',text:val('colorText')},inspo:[...$('gpinspo').children].map(r=>{const i=r.querySelectorAll('input');return{site:i[0].value.trim(),like:i[1].value.trim()}}).filter(x=>x.site||x.like),
   media:files.map((f,k)=>({name:f.file.name,size:f.file.size,type:f.file.type,section:f.section,note:f.note.trim(),key:up&&up.media[k]||null})),
   pages:['Home',...picked('pages')],logo:{choice:picked('logo')[0]||'',file:logoFile?{name:logoFile.name,size:logoFile.size,type:logoFile.type,key:up&&up.logo||null}:null},
-  name:val('name'),email:val('email'),phone:val('phone'),sms:F.elements.sms.checked,mediaPermission:F.elements.perm.checked,page:location.href});
- const mail=d=>'mailto:contact@clickcreategrow.com?subject='+encodeURIComponent('Website preview request: '+d.business)+'&body='+encodeURIComponent(['Business: '+d.business,'City: '+(d.city||'-'),'Link: '+(d.link||'-'),'Type: '+d.trade+(d.tradeOther?' ('+d.tradeOther+')':''),'Colors: '+d.colors.choice+(d.colors.text?' ('+d.colors.text+')':''),'Sites I like: '+(d.inspo.map(x=>x.site+(x.like?' ('+x.like+')':'')).join('; ')||'-'),'Photos/videos: '+(d.media.length?d.media.map(m=>m.name+' -> '+m.section+(m.note?' ('+m.note+')':'')).join('; ')+' (attached)':'none'),'Pages: '+d.pages.join(', '),'Logo: '+d.logo.choice,'','Name: '+d.name,'Email: '+d.email,'Mobile: '+d.phone,'OK to text: '+(d.sms?'yes':'no')].join('\n'));
+  name:val('name'),email:val('email'),mediaPermission:F.elements.perm.checked,page:location.href});
+ const mail=d=>'mailto:contact@clickcreategrow.com?subject='+encodeURIComponent('Website preview request: '+d.business)+'&body='+encodeURIComponent(['Business: '+d.business,'City: '+(d.city||'-'),'Link: '+(d.link||'-'),'Type: '+d.trade+(d.tradeOther?' ('+d.tradeOther+')':''),'Colors: '+d.colors.choice+(d.colors.text?' ('+d.colors.text+')':''),'Sites I like: '+(d.inspo.map(x=>x.site+(x.like?' ('+x.like+')':'')).join('; ')||'-'),'Photos/videos: '+(d.media.length?d.media.map(m=>m.name+' -> '+m.section+(m.note?' ('+m.note+')':'')).join('; ')+' (attached)':'none'),'Pages: '+d.pages.join(', '),'Logo: '+d.logo.choice,'','Name: '+d.name,'Email: '+d.email].join('\n'));
  /* uploads go to /api/upload; until storage exists it answers 503 and we say so */
  const upload=async()=>{const all=[...files.map(f=>f.file),...(logoFile?[logoFile]:[])];if(!all.length)return{ok:true,media:[],logo:null};const keys=[];
   for(let k=0;k<all.length;k++){$('gpnext').textContent=`Uploading ${k+1} of ${all.length}...`;try{const r=await fetch('/api/upload?lead='+encodeURIComponent(ID)+'&name='+encodeURIComponent(all[k].name),{method:'PUT',headers:{'content-type':all[k].type||'application/octet-stream'},body:all[k]});const j=await r.json().catch(()=>({}));if(!r.ok||!j.key)return{ok:false,media:[],logo:null};keys.push(j.key)}catch(e){return{ok:false,media:[],logo:null}}}
