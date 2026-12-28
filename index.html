@@ -1399,7 +1399,7 @@ html.lk-navy .gp{background:#fff;color:#1d1d1f}html.lk-navy .gp .pptop{backgroun
 html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:url(/assets/brand/logo-horizontal-dark-bg.svg)}html.lk-white .gp .ppx{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
 
 /* hero demo v3 */
-.vshot{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.vshot{width:100%;height:auto;display:block}
 .vtyp{position:absolute;z-index:3;width:281px;font:11.3px/16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1d1d1f;background:#fff;padding-right:3px;opacity:0;white-space:nowrap}
 .vtyp.on{opacity:1}.vtyp.on:not(.vkeep)::after{content:"";display:inline-block;width:1px;height:13px;background:#2563EB;vertical-align:-2px;margin-left:1px;animation:vbl 1s steps(1) infinite}
 @keyframes vbl{50%{opacity:0}}
@@ -1416,6 +1416,30 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
 .vmo.on{opacity:1;transform:none}
 .vmo small{display:block;color:#8e8e93;font-size:12.5px;margin-top:2px}.vmo h5{font:700 22px/1.2 "Schibsted Grotesk",sans-serif;margin:18px 0 14px}.vmo p{margin:0 0 10px;font-size:15px;line-height:1.5;max-width:56ch;color:#3a3a3c}
 .vmb{display:inline-flex;align-items:center;min-height:42px;padding:0 22px;margin-top:8px;border-radius:999px;background:#2563EB;color:#fff;font-weight:600;font-size:15px}
+
+/* preview form round 2 */
+.gph{font-size:19px;margin:26px 0 10px}.gps .gph:first-of-type{margin-top:6px}
+.gpn0{margin:-4px 0 12px!important}
+.gpcity{position:relative}.gpcity label{display:block}
+.gpcl{position:absolute;left:0;right:0;top:100%;z-index:5;margin:6px 0 0;padding:6px;list-style:none;background:#fff;border:1px solid #d2d2d7;border-radius:12px;box-shadow:0 18px 40px -18px rgba(0,0,0,.35);max-height:300px;overflow:auto}
+.gpcl li{padding:11px 12px;border-radius:8px;cursor:pointer;font-size:16px}.gpcl li[aria-selected=true],.gpcl li:hover{background:#f0f5ff}
+.gpir{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 40px;gap:8px;margin-bottom:8px}
+.gpir input,.gpown input,.gpfm input,.gpfm select{min-height:46px;padding:10px 14px;border:1px solid #d2d2d7;border-radius:10px;font:15.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1d1d1f;background:#fff;width:100%;box-sizing:border-box}
+.gpir input:focus,.gpown input:focus,.gpfm input:focus,.gpfm select:focus{outline:0;border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+.gprm{width:40px;height:46px;border:0;background:none;font-size:24px;color:#8e8e93;cursor:pointer;border-radius:10px}@media(hover:hover){.gprm:hover{background:#f5f5f7;color:#1d1d1f}}
+.gpadd{min-height:42px;padding:0 16px;border-radius:999px;border:1px dashed #b0b0b8;background:#fff;color:#1d1d1f;font:600 14.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+.gpdrop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:26px 18px;border:2px dashed #c7c7cc;border-radius:16px;text-align:center;cursor:pointer;transition:border-color .15s ease,background-color .15s ease}
+.gpdrop.ov,.gpdrop:hover{border-color:#2563EB;background:#f7faff}.gpdrop input{position:absolute;width:1px;height:1px;opacity:0}.gpdrop b{font-size:16.5px;color:#2563EB}.gpdrop span{font-size:14px;color:#6e6e73;max-width:40ch}
+.gpdrop:focus-within{outline:3px solid rgba(37,99,235,.35);outline-offset:2px}
+.gpsm{padding:18px}
+.gpfl{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.gpfi{display:grid;grid-template-columns:64px minmax(0,1fr) 40px;gap:12px;align-items:start;padding:10px;border:1px solid #e5e5ea;border-radius:12px}
+.gpth{width:64px;height:64px;border-radius:8px;background:#f2f2f4;overflow:hidden;display:grid;place-items:center;font-size:12px;color:#6e6e73}.gpth img{width:100%;height:100%;object-fit:cover}
+.gpfm{display:grid;gap:6px;min-width:0}.gpfm b{font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gpfm small{color:#8e8e93;font-size:12.5px;margin-top:-4px}
+.gpown{display:flex;gap:8px;margin:-8px 0 14px}.gpown input{flex:1}
+.gpnr{display:flex;align-items:center;gap:14px}.gpskip{min-height:48px}
+.gpwarn{margin:0 auto 22px;max-width:40ch;padding:12px 16px;border-radius:12px;background:#fff7e6;color:#7a4b00;font-size:15px}.gpwarn a{color:inherit}
+@media(max-width:560px){.gpir{grid-template-columns:minmax(0,1fr) 40px}.gpir input:nth-child(2){grid-column:1;grid-row:2}.gpir .gprm{grid-row:1/3;grid-column:2}}
 </style>
 </head>
 <body>
@@ -1450,7 +1474,7 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
     <div class="vstage" id="vstage"><div class="vcam" id="vcam">
       <div class="vbar"><span class="vdots"><i></i><i></i><i></i></span><span class="vurl"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4.5a3 3 0 0 1 6 0V6" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="1.5" y="6" width="9" height="7" rx="1.6" fill="currentColor"/></svg><b id="vurl">clickcreategrow.com/preview</b></span><span class="vsp"></span></div>
       <div class="vview">
-        <img class="vsc vshot" data-k="home" src="/assets/demo/home.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f1" src="/assets/demo/f1.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f1b" src="/assets/demo/f1b.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f2" src="/assets/demo/f2.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f2b" src="/assets/demo/f2b.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f3" src="/assets/demo/f3.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f3b" src="/assets/demo/f3b.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f4" src="/assets/demo/f4.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f4b" src="/assets/demo/f4b.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f5" src="/assets/demo/f5.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f5b" src="/assets/demo/f5b.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f6" src="/assets/demo/f6.jpg" alt="" width="1440" height="834" decoding="async">
+        <img class="vsc vshot" data-k="home" src="/assets/demo/home.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f1" src="/assets/demo/f1.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f1b" src="/assets/demo/f1b.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f2" src="/assets/demo/f2.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f2b" src="/assets/demo/f2b.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f3" src="/assets/demo/f3.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f3b" src="/assets/demo/f3b.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f4" src="/assets/demo/f4.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f4b" src="/assets/demo/f4b.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f5" src="/assets/demo/f5.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f5b" src="/assets/demo/f5b.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f6" src="/assets/demo/f6.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f7" src="/assets/demo/f7.jpg" alt="" width="1440" height="1100" decoding="async">
         <span class="vtyp" id="vtyp"></span>
         <div class="vsc vgap" id="vgap"><b>Within 72 hours</b><span>Your preview lands in your inbox.</span></div>
         <div class="vsc vmail" id="vmail"><div class="vml">
@@ -1909,56 +1933,78 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
   <div class="pptop"><a href="#top" class="pplogo" data-gclose><img src="/assets/brand/logo-horizontal.svg" alt="ClickCreateGrow" width="170" height="32"></a><button type="button" class="ppx" data-gclose><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to site</button></div>
   <div class="gpw">
     <div class="gpbar" aria-hidden="true"><i id="gpfill"></i></div>
-    <p class="gpstep" id="gpstep">Step 1 of 5</p>
-    <form id="gpform" novalidate>
+    <p class="gpstep" id="gpstep">Step 1 of 6</p>
+    <form id="gpform" novalidate autocomplete="on">
       <section class="gps on" data-g="1">
         <h1 id="gpT">Let's see your new website.</h1>
-        <p class="gpl">Tell us a little about your business and we'll build your free preview. Your preview in 72 hours. No card, no call.</p>
+        <p class="gpl">Tell us about your business and we'll build your free preview. Your preview in 72 hours. No card, no call.</p>
         <label class="gpf"><span>Business name</span><input name="business" autocomplete="organization" required placeholder="Lucia's Pizzeria"></label>
-        <label class="gpf"><span>City</span><input name="city" autocomplete="address-level2" required placeholder="Miami, FL"></label>
-        <label class="gpf"><span>Google listing or current website <em>optional</em></span><input name="link" inputmode="url" placeholder="Paste a link if you have one"></label>
-        <p class="gpn">Not on Google yet? That's fine. Just type your name in.</p>
+        <div class="gpf gpcity"><label for="gpcity"><span>City <em>optional</em></span></label>
+          <input id="gpcity" name="city" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gpcl" autocomplete="off" placeholder="Start typing, like Miami">
+          <ul class="gpcl" id="gpcl" role="listbox" aria-label="Cities" hidden></ul></div>
+        <label class="gpf"><span>Google Maps listing or website <em>optional</em></span><input name="link" inputmode="url" placeholder="Paste a link if you have one"></label>
+        <p class="gpn">This is the page that shows up on Google Maps with your hours, photos and reviews. Paste its link, or your current website, and we'll start from your real info. Not on Google yet? Just skip it.</p>
       </section>
       <section class="gps" data-g="2">
         <h2>What do you do?</h2>
-        <p class="gpl">Pick the closest one. It sets the look and the words we start with.</p>
-        <div class="gpcs" data-name="trade" data-one="1"><button type="button" class="gpc" data-v="Restaurant or food" aria-pressed="false">Restaurant or food</button><button type="button" class="gpc" data-v="Barber or salon" aria-pressed="false">Barber or salon</button><button type="button" class="gpc" data-v="Contractor or remodeling" aria-pressed="false">Contractor or remodeling</button><button type="button" class="gpc" data-v="Plumbing or HVAC" aria-pressed="false">Plumbing or HVAC</button><button type="button" class="gpc" data-v="Cleaning" aria-pressed="false">Cleaning</button><button type="button" class="gpc" data-v="Landscaping or lawn care" aria-pressed="false">Landscaping or lawn care</button><button type="button" class="gpc" data-v="Auto repair" aria-pressed="false">Auto repair</button><button type="button" class="gpc" data-v="Dental or health" aria-pressed="false">Dental or health</button><button type="button" class="gpc" data-v="Retail shop" aria-pressed="false">Retail shop</button><button type="button" class="gpc" data-v="Something else" aria-pressed="false">Something else</button></div>
-        <label class="gpf"><span>Anything we should know? <em>optional</em></span><textarea name="about" rows="3" placeholder="Your main services, what makes you different, colors you like..."></textarea></label>
+        <p class="gpl">Pick the closest one, or tell us in your own words.</p>
+        <div class="gpcs" data-name="trade" data-one="1"><button type="button" class="gpc" data-v="Restaurant or food" aria-pressed="false">Restaurant or food</button><button type="button" class="gpc" data-v="Food truck" aria-pressed="false">Food truck</button><button type="button" class="gpc" data-v="Bakery or cafe" aria-pressed="false">Bakery or cafe</button><button type="button" class="gpc" data-v="Barber shop" aria-pressed="false">Barber shop</button><button type="button" class="gpc" data-v="Hair or nail salon" aria-pressed="false">Hair or nail salon</button><button type="button" class="gpc" data-v="Beauty or spa" aria-pressed="false">Beauty or spa</button><button type="button" class="gpc" data-v="Contractor or remodeling" aria-pressed="false">Contractor or remodeling</button><button type="button" class="gpc" data-v="Roofing" aria-pressed="false">Roofing</button><button type="button" class="gpc" data-v="Plumbing" aria-pressed="false">Plumbing</button><button type="button" class="gpc" data-v="AC and HVAC" aria-pressed="false">AC and HVAC</button><button type="button" class="gpc" data-v="Electrician" aria-pressed="false">Electrician</button><button type="button" class="gpc" data-v="Cleaning" aria-pressed="false">Cleaning</button><button type="button" class="gpc" data-v="Pressure washing" aria-pressed="false">Pressure washing</button><button type="button" class="gpc" data-v="Landscaping or lawn care" aria-pressed="false">Landscaping or lawn care</button><button type="button" class="gpc" data-v="Pool service" aria-pressed="false">Pool service</button><button type="button" class="gpc" data-v="Pest control" aria-pressed="false">Pest control</button><button type="button" class="gpc" data-v="Moving or junk removal" aria-pressed="false">Moving or junk removal</button><button type="button" class="gpc" data-v="Auto repair" aria-pressed="false">Auto repair</button><button type="button" class="gpc" data-v="Auto detailing" aria-pressed="false">Auto detailing</button><button type="button" class="gpc" data-v="Dental" aria-pressed="false">Dental</button><button type="button" class="gpc" data-v="Health or wellness" aria-pressed="false">Health or wellness</button><button type="button" class="gpc" data-v="Fitness or gym" aria-pressed="false">Fitness or gym</button><button type="button" class="gpc" data-v="Real estate" aria-pressed="false">Real estate</button><button type="button" class="gpc" data-v="Retail shop" aria-pressed="false">Retail shop</button><button type="button" class="gpc" data-v="Pet grooming" aria-pressed="false">Pet grooming</button><button type="button" class="gpc" data-v="Photography" aria-pressed="false">Photography</button><button type="button" class="gpc" data-v="Events or DJ" aria-pressed="false">Events or DJ</button><button type="button" class="gpc" data-v="Something else" aria-pressed="false">Something else</button></div>
+        <label class="gpf" id="gpother" hidden><span>Tell us what you do</span><input name="tradeOther" placeholder="Like furniture pickup and delivery"></label>
       </section>
       <section class="gps" data-g="3">
-        <h2>Which pages do you want?</h2>
-        <p class="gpl">Your site includes up to 4 pages: Home plus 3 you pick. Swap any of them. Need more? Extra pages are $30 each, one time. Reviews, hours and a map can go on Home with their own menu link.</p>
-        <div class="gpcs" data-name="pages"><span class="gpc gplock" aria-disabled="true">Home <small>included</small></span><button type="button" class="gpc" data-v="Services" aria-pressed="true">Services</button><button type="button" class="gpc" data-v="About" aria-pressed="true">About</button><button type="button" class="gpc" data-v="Contact" aria-pressed="true">Contact</button><button type="button" class="gpc" data-v="Reviews" aria-pressed="false">Reviews</button><button type="button" class="gpc" data-v="Gallery" aria-pressed="false">Gallery</button><button type="button" class="gpc" data-v="Where we are" aria-pressed="false">Where we are</button><button type="button" class="gpc" data-v="How it works" aria-pressed="false">How it works</button></div>
-        <p class="gpn" id="gppn">Home plus 3 pages. Included.</p>
+        <h2>Make it yours.</h2>
+        <p class="gpl">All optional. The more you share, the closer your preview gets on the first try.</p>
+        <h3 class="gph">Colors</h3>
+        <div class="gpcs" data-name="colors" data-one="1"><button type="button" class="gpc" data-v="Pick for me" aria-pressed="true">Pick for me</button><button type="button" class="gpc" data-v="Match my logo" aria-pressed="false">Match my logo</button><button type="button" class="gpc" data-v="I have colors in mind" aria-pressed="false">I have colors in mind</button></div>
+        <label class="gpf" id="gpcolt" hidden><span>Which colors?</span><input name="colorText" placeholder="Like navy and gold, or black and white"></label>
+        <h3 class="gph">Websites you like</h3>
+        <p class="gpn gpn0">Any site, big or small. Tell us what you like about it, like the layout, the colors or the photos.</p>
+        <div id="gpinspo"></div>
+        <button type="button" class="gpadd" id="gpinspoadd">+ Add a website</button>
+        <h3 class="gph" id="gpmh">Photos and videos</h3>
+        <p class="gpn gpn0" id="gpmp">Upload anything you want on your site, and tell us where it goes.</p>
+        <label class="gpdrop" id="gpdrop"><input type="file" id="gpfiles" multiple accept="image/*,video/*"><b>Add photos or videos</b><span>From your phone, tablet or computer. Up to 30 files, 100 MB each. We keep the original files, with no compression.</span></label>
+        <ul class="gpfl" id="gpfl"></ul>
       </section>
       <section class="gps" data-g="4">
-        <h2>Do you have a logo?</h2>
-        <p class="gpl">We'll use it on your preview. If not, we can make you one.</p>
-        <div class="gpcs gpstack" data-name="logo" data-one="1"><button type="button" class="gpc" data-v="Yes, I'll send it" aria-pressed="false"><b>Yes, I have one</b><small>Reply to our email with it attached.</small></button><button type="button" class="gpc" data-v="No, make me one" aria-pressed="false"><b>No, make me one</b><small>Logo design is $100 one time. Only if you want it.</small></button><button type="button" class="gpc" data-v="Not right now" aria-pressed="false"><b>Not right now</b><small>We'll use your business name in a clean style.</small></button></div>
+        <h2>Which pages do you want?</h2>
+        <p class="gpl">Your site includes up to 4 pages: Home plus 3 you pick. Need more? Extra pages are $30 each, one time. Reviews, hours and a map can also go on Home with their own menu link.</p>
+        <div class="gpcs" data-name="pages" id="gppages"><span class="gpc gplock" aria-disabled="true">Home <small>included</small></span><button type="button" class="gpc" data-v="Services" aria-pressed="true">Services</button><button type="button" class="gpc" data-v="About" aria-pressed="true">About</button><button type="button" class="gpc" data-v="Contact" aria-pressed="true">Contact</button><button type="button" class="gpc" data-v="Reviews" aria-pressed="false">Reviews</button><button type="button" class="gpc" data-v="Gallery" aria-pressed="false">Gallery</button><button type="button" class="gpc" data-v="Where we are" aria-pressed="false">Where we are</button><button type="button" class="gpc" data-v="How it works" aria-pressed="false">How it works</button><button type="button" class="gpc" data-v="Menu" aria-pressed="false">Menu</button><button type="button" class="gpc" data-v="Booking" aria-pressed="false">Booking</button></div>
+        <div class="gpown"><input id="gpownin" placeholder="Add your own page, like Catering" aria-label="Add your own page"><button type="button" class="gpadd" id="gpownadd">Add</button></div>
+        <p class="gpn" id="gppn">Home plus 3 pages. Included.</p>
       </section>
       <section class="gps" data-g="5">
+        <h2>Your logo</h2>
+        <p class="gpl" id="gplogol">Upload it and we'll put it on your preview. No logo? We can make you one.</p>
+        <div class="gpcs gpstack" data-name="logo" data-one="1" id="gplogo"></div>
+        <label class="gpdrop gpsm" id="gplogodrop" hidden><input type="file" id="gplogofile" accept="image/*,.pdf,.svg,.ai,.eps"><b>Choose your logo file</b><span id="gplogoname">PNG, JPG, SVG or PDF. The original file is kept.</span></label>
+      </section>
+      <section class="gps" data-g="6">
         <h2>Where should we send it?</h2>
         <p class="gpl">We'll email you a link to your preview within 72 hours.</p>
         <label class="gpf"><span>Your name</span><input name="name" autocomplete="name" required></label>
         <label class="gpf"><span>Email</span><input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
         <label class="gpf"><span>Mobile number</span><input name="phone" type="tel" autocomplete="tel" required placeholder="(305) 555-0148"></label>
-        <label class="gpk"><input type="checkbox" name="sms" value="yes"><span>You can text me about my preview. Message and data rates may apply. Reply STOP anytime.</span></label>
+        <label class="gpk"><input type="checkbox" name="sms" value="yes"><span>OK to text me about my preview. You don't need to agree to get one. Message and data rates may apply. Reply STOP anytime.</span></label>
+        <label class="gpk" id="gpperm" hidden><input type="checkbox" name="perm" value="yes"><span>The photos, videos and logo I share, and the ones on my Google profile, are mine or I have permission to use them.</span></label>
         <p class="gpn">By sending this you agree to our <a href="/privacy.html" target="_blank" rel="noopener">privacy policy</a>. Nothing to pay unless you love it.</p>
       </section>
-      <section class="gps gpdone" data-g="6" tabindex="-1">
+      <section class="gps gpdone" data-g="7" tabindex="-1">
         <div class="gpok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
         <h2>Got it. We're building your preview.</h2>
         <p class="gpl">We'll email the link to <b id="gpem"></b> within 72 hours. Nothing to pay unless you love it.</p>
+        <p class="gpwarn" id="gpfwarn" hidden>Your photos and videos didn't upload. Please reply to our email with them, or send them to <a href="https://ig.me/m/clickcreategrowco" target="_blank" rel="noopener">@clickcreategrowco</a> on Instagram.</p>
         <button type="button" class="btn pri" data-gclose>Back to site</button>
       </section>
-      <section class="gps gpfail" data-g="7" tabindex="-1">
+      <section class="gps gpfail" data-g="8" tabindex="-1">
         <h2>That didn't send.</h2>
         <p class="gpl">Your details are still here. Send them to us by email in one tap, or message us on Instagram.</p>
         <div class="gpacts"><a class="btn pri" id="gpmail" href="#">Email my details</a><a class="btn hsec" href="https://ig.me/m/clickcreategrowco" target="_blank" rel="noopener">Message on Instagram</a></div>
+        <p class="gpn" id="gpfnote" hidden>Attach your photos and videos to that email, since they didn't upload.</p>
         <button type="button" class="gplink" id="gpretry">Try sending again</button>
       </section>
       <p class="gperr" id="gperr" role="alert"></p>
-      <div class="gpnav" id="gpnav"><button type="button" class="gpback" id="gpback">Back</button><button type="submit" class="btn pri" id="gpnext">Continue</button></div>
+      <div class="gpnav" id="gpnav"><button type="button" class="gpback" id="gpback">Back</button><span class="gpnr"><button type="button" class="gplink gpskip" id="gpskip" hidden>Skip</button><button type="submit" class="btn pri" id="gpnext">Continue</button></span></div>
     </form>
   </div>
 </div>
@@ -2177,10 +2223,11 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;const y=Math.min(scrollY,1200);sm.style.setProperty('--sy',(y*.35).toFixed(1));sm.style.opacity=(1-y/1400).toFixed(3)})},{passive:true})}}
 /* hero demo v3 (2026-12-28): walks through the real Get website preview flow, the email, then the finished site */
 {const M=$('mock');if(M){
- const VS=$('vstage'),CUR=$('vcur'),W=960,H=600,K=960/1440,B={"homeBtn": [175, 663], "biz": [720, 418, 492], "city": [720, 519, 492], "next1": [881, 754], "rest": [580, 337], "next2": [881, 815], "gal": [647, 491], "next3": [881, 682], "logo": [720, 349], "next4": [881, 624], "nm": [720, 393, 492], "em": [720, 494, 492], "ph": [720, 595, 492], "send": [849, 814]};
+ const VS=$('vstage'),CUR=$('vcur'),W=960,H=600,K=960/1440,B={"biz": [720, 418, 492], "city": [720, 519, 492], "next1": [881, 800, 813], "rest": [580, 311, 492], "next2": [881, 974, 813], "next3": [881, 1007, 813], "gal": [647, 491, 602], "next4": [881, 734, 813], "logo": [720, 509, 492], "next5": [881, 624, 813], "nm": [720, 393, 492], "em": [720, 494, 492], "ph": [720, 595, 492], "send": [849, 828, 749]};
  const fit=()=>{const w=M.getBoundingClientRect().width;if(w)VS.style.transform=`scale(${(w/W).toFixed(4)})`};fit();new ResizeObserver(fit).observe(M);
  const shots={};M.querySelectorAll('.vshot').forEach(i=>shots[i.dataset.k]=i);
- const P=k=>[B[k][0]*K,44+B[k][1]*K];
+ let OFF=0;const P=k=>[B[k][0]*K,44+B[k][1]*K-OFF];
+ const scr=(id,off)=>{OFF=off;const i=shots[id];i.style.transition='transform .6s cubic-bezier(.45,.05,.25,1)';i.style.transform=`translateY(${-off}px)`};
  let T=[],t=0,cx=640,cy=420,rq=0,live=true,t0=0,TOTAL=1;
  const at=(ms,f)=>{t=ms;T.push(setTimeout(f,ms))},after=(ms,f)=>at(t+ms,f);
  const place=(x,y)=>{cx=x;cy=y;CUR.style.transform=`translate(${x}px,${y}px)`};
@@ -2188,7 +2235,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   const f=now=>{const k=Math.min(1,(now-s0)/d),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,arc=Math.sin(Math.PI*e)*bend;place(x0+dx*e-dy/(dist||1)*arc,y0+dy*e+dx/(dist||1)*arc);if(k<1)rq=requestAnimationFrame(f)};rq=requestAnimationFrame(f);return d}
  const to=k=>{const [x,y]=P(k);return glide(x,y)};
  const click=()=>{const C=$('vclk');C.style.left=cx+'px';C.style.top=cy+'px';C.classList.remove('go');void C.offsetWidth;C.classList.add('go');CUR.classList.add('dn');setTimeout(()=>CUR.classList.remove('dn'),140)};
- const show=id=>{Object.values(shots).forEach(i=>i.classList.toggle('on',i.dataset.k===id));['vgap','vmail','vsite'].forEach(x=>$(x).classList.toggle('on',x===id))};
+ const show=id=>{OFF=0;Object.values(shots).forEach(i=>{i.classList.toggle('on',i.dataset.k===id);if(i.dataset.k===id){i.style.transition='none';i.style.transform=''}});['vgap','vmail','vsite'].forEach(x=>$(x).classList.toggle('on',x===id))};
  const url=u=>{$('vurl').textContent=u};
  const TY=$('vtyp');
  const type=(k,txt)=>{const [,y]=P(k);TY.style.left=((B[k][2]+17)*K)+'px';TY.style.top=(y-44-8)+'px';TY.textContent='';TY.classList.add('on');for(let i=1;i<=txt.length;i++)after(i===1?250:45+Math.round(Math.random()*70)+(txt[i-2]===' '?60:0),()=>TY.textContent=txt.slice(0,i));after(250,()=>{})};
@@ -2198,17 +2245,18 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   $('vsin').style.transition='none';$('vsin').style.transform='';show('home');url('clickcreategrow.com');place(640,420)}
  function run(){reset();t0=performance.now();
   const sin=$('vsin'),IH=Math.round(3335*W/1920);if(!sin.firstChild)sin.innerHTML=`<img src="/assets/examples/lucias-pizzeria.jpg" alt="" width="${W}" height="${IH}" style="display:block;width:${W}px;height:${IH}px">`;
-  at(600,()=>to('homeBtn'));after(950,click);after(250,()=>{show('f1');url('clickcreategrow.com/#get-preview')});
+  at(600,()=>glide(115,486));after(950,click);after(250,()=>{show('f1');url('clickcreategrow.com/#get-preview')});
   after(500,()=>to('biz'));after(800,click);type('biz',"Lucia's Pizzeria");after(200,()=>keep('biz',"Lucia's Pizzeria"));
   after(150,()=>to('city'));after(700,click);type('city','Coral Gables, FL');after(250,()=>{clearKeep();TY.classList.remove('on');show('f1b')});
-  after(150,()=>to('next1'));after(800,click);after(200,()=>show('f2'));
-  after(400,()=>to('rest'));after(800,click);after(120,()=>show('f2b'));after(350,()=>to('next2'));after(800,click);after(200,()=>show('f3'));
-  after(400,()=>to('gal'));after(800,click);after(120,()=>show('f3b'));after(350,()=>to('next3'));after(800,click);after(200,()=>show('f4'));
-  after(400,()=>to('logo'));after(750,click);after(120,()=>show('f4b'));after(350,()=>to('next4'));after(800,click);after(200,()=>show('f5'));
+  after(200,()=>scr('f1b',60));after(500,()=>to('next1'));after(800,click);after(200,()=>show('f2'));
+  after(400,()=>to('rest'));after(800,click);after(120,()=>show('f2b'));after(300,()=>scr('f2b',175));after(650,()=>to('next2'));after(800,click);after(200,()=>show('f3'));
+  after(900,()=>scr('f3',195));after(900,()=>to('next3'));after(800,click);after(200,()=>show('f3b'));
+  after(400,()=>to('gal'));after(800,click);after(120,()=>show('f4'));after(350,()=>to('next4'));after(800,click);after(200,()=>show('f4b'));
+  after(400,()=>to('logo'));after(750,click);after(120,()=>show('f5'));after(350,()=>to('next5'));after(800,click);after(200,()=>show('f5b'));
   after(400,()=>to('nm'));after(700,click);type('nm','Lucia');after(150,()=>keep('nm','Lucia'));
   after(100,()=>to('em'));after(600,click);type('em','lucia@luciaspizzeria.com');after(150,()=>keep('em','lucia@luciaspizzeria.com'));
-  after(100,()=>to('ph'));after(600,click);type('ph','(305) 555-0148');after(250,()=>{clearKeep();TY.classList.remove('on');show('f5b')});
-  after(150,()=>to('send'));after(850,click);after(250,()=>show('f6'));
+  after(100,()=>to('ph'));after(600,click);type('ph','(305) 555-0148');after(250,()=>{clearKeep();TY.classList.remove('on');show('f6')});
+  after(200,()=>scr('f6',80));after(600,()=>to('send'));after(850,click);after(250,()=>show('f7'));
   after(2000,()=>{show('vgap');glide(900,560,900)});
   after(2100,()=>{show('vmail');url('Inbox')});
   after(600,()=>{const r=$('vmr').getBoundingClientRect(),c=VS.getBoundingClientRect(),k=c.width/W;glide((r.left-c.left)/k+300,(r.top-c.top+r.height/2)/k)});
@@ -2221,7 +2269,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   TOTAL=t}
  const prog=()=>{if(live)$('vprog').style.transform=`scaleX(${Math.min(1,(performance.now()-t0)/TOTAL)})`;requestAnimationFrame(prog)};
  place(cx,cy);
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){show('f6');CUR.style.display='none'}
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){show('f7');CUR.style.display='none'}
  else{let started=false;new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!started){started=true;run();prog()}else if(v&&!live){live=true;run()}else if(!v&&started){live=false;reset()}},{threshold:.15}).observe(M)}
 }}
 /* pricing page. Edit prices here: n = price, u = 'mo' or 'once', soon = coming soon (not charged), n:null = quote */
@@ -2279,33 +2327,87 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
 
 
 /* get website preview flow */
-{const P=document.getElementById('getprev');if(P){const F=$('gpform'),N=5;let s=1,last=null,sending=false;
+{const P=document.getElementById('getprev');if(P){const F=$('gpform'),N=6,MAXF=30,MAXB=100*1024*1024,ID=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));let s=1,last=null,sending=false;
  const steps=[...P.querySelectorAll('.gps')],val=n=>(F.elements[n]?F.elements[n].value||'':'').trim(),picked=n=>[...P.querySelectorAll(`.gpcs[data-name="${n}"] .gpc[aria-pressed=true]`)].map(b=>b.dataset.v);
- const err=t=>{$('gperr').textContent=t||''};
- const go=k=>{s=k;steps.forEach(x=>x.classList.toggle('on',+x.dataset.g===k));const f=k<=N;$('gpnav').hidden=!f;$('gpstep').hidden=!f;P.querySelector('.gpbar').hidden=!f;
-  $('gpfill').style.width=(Math.min(k,N)/N*100)+'%';$('gpstep').textContent='Step '+k+' of '+N;$('gpback').style.visibility=k>1&&f?'visible':'hidden';$('gpnext').textContent=k===N?'Send my request':'Continue';err('');P.scrollTop=0;
-  const t=steps.find(x=>+x.dataset.g===k);const inp=t.querySelector('input:not([type=checkbox]),textarea');if(inp&&f&&matchMedia('(hover:hover)').matches)inp.focus({preventScroll:true});else if(!f)t.focus({preventScroll:true})};
+ const err=t=>{$('gperr').textContent=t||''};const hasLink=()=>!!val('link');
+ const files=[];let logoFile=null;
+ const fmt=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+ /* city type-ahead over every US city (GeoNames data, CC BY 4.0, places over 1,000 people, biggest first); Florida first */
+ {const I=$('gpcity'),L=$('gpcl');let C=null,items=[],ai=-1;
+  const load=()=>{if(!C){C=fetch('/assets/data/us-cities.json').then(r=>r.json()).catch(()=>[])}return C};
+  const close=()=>{L.hidden=true;I.setAttribute('aria-expanded','false');I.removeAttribute('aria-activedescendant');ai=-1};
+  const pick=v=>{I.value=v;close()};
+  const mark=k=>{ai=k;[...L.children].forEach((li,j)=>li.setAttribute('aria-selected',j===k));if(k>=0){I.setAttribute('aria-activedescendant','gpco'+k);L.children[k].scrollIntoView({block:'nearest'})}};
+  const upd=async()=>{const q=I.value.trim().toLowerCase();if(q.length<1){close();return}const all=await load();const st=q.split(',')[0].trim(),ss=(q.split(',')[1]||'').trim();
+   const m=[];for(const c of all){const lc=c.toLowerCase();if(lc.startsWith(st)&&(!ss||lc.slice(lc.lastIndexOf(',')+2).startsWith(ss)))m.push(c)}
+   m.sort((a,b)=>b.endsWith(', FL')-a.endsWith(', FL'));items=m.slice(0,8);
+   if(!items.length){close();return}L.innerHTML=items.map((c,k)=>`<li role="option" id="gpco${k}" aria-selected="false">${c.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</li>`).join('');L.hidden=false;I.setAttribute('aria-expanded','true');ai=-1};
+  I.addEventListener('focus',load);I.addEventListener('input',upd);
+  I.addEventListener('keydown',e=>{if(L.hidden)return;if(e.key==='ArrowDown'){e.preventDefault();mark(Math.min(items.length-1,ai+1))}else if(e.key==='ArrowUp'){e.preventDefault();mark(Math.max(0,ai-1))}else if(e.key==='Enter'&&ai>=0){e.preventDefault();e.stopPropagation();pick(items[ai])}else if(e.key==='Escape'){e.stopPropagation();close()}});
+  L.addEventListener('pointerdown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();pick(li.textContent)}});
+  I.addEventListener('blur',()=>setTimeout(close,120));}
+ /* websites they like */
+ const inspoRow=()=>{const W=$('gpinspo');if(W.children.length>=5)return;const d=document.createElement('div');d.className='gpir';d.innerHTML='<input placeholder="Website or company, like apple.com" aria-label="Website or company"><input placeholder="What you like about it" aria-label="What you like about it"><button type="button" class="gprm" aria-label="Remove">&times;</button>';W.appendChild(d);d.querySelector('.gprm').onclick=()=>{d.remove();$('gpinspoadd').hidden=false};$('gpinspoadd').hidden=W.children.length>=5};
+ inspoRow();$('gpinspoadd').onclick=()=>{inspoRow();$('gpinspo').lastChild.querySelector('input').focus()};
+ /* photos and videos */
+ const drawFiles=()=>{$('gpfl').innerHTML='';files.forEach((f,k)=>{const li=document.createElement('li');li.className='gpfi';const isV=f.file.type.startsWith('video');
+   li.innerHTML=`<span class="gpth">${isV?'<b>Video</b>':''}</span><span class="gpfm"><b></b><small>${fmt(f.file.size)}</small><select aria-label="Where should it go?"><option>Let us decide</option><option>Top of the home page</option><option>Gallery</option><option>About</option><option>Services</option><option>Reviews</option><option>Somewhere else</option></select><input placeholder="Note, like 'use this one big'" aria-label="Note"></span><button type="button" class="gprm" aria-label="Remove">&times;</button>`;
+   li.querySelector('b').textContent=f.file.name;const sel=li.querySelector('select'),no=li.querySelector('input');sel.value=f.section;no.value=f.note;sel.onchange=()=>f.section=sel.value;no.oninput=()=>f.note=no.value;
+   if(!isV&&f.url){const im=new Image();im.src=f.url;im.alt='';li.querySelector('.gpth').appendChild(im)}
+   li.querySelector('.gprm').onclick=()=>{if(f.url)URL.revokeObjectURL(f.url);files.splice(k,1);drawFiles()};$('gpfl').appendChild(li)});permShow()};
+ const addFiles=list=>{let skipped=0;for(const f of list){if(files.length>=MAXF||f.size>MAXB){skipped++;continue}files.push({file:f,section:'Let us decide',note:'',url:f.type.startsWith('image')?URL.createObjectURL(f):''})}drawFiles();err(skipped?`${skipped} file${skipped>1?'s were':' was'} skipped. The limit is ${MAXF} files, 100 MB each.`:'')};
+ $('gpfiles').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
+ const D=$('gpdrop');['dragover','dragenter'].forEach(t=>D.addEventListener(t,e=>{e.preventDefault();D.classList.add('ov')}));['dragleave','drop'].forEach(t=>D.addEventListener(t,()=>D.classList.remove('ov')));D.addEventListener('drop',e=>{e.preventDefault();addFiles([...e.dataTransfer.files])});
+ /* logo step adapts to the Google link */
+ const logoOpts=()=>{const g=hasLink(),opts=g?[['Use my Google logo','Use the logo from my Google profile','We take it straight from your listing.'],['Upload','Upload a better one','A sharper file makes a sharper site.'],['Make me one','I don\'t have one. Make me one.','Logo design is $100 one time. Only if you want it.']]:[['Upload','Upload my logo','PNG, JPG, SVG or PDF.'],['Make me one','I don\'t have one. Make me one.','Logo design is $100 one time. Only if you want it.'],['Not right now','Not right now','We\'ll use your business name in a clean style.']];
+  const cur=picked('logo')[0];$('gplogo').innerHTML=opts.map(o=>`<button type="button" class="gpc" data-v="${o[0]}" aria-pressed="${o[0]===cur}"><b>${o[1]}</b><small>${o[2]}</small></button>`).join('');
+  $('gplogol').textContent=g?'Want to use the logo from your Google profile, or upload a better one?':'Upload it and we\'ll put it on your preview. No logo? We can make you one.';$('gplogodrop').hidden=picked('logo')[0]!=='Upload'};
+ $('gplogofile').addEventListener('change',e=>{const f=e.target.files[0];if(f&&f.size>MAXB){err('That file is over 100 MB.');return}logoFile=f||null;$('gplogoname').textContent=f?f.name+' · '+fmt(f.size):'PNG, JPG, SVG or PDF. The original file is kept.';permShow()});
+ const permShow=()=>{$('gpperm').hidden=!(files.length||logoFile||hasLink())};
+ /* pages: custom page names */
+ const addPage=()=>{const v=$('gpownin').value.trim().slice(0,40);if(!v)return;const b=document.createElement('button');b.type='button';b.className='gpc';b.dataset.v=v;b.setAttribute('aria-pressed','true');b.textContent=v;$('gppages').appendChild(b);$('gpownin').value='';pagesNote()};
+ $('gpownadd').onclick=addPage;$('gpownin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addPage()}});
+ const pagesNote=()=>{const n=picked('pages').length,ex=Math.max(0,n-3);$('gppn').textContent=ex?`Home plus ${n} pages. ${ex} extra page${ex>1?'s':''} at $30 each, one time.`:`Home plus ${n} page${n===1?'':'s'}. Included.`};
  P.querySelectorAll('.gpcs').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button.gpc');if(!b)return;if(g.dataset.one)g.querySelectorAll('.gpc').forEach(x=>x.setAttribute('aria-pressed',x===b));else b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
-  if(g.dataset.name==='pages'){const n=picked('pages').length,ex=Math.max(0,n-3);$('gppn').textContent=ex?`Home plus ${n} pages. ${ex} extra page${ex>1?'s':''} at $30 each, one time.`:`Home plus ${n} page${n===1?'':'s'}. Included.`}err('')}));
+  const n=g.dataset.name;if(n==='pages')pagesNote();if(n==='trade'){$('gpother').hidden=b.dataset.v!=='Something else';if(!$('gpother').hidden)F.elements.tradeOther.focus()}
+  if(n==='colors')$('gpcolt').hidden=b.dataset.v!=='I have colors in mind';if(n==='logo')$('gplogodrop').hidden=b.dataset.v!=='Upload';err('')}));
+ const go=k=>{s=k;if(k===3){$('gpmh').textContent=hasLink()?'More photos and videos':'Photos and videos';$('gpmp').textContent=hasLink()?'Besides what\'s on your Google profile, anything else you want on your site? Tell us where each one goes.':'Upload anything you want on your site, and tell us where each one goes.'}
+  if(k===5)logoOpts();if(k===6)permShow();
+  steps.forEach(x=>x.classList.toggle('on',+x.dataset.g===k));const f=k<=N;$('gpnav').hidden=!f;$('gpstep').hidden=!f;P.querySelector('.gpbar').hidden=!f;
+  $('gpfill').style.width=(Math.min(k,N)/N*100)+'%';$('gpstep').textContent='Step '+k+' of '+N;$('gpback').style.visibility=k>1&&f?'visible':'hidden';$('gpnext').textContent=k===N?'Send my request':'Continue';$('gpskip').hidden=!(k===3||k===4||k===5);err('');P.scrollTop=0;
+  const t=steps.find(x=>+x.dataset.g===k);const inp=t.querySelector('input[required]');if(inp&&f&&matchMedia('(hover:hover)').matches)inp.focus({preventScroll:true});else if(!f)t.focus({preventScroll:true})};
  const check=()=>{const bad=[];const need=(n,ok)=>{const el=F.elements[n];const v=ok===undefined?!!val(n):ok;el.setAttribute('aria-invalid',!v);if(!v)bad.push(el)};
-  if(s===1){need('business');need('city')}
-  if(s===2&&!picked('trade').length){err('Pick the closest one.');return false}
-  if(s===4&&!picked('logo').length){err('Pick one to continue.');return false}
-  if(s===5){need('name');need('email',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email')));need('phone',val('phone').replace(/\D/g,'').length>=10)}
-  if(bad.length){err(s===5&&bad.some(b=>b.name==='email')?'Check your email address.':s===5&&bad.some(b=>b.name==='phone')?'Check your mobile number.':'Fill in the highlighted fields.');bad[0].focus();return false}return true};
- const data=()=>({business:val('business'),city:val('city'),link:val('link'),trade:picked('trade')[0]||'',about:val('about'),pages:['Home',...picked('pages')],logo:picked('logo')[0]||'',name:val('name'),email:val('email'),phone:val('phone'),sms:F.elements.sms.checked,page:location.href});
- const mail=d=>'mailto:contact@clickcreategrow.com?subject='+encodeURIComponent('Website preview request: '+d.business)+'&body='+encodeURIComponent(['Business: '+d.business,'City: '+d.city,'Link: '+(d.link||'-'),'Type: '+d.trade,'Pages: '+d.pages.join(', '),'Logo: '+d.logo,'About: '+(d.about||'-'),'','Name: '+d.name,'Email: '+d.email,'Mobile: '+d.phone,'OK to text: '+(d.sms?'yes':'no')].join('\n'));
- const send=async()=>{if(sending)return;sending=true;const b=$('gpnext');b.disabled=true;b.textContent='Sending...';const d=data();
-  try{const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw 0;$('gpem').textContent=d.email;go(6)}
-  catch(e){$('gpmail').href=mail(d);go(7)}finally{sending=false;b.disabled=false}};
+  if(s===1)need('business');
+  if(s===2){if(!picked('trade').length){err('Pick the closest one, or choose Something else.');return false}if(picked('trade')[0]==='Something else')need('tradeOther')}
+  if(s===5&&picked('logo')[0]==='Upload'&&!logoFile){err('Choose your logo file, or pick another option.');return false}
+  if(s===6){need('name');need('email',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email')));need('phone',val('phone').replace(/\D/g,'').length>=10);
+   if(!bad.length&&!$('gpperm').hidden&&(files.length||logoFile)&&!F.elements.perm.checked){err('Please confirm you can use the photos, videos and logo you shared.');return false}}
+  if(bad.length){err(s===6&&bad.some(b=>b.name==='email')?'Check your email address.':s===6&&bad.some(b=>b.name==='phone')?'Check your mobile number.':'Fill in the highlighted field.');bad[0].focus();return false}return true};
+ const data=up=>({id:ID,business:val('business'),city:val('city'),link:val('link'),trade:picked('trade')[0]||'',tradeOther:picked('trade')[0]==='Something else'?val('tradeOther'):'',
+  colors:{choice:picked('colors')[0]||'Pick for me',text:val('colorText')},inspo:[...$('gpinspo').children].map(r=>{const i=r.querySelectorAll('input');return{site:i[0].value.trim(),like:i[1].value.trim()}}).filter(x=>x.site||x.like),
+  media:files.map((f,k)=>({name:f.file.name,size:f.file.size,type:f.file.type,section:f.section,note:f.note.trim(),key:up&&up.media[k]||null})),
+  pages:['Home',...picked('pages')],logo:{choice:picked('logo')[0]||'',file:logoFile?{name:logoFile.name,size:logoFile.size,type:logoFile.type,key:up&&up.logo||null}:null},
+  name:val('name'),email:val('email'),phone:val('phone'),sms:F.elements.sms.checked,mediaPermission:F.elements.perm.checked,page:location.href});
+ const mail=d=>'mailto:contact@clickcreategrow.com?subject='+encodeURIComponent('Website preview request: '+d.business)+'&body='+encodeURIComponent(['Business: '+d.business,'City: '+(d.city||'-'),'Link: '+(d.link||'-'),'Type: '+d.trade+(d.tradeOther?' ('+d.tradeOther+')':''),'Colors: '+d.colors.choice+(d.colors.text?' ('+d.colors.text+')':''),'Sites I like: '+(d.inspo.map(x=>x.site+(x.like?' ('+x.like+')':'')).join('; ')||'-'),'Photos/videos: '+(d.media.length?d.media.map(m=>m.name+' -> '+m.section+(m.note?' ('+m.note+')':'')).join('; ')+' (attached)':'none'),'Pages: '+d.pages.join(', '),'Logo: '+d.logo.choice,'','Name: '+d.name,'Email: '+d.email,'Mobile: '+d.phone,'OK to text: '+(d.sms?'yes':'no')].join('\n'));
+ /* uploads go to /api/upload; until storage exists it answers 503 and we say so */
+ const upload=async()=>{const all=[...files.map(f=>f.file),...(logoFile?[logoFile]:[])];if(!all.length)return{ok:true,media:[],logo:null};const keys=[];
+  for(let k=0;k<all.length;k++){$('gpnext').textContent=`Uploading ${k+1} of ${all.length}...`;try{const r=await fetch('/api/upload?lead='+encodeURIComponent(ID)+'&name='+encodeURIComponent(all[k].name),{method:'PUT',headers:{'content-type':all[k].type||'application/octet-stream'},body:all[k]});const j=await r.json().catch(()=>({}));if(!r.ok||!j.key)return{ok:false,media:[],logo:null};keys.push(j.key)}catch(e){return{ok:false,media:[],logo:null}}}
+  return{ok:true,media:keys.slice(0,files.length),logo:logoFile?keys[keys.length-1]:null}};
+ const send=async()=>{if(sending)return;sending=true;const b=$('gpnext');b.disabled=true;const hasF=files.length||logoFile;let up={ok:true,media:[],logo:null};
+  try{if(hasF)up=await upload();b.textContent='Sending...';const d=data(up);d.filesUploaded=!!(hasF&&up.ok);
+   const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw 0;
+   $('gpem').textContent=d.email;$('gpfwarn').hidden=!(hasF&&!up.ok);go(7)}
+  catch(e){$('gpmail').href=mail(data(null));$('gpfnote').hidden=!hasF;go(8)}finally{sending=false;b.disabled=false}};
  F.addEventListener('submit',e=>{e.preventDefault();if(!check())return;if(s<N)go(s+1);else send()});
- $('gpback').addEventListener('click',()=>{if(s>1)go(s-1)});$('gpretry').addEventListener('click',()=>{go(5);send()});
- const open=push=>{last=document.activeElement;P.hidden=false;document.documentElement.classList.add('pp-open');requestAnimationFrame(()=>P.classList.add('in'));if(push)history.pushState({gp:1},'','#get-preview');if(s>5)go(1);else go(s);document.querySelector('.topbar').classList.remove('open')};
+ $('gpskip').addEventListener('click',()=>go(s+1));
+ $('gpback').addEventListener('click',()=>{if(s>1)go(s-1)});$('gpretry').addEventListener('click',()=>{go(6);send()});
+ F.elements.link.addEventListener('input',permShow);
+ const open=push=>{last=document.activeElement;P.hidden=false;document.documentElement.classList.add('pp-open');requestAnimationFrame(()=>P.classList.add('in'));if(push)history.pushState({gp:1},'','#get-preview');if(s>N)go(1);else go(s);document.querySelector('.topbar').classList.remove('open')};
  const close=fromPop=>{if(P.hidden)return;P.classList.remove('in');if(document.getElementById('plans').hidden)document.documentElement.classList.remove('pp-open');setTimeout(()=>{P.hidden=true},200);if(!fromPop&&history.state&&history.state.gp)history.back();last&&last.focus&&last.focus({preventScroll:true})};
  document.addEventListener('click',e=>{const a=e.target.closest('a[href="#builder"],#ppprev,#mock');if(!a)return;e.preventDefault();e.stopImmediatePropagation();open(true)},true);
  P.querySelectorAll('[data-gclose]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();close(false)}));
  addEventListener('popstate',()=>{if(location.hash==='#get-preview')open(false);else close(true)});
- addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden)close(false)});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden&&$('gpcl').hidden)close(false)});
  if(location.hash==='#get-preview')open(false);go(1);P.hidden=true;
 }}
 /* adaptive top bar */

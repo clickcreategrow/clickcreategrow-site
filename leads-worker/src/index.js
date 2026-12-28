@@ -10,24 +10,32 @@ export default {
   async fetch(request, env) {
     if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
     const d = await request.json();
+    const list = (a, f) => (a || []).map(f).join('\r\n') || '  -';
     const body = [
       'New website preview request',
       '',
       `Business: ${d.business}`,
-      `City: ${d.city}`,
+      `City: ${d.city || '-'}`,
       `Google or website link: ${d.link || '-'}`,
-      `Type of business: ${d.trade}`,
+      `Type of business: ${d.trade}${d.tradeOther ? ' (' + d.tradeOther + ')' : ''}`,
+      `Colors: ${d.colors?.choice || '-'}${d.colors?.text ? ' (' + d.colors.text + ')' : ''}`,
+      'Websites they like:', list(d.inspo, x => `  ${x.site}${x.like ? ' - ' + x.like : ''}`),
+      `Photos and videos (${(d.media || []).length}, ${d.filesUploaded ? 'uploaded' : 'NOT uploaded'}):`, list(d.media, m => `  ${m.name} -> ${m.section}${m.note ? ' (' + m.note + ')' : ''}${m.key ? ' [' + m.key + ']' : ''}`),
       `Pages: ${(d.pages || []).join(', ')}`,
-      `Logo: ${d.logo}`,
-      `About: ${d.about || '-'}`,
+      `Logo: ${d.logo?.choice || '-'}${d.logo?.file ? ' (' + d.logo.file.name + (d.logo.file.key ? ' [' + d.logo.file.key + ']' : '') + ')' : ''}`,
       '',
       `Name: ${d.name}`,
       `Email: ${d.email}`,
       `Mobile: ${d.phone}`,
       `OK to text: ${d.sms ? 'yes' : 'no'}`,
+      `Has permission for media: ${d.mediaPermission ? 'yes' : 'no'}`,
       '',
+      `Request id: ${d.id}`,
       `Sent from: ${d.page}`,
       `Time: ${new Date().toISOString()}`,
+      '',
+      'Full answers (for the automation):',
+      JSON.stringify(d, null, 2),
     ].join('\r\n');
     const from = env.FROM || 'leads@clickcreategrow.com';
     const raw = [
