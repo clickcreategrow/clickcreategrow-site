@@ -38,9 +38,10 @@ export default {
       JSON.stringify(d, null, 2),
     ].join('\r\n');
     const from = env.FROM || 'leads@clickcreategrow.com';
+    const to = env.TO || 'clickcreategrow@gmail.com';
     const raw = [
       `From: ClickCreateGrow Website <${from}>`,
-      `To: ${env.TO}`,
+      `To: ${to}`,
       `Reply-To: ${hdr(d.email)}`,
       `Subject: ${enc('Preview request: ' + hdr(d.business) + ' (' + hdr(d.city) + ')')}`,
       `Message-ID: <${crypto.randomUUID()}@clickcreategrow.com>`,
@@ -52,7 +53,7 @@ export default {
       b64(body).replace(/.{76}/g, '$&\r\n'),
     ].join('\r\n');
     try {
-      await env.EMAIL.send(new EmailMessage(from, env.TO, raw));
+      await env.EMAIL.send(new EmailMessage(from, to, raw));
       return Response.json({ ok: true });
     } catch (e) {
       return Response.json({ ok: false, error: String(e && e.message || e) }, { status: 502 });
