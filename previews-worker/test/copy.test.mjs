@@ -6,7 +6,7 @@ import { problems, knownText, tidy } from '../src/check.js';
 import { normalize, audit, finishedKeys, safeSpec, useSafe, sweep, extraPages } from '../src/spec.js';
 import { palette, contrast, colorsFromText } from '../src/color.js';
 import { TRADES } from '../src/trades.js';
-import { context, document, looks, esc, placePhotos } from '../src/render.js';
+import { context, renderPage, looks, esc, placePhotos } from '../src/render.js';
 import { siteUrl } from '../src/reader.js';
 
 const samples = readdirSync(new URL('./samples/', import.meta.url)).map(f => JSON.parse(readFileSync(new URL('./samples/' + f, import.meta.url))));
@@ -28,11 +28,11 @@ test('partly written JSON only yields finished keys', () => {
   assert.deepEqual(finishedKeys('{"a":"x, \\"y\\"","b":{"c":[1,'), { a: 'x, "y"' });
 });
 test('bad AI output still becomes a full page', () => {
-  for (const raw of [null, {}, { design: 'x', brand: 'red', services: { items: 'no' } && { items: [{ name: '' }] }, pages: [{ name: 'zz' }], photos: [{ n: 99 }] }]) { const b = makeBrief(samples.find(s => extraPages(makeBrief(s)).length)); const h = document(context({ brief: b, spec: normalize(raw, b) }), 'How it works'); assert.ok(h.includes('</html>') && !/undefined|NaN|\[object/.test(h)); }
+  for (const raw of [null, {}, { design: 'x', brand: 'red', services: { items: 'no' } && { items: [{ name: '' }] }, pages: [{ name: 'zz' }], photos: [{ n: 99 }] }]) { const b = makeBrief(samples.find(s => extraPages(makeBrief(s)).length)); const h = renderPage(context({ brief: b, spec: normalize(raw, b) }), 'How it works'); assert.ok(h.includes('</html>') && !/undefined|NaN|\[object/.test(h)); }
 });
 test('failed lines fall back to safe ones', () => { const l = samples.find(x => x.id === 'sample-plumber'), b = makeBrief(l), s = normalize(l.sample, b); useSafe(s, b, 'services.items.0.text'); useSafe(s, b, 'services.items.1.name'); useSafe(s, b, 'about.text'); sweep(s, b); assert.equal(s.services.items.length, 4); assert.deepEqual(audit(s, knownText(b)), []); });
 test('nothing typed in the form can become code', () => {
-  const x = '"><script>alert(1)</script><img src=x onerror=alert(1)>', b = makeBrief({ ...samples[0], business: x, city: x, tradeOther: x, trade: 'Something else', pages: ['Home', x, 'About'], name: x }), h = document(context({ brief: b, spec: normalize({ headline: x, about: { title: x, text: x } }, b), owner: true }), 'Home');
+  const x = '"><script>alert(1)</script><img src=x onerror=alert(1)>', b = makeBrief({ ...samples[0], business: x, city: x, tradeOther: x, trade: 'Something else', pages: ['Home', x, 'About'], name: x }), h = renderPage(context({ brief: b, spec: normalize({ headline: x, about: { title: x, text: x } }, b), owner: true }), 'Home');
   assert.ok(!/<script>alert|<img src=x/.test(h)); assert.equal(esc(`<a b="'">`), '&lt;a b=&quot;&#39;&quot;&gt;');
 });
 test('owner photos go where they asked, stock only fills gaps', () => {

@@ -8,12 +8,24 @@ Nothing here is deployed yet. Do the steps below in order.
 
 ## Setup
 
-1. **Google Places key.** In Google Cloud: new project, turn on billing, enable "Places API (New)", create a key restricted to that API. Set a budget alert and a daily quota.
+1. **Google Places key, set up so it can't cost anything.**
+   1. In Google Cloud, on the free trial: new project used only for this, enable only "Places API (New)", create a key restricted to that API. While the trial lasts (90 days), Google doesn't charge the card. When it ends, Google stops until the account is upgraded; it never upgrades by itself.
+   2. Google Maps Platform > Quotas > Places API (New), "per day" rows. Google may not allow editing these during the trial. In that case, do it right after upgrading and keep the key out of the Worker until it is done:
+
+      | Request | Per day | Most in 31 days | Free each month |
+      |---|---|---|---|
+      | AutocompletePlaces | 310 | 9,610 | 10,000 |
+      | GetPlace | 31 | 961 | 1,000 |
+      | GetPhotoMedia | 31 | 961 | 1,000 |
+      | SearchText, SearchNearby, anything else | 0 | 0 | not used |
+
+   3. Billing > Budgets & alerts: budget of $1 for the project, email at 1%, 50% and 100%. This only warns; the quotas are what stop requests.
+   4. The Worker's own limits (`GOOGLE_*_DAY`) sit just under these and stop first. Google can change its free amounts, so check them before raising anything.
 2. **Claude API key** from platform.claude.com, with prepaid credit. The writing model, Claude Opus 5.6, needs the account's normal 30-day data retention.
 3. **Workers Paid** in Cloudflare ($5 a month). Needed to email anyone other than a verified address.
 4. **Email sending.** Cloudflare > Compute > Email Service > Email Sending > Onboard domain > clickcreategrow.com. It adds MX and SPF on `cf-bounce.clickcreategrow.com`, DKIM on `cf-bounce._domainkey`, and a DMARC record only if none exists. Email Routing's own records are separate, so forwarding contact@ keeps working. Send a test to contact@ before and after. The DMARC record is `p=reject`: mail sent as contact@ from ordinary Gmail may then be refused.
 5. **Turnstile** widget for clickcreategrow.com and the site's pages.dev preview address.
-6. **R2** bucket `clickcreategrow-media`, private. Uncomment the R2 and Images blocks in `wrangler.toml`.
+6. **R2** bucket `clickcreategrow-media` (private) already exists. Uncomment the R2 and Images blocks in `wrangler.toml`.
 7. Secrets, then deploy:
    ```
    npx wrangler secret put GOOGLE_PLACES_KEY
@@ -41,7 +53,7 @@ Until the AI key and the bot check exist, `/start` answers 503 and the form keep
 
 ## Settings (`wrangler.toml`)
 
-`MONTHLY_CAP_USD`, `APPROVE_FIRST` (0 = fully automatic), `PER_DAY`, `PER_VISITOR_DAY`, `KEEP_DAYS`, `DELETE_DAYS`, `GOOGLE_VIEWS_MONTH`, `GOOGLE_CUSTOMER_PHOTOS`. Optional `CHECKOUT_URL`: a Stripe Payment Link for "I want this one". Without it the button emails the owner.
+`MONTHLY_CAP_USD`, `APPROVE_FIRST` (0 = fully automatic), `PER_DAY`, `PER_VISITOR_DAY`, `KEEP_DAYS`, `DELETE_DAYS`, `GOOGLE_SEARCHES_DAY`, `GOOGLE_VIEWS_DAY`, `GOOGLE_PHOTOS_DAY`, `GOOGLE_CUSTOMER_PHOTOS`. Optional `CHECKOUT_URL`: a Stripe Payment Link for "I want this one". Without it the button emails the owner.
 
 ## Tests
 

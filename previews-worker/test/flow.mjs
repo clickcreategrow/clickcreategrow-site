@@ -52,9 +52,12 @@ test('refuses to run half set up, and hides internal routes', async () => {
   const s = await up(8806, { DEV: '0', TURNSTILE_SECRET: '' }); assert.notEqual((await fetch(s.o + '/start', { method: 'POST', body: JSON.stringify(lead('spa')) })).status, 200);
 });
 test('live Google info', async () => {
-  const s = await up(8807, { PLACES_BASE: 'http://localhost:8799', GOOGLE_VIEWS_MONTH: '2' }); const q = await (await fetch(s.o + '/places?q=marlin&s=abcdefgh1')).json(); assert.deepEqual(q.places[0], { placeId: 'FAKE_place_0001', name: 'Marlin Plumbing', where: 'Hialeah, FL, USA', trade: 'Plumbing' });
+  const s = await up(8807, { PLACES_BASE: 'http://localhost:8799', GOOGLE_VIEWS_DAY: '3', GOOGLE_PHOTOS_DAY: '4', GOOGLE_SEARCHES_DAY: '1' }); const q = await (await fetch(s.o + '/places?q=marlin&s=abcdefgh1')).json(); assert.deepEqual(q.places[0], { placeId: 'FAKE_place_0001', name: 'Marlin Plumbing', where: 'Hialeah, FL, USA', trade: 'Plumbing' });
   const p = await s.open((await s.post(lead('plumber', { placeId: q.places[0].placeId }))).url), page = await p.until(/id="ccg-data"/); assert.ok(!page.includes('Test Person') && page.includes('data-google'));
-  const g = await (await p.get('/google?n=6')).json(); assert.equal(g.photos.length, 3, 'only photos the business posted'); assert.equal(g.rating, 4.6); assert.equal((await p.get('/google?n=6')).status, 200); assert.equal((await p.get('/google?n=6')).status, 404, 'stops at the monthly limit');
+  const g = await (await p.get('/google?n=6')).json(); assert.equal(g.photos.length, 3, 'only photos the business posted'); assert.equal(g.rating, 4.6); 
+  assert.equal((await fetch(s.o + '/places?q=marlin&s=abcdefgh2')).status, 503, 'search stops at its daily limit');
+  assert.equal((await (await p.get('/google?n=6')).json()).photos.length, 1, 'only the photos still free today'); const last = await (await p.get('/google?n=6')).json(); assert.equal(last.photos.length, 0); assert.equal(last.rating, 4.6);
+  assert.equal((await p.get('/google?n=6')).status, 404, 'lookups stop at their daily limit'); await wait(300); assert.match(mails(s.log()) + s.log(), /reached today's free limit/);
 });
 const res = await Promise.all(T.map(async ([n, f]) => { try { await f(); return `ok   ${n}`; } catch (e) { return `FAIL ${n}\n     ${e.message.slice(0, 900)}`; } }));
 console.log(res.join('\n')); for (const p of procs) try { process.kill(-p.pid); } catch {} process.exit(res.some(x => x.startsWith('FAIL')) ? 1 : 0);

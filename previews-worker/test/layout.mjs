@@ -1,7 +1,7 @@
 // Opens every design on 10 screen sizes with short, normal and very long content, and looks for anything broken.
 // Run: npm run dev (other terminal), then node test/layout.mjs
 import { readFileSync, writeFileSync } from 'node:fs'; import { createRequire } from 'node:module';
-import { makeBrief } from '../src/brief.js'; import { context, document as page } from '../src/render.js'; import { normalize, DESIGN_IDS } from '../src/spec.js';
+import { makeBrief } from '../src/brief.js'; import { context, renderPage as page } from '../src/render.js'; import { normalize, DESIGN_IDS } from '../src/spec.js';
 const { chromium } = createRequire('/')('playwright');
 const load = n => JSON.parse(readFileSync(new URL(`./samples/${n}.json`, import.meta.url)));
 const long = load('movers'); Object.assign(long, { business: "Montgomery-Fitzgerald Refrigeration & Air Conditioning Services", city: 'Rancho Santa Margarita, CA', pages: ['Home', 'Services', 'About', 'Gallery', 'Reviews', 'Where we are', 'How it works', 'Booking', 'Contact', 'Commercial refrigeration'] });

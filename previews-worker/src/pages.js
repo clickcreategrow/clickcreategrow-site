@@ -1,5 +1,5 @@
 // Everything around the customer's site: the live build, the "make it yours" bar, and small message pages.
-import { esc, document, hero } from './render.js';
+import { esc, renderPage, hero } from './render.js';
 const SYS = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 
 const LIVE_CSS = `
@@ -26,7 +26,7 @@ if(d.t==='held')stop('We have everything. We will email your preview within 72 h
 open();document.addEventListener('click',function(e){if(live&&e.target.closest('#site a'))e.preventDefault()},true);
 })()`;
 // The first paint is already their name, colors and photos. Parts replace the gray blocks as they are written.
-export const livePage = c => document(c, 'Home', { body: hero(c) + ['services', 'about', 'gallery', 'contact'].map(id => `<section class="wait" id="p-${id}"></section>`).join('') })
+export const livePage = c => renderPage(c, 'Home', { body: hero(c) + ['services', 'about', 'gallery', 'contact'].map(id => `<section class="wait" id="p-${id}"></section>`).join('') })
   .replace('</head>', () => `<style>${LIVE_CSS}</style></head>`).replace('</body>', () => `<div id="ccg-live" role="status"><i></i><span>Setting up your site</span></div><script>${LIVE_JS.replace('BASE', JSON.stringify(c.base))}</script></body>`);
 
 const FONT_CSS = [['Caprasimo', 'caprasimo', '400'], ['Sofia Sans Extra Condensed', 'sofia-sans-extra-condensed', '100 900'], ['Archivo', 'archivo', '100 900;font-stretch:62% 125%'], ['Tenor Sans', 'tenor-sans', '400'], ['Familjen Grotesk', 'familjen-grotesk', '400 700'], ['Gabarito', 'gabarito', '400 900']];
@@ -103,6 +103,7 @@ function panel(D) {
     if (p) { e.preventDefault(); slot = p.dataset.photo; draw(); sheet.scrollTop = 0; } else if (w) e.preventDefault();
   }, true);
   document.addEventListener('click', e => { if (e.target.closest('[data-want-bar]')) show('get'); });
+  addEventListener('ccg-page', () => { slot = ''; draw(); });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset?.text) { e.preventDefault(); e.target.blur(); } if (e.key === 'Escape' && open) { slot = ''; open = ''; draw(); } });
   document.addEventListener('focusin', e => { if (e.target.dataset?.text) e.target.dataset.was = e.target.textContent; });
   document.addEventListener('focusout', e => { const n = e.target; if (!n.dataset?.text || n.dataset.was === undefined) return; const v = n.textContent.trim(), was = n.dataset.was; delete n.dataset.was; if (!v) n.textContent = was; else if (v !== was) patch({ text: Object.assign({}, E.text, { [n.dataset.text]: v }) }); });

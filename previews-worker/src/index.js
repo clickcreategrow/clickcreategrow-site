@@ -7,7 +7,7 @@ import { knownText, tidy } from './check.js';
 import { getAi } from './ai.js';
 import { readSite } from './reader.js';
 import { safeSpec, normalize, audit, setPath, useSafe, sweep, fields } from './spec.js';
-import { context, document, findPage } from './render.js';
+import { context, renderPage, findPage } from './render.js';
 import { liveParts } from './live.js';
 import { panelData, cleanEdit } from './edit.js';
 import { livePage, ownerPanel, notePage, approvePage, expiredPage } from './pages.js';
@@ -49,6 +49,7 @@ async function places(request, env, u) {
   if (!env.GOOGLE_PLACES_KEY) return json({ ok: false, error: 'not_configured' }, 503);
   if (q.length < 3) return json({ ok: true, places: [] });
   if (env.SEARCH_LIMIT && !(await env.SEARCH_LIMIT.limit({ key: request.headers.get('x-visitor-ip') || 'none' })).success) return json({ ok: false, error: 'slow_down' }, 429);
+  if (!await ledger(env).google('searches')) return json({ ok: false, error: 'daily_limit' }, 503);
   try { return json({ ok: true, places: await searchPlaces(env, q, u.searchParams.get('s')) }); } catch (e) { console.error('places', e?.message); return json({ ok: false, error: 'search_failed' }, 502); }
 }
 
@@ -106,19 +107,26 @@ export class Ledger extends DurableObject {
       await mailOwner(this.env, `AI spending is at $${total.toFixed(2)} of your $${cap} monthly cap`, ['When it reaches the cap, new previews wait for you instead of building on their own.', 'To raise it, change MONTHLY_CAP_USD in the previews Worker.']).catch(() => {});
     }
   }
-  // One Google lookup per page view. Past the monthly limit, sites quietly use their own and stock photos.
-  async googleView() {
-    const m = 'google-' + new Date().toISOString().slice(0, 7), cap = +this.env.GOOGLE_VIEWS_MONTH; this.sql.exec('INSERT OR IGNORE INTO spend(month, usd) VALUES(?, 0)', m);
-    const { usd: n, warned } = this.sql.exec('SELECT usd, warned FROM spend WHERE month = ?', m).one();
-    if (n >= cap) { if (!warned) { this.sql.exec('UPDATE spend SET warned = 1 WHERE month = ?', m); await mailOwner(this.env, `Google photo limit reached for this month (${cap} views)`, ['New preview views show uploaded and stock photos until next month.', 'To raise it, change GOOGLE_VIEWS_MONTH in the previews Worker. Past the free amount, a view costs up to about 7 to 10 cents.']).catch(() => {}); } return false; }
-    this.sql.exec('UPDATE spend SET usd = usd + 1 WHERE month = ?', m); return true;
+  // Google is free up to a monthly amount per kind of request. Each kind gets a daily limit that can't add up to that
+  // amount even in a 31-day month, counted in Pacific time like Google does. Returns how many requests are allowed now.
+  async google(kind, want = 1) {
+    const day = `google-${kind}-` + new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' }), cap = +this.env[`GOOGLE_${kind.toUpperCase()}_DAY`] || 0;
+    this.sql.exec('INSERT OR IGNORE INTO spend(month, usd) VALUES(?, 0)', day);
+    const { usd: n, warned } = this.sql.exec('SELECT usd, warned FROM spend WHERE month = ?', day).one(), give = Math.max(0, Math.min(want, cap - n));
+    if (give) this.sql.exec('UPDATE spend SET usd = usd + ? WHERE month = ?', give, day);
+    if (give < want && !warned) {
+      this.sql.exec('UPDATE spend SET warned = 1 WHERE month = ?', day);
+      const what = { searches: 'Business search', views: 'Google info', photos: 'Google photos' }[kind];
+      await mailOwner(this.env, `${what} reached today's free limit`, ['Nothing was charged. It starts again at midnight Pacific time.', { searches: 'Until then, people type their business name in the form.', views: 'Until then, previews show uploaded and stock photos.', photos: 'Until then, previews show the Google rating, reviews and hours with uploaded and stock photos.' }[kind]]).catch(() => {});
+    }
+    return give;
   }
   needsApproval() { return this.sql.exec('SELECT count(*) c FROM sent').one().c < +this.env.APPROVE_FIRST; }
   markSent(slug) { this.sql.exec('INSERT OR IGNORE INTO sent VALUES(?)', slug); }
 }
 
 /* ---------- one preview ---------- */
-const TRIES = 4;
+const TRIES = 4, PHOTOS_PER_VIEW = 6;
 export class Preview extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.clients = new Set(); this.events = []; }
   async create({ brief, slug, key, origin }) {
@@ -233,8 +241,9 @@ export class Preview extends DurableObject {
     }
     if (path === '/events' && owner) return this.stream(r);
     if (path === '/google') {
-      if (!r.brief.placeId || !this.env.GOOGLE_PLACES_KEY || (r.status !== 'ready' && !owner && !admin) || !await ledger(this.env).googleView()) return json({ ok: false }, 404);
-      try { return json(await liveInfo(this.env, r.brief.placeId, Math.max(0, Math.min(10, +u.searchParams.get('n') || 0)))); } catch (e) { console.error('google', e?.message); return json({ ok: false }, 502); }
+      if (!r.brief.placeId || !this.env.GOOGLE_PLACES_KEY || (r.status !== 'ready' && !owner && !admin) || !await ledger(this.env).google('views')) return json({ ok: false }, 404);
+      const n = Math.max(0, Math.min(PHOTOS_PER_VIEW, +u.searchParams.get('n') || 0));
+      try { return json(await liveInfo(this.env, r.brief.placeId, n, want => ledger(this.env).google('photos', want))); } catch (e) { console.error('google', e?.message); return json({ ok: false }, 502); }
     }
     if (path.startsWith('/media/')) return this.media(r, decodeURIComponent(path.slice(7)), +u.searchParams.get('w') || 0, request);
     if (path === '/approve') {
@@ -250,7 +259,7 @@ export class Preview extends DurableObject {
     if (!r.spec) return html(notePage('Nothing to show yet', r.why || ''));
     const page = findPage(r.brief, path); if (!page) return html(notePage('That page is not here', 'Go back to the home page of this preview.', base + '/'), 404);
     const c = context({ brief: r.brief, spec: r.spec, edit: r.edit, base, owner: owner && r.status === 'ready', google: this.google() });
-    return html(document(c, page, { extra: c.owner ? ownerPanel(panelData(r, base, { google: this.google(), canUpload: !!this.env.MEDIA, until: this.until(r) })) : '' }));
+    return html(renderPage(c, page, { extra: c.owner ? ownerPanel(panelData(r, base, { google: this.google(), canUpload: !!this.env.MEDIA, until: this.until(r) })) : '' }));
   }
   google() { return !!this.env.GOOGLE_PLACES_KEY; }
   until(r) { return new Date(r.at + +this.env.KEEP_DAYS * DAY).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/New_York' }); }

@@ -1,5 +1,5 @@
 // Runs the real page code in the browser and stands in for the server, so a sample behaves like a real preview.
-import { makeBrief } from './src/brief.js'; import { normalize, safeSpec } from './src/spec.js'; import { knownText } from './src/check.js'; import { context, document as page, findPage } from './src/render.js';
+import { makeBrief } from './src/brief.js'; import { normalize, safeSpec } from './src/spec.js'; import { knownText } from './src/check.js'; import { context, renderPage as page, findPage } from './src/render.js';
 import { liveParts } from './src/live.js'; import { livePage, ownerPanel } from './src/pages.js'; import { panelData, cleanEdit } from './src/edit.js';
 const [id, mode] = location.hash.slice(1).split('-'), l = (await (await fetch('samples.json')).json()).find(x => x.id === id), brief = makeBrief(l);
 const r = { brief, spec: normalize(l.sample, brief), edit: {} }, wait = ms => new Promise(f => setTimeout(f, ms)), real = window.fetch.bind(window); let at = 'Home';

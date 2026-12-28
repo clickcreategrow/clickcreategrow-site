@@ -157,12 +157,12 @@ function custom(c, page) {
 export const findPage = (brief, path) => brief.pages.find(p => pageSlug(p) === path.replace(/^\/|\/$/g, ''));
 
 export const themeCss = c => `:root{${cssVars(c.colors)};color-scheme:${c.s.dark ? 'dark' : 'light'}}${BASE_CSS}${DESIGNS[c.s.design].css}${c.google ? GOOGLE_CSS : ''}`.replaceAll('/_a/', `${c.base}/_a/`);
-export function document(c, page, { body, extra = '' } = {}) {
+export function renderPage(c, page, { body, extra = '' } = {}) {
   let inner = body ?? (PAGES[page] ? PAGES[page](c) : custom(c, page));
   // One h1 per page: sections that lead an inner page get their h2 promoted.
   if (!/<h1/.test(inner)) inner = inner.replace(/<h2([\s\S]*?)<\/h2>/, '<h1 class="h2"$1</h1>').replace('class="h2" class="', 'class="h2 ');
   const ttl = page === 'Home' ? `${c.brief.business}${c.brief.city ? ` | ${c.brief.trade} in ${c.brief.city}` : ''}` : `${page} | ${c.brief.business}`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(ttl)}</title><meta name="description" content="${esc(c.s.description)}"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="${c.colors.bg}"><link rel="icon" href="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${c.colors.accent}"/><text x="16" y="23" font-size="20" font-family="Arial" font-weight="700" text-anchor="middle" fill="${c.colors.onAccent}">${esc(c.brief.business[0].toUpperCase())}</text></svg>`)}">
 <style id="theme">${themeCss(c)}</style></head><body class="d-${c.s.design}${page === 'Home' ? '' : ' inner'}"><div class="preview"><span>Website preview by ClickCreateGrow<i>. This site is not live yet.</i></span>${c.owner ? '<button type="button" data-want-bar>I want this one</button>' : ''}</div><div id="site">${head(c, page)}<main>${inner}</main>${foot(c)}</div>
-<script>document.addEventListener('submit',function(e){var f=e.target.closest('[data-demo]');if(!f)return;e.preventDefault();var n=f.querySelector('.note');n.hidden=false});document.addEventListener('click',function(e){var d=document.querySelector('.fold[open]');if(d&&!d.contains(e.target))d.open=false})</script>${c.google ? googleScript(c.base, c.live ? 10 : 0) : ''}${extra}</body></html>`;
+<script>document.addEventListener('submit',function(e){var f=e.target.closest('[data-demo]');if(!f)return;e.preventDefault();var n=f.querySelector('.note');n.hidden=false});document.addEventListener('click',function(e){var d=document.querySelector('.fold[open]');if(d&&!d.contains(e.target))d.open=false})</script>${c.google ? googleScript(c.base, c.live ? 6 : 0) : ''}${extra}</body></html>`;
 }
