@@ -1,0 +1,38 @@
+// Cleans the form answers into one "brief" the rest of the pipeline trusts for shape (never for content).
+import { tradeFor } from './trades.js';
+import { colorsFromText } from './color.js';
+import { PLACE_ID } from './google.js';
+
+const str = (v, max = 200) => String(v ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+export const slugify = s => str(s, 60).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36).replace(/-+$/, '') || 'preview';
+export const pageSlug = n => ({ Home: '', 'Where we are': 'location' })[n] ?? slugify(n);
+
+const KEY = /^leads\/[A-Za-z0-9-]{1,64}\/[\w.\- ]{1,160}$/;
+export function makeBrief(d) {
+  const trade = str(d.trade, 60), other = str(d.tradeOther, 80), t = tradeFor(trade, other);
+  const pages = ['Home', ...new Set((Array.isArray(d.pages) ? d.pages : []).map(p => str(p, 40)).filter(p => p && p !== 'Home'))].slice(0, 13);
+  const seen = new Set(), uniq = pages.filter(p => { const s = pageSlug(p); if (seen.has(s)) return false; seen.add(s); return true; });
+  const media = (Array.isArray(d.media) ? d.media : []).slice(0, 30)
+    .map(m => ({ key: str(m.key, 260), type: str(m.type, 60), name: str(m.name, 120), section: str(m.section, 40), note: str(m.note, 200) }))
+    .filter(m => d.mediaPermission && KEY.test(m.key) && /^(image|video)\//.test(m.type));
+  const lk = str(d.logo?.file?.key, 260);
+  return {
+    id: str(d.id, 64).replace(/[^\w-]/g, ''), business: str(d.business, 80), city: str(d.city, 80), link: str(d.link, 300), placeId: PLACE_ID.test(d.placeId || '') ? d.placeId : '',
+    trade: other || trade, tradeKey: trade, about: str(d.about, 1200), cta: !str(d.phone) && /call/i.test(t.cta) ? 'Get in touch' : t.cta, startDesign: t.design,
+    colorChoice: str(d.colors?.choice, 40), colorText: str(d.colors?.text, 200), startColors: startColors(d, t),
+    inspo: (Array.isArray(d.inspo) ? d.inspo : []).slice(0, 5).map(x => ({ site: str(x.site, 120), like: str(x.like, 300) })).filter(x => x.site || x.like),
+    media, pages: uniq, logoChoice: str(d.logo?.choice, 40),
+    logoKey: d.mediaPermission && KEY.test(lk) && /^image\//.test(d.logo?.file?.type || '') ? lk : '',
+    name: str(d.name, 80), email: str(d.email, 160), phone: String(d.phone || '').replace(/\D/g, '').length >= 10 ? str(d.phone, 30) : '', stock: t.photos, items: t.items,
+  };
+}
+function startColors(d, t) {
+  const c = colorsFromText(d.colors?.text), dark = /\b(dark|black)\b/i.test(d.colors?.text || '') || (!c.length && !!t.colors[2]);
+  if (!c.length) return { brand: t.colors[0], second: t.colors[1], dark };
+  // "black and gold": the lively color leads, black becomes the background
+  if (c[0] === '#1b1b1d' && c[1]) return { brand: c[1], second: c[2] || c[0], dark: true };
+  return { brand: c[0], second: c[1] || c[0], dark };
+}
+export function validLead(d) {
+  return !!(d && str(d.business) && str(d.trade) && str(d.name) && /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[a-z]{2,}$/i.test(String(d.email || '').trim()) );
+}

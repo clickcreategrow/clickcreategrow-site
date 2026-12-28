@@ -1,0 +1,53 @@
+# Builds, hosts and emails website previews. See README.md for setup.
+name = "clickcreategrow-previews"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+keep_names = false   # page scripts are written as functions and sent as text; helper names would break them
+# Turn on only after the setup list in README.md is done:
+# routes = [{ pattern = "*.clickcreategrow.com/*", zone_name = "clickcreategrow.com" }]
+
+[assets]
+directory = "assets"
+binding = "ASSETS"
+run_worker_first = true
+
+[[durable_objects.bindings]]
+name = "PREVIEW"
+class_name = "Preview"
+[[durable_objects.bindings]]
+name = "LEDGER"
+class_name = "Ledger"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Preview", "Ledger"]
+
+[[send_email]]
+name = "EMAIL"
+
+[[ratelimits]]
+name = "SEARCH_LIMIT"
+namespace_id = "1001"
+simple = { limit = 40, period = 60 }
+
+# Photo uploads. Uncomment once the R2 bucket exists (same bucket as the site's MEDIA binding).
+# [[r2_buckets]]
+# binding = "MEDIA"
+# bucket_name = "clickcreategrow-media"
+# [images]
+# binding = "IMAGES"
+
+[vars]
+ROOT_DOMAIN = "clickcreategrow.com"
+OWNER_EMAIL = "clickcreategrow@gmail.com"
+FROM = "contact@clickcreategrow.com"
+MONTHLY_CAP_USD = "20"   # AI spending stops here; previews then wait for a person
+APPROVE_FIRST = "10"     # this many previews wait for approval before going out; 0 = fully automatic
+PER_DAY = "40"
+PER_VISITOR_DAY = "3"
+KEEP_DAYS = "14"                 # then the link shows as expired, with a button to bring it back
+DELETE_DAYS = "30"               # then everything about the request is erased
+GOOGLE_VIEWS_MONTH = "95"        # page views that may load Google info; 95 stays inside Google's free amount
+GOOGLE_CUSTOMER_PHOTOS = "0"     # "1" also shows photos customers posted, with their names
+# Secrets, set with "npx wrangler secret put NAME": ANTHROPIC_API_KEY, TURNSTILE_SECRET, GOOGLE_PLACES_KEY

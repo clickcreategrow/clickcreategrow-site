@@ -1,0 +1,80 @@
+{
+ "id": "sample-realtor",
+ "business": "Harbor & Key Realty",
+ "city": "Key Biscayne, FL",
+ "link": "",
+ "trade": "Real estate",
+ "tradeOther": "",
+ "about": "",
+ "colors": {
+  "choice": "Pick for me",
+  "text": ""
+ },
+ "inspo": [
+  {
+   "site": "apple.com",
+   "like": "clean, lots of white, big pictures"
+  }
+ ],
+ "media": [],
+ "pages": [
+  "Home",
+  "Services",
+  "About",
+  "Contact"
+ ],
+ "logo": {
+  "choice": "Not right now",
+  "file": null
+ },
+ "name": "Alex Rivera",
+ "email": "realtor@example.com",
+ "phone": "3055550142",
+ "sms": false,
+ "mediaPermission": false,
+ "sample": {
+  "design": "frame",
+  "brand": "#1d4a4f",
+  "second": "#d9b26f",
+  "dark": false,
+  "headline": "Homes by the water in Key Biscayne",
+  "intro": "Buying your first condo or selling the house you raised kids in, talk to us before you sign anything.",
+  "cta": "Talk to us",
+  "services": {
+   "title": "How we can help",
+   "items": [
+    {
+     "name": "Buying",
+     "text": "We line up homes that fit your list, go see them with you and write the offer."
+    },
+    {
+     "name": "Selling",
+     "text": "Pricing, photos, showings and the paperwork through closing."
+    },
+    {
+     "name": "Rentals",
+     "text": "Find a place to rent or a tenant for the one you own."
+    },
+    {
+     "name": "Home values",
+     "text": "See what similar homes near you have sold for."
+    },
+    {
+     "name": "Condos",
+     "text": "We read the association rules with you before you commit."
+    }
+   ]
+  },
+  "about": {
+   "title": "Bring us your questions",
+   "text": "A home is a big decision with a lot of paper attached. We explain what each document means, what comes next and what can wait. Tell us which streets you like, what you want to spend and when you hope to move, and we will build the search around that."
+  },
+  "contact": {
+   "title": "Where do you want to live?",
+   "text": "Tell us about the home you want, or the one you want to sell."
+  },
+  "pages": [],
+  "photos": [],
+  "description": "Harbor & Key Realty helps people buy, sell and rent homes and condos in Key Biscayne, Florida."
+ }
+}

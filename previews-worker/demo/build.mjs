@@ -1,0 +1,8 @@
+// Makes a folder of the sample previews that runs in any browser with no server: node demo/build.mjs <folder>
+import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync } from 'node:fs'; import { TRADES } from '../src/trades.js'; import { tradeFor } from '../src/trades.js';
+const out = process.argv[2]; rmSync(out, { recursive: true, force: true }); mkdirSync(out + '/_a/stock', { recursive: true });
+const root = new URL('..', import.meta.url).pathname, L = readdirSync(root + 'test/samples').map(f => [f.slice(0, -5), JSON.parse(readFileSync(root + 'test/samples/' + f))]);
+for (const f of ['brief', 'check', 'color', 'designs', 'edit', 'google', 'live', 'pages', 'render', 'spec', 'stock-photos', 'trades']) cpSync(`${root}src/${f}.js`, `${out}/src/${f}.js`);
+cpSync(root + 'assets/fonts', out + '/_a/fonts', { recursive: true });
+for (const [, l] of L) for (const p of tradeFor(l.trade, l.tradeOther).photos) for (const s of ['', '-s']) cpSync(`${root}assets/stock/${p}${s}.webp`, `${out}/_a/stock/${p}${s}.webp`);
+writeFileSync(out + '/samples.json', JSON.stringify(L.map(([id, l]) => ({ ...l, id })))); cpSync(root + 'demo/index.html', out + '/index.html'); cpSync(root + 'demo/site.html', out + '/site.html'); cpSync(root + 'demo/site.js', out + '/site.js');

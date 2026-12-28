@@ -1,0 +1,285 @@
+// clickcreategrow-previews: one Worker that builds, hosts and emails every website preview.
+//   Site form -> /start -> a Preview object per request (builds even if the visitor leaves) -> name-abc123.clickcreategrow.com
+// The Ledger object counts spending and requests across all previews.
+import { DurableObject } from 'cloudflare:workers';
+import { makeBrief, validLead, slugify } from './brief.js';
+import { knownText, tidy } from './check.js';
+import { getAi } from './ai.js';
+import { readSite } from './reader.js';
+import { safeSpec, normalize, audit, setPath, useSafe, sweep, fields } from './spec.js';
+import { context, document, findPage } from './render.js';
+import { liveParts } from './live.js';
+import { panelData, cleanEdit } from './edit.js';
+import { livePage, ownerPanel, notePage, approvePage, expiredPage } from './pages.js';
+import { mailReady, mailOwner } from './email.js';
+import { searchPlaces, liveInfo } from './google.js';
+
+const json = (o, status = 200) => Response.json(o, { status, headers: { 'cache-control': 'no-store' } });
+const html = (s, status = 200, h = {}) => new Response(s, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff',
+  'content-security-policy': "default-src 'self'; img-src 'self' data: blob: https://*.googleusercontent.com https://*.ggpht.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors https://clickcreategrow.com https://*.clickcreategrow.com https://*.clickcreategrow-site.pages.dev; base-uri 'none'; form-action 'self'", ...h } });
+const token = (n = 24) => [...crypto.getRandomValues(new Uint8Array(n))].map(x => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 30]).join('');
+const DAY = 86400_000, SLUG = /^[a-z0-9-]{1,36}-[a-z0-9]{6}$/;
+const ledger = env => env.LEDGER.get(env.LEDGER.idFromName('main'));
+const same = (a, b) => { if (!a || !b || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+
+export default {
+  async fetch(request, env) {
+    const u = new URL(request.url), dev = env.DEV === '1';
+    if (u.pathname.startsWith('/_a/')) return asset(u.pathname, env);
+    // Only the main site can start a preview: "previews" is the service-binding host, not a public address.
+    if (u.pathname === '/start' && (u.hostname === 'previews' || dev)) return request.method === 'POST' ? start(request, env, u) : json({ ok: false }, 405);
+    if (u.pathname === '/places' && (u.hostname === 'previews' || dev)) return places(request, env, u);
+    let slug = u.hostname.split('.')[0], base = '', path = u.pathname;
+    if (dev) { const m = /^\/p\/([a-z0-9-]+)(\/.*)?$/.exec(path); if (!m) return json({ ok: false }, 404); slug = m[1]; base = '/p/' + slug; path = m[2] || '/'; }
+    if (!SLUG.test(slug)) return dev ? json({ ok: false }, 404) : fetch(request); // www and other real subdomains pass straight through
+    if (path.startsWith('/_a/')) return asset(path, env);
+    const h = new Headers(request.headers); h.set('x-base', base); h.set('x-path', path);
+    return env.PREVIEW.get(env.PREVIEW.idFromName(slug)).fetch(new Request(request, { headers: h }));
+  },
+};
+async function asset(path, env) {
+  const r = await env.ASSETS.fetch('https://a' + path.replace('/_a', '')), h = new Headers(r.headers);
+  if (r.ok) h.set('cache-control', 'public, max-age=31536000, immutable');
+  return new Response(r.body, { status: r.status, headers: h });
+}
+
+// Business name search for the form. Off until the Google key exists; the form then falls back to typing.
+async function places(request, env, u) {
+  const q = (u.searchParams.get('q') || '').trim();
+  if (!env.GOOGLE_PLACES_KEY) return json({ ok: false, error: 'not_configured' }, 503);
+  if (q.length < 3) return json({ ok: true, places: [] });
+  if (env.SEARCH_LIMIT && !(await env.SEARCH_LIMIT.limit({ key: request.headers.get('x-visitor-ip') || 'none' })).success) return json({ ok: false, error: 'slow_down' }, 429);
+  try { return json({ ok: true, places: await searchPlaces(env, q, u.searchParams.get('s')) }); } catch (e) { console.error('places', e?.message); return json({ ok: false, error: 'search_failed' }, 502); }
+}
+
+async function start(request, env, u) {
+  const raw = await request.text(); if (raw.length > 64 * 1024) return json({ ok: false, error: 'too_large' }, 413);
+  let d; try { d = JSON.parse(raw); } catch { return json({ ok: false, error: 'bad_json' }, 400); }
+  if (!validLead(d)) return json({ ok: false, error: 'missing_fields' }, 400);
+  const dev = env.DEV === '1', ip = request.headers.get('x-visitor-ip') || '';
+  // Refuse to run half set up: no bot check or no AI key means the form keeps its "we'll email you" path.
+  if (!dev && (!env.TURNSTILE_SECRET || !env.ANTHROPIC_API_KEY)) return json({ ok: false, error: 'not_configured' }, 503);
+  if (!dev) {
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: String(d.turnstile || ''), ...(ip ? { remoteip: ip } : {}) }) }).then(x => x.json()).catch(() => ({}));
+    if (!r.success) return json({ ok: false, error: 'bot_check' }, 403);
+  }
+  const brief = makeBrief(d); if (dev && d.sample) brief.sample = d.sample;
+  if (!brief.id) return json({ ok: false, error: 'missing_fields' }, 400);
+  const fresh = `${slugify(brief.business)}-${token(6)}`, key = token();
+  const gate = await ledger(env).admit({ id: brief.id, ip, email: brief.email.toLowerCase(), slug: fresh, key });
+  if (!gate.ok) return json({ ok: false, error: gate.why }, 429);
+  const origin = dev ? `${u.origin}/p/${gate.slug}` : `https://${gate.slug}.${env.ROOT_DOMAIN}`;
+  if (!gate.again) await env.PREVIEW.get(env.PREVIEW.idFromName(gate.slug)).create({ brief, slug: gate.slug, key: gate.key, origin });
+  return json({ ok: true, url: `${origin}/?k=${gate.key}` });
+}
+
+/* ---------- spending and limits ---------- */
+export class Ledger extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env); this.sql = ctx.storage.sql;
+    this.sql.exec('CREATE TABLE IF NOT EXISTS leads(id TEXT PRIMARY KEY, ip TEXT, email TEXT, slug TEXT, key TEXT, at INTEGER); CREATE TABLE IF NOT EXISTS spend(month TEXT PRIMARY KEY, usd REAL, warned INTEGER DEFAULT 0); CREATE TABLE IF NOT EXISTS sent(slug TEXT PRIMARY KEY); CREATE TABLE IF NOT EXISTS building(slug TEXT PRIMARY KEY, at INTEGER)');
+  }
+  admit({ id, ip, email, slug, key }) {
+    this.sql.exec('DELETE FROM leads WHERE at < ?', Date.now() - 30 * DAY);
+    const old = this.sql.exec('SELECT slug, key FROM leads WHERE id = ?', id).toArray()[0];
+    if (old) return { ok: true, again: true, ...old }; // a double click or a retry gets the same preview
+    const since = Date.now() - DAY, n = (col, v) => this.sql.exec(`SELECT count(*) c FROM leads WHERE ${col} = ? AND at > ?`, v, since).one().c;
+    if ((ip && n('ip', ip) >= +this.env.PER_VISITOR_DAY) || n('email', email) >= +this.env.PER_VISITOR_DAY) return { ok: false, why: 'too_many' };
+    if (this.sql.exec('SELECT count(*) c FROM leads WHERE at > ?', since).one().c >= +this.env.PER_DAY) return { ok: false, why: 'busy' };
+    this.sql.exec('INSERT INTO leads VALUES(?,?,?,?,?,?)', id, ip, email, slug, key, Date.now());
+    return { ok: true, slug, key };
+  }
+  month() { const m = new Date().toISOString().slice(0, 7); this.sql.exec('INSERT OR IGNORE INTO spend(month, usd) VALUES(?, 0)', m); return [m, this.sql.exec('SELECT usd, warned FROM spend WHERE month = ?', m).one()]; }
+  // Set aside 50 cents for every build in progress, more than one should ever cost, so several at once can't cross the cap.
+  reserve(slug) {
+    this.sql.exec('DELETE FROM building WHERE at < ? OR slug = ?', Date.now() - 20 * 60_000, slug);
+    const busy = this.sql.exec('SELECT count(*) c FROM building').one().c;
+    if (this.month()[1].usd + 0.5 * (busy + 1) > +this.env.MONTHLY_CAP_USD) return false;
+    this.sql.exec('INSERT INTO building VALUES(?, ?)', slug, Date.now()); return true;
+  }
+  release(slug) { this.sql.exec('DELETE FROM building WHERE slug = ?', slug); }
+  async spent(usd) {
+    const [m, row] = this.month(), total = row.usd + usd, cap = +this.env.MONTHLY_CAP_USD;
+    this.sql.exec('UPDATE spend SET usd = ? WHERE month = ?', total, m);
+    if (!row.warned && total >= cap * 0.8) {
+      this.sql.exec('UPDATE spend SET warned = 1 WHERE month = ?', m);
+      await mailOwner(this.env, `AI spending is at $${total.toFixed(2)} of your $${cap} monthly cap`, ['When it reaches the cap, new previews wait for you instead of building on their own.', 'To raise it, change MONTHLY_CAP_USD in the previews Worker.']).catch(() => {});
+    }
+  }
+  // One Google lookup per page view. Past the monthly limit, sites quietly use their own and stock photos.
+  async googleView() {
+    const m = 'google-' + new Date().toISOString().slice(0, 7), cap = +this.env.GOOGLE_VIEWS_MONTH; this.sql.exec('INSERT OR IGNORE INTO spend(month, usd) VALUES(?, 0)', m);
+    const { usd: n, warned } = this.sql.exec('SELECT usd, warned FROM spend WHERE month = ?', m).one();
+    if (n >= cap) { if (!warned) { this.sql.exec('UPDATE spend SET warned = 1 WHERE month = ?', m); await mailOwner(this.env, `Google photo limit reached for this month (${cap} views)`, ['New preview views show uploaded and stock photos until next month.', 'To raise it, change GOOGLE_VIEWS_MONTH in the previews Worker. Past the free amount, a view costs up to about 7 to 10 cents.']).catch(() => {}); } return false; }
+    this.sql.exec('UPDATE spend SET usd = usd + 1 WHERE month = ?', m); return true;
+  }
+  needsApproval() { return this.sql.exec('SELECT count(*) c FROM sent').one().c < +this.env.APPROVE_FIRST; }
+  markSent(slug) { this.sql.exec('INSERT OR IGNORE INTO sent VALUES(?)', slug); }
+}
+
+/* ---------- one preview ---------- */
+const TRIES = 4;
+export class Preview extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); this.clients = new Set(); this.events = []; }
+  async create({ brief, slug, key, origin }) {
+    if (await this.ctx.storage.get('rec')) return;
+    await this.save({ brief, slug, key, origin, admin: token(), status: 'building', tries: 0, edit: {}, at: Date.now(), usd: 0, log: [] });
+    await this.ctx.storage.setAlarm(Date.now());
+  }
+  save(rec) { this.rec = rec; return this.ctx.storage.put('rec', rec); }
+  async load() { return this.rec ??= await this.ctx.storage.get('rec'); }
+  say(e) { this.events.push(e); const s = `data: ${JSON.stringify(e)}\n\n`; for (const w of this.clients) w.write(new TextEncoder().encode(s)).catch(() => this.clients.delete(w)); }
+
+  // The alarm runs the build on Cloudflare's side and is retried by the platform if the machine dies.
+  async alarm() {
+    const r = await this.load(); if (!r) return;
+    if (Date.now() - r.at >= +this.env.DELETE_DAYS * DAY) { this.rec = null; await this.ctx.storage.deleteAll(); return; }
+    if (r.status === 'building') {
+      r.tries++; await this.save(r);
+      try { await this.build(r); } catch (e) {
+        console.error('build', r.slug, r.tries, e?.name, e?.message);
+        if (e?.usd) { r.usd += e.usd; await ledger(this.env).spent(e.usd); }
+        r.log.push(`Try ${r.tries}: ${String(e?.message || e).slice(0, 200)}`);
+        if (r.tries < TRIES) { this.events = []; this.say({ t: 'status', text: 'That took a wrong turn, trying again' }); await this.save(r); await this.ctx.storage.setAlarm(Date.now() + [3, 30, 300][r.tries - 1] * 1000); return; }
+        await this.hold(r, 'The AI could not finish it after 4 tries.');
+      } finally { await ledger(this.env).release(r.slug); }
+    }
+    await this.deliver(r);
+  }
+  async hold(r, why) { r.status = 'held'; r.why = why; await this.save(r); this.say({ t: 'held' }); }
+
+  async build(r) {
+    const env = this.env, ai = getAi(env), b = r.brief, t0 = Date.now(), book = ledger(env);
+    const pay = async usd => { r.usd += usd; if (usd) await book.spent(usd); };
+    if (!await book.reserve(r.slug)) return this.hold(r, 'The monthly AI spending cap is reached.');
+    let site = null, draft = r.draft;
+    if (!draft) {
+      if (b.link || b.inspo.length) this.say({ t: 'status', text: b.link ? 'Reading what you sent us' : 'Looking at the sites you like' });
+      const [own, liked, images] = await Promise.all([readSite(b.link, { wantText: true }), Promise.all(b.inspo.slice(0, 3).map(async x => { const s = await readSite(x.site, {}); return { ...x, ...(s ? { colors: s.colors, fonts: s.fonts } : {}) }; })), this.aiImages(b)]);
+      site = own; r.site = own;
+      this.say({ t: 'status', text: 'Picking a design and colors' });
+      const onText = liveParts(b, knownText(b, site), { base: this.base(r), google: this.google() }, x => this.say(x));
+      const w = await ai.write({ brief: b, site, inspo: liked, images }, onText);
+      await pay(w.usd); draft = normalize(w.data, b); r.draft = draft; r.wrote = Date.now() - t0; await this.save(r);
+    } else site = r.site;
+
+    this.say({ t: 'status', text: 'Checking every line for things you never told us' });
+    const known = knownText(b, site), lines = Object.fromEntries(fields(draft));
+    const seen = await ai.readFacts({ brief: b, site, lines }); await pay(seen.usd);
+    if (!seen.build) return this.hold(r, `The checker flagged this business: ${tidy(seen.reason, 300)}`);
+    const merge = () => { const m = new Map(audit(draft, known).map(x => [x.path, x.why])); for (const x of seen.unsupported) if (lines[x.path]) m.set(x.path, [...(m.get(x.path) || []), tidy(x.why, 160)]); return m; };
+    const bad = merge(); r.fixed = bad.size;
+    if (bad.size) {
+      this.say({ t: 'status', text: `Rewriting ${bad.size} ${bad.size === 1 ? 'line' : 'lines'} to stick to the facts` });
+      const fix = await ai.rewrite({ brief: b, bad: [...bad].map(([path, why]) => ({ path, text: lines[path], problems: why })) }); await pay(fix.usd);
+      const done = new Set();
+      for (const l of fix.lines) if (bad.has(l.path) && l.text.trim()) { setPath(draft, l.path, l.text); done.add(l.path); }
+      const again = normalize(draft, b); Object.assign(draft, again);
+      const still = new Set(audit(draft, known).map(x => x.path)); for (const p of bad.keys()) if (!done.has(p)) still.add(p);
+      for (const p of still) useSafe(draft, b, p);
+      sweep(draft, b);
+    }
+    r.spec = draft; delete r.draft; r.ms = Date.now() - t0;
+    if (await book.needsApproval()) { r.status = 'approve'; await this.save(r); this.say({ t: 'held' }); }
+    else { r.status = 'ready'; await this.save(r); this.say({ t: 'done' }); }
+  }
+  base(r) { return new URL(r.origin).pathname.replace(/\/$/, ''); }
+
+  // Small copies of the logo and photos so the AI can match colors and describe pictures correctly.
+  async aiImages(b) {
+    if (!this.env.MEDIA || !this.env.IMAGES) return [];
+    const want = [...(b.logoKey ? [{ key: b.logoKey, label: 'Their logo:' }] : []), ...b.media.map((m, n) => ({ ...m, n })).filter(m => m.type.startsWith('image/')).slice(0, 8).map(m => ({ key: m.key, label: `Owner photo ${m.n}:` }))];
+    const out = await Promise.all(want.map(async w => { try {
+      const o = await this.env.MEDIA.get(w.key); if (!o) return null;
+      const buf = new Uint8Array(await (await this.env.IMAGES.input(o.body).transform({ width: 768, height: 768, fit: 'scale-down' }).output({ format: 'image/jpeg', quality: 75 })).response().arrayBuffer());
+      let s = ''; for (let i = 0; i < buf.length; i += 8192) s += String.fromCharCode(...buf.subarray(i, i + 8192));
+      return { label: w.label, type: 'image/jpeg', data: btoa(s) };
+    } catch { return null; } }));
+    return out.filter(Boolean);
+  }
+
+  // Emails are sent once each; the flags survive restarts.
+  async deliver(r) {
+    const mail = r.mail ??= {}, base = r.origin, info = [`Business: ${r.brief.business} (${r.brief.trade}, ${r.brief.city || 'no city'})`, `Contact: ${[r.brief.name, r.brief.email, r.brief.phone].filter(Boolean).join(', ')}`, `Built in ${r.ms ? Math.round(r.ms / 1000) + ' seconds' : '-'}, AI cost $${r.usd.toFixed(2)}`, ...(r.log.length ? ['Notes: ' + r.log.join(' / ')] : [])];
+    const once = async (k, f) => { if (mail[k]) return; await f(); mail[k] = Date.now(); await this.save(r); };
+    try {
+      if (r.status === 'approve') await once('ask', () => mailOwner(this.env, `Approve this preview: ${r.brief.business}`, [...info, 'The customer has not been sent anything yet.'], [['Look at it and approve', `${base}/approve?a=${r.admin}`]]));
+      if (r.status === 'held') await once('held', () => mailOwner(this.env, `Needs you: preview for ${r.brief.business}`, [`Reason: ${r.why}`, ...info, 'The customer was told they will hear back within 72 hours.'], [['Open it', `${base}/approve?a=${r.admin}`]]));
+      if (r.status === 'ready') {
+        await once('customer', () => mailReady(this.env, r));
+        await once('copy', () => mailOwner(this.env, `Preview sent: ${r.brief.business}`, info, [['See what they got', `${base}/?k=${r.key}`]]));
+        await ledger(this.env).markSent(r.slug);
+      }
+      await this.ctx.storage.setAlarm(r.at + +this.env.DELETE_DAYS * DAY + 1000);
+    } catch (e) {
+      console.error('email', r.slug, e?.code, e?.message);
+      r.mailTries = (r.mailTries || 0) + 1; await this.save(r);
+      if (r.mailTries === 5) await mailOwner(this.env, `Email problem: ${r.brief.business}`, [`We could not email ${r.brief.email} (${tidy(e?.code || e?.message, 120)}). Their preview is ready, so reach them another way.`, ...info], [['Their preview', `${base}/?k=${r.key}`]]).catch(() => {});
+      await this.ctx.storage.setAlarm(r.mailTries >= 5 ? r.at + +this.env.DELETE_DAYS * DAY + 1000 : Date.now() + 60_000 * 3 ** r.mailTries);
+    }
+  }
+
+  async fetch(request) {
+    const u = new URL(request.url), base = request.headers.get('x-base') || '', path = request.headers.get('x-path') || '/', r = await this.load();
+    if (!r) return html(notePage('This preview has expired', 'You can make a new one any time at clickcreategrow.com.'), 404);
+    const cookies = request.headers.get('cookie') || '', k = u.searchParams.get('k');
+    if (k && request.method === 'GET') return new Response(null, { status: 302, headers: { location: base + path, 'cache-control': 'no-store', ...(same(k, r.key) ? { 'set-cookie': `k=${r.key}; Path=${base || '/'}; Max-Age=${30 * 86400}; HttpOnly; SameSite=Lax${this.env.DEV === '1' ? '' : '; Secure'}` } : {}) } });
+    const owner = same(/(?:^|; )k=([a-z0-9]+)/.exec(cookies)?.[1], r.key), admin = same(u.searchParams.get('a'), r.admin);
+    if (request.method !== 'GET' && request.headers.get('origin') && new URL(request.headers.get('origin')).host !== u.host) return json({ ok: false }, 403);
+
+    if (!admin && Date.now() - r.at > +this.env.KEEP_DAYS * DAY) {
+      if (path === '/want' && owner && request.method === 'POST') { await this.change(request, r, path); return html(notePage('Got it', 'We will reach out and bring your site back.')); }
+      return html(expiredPage(r, owner, base), 410);
+    }
+    if (path === '/events' && owner) return this.stream(r);
+    if (path === '/google') {
+      if (!r.brief.placeId || !this.env.GOOGLE_PLACES_KEY || (r.status !== 'ready' && !owner && !admin) || !await ledger(this.env).googleView()) return json({ ok: false }, 404);
+      try { return json(await liveInfo(this.env, r.brief.placeId, Math.max(0, Math.min(10, +u.searchParams.get('n') || 0)))); } catch (e) { console.error('google', e?.message); return json({ ok: false }, 502); }
+    }
+    if (path.startsWith('/media/')) return this.media(r, decodeURIComponent(path.slice(7)), +u.searchParams.get('w') || 0, request);
+    if (path === '/approve') {
+      if (!admin) return html(notePage('That link is not right', 'Open the newest email and try again.'), 403);
+      if (request.method === 'POST' && r.spec && ['approve', 'held'].includes(r.status)) { r.status = 'ready'; await this.save(r); await this.ctx.storage.setAlarm(Date.now()); }
+      if (request.method === 'POST' && !r.spec && r.status === 'held') { r.status = 'building'; r.tries = 0; r.mail = {}; await this.save(r); await this.ctx.storage.setAlarm(Date.now()); }
+      return html(approvePage(r, `${base}/?a=${r.admin}`));
+    }
+    if (request.method === 'POST' || request.method === 'PUT') return owner && r.status === 'ready' ? this.change(request, r, path) : json({ ok: false }, 403);
+
+    if (r.status === 'building') return owner ? html(livePage(context({ brief: r.brief, spec: safeSpec(r.brief), base, live: true, google: this.google() }))) : html(notePage('Almost ready', 'This preview is still being made.'));
+    if (r.status !== 'ready' && !admin) return html(notePage('We have everything we need', `Your preview for ${r.brief.business} is getting a final look. We will email the link to you within 72 hours.`));
+    if (!r.spec) return html(notePage('Nothing to show yet', r.why || ''));
+    const page = findPage(r.brief, path); if (!page) return html(notePage('That page is not here', 'Go back to the home page of this preview.', base + '/'), 404);
+    const c = context({ brief: r.brief, spec: r.spec, edit: r.edit, base, owner: owner && r.status === 'ready', google: this.google() });
+    return html(document(c, page, { extra: c.owner ? ownerPanel(panelData(r, base, { google: this.google(), canUpload: !!this.env.MEDIA, until: this.until(r) })) : '' }));
+  }
+  google() { return !!this.env.GOOGLE_PLACES_KEY; }
+  until(r) { return new Date(r.at + +this.env.KEEP_DAYS * DAY).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/New_York' }); }
+  stream(r) {
+    const { readable, writable } = new TransformStream(), w = writable.getWriter(), e = new TextEncoder();
+    const past = r.status === 'ready' ? [{ t: 'done' }] : r.status === 'building' ? this.events : [{ t: 'held' }];
+    this.clients.add(w); w.closed.catch(() => {}).finally(() => this.clients.delete(w));
+    w.write(e.encode('retry: 1500\n\n' + past.map(x => `data: ${JSON.stringify(x)}\n\n`).join(''))).catch(() => this.clients.delete(w));
+    return new Response(readable, { headers: { 'content-type': 'text/event-stream', 'cache-control': 'no-store' } });
+  }
+  async change(request, r, path) {
+    if (path === '/edit') { const raw = await request.text(); if (raw.length > 20_000) return json({ ok: false }, 413); let e; try { e = JSON.parse(raw); } catch { return json({ ok: false }, 400); } r.edit = cleanEdit(e, r); await this.save(r); return json({ ok: true }); }
+    if (path === '/want') { if (!r.wanted) { r.wanted = Date.now(); await this.save(r); await mailOwner(this.env, `They want it: ${r.brief.business}`, [`${r.brief.name} pressed "I want this one". Email them at ${r.brief.email}${r.brief.phone ? ` or call ${r.brief.phone}` : ''}.`], [['Their preview', `${r.origin}/?k=${r.key}`]]); }
+      // Once there is a Stripe Payment Link, set CHECKOUT_URL and the button goes straight to it.
+      return json({ ok: true, ...(this.env.CHECKOUT_URL ? { checkout: `${this.env.CHECKOUT_URL}?client_reference_id=${r.slug}&prefilled_email=${encodeURIComponent(r.brief.email)}` } : {}) }); }
+    if (path === '/upload' && this.env.MEDIA) {
+      const type = request.headers.get('content-type') || '', len = +request.headers.get('content-length') || 0;
+      if (!/^(image\/(jpeg|png|webp|heic|heif|avif)|video\/(mp4|quicktime|webm))$/.test(type) || !len || len > 100 * 1048576 || r.brief.media.length >= 40) return json({ ok: false }, 400);
+      const key = `leads/${r.brief.id}/${Date.now()}-added`; await this.env.MEDIA.put(key, request.body, { httpMetadata: { contentType: type } });
+      r.brief.media.push({ key, type, name: 'added', section: '', note: '' }); await this.save(r); return json({ ok: true, ref: 'own:' + (r.brief.media.length - 1) });
+    }
+    return json({ ok: false }, 404);
+  }
+  async media(r, id, w, request) {
+    const key = id === 'logo' ? r.brief.logoKey : r.brief.media[+id]?.key; if (!key || !this.env.MEDIA) return json({ ok: false }, 404);
+    const h = { 'cache-control': 'public, max-age=604800', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" };
+    const range = w ? null : request.headers.get('range'), o = await this.env.MEDIA.get(key, range ? { range: request.headers } : {}); if (!o) return json({ ok: false }, 404);
+    if (w && this.env.IMAGES && !/svg/.test(o.httpMetadata?.contentType || '')) try { const x = (await this.env.IMAGES.input(o.body).transform({ width: Math.min(w, 2000), fit: 'scale-down' }).output({ format: 'image/webp', quality: 82 })).response(); return new Response(x.body, { headers: { ...h, 'content-type': 'image/webp' } }); } catch (e) { console.error('image', e?.message); return this.media(r, id, 0, new Request('https://a')); }
+    const off = o.range?.offset ?? 0, len = o.range?.length ?? o.size;
+    return new Response(o.body, { status: range ? 206 : 200, headers: { ...h, 'content-type': o.httpMetadata?.contentType || 'application/octet-stream', 'accept-ranges': 'bytes', 'content-length': String(range ? len : o.size), ...(range ? { 'content-range': `bytes ${off}-${off + len - 1}/${o.size}` } : {}) } });
+  }
+}

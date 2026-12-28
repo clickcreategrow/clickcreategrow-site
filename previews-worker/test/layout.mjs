@@ -1,0 +1,24 @@
+// Opens every design on 10 screen sizes with short, normal and very long content, and looks for anything broken.
+// Run: npm run dev (other terminal), then node test/layout.mjs
+import { readFileSync, writeFileSync } from 'node:fs'; import { createRequire } from 'node:module';
+import { makeBrief } from '../src/brief.js'; import { context, document as page } from '../src/render.js'; import { normalize, DESIGN_IDS } from '../src/spec.js';
+const { chromium } = createRequire('/')('playwright');
+const load = n => JSON.parse(readFileSync(new URL(`./samples/${n}.json`, import.meta.url)));
+const long = load('movers'); Object.assign(long, { business: "Montgomery-Fitzgerald Refrigeration & Air Conditioning Services", city: 'Rancho Santa Margarita, CA', pages: ['Home', 'Services', 'About', 'Gallery', 'Reviews', 'Where we are', 'How it works', 'Booking', 'Contact', 'Commercial refrigeration'] });
+Object.assign(long.sample, { headline: 'Refrigeration, air conditioning and walk-in coolers repaired', cta: 'Request an estimate', intro: 'We repair refrigeration and air conditioning equipment for restaurants, supermarkets, warehouses and homes, and we will talk you through the options before any of the work begins today.' });
+long.sample.services.title = 'Refrigeration and air conditioning work'; long.sample.services.items = Array(6).fill({ name: 'Uninterruptible refrigeration', text: 'Compressors, condensers, thermostats and evaporator coils inspected, cleaned, repaired and replaced when that is needed.' });
+const short = load('plumber'); Object.assign(short, { business: 'Bo', city: '', pages: ['Home'] }); short.sample.headline = 'We fix pipes'; short.sample.services.items = short.sample.services.items.slice(0, 3);
+const cases = [['normal', load('bakery')], ['long', long], ['short', short]], sizes = [[320, 640], [360, 780], [390, 844], [430, 932], [768, 1024], [1024, 768], [1280, 800], [1920, 1080], [2560, 1440], [3840, 2160]];
+const jobs = []; for (const [name, l] of cases) for (const d of DESIGN_IDS) { const b = makeBrief({ ...l, name: 'A', email: 'a@example.com' }), s = normalize(l.sample, b); s.design = d; for (const p of name === 'long' ? ['Home', 'How it works', 'Gallery', 'Booking'] : ['Home']) jobs.push([`${name} ${d} ${p}`, page(context({ brief: b, spec: s }), p)]); }
+const b = await chromium.launch(), bad = []; let n = 0;
+await Promise.all(Array.from({ length: 4 }, async (_, k) => { const c = await b.newContext({ reducedMotion: 'reduce' }), pg = await c.newPage(); let html = ''; await pg.route('**/*', r => new URL(r.request().url()).pathname.startsWith('/_a/') ? r.continue() : r.fulfill({ contentType: 'text/html', body: html }));
+  for (let i = k; i < jobs.length; i += 4) { html = jobs[i][1]; await pg.setViewportSize({ width: 390, height: 844 }); await pg.goto('http://localhost:8787/t'); await pg.evaluate(() => document.fonts.ready);
+    for (const [w, h] of sizes) { await pg.setViewportSize({ width: w, height: h }); n++;
+      const e = await pg.evaluate(() => { const out = [], W = document.documentElement.clientWidth; const cs = getComputedStyle(document.body);
+        for (const el of document.querySelectorAll('#site h1,#site h2,#site h3,#site p,#site .btn,#site .mark,#site .plain,#site label,#site input,#site textarea,#site nav a')) { const r = el.getBoundingClientRect(); if (!r.width || el.closest('.fold nav')) continue; if (r.right > W + 1 || r.left < -1) out.push(`off screen: ${el.tagName} "${el.textContent.slice(0, 30)}" ${Math.round(r.left)}-${Math.round(r.right)}/${W}`); if (el.scrollWidth > el.clientWidth + 2 && el.clientWidth && !/INPUT|TEXTAREA|A|SPAN/.test(el.tagName)) out.push(`text spills: ${el.tagName} "${el.textContent.slice(0, 30)}"`); }
+        for (const f of document.querySelectorAll('#site .ph')) { const r = f.getBoundingClientRect(); if (r.width < 60 || r.height < 60) out.push(`tiny photo ${Math.round(r.width)}x${Math.round(r.height)}`); }
+        const he = document.querySelector('.hero'), ac = document.querySelector('.hero .acts'); if (he && ac.getBoundingClientRect().bottom > he.getBoundingClientRect().bottom - 8) out.push('hero buttons cut off');
+        const hd = document.querySelector('.top .wrap'); const kids = [...hd.children].filter(x => x.getBoundingClientRect().width).map(x => x.getBoundingClientRect()); kids.forEach((a, i) => { const z = kids[i + 1]; if (z && a.right > z.left + 1) out.push('header items overlap'); });
+        if (hd.getBoundingClientRect().height > innerHeight * .25) out.push('header too tall'); if (parseFloat(cs.fontSize) < 16) out.push('small text'); return [...new Set(out)].slice(0, 4); });
+      if (e.length) bad.push(`${jobs[i][0]} @${w}: ${e.join('; ')}`); } } }));
+await b.close(); console.log(`${n} screens checked, ${bad.length} with problems`); console.log(bad.slice(0, 40).join('\n')); process.exit(bad.length ? 1 : 0);

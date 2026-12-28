@@ -1,0 +1,79 @@
+{
+ "id": "sample-bakery",
+ "business": "Dulce & Miga",
+ "city": "Coral Gables, FL",
+ "link": "",
+ "trade": "Bakery or cafe",
+ "tradeOther": "",
+ "about": "",
+ "colors": {
+  "choice": "Pick for me",
+  "text": ""
+ },
+ "inspo": [],
+ "media": [],
+ "pages": [
+  "Home",
+  "Menu",
+  "About",
+  "Contact"
+ ],
+ "logo": {
+  "choice": "Not right now",
+  "file": null
+ },
+ "name": "Alex Rivera",
+ "email": "bakery@example.com",
+ "phone": "3055550142",
+ "sms": false,
+ "mediaPermission": false,
+ "sample": {
+  "design": "corner",
+  "brand": "#7d2f3a",
+  "second": "#f4c9b8",
+  "dark": false,
+  "headline": "Bread and pastry for the morning table",
+  "intro": "Come in for coffee and something sweet, take a loaf home, or tell us about the cake you have in mind.",
+  "cta": "Call to order",
+  "services": {
+   "title": "In the case",
+   "items": [
+    {
+     "name": "Loaves",
+     "text": "Crusty bread for sandwiches, soup and toast."
+    },
+    {
+     "name": "Croissants",
+     "text": "Plain and filled, good with coffee or on their own."
+    },
+    {
+     "name": "Cakes",
+     "text": "Birthdays, showers and dinners. Tell us the flavor and how many people."
+    },
+    {
+     "name": "Cookies",
+     "text": "By the piece or boxed up for the office."
+    },
+    {
+     "name": "Coffee",
+     "text": "Espresso drinks and drip, hot or iced."
+    },
+    {
+     "name": "Special orders",
+     "text": "Call ahead for larger boxes and party trays."
+    }
+   ]
+  },
+  "about": {
+   "title": "Pull up a chair",
+   "text": "Dulce & Miga is a bakery in Coral Gables. Stop in on your way to work, sit down with a friend, or call and ask us to put something aside. If you are planning a cake, tell us the date, the flavor and the number of guests, and we will go over the details with you."
+  },
+  "contact": {
+   "title": "Order something for later",
+   "text": "Tell us what you would like and when you need it."
+  },
+  "pages": [],
+  "photos": [],
+  "description": "Dulce & Miga is a bakery and cafe in Coral Gables, Florida, with bread, pastries, cakes, coffee and special orders."
+ }
+}

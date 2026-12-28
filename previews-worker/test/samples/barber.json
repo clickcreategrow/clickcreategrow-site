@@ -1,0 +1,80 @@
+{
+ "id": "sample-barber",
+ "business": "Fade District",
+ "city": "Miami, FL",
+ "link": "",
+ "trade": "Barber shop",
+ "tradeOther": "",
+ "about": "",
+ "colors": {
+  "choice": "I have colors in mind",
+  "text": "black and gold"
+ },
+ "inspo": [
+  {
+   "site": "Nike",
+   "like": "big bold letters and photos"
+  }
+ ],
+ "media": [],
+ "pages": [
+  "Home",
+  "Services",
+  "Gallery",
+  "Booking"
+ ],
+ "logo": {
+  "choice": "Not right now",
+  "file": null
+ },
+ "name": "Alex Rivera",
+ "email": "barber@example.com",
+ "phone": "3055550142",
+ "sms": false,
+ "mediaPermission": false,
+ "sample": {
+  "design": "studio",
+  "brand": "#d0a145",
+  "second": "#1b1b1d",
+  "dark": true,
+  "headline": "Sharp fades and clean lines in Miami",
+  "intro": "Pick a chair, tell your barber what you want, and leave with a cut that still looks right next week.",
+  "cta": "Book a chair",
+  "services": {
+   "title": "Cuts and shaves",
+   "items": [
+    {
+     "name": "Fades",
+     "text": "Low, mid, high or skin. Bring a photo if you have one."
+    },
+    {
+     "name": "Haircuts",
+     "text": "Scissor or clipper work, shaped to how you wear it."
+    },
+    {
+     "name": "Beard trims",
+     "text": "Lined up, evened out and shaped to your jaw."
+    },
+    {
+     "name": "Hot towel shaves",
+     "text": "Warm towel, lather and a straight razor."
+    },
+    {
+     "name": "Kids cuts",
+     "text": "For the ones who can sit still and the ones who cannot."
+    }
+   ]
+  },
+  "about": {
+   "title": "Tell us how you wear it",
+   "text": "Every cut starts with a quick talk. Show us a picture or describe the last cut you liked. We will go over the length on top, the fade and the line, then get to work. If your hair does something odd in the back, we want to know before we start."
+  },
+  "contact": {
+   "title": "Grab a time",
+   "text": "Call the shop or send us the day that works for you."
+  },
+  "pages": [],
+  "photos": [],
+  "description": "Fade District is a barber shop in Miami, Florida, for fades, haircuts, beard trims, hot towel shaves and kids cuts."
+ }
+}

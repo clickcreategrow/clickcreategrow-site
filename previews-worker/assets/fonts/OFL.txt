@@ -1,0 +1,11 @@
+Fonts in this folder are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).
+alegreya-sans: Copyright 2013 The Alegreya Sans Project Authors (https://github.com/huertatipografica/Alegreya-Sans)
+caprasimo: Copyright 2023 The Caprasimo Project Authors (https://github.com/docrepair-fonts/caprasimo-fonts).
+tenor-sans: Copyright (c) 2011, Denis Masharov <denis.masharov@gmail.com>,
+archivo: Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+familjen-grotesk: Copyright 2021 The Familjen Grotesk Project Authors (https://github.com/Familjen-Sthlm/Familjen-Grotesk)
+gabarito: Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gabarito)
+mulish: Copyright 2016 The Mulish Project Authors (https://github.com/googlefonts/mulish)
+onest: Copyright 2021 The Onest Project Authors (https://github.com/googlefonts/onest)
+sofia-sans: Copyright 2019 The Sofia Sans Project Authors (https://github.com/lettersoup/Sofia-Sans)
+sofia-sans-extra-condensed: Copyright 2019 The Sofia Sans Project Authors (https://github.com/lettersoup/Sofia-Sans)

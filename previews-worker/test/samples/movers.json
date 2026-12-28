@@ -1,0 +1,95 @@
+{
+ "id": "sample-movers",
+ "business": "Big Ernie's Furniture Pickup",
+ "city": "Homestead, FL",
+ "link": "",
+ "trade": "Something else",
+ "tradeOther": "Furniture pickup and delivery",
+ "about": "We pick up furniture from stores and marketplace sellers and bring it to your house. Two guys and a box truck. We also take away old couches.",
+ "colors": {
+  "choice": "I have colors in mind",
+  "text": "orange"
+ },
+ "inspo": [],
+ "media": [],
+ "pages": [
+  "Home",
+  "Services",
+  "How it works",
+  "Contact"
+ ],
+ "logo": {
+  "choice": "Not right now",
+  "file": null
+ },
+ "name": "Alex Rivera",
+ "email": "movers@example.com",
+ "phone": "3055550142",
+ "sms": false,
+ "mediaPermission": false,
+ "sample": {
+  "design": "sunny",
+  "brand": "#d9541b",
+  "second": "#ffd58a",
+  "dark": false,
+  "headline": "You bought the couch. We bring it home.",
+  "intro": "We pick up furniture from stores and marketplace sellers around Homestead and carry it into your house.",
+  "cta": "Get a quote",
+  "services": {
+   "title": "What we move",
+   "items": [
+    {
+     "name": "Store pickups",
+     "text": "Send us the receipt and we collect it from the store for you."
+    },
+    {
+     "name": "Marketplace finds",
+     "text": "We meet the seller, load it up and bring it to you."
+    },
+    {
+     "name": "Old couches",
+     "text": "We take the old one away when the new one comes in."
+    },
+    {
+     "name": "Beds and mattresses",
+     "text": "Frames, box springs and mattresses, up the stairs too."
+    },
+    {
+     "name": "Tables and dressers",
+     "text": "Wrapped before they go in the truck."
+    }
+   ]
+  },
+  "about": {
+   "title": "Two guys and a box truck",
+   "text": "We are Big Ernie's. We pick up furniture from stores and marketplace sellers and bring it to your house. Tell us what it is, where it is and where it needs to go. If there are stairs or a tight doorway, say so and we will plan for it. We can take your old couch with us when we leave."
+  },
+  "contact": {
+   "title": "What do you need picked up?",
+   "text": "Send the item, the pickup address and where it is going."
+  },
+  "pages": [
+   {
+    "name": "How it works",
+    "title": "From the seller's door to yours",
+    "intro": "Tell us what you bought and where it is. We take care of the lifting and the driving.",
+    "blocks": [
+     {
+      "title": "Send us the details",
+      "text": "A photo or a link to the listing, the pickup address and your address. Tell us about stairs."
+     },
+     {
+      "title": "We pick it up",
+      "text": "We meet the store or the seller, check it over with you by phone and load it into the box truck."
+     },
+     {
+      "title": "We carry it in",
+      "text": "You point to the spot and we set it down there. If an old couch is in the way, we can take it."
+     }
+    ]
+   }
+  ],
+  "photos": [],
+  "description": "Big Ernie's picks up furniture from stores and marketplace sellers around Homestead, Florida and brings it to your house."
+ }
+}

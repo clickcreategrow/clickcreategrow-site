@@ -1,0 +1,80 @@
+{
+ "id": "sample-spa",
+ "business": "Solana Skin Studio",
+ "city": "Doral, FL",
+ "link": "",
+ "trade": "Beauty or spa",
+ "tradeOther": "",
+ "about": "",
+ "colors": {
+  "choice": "I have colors in mind",
+  "text": "sage green and cream"
+ },
+ "inspo": [
+  {
+   "site": "Aesop",
+   "like": "calm and simple"
+  }
+ ],
+ "media": [],
+ "pages": [
+  "Home",
+  "Services",
+  "About",
+  "Booking"
+ ],
+ "logo": {
+  "choice": "Not right now",
+  "file": null
+ },
+ "name": "Alex Rivera",
+ "email": "spa@example.com",
+ "phone": "",
+ "sms": false,
+ "mediaPermission": false,
+ "sample": {
+  "design": "linen",
+  "brand": "#5e7763",
+  "second": "#e8dfcb",
+  "dark": false,
+  "headline": "Facials and skin care, one person at a time",
+  "intro": "Book an hour in Doral for your skin. We start with how it feels today and choose the treatment from there.",
+  "cta": "Book a visit",
+  "services": {
+   "title": "Treatments",
+   "items": [
+    {
+     "name": "Facials",
+     "text": "Cleansing, exfoliation and a mask matched to your skin that day."
+    },
+    {
+     "name": "Massage",
+     "text": "Slow, steady pressure for a tight neck, back and shoulders."
+    },
+    {
+     "name": "Brows",
+     "text": "Shaped and tinted to suit your face."
+    },
+    {
+     "name": "Lashes",
+     "text": "Lifts and tints that hold their curl."
+    },
+    {
+     "name": "Waxing",
+     "text": "Face and body, in a private room."
+    }
+   ]
+  },
+  "about": {
+   "title": "What a visit is like",
+   "text": "You sit down with us first and talk about your skin, what you use at home and anything that bothers it. Then we go over the treatment so you know each step before it starts. The room stays warm and the lights stay low. Afterward we tell you what to do for the next few days."
+  },
+  "contact": {
+   "title": "Set aside an hour",
+   "text": "Tell us which treatment you have in mind and when you are free."
+  },
+  "pages": [],
+  "photos": [],
+  "description": "Solana Skin Studio in Doral, Florida offers facials, massage, brows, lashes and waxing by appointment."
+ }
+}

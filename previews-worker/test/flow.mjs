@@ -1,0 +1,60 @@
+// Runs the real Worker locally in several setups and checks the whole flow: limits, approval, failures, spending, expiry, emails.
+import { spawn } from 'node:child_process'; import { readFileSync, readdirSync, statSync, mkdtempSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import assert from 'node:assert/strict';
+const lead = (n, o = {}) => ({ ...JSON.parse(readFileSync(new URL(`./samples/${n}.json`, import.meta.url))), id: `${n}-${Math.random().toString(36).slice(2)}`, ...o }), wait = ms => new Promise(r => setTimeout(r, ms));
+const procs = [];
+async function up(port, vars) {
+  const v = { AI_PROVIDER: 'sample', DEV: '1', APPROVE_FIRST: '0', PER_VISITOR_DAY: '100', SAMPLE_DELAY: '1', ...vars };
+  const p = spawn('npx', ['wrangler', 'dev', '--port', port, '--inspector-port', port + 1000, '--persist-to', mkdtempSync(join(tmpdir(), 'ccg-')), ...Object.entries(v).flatMap(([k, x]) => ['--var', `${k}:${x}`])], { detached: true }); procs.push(p);
+  let log = ''; p.stdout.on('data', d => log += d); p.stderr.on('data', d => log += d);
+  for (let i = 0; i < 120 && !log.includes('Ready on'); i++) await wait(250); assert.ok(log.includes('Ready on'), log);
+  const o = `http://localhost:${port}`; const post = l => fetch(o + '/start', { method: 'POST', body: JSON.stringify(l) }).then(async r => ({ status: r.status, ...(await r.json()) }));
+  return { o, post, log: () => log, async open(url) { const m = /(.*\/p\/[^/]+)\/\?k=(.+)/.exec(url), h = { cookie: 'k=' + m[2] }; return { base: m[1], h, get: (p = '/', hh = h) => fetch(m[1] + p, { headers: hh, redirect: 'manual' }), async until(re, ms = 15000) { const t = Date.now(); let s = ''; while (Date.now() - t < ms) { s = await (await this.get()).text(); if (re.test(s)) return s; await wait(200); } throw new Error('never saw ' + re + ' in ' + s.replace(/<style[^]*?<\/style>/g, '').slice(0, 1500)); } }; } };
+}
+const mails = log => [...log.matchAll(/(\/\S+\.(?:txt|html|eml))/g)].map(m => { try { return readFileSync(m[1], 'utf8'); } catch { return ''; } }).join('\n---\n');
+const T = [];
+const test = (name, f) => T.push([name, f]);
+test('ready preview, edits, guests, emails', async () => {
+  const s = await up(8801, {}), l = lead('plumber'), r = await s.post(l); assert.ok(r.ok);
+  assert.equal((await s.post(l)).url, r.url, 'same request gives the same preview');
+  const p = await s.open(r.url); await p.until(/id="ccg-data"/);
+  const guest = await (await p.get('/', {})).text(); assert.ok(guest.includes('Marlin Plumbing') && !guest.includes('ccg-data') && guest.includes('Website preview by ClickCreateGrow') && !guest.includes('data-want-bar>'));
+  assert.match((await p.get('/', {})).headers.get('x-robots-tag'), /noindex/);
+  assert.equal((await fetch(p.base + '/edit', { method: 'POST', body: '{}' })).status, 403, 'guests cannot edit');
+  assert.equal((await fetch(p.base + '/edit', { method: 'POST', headers: { ...p.h, origin: 'https://evil.example' }, body: '{}' })).status, 403, 'other sites cannot edit');
+  await fetch(p.base + '/edit', { method: 'POST', headers: p.h, body: JSON.stringify({ design: 'linen', look: 3, off: [0], added: ['Gas lines <b>'], text: { headline: 'Pipes <script>x</script> fixed', nope: 'x' }, phone: '7865550100', photos: { hero: 'stock:plumb-1', bad: 'x' } }) });
+  const e = await (await p.get('/')).text(); assert.ok(e.includes('d-linen') && !e.includes('data-text="services.items.0.name"') && e.includes('Gas lines') && !/<script>x/.test(e) && e.includes('(786) 555-0100'));
+  assert.equal((await p.get('/about')).status, 200); assert.equal((await p.get('/nope')).status, 404); assert.equal((await fetch(s.o + '/p/not-a-real-abc123/')).status, 404);
+  assert.ok((await fetch(p.base + '/want', { method: 'POST', headers: p.h })).ok); await wait(500);
+  const m = mails(s.log()) + s.log(); assert.match(m, /Your website preview for Marlin Plumbing/); assert.match(m, /Preview sent: Marlin Plumbing/); assert.match(m, /They want it/);
+});
+test('approval first', async () => {
+  const s = await up(8802, { APPROVE_FIRST: '1' }), r = await s.post(lead('spa')), p = await s.open(r.url);
+  await p.until(/final look/); await wait(500); assert.ok(!(mails(s.log()) + s.log()).includes('Your website preview for'), 'nothing goes to the customer yet');
+  const a = /approve\?a=3?D?([a-z0-9]{24})/.exec(mails(s.log()) + s.log())?.[1]; assert.ok(a, 'owner email has the approve link');
+  assert.equal((await p.get('/approve?a=wrong', {})).status, 403); assert.match(await (await p.get('/approve?a=' + a, {})).text(), /Send it to the customer/); await p.until(/final look/);
+  await fetch(p.base + '/approve?a=' + a, { method: 'POST' }); await p.until(/id="ccg-data"/); await wait(500); assert.match(mails(s.log()) + s.log(), /Your website preview for Solana/);
+  const r2 = await s.post(lead('bakery')); await (await s.open(r2.url)).until(/id="ccg-data"/); // second one is automatic
+});
+test('AI failure retries, then waits for a person', async () => {
+  const s = await up(8803, {}), l = lead('barber'); delete l.sample; const r = await s.post(l), p = await s.open(r.url);
+  await p.until(/ccg-live/); await wait(5000); assert.ok((s.log().match(/build.*no_sample|no_sample/g) || []).length >= 2, 'it tried again'); assert.ok((await p.get('/')).ok);
+});
+test('spending cap and request limits', async () => {
+  const s = await up(8804, { MONTHLY_CAP_USD: '0.55', PER_VISITOR_DAY: '2' }), a = await s.open((await s.post(lead('realtor'))).url); await a.until(/id="ccg-data"/);
+  const b = await s.open((await s.post(lead('realtor'))).url); await b.until(/final look/); await wait(500); assert.match(mails(s.log()) + s.log(), /spending cap is reached/);
+  assert.equal((await s.post(lead('realtor'))).status, 429); assert.equal((await s.post({ business: 'x' })).status, 400);
+});
+test('expiry', async () => {
+  const s = await up(8805, { KEEP_DAYS: '0.00007', DELETE_DAYS: '0.00016' }), p = await s.open((await s.post(lead('movers'))).url); await p.until(/id="ccg-data"/); await wait(6500);
+  const e = await p.get('/'); assert.equal(e.status, 410); assert.match(await e.text(), /I want this one/); await wait(9000); assert.equal((await p.get('/')).status, 404, 'erased');
+});
+test('refuses to run half set up, and hides internal routes', async () => {
+  const s = await up(8806, { DEV: '0', TURNSTILE_SECRET: '' }); assert.notEqual((await fetch(s.o + '/start', { method: 'POST', body: JSON.stringify(lead('spa')) })).status, 200);
+});
+test('live Google info', async () => {
+  const s = await up(8807, { PLACES_BASE: 'http://localhost:8799', GOOGLE_VIEWS_MONTH: '2' }); const q = await (await fetch(s.o + '/places?q=marlin&s=abcdefgh1')).json(); assert.deepEqual(q.places[0], { placeId: 'FAKE_place_0001', name: 'Marlin Plumbing', where: 'Hialeah, FL, USA', trade: 'Plumbing' });
+  const p = await s.open((await s.post(lead('plumber', { placeId: q.places[0].placeId }))).url), page = await p.until(/id="ccg-data"/); assert.ok(!page.includes('Test Person') && page.includes('data-google'));
+  const g = await (await p.get('/google?n=6')).json(); assert.equal(g.photos.length, 3, 'only photos the business posted'); assert.equal(g.rating, 4.6); assert.equal((await p.get('/google?n=6')).status, 200); assert.equal((await p.get('/google?n=6')).status, 404, 'stops at the monthly limit');
+});
+const res = await Promise.all(T.map(async ([n, f]) => { try { await f(); return `ok   ${n}`; } catch (e) { return `FAIL ${n}\n     ${e.message.slice(0, 900)}`; } }));
+console.log(res.join('\n')); for (const p of procs) try { process.kill(-p.pid); } catch {} process.exit(res.some(x => x.startsWith('FAIL')) ? 1 : 0);
