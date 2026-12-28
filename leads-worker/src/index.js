@@ -18,6 +18,8 @@ export default {
       `City: ${d.city || '-'}`,
       `Google or website link: ${d.link || '-'}`,
       `Type of business: ${d.trade}${d.tradeOther ? ' (' + d.tradeOther + ')' : ''}`,
+      `About them: ${d.about || '-'}`,
+      `Picked on Google Maps: ${d.placeId ? 'yes (' + d.placeId + ')' : 'no'}`,
       `Colors: ${d.colors?.choice || '-'}${d.colors?.text ? ' (' + d.colors.text + ')' : ''}`,
       'Websites they like:', list(d.inspo, x => `  ${x.site}${x.like ? ' - ' + x.like : ''}`),
       `Photos and videos (${(d.media || []).length}, ${d.filesUploaded ? 'uploaded' : 'NOT uploaded'}):`, list(d.media, m => `  ${m.name} -> ${m.section}${m.note ? ' (' + m.note + ')' : ''}${m.key ? ' [' + m.key + ']' : ''}`),
