@@ -1143,6 +1143,77 @@ html.lk-white .ring .tr{stroke:#ececf0}html.lk-white .gfill{background:#ececf0}
 html.lk-white .pptop{background:#000;border-bottom-color:#000;height:57px}
 html.lk-white .pptop .pplogo img{content:url(/assets/brand/logo-horizontal-dark-bg.svg)}
 html.lk-white .pptop .ppx{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
+
+/* round 7 (2026-12-28): plain layouts, per Impeccable/Taste rules (no eyebrows, no card trios, no metric rings) */
+html.lk-new .kick:not(.hk){display:none}
+.addons>div{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}
+html.lk-new .hero{padding-top:clamp(40px,6vw,96px)}
+html.lk-new .hero h1{font-size:clamp(42px,4.5vw,82px)}
+html.lk-new .hk{font-size:clamp(18px,1.7vw,24px)}
+html.lk-new .lead{font-size:clamp(17px,1.35vw,21px)}
+html.lk-new .from{font-size:clamp(16px,1.25vw,19px)}html.lk-new .from b{font-size:clamp(36px,3.3vw,52px)}
+html.lk-new .hero .checks{font-size:clamp(15px,1.05vw,17.5px);gap:10px 24px}
+html.lk-new .hero .btn{min-height:50px;padding:0 24px;font-size:16px}
+.bg1{grid-template-columns:minmax(0,1fr)!important}.bg1 .art{height:clamp(240px,24vw,330px)!important;grid-column:auto!important}
+/* facts */
+.fx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:clamp(28px,5vw,80px);align-items:start}
+.fxh h2{margin:0 0 14px}.fxh p{color:var(--mute);margin:0;max-width:30ch}
+.facts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,3vw,48px)}
+.facts li{border-top:1px solid var(--line);padding:22px 0 26px}
+.facts b{display:block;font:800 clamp(38px,3.6vw,54px)/1 "Schibsted Grotesk",sans-serif;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums}
+.facts p{margin:10px 0 0;font-size:clamp(16px,1.15vw,18px);line-height:1.45;color:var(--ink);max-width:30ch}
+.facts cite{display:block;margin-top:10px;font-style:normal;font-size:13px}.facts cite a{color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:900px){.fx{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.facts{grid-template-columns:minmax(0,1fr)}}
+/* how it works */
+.hw3{list-style:none;margin:clamp(24px,3vw,40px) 0 0;padding:0;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,3vw,48px)}
+.hw3>li{border-top:2px solid var(--ink);padding-top:18px}
+.hwn{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:8px}
+.hw3 h3{margin:0 0 10px;font-size:clamp(20px,1.6vw,24px)}.hw3 p{margin:0;color:var(--mute);line-height:1.55}
+.hwpick{display:flex;flex-wrap:wrap;gap:8px}
+.hwpick button{min-height:40px;padding:0 15px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;color:#1d1d1f;font:500 14.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}
+@media(hover:hover){.hwpick button:hover{border-color:#1d1d1f}}
+.hwpick button[aria-pressed=true]{background:#1d1d1f;border-color:#1d1d1f;color:#fff}
+.hwsoon{margin-top:12px!important;font-size:14px;color:#1d1d1f!important;font-weight:500}
+.hwgo{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:clamp(26px,3vw,40px)}.hwgo span{color:var(--mute)}
+@media(max-width:900px){.hw3{grid-template-columns:minmax(0,1fr)}}
+html.lk-new #how .hw3 li{background:none!important}
+/* pays for itself */
+.pay{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center;margin-top:clamp(20px,3vw,36px)}
+.payin label{display:block;font:700 clamp(22px,2vw,30px)/1.25 "Schibsted Grotesk",sans-serif;letter-spacing:-.01em;margin-bottom:22px}
+.payin output{color:#2563EB;font-variant-numeric:tabular-nums}
+.payin input{width:100%;accent-color:#2563EB;height:28px}
+.payends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.payout{margin:0;font-variant-numeric:tabular-nums}
+.payout div{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line);font-size:18px}
+.payout dt{color:var(--mute)}.payout dd{margin:0;font-weight:600}
+.payout .tot{border-bottom:0;padding-top:18px}.payout .tot dt{color:var(--ink);font-weight:600}.payout .tot dd{font:800 clamp(36px,3.4vw,52px)/1 "Schibsted Grotesk",sans-serif;letter-spacing:-.02em}
+.paynote{font-size:13px;color:var(--mute);margin:16px 0 0}
+.cmph{margin:clamp(48px,6vw,84px) 0 18px;font-size:clamp(22px,2vw,30px)}
+.cmpw{overflow:hidden}
+.cmp{width:100%;border-collapse:collapse;font-size:15.5px}
+.cmp th,.cmp td{text-align:left;padding:16px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp thead th{font-size:13px;font-weight:600;color:var(--mute);padding-top:0}
+.cmp tbody th{font-weight:600;width:28%}.cmp tbody th small{display:block;font-weight:400;color:var(--mute);font-size:13.5px;margin-top:4px}
+.cmp tr.us th,.cmp tr.us td{background:#f0f5ff;font-weight:600}.cmp tr.us th{border-radius:12px 0 0 12px}.cmp tr.us td:last-child{border-radius:0 12px 12px 0}
+.cmp tr.us th,.cmp tr.us td{border-bottom:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:760px){.pay{grid-template-columns:minmax(0,1fr)}
+ .cmp thead{display:none}.cmp,.cmp tbody,.cmp tr,.cmp th,.cmp td{display:block;width:auto!important}
+ .cmp tr{border:1px solid var(--line);border-radius:14px;padding:6px 16px;margin-bottom:12px}
+ .cmp tbody th{padding:12px 0;border-bottom:1px solid var(--line)}
+ .cmp td{display:flex;justify-content:space-between;gap:16px;padding:10px 0;text-align:right}.cmp td:last-child{border-bottom:0}
+ .cmp td::before{content:attr(data-l);color:var(--mute);font-weight:400;text-align:left}
+ .cmp tr.us{background:#f0f5ff;border-color:#bfd3fb}.cmp tr.us th,.cmp tr.us td{background:none;border-radius:0}.cmp tr.us th{border-bottom:1px solid #d5e2fb}}
+/* faq */
+.fq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:clamp(28px,5vw,80px);align-items:start}
+.fqh{position:sticky;top:90px}.fqh h2{margin:0 0 14px}.fqh p{color:var(--mute);margin:0;max-width:32ch;line-height:1.55}.fqh a{color:var(--ink);text-underline-offset:3px}
+.fql details{padding:0;border-bottom:1px solid var(--line)}.fql details:first-child{border-top:1px solid var(--line)}
+.fql summary{padding:22px 0;font-size:clamp(17px,1.3vw,19px)}
+.fql details p{margin:0 0 22px;max-width:60ch;line-height:1.6}
+@media(max-width:900px){.fq{grid-template-columns:minmax(0,1fr)}.fqh{position:static}}
+.fcon{margin:26px auto 0;font-size:15px;color:var(--mute)}.fcon a{color:inherit;text-underline-offset:3px}
+html.lk-new .final .fcon a{color:#f5f5f7}html.lk-white .final .fcon a{color:#1d1d1f}
 </style>
 </head>
 <body>
@@ -1150,7 +1221,7 @@ html.lk-white .pptop .ppx{background:transparent;color:#fff;border-color:rgba(25
   <a class="logo" href="#top" aria-label="ClickCreateGrow, back to top"><svg class="lgi" viewBox="0 0 360 290" aria-hidden="true"><defs><mask id="mhdr" maskUnits="userSpaceOnUse" x="0" y="0" width="360" height="290"><rect width="360" height="290" fill="#fff"/><path d="M98 174C150 150 222 100 276 50L258 25L344 14L318 92L299 69C242 122 168 196 112 184Q98 181 98 174Z" fill="#000" stroke="#000" stroke-width="16" stroke-linejoin="round"/><path d="M232.0 186.0 L257.6 264.7 L272.0 240.7 L297.6 268.7 L307.2 259.7 L282.9 232.4 L307.4 224.4Z" fill="#000" stroke="#000" stroke-width="14" stroke-linejoin="round"/></mask></defs>
 <g class="hg" mask="url(#mhdr)" fill="#FFFFFF"><path d="M240 20H140A122 122 0 0 0 140 264H236V212H140A70 70 0 0 1 140 72H206Z"/><path d="M210 165L255 120H340V208Q340 244 306 250H285V165Z"/></g>
 <path class="ha" d="M98 174C150 150 222 100 276 50L258 25L344 14L318 92L299 69C242 122 168 196 112 184Q98 181 98 174Z" style="fill:var(--acc-hi)"/><path class="hc" d="M232.0 186.0 L257.6 264.7 L272.0 240.7 L297.6 268.7 L307.2 259.7 L282.9 232.4 L307.4 224.4Z" fill="#FFFFFF" stroke-linejoin="round"/></svg><span class="lgw">ClickCreate<b>Grow</b></span></a>
-  <nav id="nav" aria-label="Main"><a href="#services">Services</a><a href="#our-work">Our work</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a class="btn navcta" href="#start">See pricing</a></nav>
+  <nav id="nav" aria-label="Main"><a href="#services">Services</a><a href="#our-work">Our work</a><a href="#how">How it works</a><a class="btn navcta" href="#start">See pricing</a></nav>
   <a class="btn" href="#start" id="navgo"><span class="lg">See pricing</span><span class="sh">See pricing</span></a>
   <button class="menu" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><i></i></button>
 </div></div>
@@ -1170,7 +1241,7 @@ html.lk-white .pptop .ppx{background:transparent;color:#fff;border-color:rgba(25
       <li>No contract, cancel anytime</li>
     </ul>
     <div class="hcta"><a class="btn pri" href="#builder">Get website preview</a><a class="btn hsec" href="#services">See all services</a></div>
-    <div class="also"><span>We also do:</span><a href="#services" data-go="1">Missed-call text back</a><a href="#services" data-go="2">Lead finder</a><a href="#services" data-go="3">Logos, cards and merch</a></div>
+    <div class="also"><span>We also do:</span><a href="#services" data-go="1">Missed-call text back</a><a href="#services" data-go="2">Lead finder</a><a href="#services" data-go="3">Logo design</a><a href="#services" data-go="4">Business cards</a><a href="#services" data-go="5">Merch</a></div>
   </div>
 <div class="rcol">
   <div class="vid" id="mock" role="img" aria-label="Short video: a business name is typed in and its website comes together, section by section">
@@ -1257,10 +1328,12 @@ html.lk-white .pptop .ppx{background:transparent;color:#fff;border-color:rgba(25
     <div class="svnav rv d1"><button type="button" class="arw" id="svprev" aria-label="Previous service"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="arw" id="svnext" aria-label="Next service"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
   </div>
   <div class="svtabs rv d1" role="tablist" aria-label="Services">
-    <button type="button" role="tab" aria-selected="true" aria-controls="sv0" data-i="0"><i>01</i>Custom website</button>
-    <button type="button" role="tab" aria-selected="false" aria-controls="sv1" data-i="1"><i>02</i>Missed-call text back</button>
-    <button type="button" role="tab" aria-selected="false" aria-controls="sv2" data-i="2"><i>03</i>Lead finder</button>
-    <button type="button" role="tab" aria-selected="false" aria-controls="sv3" data-i="3"><i>04</i>Logo, cards and merch</button>
+    <button type="button" role="tab" aria-selected="true" aria-controls="sv0" data-i="0">Custom website</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="sv1" data-i="1">Missed-call text back</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="sv2" data-i="2">Lead finder</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="sv3" data-i="3">Logo design</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="sv4" data-i="4">Business cards</button>
+    <button type="button" role="tab" aria-selected="false" aria-controls="sv5" data-i="5">Merch</button>
   </div>
   <div class="svview rv d2" id="svview"><div class="svtrack" id="svtrack">
 
@@ -1330,28 +1403,64 @@ html.lk-white .pptop .ppx{background:transparent;color:#fff;border-color:rgba(25
       </div>
     </article>
 
-    <article class="slide" id="sv3" role="tabpanel" aria-label="Logo, cards and merch">
+    <article class="slide" id="sv3" role="tabpanel" aria-label="Logo design">
       <div class="stxt">
-        <span class="tg2 add">Logo $100 · 100 cards $49</span>
-        <h3>Logo, business cards and merch</h3>
-        <p>Look the part everywhere. A logo made for you, cards that match your site, and gear for your crew, all in the same colors. Here's ours.</p>
+        <span class="tg2 add">One time · $100</span>
+        <h3>Logo design</h3>
+        <p>A logo made for your business, ready for your site, your Google listing, your cards and your truck.</p>
         <div class="cols2">
-          <div><h4>How it works</h4><ol class="mini-steps"><li>Tell us about your business</li><li>Pick from logo options</li><li>Preview cards and merch on screen</li><li>Shipped to your door</li></ol></div>
-          <div><h4>What you can get</h4><ul class="mini-ticks"><li>Logo design</li><li>Business cards in a branded box</li><li>Shirts and hats for your crew</li><li>Stickers for the truck</li></ul></div>
+          <div><h4>How it works</h4><ol class="mini-steps"><li>Tell us about your business</li><li>Pick from a few directions</li><li>We refine the one you like</li><li>You get every file</li></ol></div>
+          <div><h4>What you get</h4><ul class="mini-ticks"><li>Full-color and one-color versions</li><li>Files for print and web</li><li>A square icon for Google and Instagram</li><li>Yours to keep</li></ul></div>
         </div>
-        <a class="btn hsec" href="#contact">Get notified</a>
+        <a class="btn hsec" href="mailto:contact@clickcreategrow.com?subject=Logo%20design">Ask about a logo</a>
       </div>
       <div class="svis">
-        <div class="brandgrid bg2">
+        <div class="brandgrid bg1">
           <div class="art art-logos" aria-hidden="true">
             <div class="lt w"><img src="/assets/brand/icon.svg" alt=""></div>
             <div class="lt d"><img src="/assets/brand/icon-dark-bg.svg" alt=""></div>
             <div class="lt wide"><img src="/assets/brand/logo-horizontal.svg" alt=""></div>
           </div>
+        </div>
+        <p class="small" style="text-align:center;margin-top:10px">Shown with our own brand. Yours would match your business.</p>
+      </div>
+    </article>
+
+    <article class="slide" id="sv4" role="tabpanel" aria-label="Business cards">
+      <div class="stxt">
+        <span class="tg2 add">One time · 100 cards $49</span>
+        <h3>Business cards</h3>
+        <p>Cards that match your logo and your site, so every handshake points people to the same place.</p>
+        <div class="cols2">
+          <div><h4>How it works</h4><ol class="mini-steps"><li>We design them from your brand</li><li>You approve them on screen</li><li>Printed and shipped to you</li></ol></div>
+          <div><h4>What you get</h4><ul class="mini-ticks"><li>100 cards, front and back</li><li>Your logo, number and website</li><li>Shipping included</li></ul></div>
+        </div>
+        <a class="btn hsec" href="mailto:contact@clickcreategrow.com?subject=Business%20cards">Ask about cards</a>
+      </div>
+      <div class="svis">
+        <div class="brandgrid bg1">
           <div class="art art-cards" aria-hidden="true">
             <div class="rc back"><img src="/assets/brand/icon-dark-bg.svg" alt=""></div>
             <div class="rc front"><img class="rcl" src="/assets/brand/logo-horizontal.svg" alt=""><div class="rct"><b>Websites for local business</b><span>contact@clickcreategrow.com</span><span>clickcreategrow.com</span><span>@clickcreategrowco</span></div></div>
           </div>
+        </div>
+        <p class="small" style="text-align:center;margin-top:10px">Shown with our own brand. Yours would match your business.</p>
+      </div>
+    </article>
+
+    <article class="slide" id="sv5" role="tabpanel" aria-label="Merch">
+      <div class="stxt">
+        <span class="tg2 add">Priced by quote</span>
+        <h3>Merch</h3>
+        <p>Shirts, hats and stickers in your colors, so your crew and your truck look like one business.</p>
+        <div class="cols2">
+          <div><h4>How it works</h4><ol class="mini-steps"><li>Tell us what you need</li><li>See it with your logo first</li><li>Get a price, then we order it</li></ol></div>
+          <div><h4>What you get</h4><ul class="mini-ticks"><li>Shirts and hats for your crew</li><li>Stickers for the truck</li><li>Your logo and colors</li></ul></div>
+        </div>
+        <a class="btn hsec" href="mailto:contact@clickcreategrow.com?subject=Merch">Ask about merch</a>
+      </div>
+      <div class="svis">
+        <div class="brandgrid bg1">
           <div class="art art-gear" aria-hidden="true">
             <svg class="tee" viewBox="0 0 300 300">
               <defs>
@@ -1395,54 +1504,19 @@ html.lk-white .pptop .ppx{background:transparent;color:#fff;border-color:rgba(25
     </article>
 
   </div></div>
-  <div class="svfoot"><div class="dots" id="svdots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div><a class="cue" href="#numbers">Scroll down for the numbers behind it <svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a></div>
+  <div class="svfoot"><div class="dots" id="svdots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div><a class="cue" href="#numbers">Why it matters <svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a></div>
 </div></section>
 
 <section class="band dark" id="numbers"><div class="wrap">
-  <div class="npills" role="tablist" aria-label="Statistics"><button type="button" role="tab" data-i="0">Websites<i></i></button><button type="button" role="tab" data-i="1">Missed calls<i></i></button><button type="button" role="tab" data-i="2">Reaching out<i></i></button><button type="button" role="tab" data-i="3">Your brand<i></i></button></div>
-  <div class="nwrap">
-  <div class="np on" data-i="0">
-    <span class="kick">Statistics for websites</span>
-    <h2>Customers check before they call.</h2>
-    <div class="nstats">
-      <div><div class="viz ring" style="--p:70"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="tr"/><circle cx="50" cy="50" r="42" class="fg" pathLength="100"/></svg></div><b data-c="70">70%</b><p>are more likely to do business with a company that has a website.</p><small>DreamHost, 2026<sup>1</sup></small></div>
-      <div><div class="viz gsearch"><div class="gbar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg><span>plumber near me</span></div><div class="gfill"><i style="--w:67%"></i></div></div><b data-c="67">67%</b><p>start on Google when looking for a local business.</p><small>DreamHost, 2026<sup>1</sup></small></div>
-      <div><div class="viz hbars"><div><span>After a good review</span><i style="--w:54%" class="hi"></i><b>54%</b></div></div><b data-c="54">54%</b><p>visit a business's website after reading a good review.</p><small>BrightLocal, 2026<sup>2</sup></small></div>
-      <div><div class="viz people"><span class="on" style="--k:0"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:1"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:2"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:3"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="" style="--k:4"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="" style="--k:5"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="" style="--k:6"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="" style="--k:7"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="" style="--k:8"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="" style="--k:9"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span></div><b data-c="39">39%</b><p>have walked away from a business because it had no website.</p><small>DreamHost, 2026<sup>1</sup></small></div>
-    </div>
-    <p class="small src"><sup>1</sup> <a href="https://www.dreamhost.com/blog/dreamhost-2026-local-business-trust-index/" rel="noopener">DreamHost 2026 Local Business Trust Index</a>, 1,201 U.S. adults, Nov 2025. <sup>2</sup> <a href="https://www.brightlocal.com/research/local-consumer-review-survey/" rel="noopener">BrightLocal Local Consumer Review Survey 2026</a>, 1,002 U.S. adults.</p>
+  <div class="fx">
+    <div class="fxh"><h2 class="rv">People look you up before they call.</h2><p class="rv d1">What recent surveys say about how customers pick a local business.</p></div>
+    <ul class="facts">
+      <li class="rv"><b>67%</b><p>start on Google when they look for a local business.<cite><a href="https://www.dreamhost.com/blog/dreamhost-2026-local-business-trust-index/" rel="noopener">DreamHost Local Business Trust Index, 2026</a></cite></p></li>
+      <li class="rv d1"><b>39%</b><p>have walked away from a business because it had no website.<cite><a href="https://www.dreamhost.com/blog/dreamhost-2026-local-business-trust-index/" rel="noopener">DreamHost Local Business Trust Index, 2026</a></cite></p></li>
+      <li class="rv d2"><b>62%</b><p>of calls to small businesses went unanswered in a 30-day study of 85 businesses.<cite><a href="https://411locals.us/small-business-owners-dont-answer-62-of-phone-calls/" rel="noopener">411 Locals call study</a></cite></p></li>
+      <li class="rv d3"><b>79%</b><p>think better of a business after getting a branded item from it.<cite><a href="https://members.asicentral.com/news/strategy/march-2026/asi-s-2026-ad-impressions-study-5-compelling-takeaways" rel="noopener">ASI Ad Impressions Study, 2026</a></cite></p></li>
+    </ul>
   </div>
-  <div class="np" data-i="1">
-    <span class="kick">Statistics for missed calls</span>
-    <h2>A missed call is usually a missed job.</h2>
-    <div class="nstats">
-      <div><div class="viz waffle" style="--n:62"><i class="on" style="--k:0"></i><i class="on" style="--k:1"></i><i class="on" style="--k:2"></i><i class="on" style="--k:3"></i><i class="on" style="--k:4"></i><i class="on" style="--k:5"></i><i class="on" style="--k:6"></i><i class="on" style="--k:7"></i><i class="on" style="--k:8"></i><i class="on" style="--k:9"></i><i class="on" style="--k:10"></i><i class="on" style="--k:11"></i><i class="on" style="--k:12"></i><i class="on" style="--k:13"></i><i class="on" style="--k:14"></i><i class="on" style="--k:15"></i><i class="on" style="--k:16"></i><i class="on" style="--k:17"></i><i class="on" style="--k:18"></i><i class="on" style="--k:19"></i><i class="on" style="--k:20"></i><i class="on" style="--k:21"></i><i class="on" style="--k:22"></i><i class="on" style="--k:23"></i><i class="on" style="--k:24"></i><i class="on" style="--k:25"></i><i class="on" style="--k:26"></i><i class="on" style="--k:27"></i><i class="on" style="--k:28"></i><i class="on" style="--k:29"></i><i class="on" style="--k:30"></i><i class="on" style="--k:31"></i><i class="on" style="--k:32"></i><i class="on" style="--k:33"></i><i class="on" style="--k:34"></i><i class="on" style="--k:35"></i><i class="on" style="--k:36"></i><i class="on" style="--k:37"></i><i class="on" style="--k:38"></i><i class="on" style="--k:39"></i><i class="on" style="--k:40"></i><i class="on" style="--k:41"></i><i class="on" style="--k:42"></i><i class="on" style="--k:43"></i><i class="on" style="--k:44"></i><i class="on" style="--k:45"></i><i class="on" style="--k:46"></i><i class="on" style="--k:47"></i><i class="on" style="--k:48"></i><i class="on" style="--k:49"></i><i class="on" style="--k:50"></i><i class="on" style="--k:51"></i><i class="on" style="--k:52"></i><i class="on" style="--k:53"></i><i class="on" style="--k:54"></i><i class="on" style="--k:55"></i><i class="on" style="--k:56"></i><i class="on" style="--k:57"></i><i class="on" style="--k:58"></i><i class="on" style="--k:59"></i><i class="on" style="--k:60"></i><i class="on" style="--k:61"></i><i class="" style="--k:62"></i><i class="" style="--k:63"></i><i class="" style="--k:64"></i><i class="" style="--k:65"></i><i class="" style="--k:66"></i><i class="" style="--k:67"></i><i class="" style="--k:68"></i><i class="" style="--k:69"></i><i class="" style="--k:70"></i><i class="" style="--k:71"></i><i class="" style="--k:72"></i><i class="" style="--k:73"></i><i class="" style="--k:74"></i><i class="" style="--k:75"></i><i class="" style="--k:76"></i><i class="" style="--k:77"></i><i class="" style="--k:78"></i><i class="" style="--k:79"></i><i class="" style="--k:80"></i><i class="" style="--k:81"></i><i class="" style="--k:82"></i><i class="" style="--k:83"></i><i class="" style="--k:84"></i><i class="" style="--k:85"></i><i class="" style="--k:86"></i><i class="" style="--k:87"></i><i class="" style="--k:88"></i><i class="" style="--k:89"></i><i class="" style="--k:90"></i><i class="" style="--k:91"></i><i class="" style="--k:92"></i><i class="" style="--k:93"></i><i class="" style="--k:94"></i><i class="" style="--k:95"></i><i class="" style="--k:96"></i><i class="" style="--k:97"></i><i class="" style="--k:98"></i><i class="" style="--k:99"></i></div><b data-c="62">62%</b><p>of calls to small businesses went unanswered in a 30-day study of 85 businesses.</p><small>411 Locals, 2016<sup>3</sup></small></div>
-      <div><div class="viz ring" style="--p:87"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="tr"/><circle cx="50" cy="50" r="42" class="fg" pathLength="100"/></svg></div><b data-c="87">87%</b><p>of people check a new text within 15 minutes.</p><small>EZ Texting, 2026<sup>4</sup></small></div>
-      <div><div class="viz people"><span class="on" style="--k:0"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:1"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:2"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:3"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:4"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:5"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:6"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="" style="--k:7"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="" style="--k:8"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="" style="--k:9"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span></div><b>~70%</b><p>expect a business to reply within an hour.</p><small>EZ Texting, 2026<sup>4</sup></small></div>
-      <div><div class="viz hbars"><div><span>Within 5 min</span><i style="--w:100%" class="hi"></i><b>21x</b></div><div><span>After 30 min</span><i style="--w:5%" class=""></i><b>1x</b></div></div><b data-c="21">21x</b><p>more likely to qualify a lead when you reach out within 5 minutes instead of 30.</p><small>Lead Response Management Study<sup>5</sup></small></div>
-    </div>
-    <p class="small src"><sup>3</sup> <a href="https://411locals.us/small-business-owners-dont-answer-62-of-phone-calls/" rel="noopener">411 Locals call study</a>, 85 businesses in 58 industries. <sup>4</sup> <a href="https://www.eztexting.com/press/press-releases/2026-consumer-texting-behavior-report" rel="noopener">EZ Texting 2026 Consumer Texting Behavior Report</a>, 959 U.S. adults, Jan 2026. <sup>5</sup> Dr. James Oldroyd and InsideSales.com, Lead Response Management Study.</p>
-  </div>
-  <div class="np" data-i="2">
-    <span class="kick">Statistics for reaching out to businesses</span>
-    <h2>Businesses do answer when you reach out.</h2>
-    <div class="nstats n2">
-      <div><div class="viz ring" style="--p:82"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="tr"/><circle cx="50" cy="50" r="42" class="fg" pathLength="100"/></svg></div><b data-c="82">82%</b><p>of B2B buyers accept meetings, at least sometimes, with sellers who reach out to them.</p><small>RAIN Group<sup>6</sup></small></div>
-      <div><div class="viz hbars"><div><span>Within 5 min</span><i style="--w:100%" class="hi"></i><b>21x</b></div><div><span>After 30 min</span><i style="--w:5%" class=""></i><b>1x</b></div></div><b data-c="21">21x</b><p>more likely to qualify a lead when you follow up within 5 minutes instead of 30. We send replies to you right away.</p><small>Lead Response Management Study<sup>5</sup></small></div>
-    </div>
-    <p class="small src"><sup>6</sup> <a href="https://www.td.org/insights/what-works-when-trying-to-create-sales-discussions" rel="noopener">RAIN Group Center for Sales Research</a>, 488 B2B buyers. <sup>5</sup> Dr. James Oldroyd and InsideSales.com, Lead Response Management Study.</p>
-  </div>
-  <div class="np" data-i="3">
-    <span class="kick">Statistics for your brand</span>
-    <h2>People remember who looks the part.</h2>
-    <div class="nstats n3">
-      <div><div class="viz ring" style="--p:79"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="tr"/><circle cx="50" cy="50" r="42" class="fg" pathLength="100"/></svg></div><b data-c="79">79%</b><p>of U.S. consumers have a more favorable impression of a business after getting a branded item from it.</p><small>ASI, 2026<sup>7</sup></small></div>
-      <div><div class="viz people p4"><span class="on" style="--k:0"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:1"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="on" style="--k:2"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span><span class="" style="--k:3"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 22c0-5 3.6-8 8-8s8 3 8 8Z"/></svg></span></div><b>3 in 4</b><p>are more likely to do business with a company that gives them branded merch.</p><small>ASI, 2026<sup>7</sup></small></div>
-      <div><div class="viz hbars"><div><span>Consistent brand</span><i style="--w:100%" class="hi"></i><b>3-4x</b></div><div><span>Inconsistent</span><i style="--w:28%" class=""></i><b>1x</b></div></div><b>3-4x</b><p>more likely to have excellent brand visibility when a business presents its brand consistently.</p><small>Lucidpress and Demand Metric, 2016<sup>8</sup></small></div>
-    </div>
-    <p class="small src"><sup>7</sup> <a href="https://members.asicentral.com/news/strategy/march-2026/asi-s-2026-ad-impressions-study-5-compelling-takeaways" rel="noopener">ASI 2026 Ad Impressions Study</a>. <sup>8</sup> <a href="https://www.prweb.com/releases/2016/11/prweb13829874.htm" rel="noopener">Lucidpress and Demand Metric, The Impact of Brand Consistency</a>.</p>
-  </div>
-</div>
 </div></section>
 
 <section class="band" id="our-work"><div class="wrap">
@@ -1488,13 +1562,16 @@ html.lk-white .pptop .ppx{background:transparent;color:#fff;border-color:rgba(25
 </div></section>
 
 <section class="band" id="how"><div class="wrap">
-  <span class="kick rv">How it works</span>
-  <h2 class="rv d1">Three steps. No tech skills needed.</h2>
-  <div class="how">
-    <div class="rv"><h3>Get your free preview</h3><p>Find your business on Google or answer six quick questions. Your preview builds right on this page.</p></div>
-    <div class="rv d1"><h3>Make it yours</h3><p>Tell us what to change: photos, colors, wording. We adjust it until you love it.</p></div>
-    <div class="rv d2"><h3>Go live and grow</h3><p>Your site goes live on your own domain. After that, changes are just a text away.</p></div>
-  </div>
+  <h2 class="rv">How it works</h2>
+  <ol class="hw3 rv d1">
+    <li><span class="hwn">Step 1</span><h3>Pick what you need</h3>
+      <div class="hwpick" role="group" aria-label="Pick a service">
+        <button type="button" data-k="web" aria-pressed="true">Website</button><button type="button" data-k="mct" aria-pressed="false">Missed-call text back</button><button type="button" data-k="lead" aria-pressed="false">Lead finder</button><button type="button" data-k="logo" aria-pressed="false">Logo design</button><button type="button" data-k="cards" aria-pressed="false">Business cards</button><button type="button" data-k="merch" aria-pressed="false">Merch</button>
+      </div></li>
+    <li><span class="hwn">Step 2</span><h3 id="hw2t"></h3><p id="hw2p"></p></li>
+    <li><span class="hwn">Step 3</span><h3 id="hw3t"></h3><p id="hw3p"></p><p class="hwsoon" id="hwsoon" hidden>Coming soon. Tap Notify me on the pricing page and we'll tell you when it's ready.</p></li>
+  </ol>
+  <div class="hwgo rv d2"><a class="btn pri" id="hwbtn" href="#builder">Get website preview</a><span id="hwprice">$100 a month. No contract.</span></div>
 </div></section>
 
 <section class="band txt" hidden><div class="wrap">
@@ -1519,21 +1596,30 @@ html.lk-white .pptop .ppx{background:transparent;color:#fff;border-color:rgba(25
 </div></section>
 
 <section class="band" id="roi"><div class="wrap">
-  <span class="kick rv">Does it pay for itself?</span>
-  <h2 class="rv d1">One extra customer a month usually covers it</h2>
-  <div class="roi">
-    <div class="rv">
-      <div class="sl"><label for="jv">What one job or customer is worth to you <output id="jvo"></output></label><input type="range" id="jv" min="20" max="2000" step="10" value="300"></div>
-      <div class="sl"><label for="jn">Extra customers a month from your site <output id="jno"></output></label><input type="range" id="jn" min="1" max="20" value="2"></div>
-      <p class="small">Slide to your own numbers. This is simple math, not a promise of results.</p>
+  <h2 class="rv">One job a month pays for it.</h2>
+  <div class="pay rv d1">
+    <div class="payin">
+      <label for="jv">Say one job is worth <output id="jvo">$300</output> to you.</label>
+      <input type="range" id="jv" min="50" max="2000" step="25" value="300">
+      <div class="payends"><span>$50</span><span>$2,000</span></div>
     </div>
-    <div class="rv d2">
-      <div class="rbar"><span>New money each month <b id="rin"></b></span><i id="rinb" style="background:var(--blue)"></i></div>
-      <div class="rbar"><span>Monthly plan <b>$100</b></span><i id="rcb" style="background:#33406a"></i></div>
-      <p class="mute" style="margin:18px 0 0">Left over every month</p>
-      <div class="net" id="rnet"></div>
-    </div>
+    <dl class="payout">
+      <div><dt>1 extra job</dt><dd id="pj">$300</dd></div>
+      <div><dt>Your plan</dt><dd>&minus;$100</dd></div>
+      <div class="tot"><dt>Left over</dt><dd id="pl">$200</dd></div>
+    </dl>
   </div>
+  <p class="paynote rv">Simple math, not a promise of results.</p>
+  <h3 class="cmph rv">Your options, side by side</h3>
+  <div class="cmpw rv d1"><table class="cmp">
+    <thead><tr><th scope="col"><span class="vh">Option</span></th><th scope="col">Upfront</th><th scope="col">Monthly</th><th scope="col">Contract</th><th scope="col">Who does the work</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Do nothing<small>Customers who search find someone else.</small></th><td data-l="Upfront">$0</td><td data-l="Monthly">$0</td><td data-l="Contract">None</td><td data-l="Who does the work">Nobody</td></tr>
+      <tr><th scope="row">Build it yourself<small>Site builders, templates, late nights.</small></th><td data-l="Upfront">$0</td><td data-l="Monthly">Builder fees</td><td data-l="Contract">Varies</td><td data-l="Who does the work">You</td></tr>
+      <tr><th scope="row">Hire an agency<small>Good work, on their schedule.</small></th><td data-l="Upfront">Often thousands</td><td data-l="Monthly">Extra for hosting and changes</td><td data-l="Contract">Often</td><td data-l="Who does the work">Them, when they get to it</td></tr>
+      <tr class="us"><th scope="row">ClickCreateGrow<small>Built and run for you.</small></th><td data-l="Upfront">$0</td><td data-l="Monthly">$100</td><td data-l="Contract">None, cancel anytime</td><td data-l="Who does the work">Us. You text the changes.</td></tr>
+    </tbody>
+  </table></div>
 </div></section>
 
 <section class="band" id="pricing"><div class="wrap">
@@ -1558,36 +1644,36 @@ html.lk-white .pptop .ppx{background:transparent;color:#fff;border-color:rgba(25
   </div>
   <div class="addons rv">
     <h3>Add when you're ready</h3>
-    <div><a href="#services" data-go="1"><b>Missed-call text back</b><span>$50/month · Coming soon</span></a><a href="#services" data-go="2"><b>Lead finder</b><span>$200/month · Coming soon</span></a><a href="#services" data-go="3"><b>Logo, cards and merch</b><span>Logo $100 · 100 cards $49 · Merch by quote</span></a></div>
+    <div><a href="#services" data-go="1"><b>Missed-call text back</b><span>$50/month · Coming soon</span></a><a href="#services" data-go="2"><b>Lead finder</b><span>$200/month · Coming soon</span></a><a href="#services" data-go="3"><b>Logo design</b><span>$100 one time</span></a><a href="#services" data-go="4"><b>Business cards</b><span>100 cards $49, shipped</span></a><a href="#services" data-go="5"><b>Merch</b><span>Priced by quote</span></a></div>
   </div>
 </div></section>
 
-<section class="band" id="faq"><div class="wrap" style="max-width:820px">
-  <span class="kick rv">FAQ</span>
-  <h2 class="rv d1">Questions</h2>
-  <details><summary>Do I need to know anything about websites?</summary><p>No. If you can answer a few questions about your business, you can get a site. Design, hosting and the technical parts are on us.</p></details>
-  <details><summary>Why ask about my Google Business Profile?</summary><p>It already has your name, hours, address, photos and reviews. Pulling from it means less typing for you and a site that matches what customers see on Maps.</p></details>
-  <details><summary>Will my site look like everyone else's?</summary><p>No. Colors start from your trade and shift with your name and the feel you pick, layouts vary, and fonts come from a hand-picked list instead of the defaults most builders use.</p></details>
-  <details><summary>What happens if I cancel?</summary><p>You can cancel any month, no questions asked. Your domain is registered in your name, so it stays yours and we help you move it wherever you like.</p></details>
-  <details><summary>I don't have a domain. Is that a problem?</summary><p>No. Every site gets a free web address right away, and you can add your own name, like yourbusiness.com, at checkout. We register it in your name.</p></details>
-  <details><summary>How does missed-call text back work?</summary><p>When a call to your business number goes unanswered, the caller automatically gets a text from that same number with a few callback times. When they pick one, it's added to your calendar with their name and number. You write the message, and we set it up.</p></details>
-  <details><summary>Is the lead finder spam?</summary><p>No. We pick a short list of businesses that actually fit what you sell, write each one a personal email, send at a low daily volume from a separate address, and include a clear way to opt out, as the law requires.</p></details>
-</div></section>
-
-<section class="band" id="contact"><div class="wrap">
-  <span class="kick rv">Contact</span>
-  <h2 class="rv d1">Talk to a real person</h2>
-  <div class="cgrid">
-    <a class="rv" href="mailto:contact@clickcreategrow.com"><b>Email</b><strong>contact@clickcreategrow.com</strong><p>Questions, quotes or help with your site.</p></a>
-    <a class="rv d1" href="https://instagram.com/clickcreategrowco" rel="noopener"><b>Instagram</b><strong>@clickcreategrowco</strong><p>See our latest work and send us a message.</p></a>
-    <a class="rv d2" href="#builder"><b>Fastest way</b><strong>Get your free preview</strong><p>See your new site first. We follow up after.</p></a>
+<section class="band" id="faq"><div class="wrap">
+  <div class="fq">
+    <div class="fqh"><h2 class="rv">Questions, answered.</h2><p class="rv d1">Something else? Email <a href="mailto:contact@clickcreategrow.com">contact@clickcreategrow.com</a> or message <a href="https://instagram.com/clickcreategrowco" rel="noopener" target="_blank">@clickcreategrowco</a> on Instagram.</p></div>
+    <div class="fql">
+    <details><summary>Is the preview really free?</summary><p>Yes. Seeing your preview costs nothing and needs no card. You only pay if you want it to go live.</p></details>
+    <details><summary>Who owns the site and the domain?</summary><p>Your domain is registered in your name from day one, so it stays yours. If you ever leave, it goes with you and we help you move it.</p></details>
+    <details><summary>I already have a website. Can you still help?</summary><p>Yes. We build you a new one and point your current domain at it, so your web address stays the same.</p></details>
+    <details><summary>Do I need to get on a call?</summary><p>No. Everything can happen by text or email. If you would rather talk, we can do that too.</p></details>
+    <details><summary>Can I change things later?</summary><p>As often as you need. Text us what to change, like new photos, prices or hours, and we update it for you.</p></details>
+    <details><summary>Will this get me on Google?</summary><p>Every site is built with the basics search engines look for: fast pages, clear titles, and your services and area spelled out. Nobody can honestly promise first place on Google, so we don't.</p></details>
+    <details><summary>How do I know it's working?</summary><p>You get a short report each month with your visits, calls and form requests.</p></details>
+    <details><summary>What happens if I cancel?</summary><p>You can cancel any month, no questions asked. Your domain stays yours.</p></details>
+    <details><summary>Do I need to know anything about websites?</summary><p>No. If you can answer a few questions about your business, you can get a site. Design, hosting and the technical parts are on us.</p></details>
+    <details><summary>How does missed-call text back work?</summary><p>When a call to your business number goes unanswered, the caller gets a text from that same number with a few times to call back. When they pick one, it lands on your calendar with their name and number. It is coming soon.</p></details>
+    <details><summary>Is the lead finder spam?</summary><p>No. We pick a short list of businesses that actually fit what you sell, write each one a personal email, send a few a day from a separate address, and include a clear way to opt out, as the law requires. It is coming soon.</p></details>
+    </div>
   </div>
 </div></section>
 
-<section class="band final"><div class="wrap">
+
+
+<section class="band final" id="contact"><div class="wrap">
   <h2 class="rv">See your new website before you pay a cent.</h2>
   <p class="mute">Free to see. Nothing owed unless you love it.</p>
   <a class="btn pri" href="#builder">Get website preview</a>
+  <p class="fcon">Questions first? Email <a href="mailto:contact@clickcreategrow.com">contact@clickcreategrow.com</a> or message <a href="https://instagram.com/clickcreategrowco" rel="noopener" target="_blank">@clickcreategrowco</a> on Instagram.</p>
 </div></section>
 
 <footer class="ft"><div class="wrap">
@@ -1598,7 +1684,7 @@ html.lk-white .pptop .ppx{background:transparent;color:#fff;border-color:rgba(25
       <div class="fsoc"><a href="https://instagram.com/clickcreategrowco" rel="noopener" target="_blank" aria-label="ClickCreateGrow on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></svg></a><a href="mailto:contact@clickcreategrow.com" aria-label="Email ClickCreateGrow"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></a></div>
     </div>
     <div class="fcol fwide"><b>Websites for</b><div class="fgrid"><span>Restaurants</span><span>Barbershops and salons</span><span>Contractors and remodeling</span><span>Plumbing and HVAC</span><span>Cleaning services</span><span>Landscaping and lawn care</span><span>Auto repair</span><span>Dental and health</span><span>Retail shops</span><span>Any local business</span></div></div>
-    <div class="fcol"><b>ClickCreateGrow &middot; Miami, Florida</b><a href="mailto:contact@clickcreategrow.com">contact@clickcreategrow.com</a><a href="https://instagram.com/clickcreategrowco" rel="noopener" target="_blank">@clickcreategrowco</a><a href="#faq">FAQ</a><a href="#start">See pricing</a></div>
+    <div class="fcol"><b>ClickCreateGrow &middot; Miami, Florida</b><a href="mailto:contact@clickcreategrow.com">contact@clickcreategrow.com</a><a href="https://instagram.com/clickcreategrowco" rel="noopener" target="_blank">@clickcreategrowco</a><a href="#faq">FAQ</a><a href="#contact">Contact</a><a href="#start">See pricing</a></div>
   </div>
   <div class="fbot"><span>&copy; <span id="fyr">2026</span> ClickCreateGrow</span><a href="#builder">Get website preview</a></div>
 </div></footer>
@@ -1796,11 +1882,21 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
 {const ba=$('ba'),x=$('bax');if(ba){const set=()=>ba.style.setProperty('--x',x.value+'%');x.addEventListener('input',set);set();
  const a=samples[5];$('baft').innerHTML=siteHTML(a,design(a,0));}}
 /* roi */
-{const f=n=>'$'+Math.round(n).toLocaleString('en-US');
- const upd=()=>{const v=+$('jv').value,n=+$('jn').value,inc=v*n,mx=Math.max(inc,100);
-  $('jvo').textContent=f(v);$('jno').textContent=n;$('rin').textContent=f(inc);
-  $('rinb').style.width=(inc/mx*100)+'%';$('rcb').style.width=(100/mx*100)+'%';$('rnet').textContent=(inc-100<0?'\u2212':'')+f(Math.abs(inc-100))};
- $('jv').addEventListener('input',upd);$('jn').addEventListener('input',upd);upd();}
+{const jv=$('jv');if(jv){const f=n=>'$'+Math.round(n).toLocaleString('en-US');
+ const upd=()=>{const v=+jv.value;$('jvo').textContent=f(v);$('pj').textContent=f(v);$('pl').textContent=(v<100?'\u2212':'')+f(Math.abs(v-100))};
+ jv.addEventListener('input',upd);upd();}}
+/* how it works picker */
+{const box=document.querySelector('.hwpick');if(box){
+ const HW={web:['See your free preview','Type your business name and your homepage builds right on this page. Tell us what to change until you love it.','Go live','Your site goes live on your own domain. After that, changes are just a text away.','Get website preview','#builder','$100 a month. No contract.'],
+ mct:['We set it up on your number','When a call goes unanswered, the caller gets a text from your number with a few times to call back. You write the message.','Keep the job','They pick a time and it lands on your calendar with their name and number.','See pricing','#start','$50 a month, added to your website.',1],
+ lead:['Tell us who you sell to','We build a short list of businesses in your area that fit what you sell.','Replies come to you','We write each one a personal email, send a few a day, and forward every reply to you.','See pricing','#start','$200 a month.',1],
+ logo:['Pick from a few directions','We design a few options from what you tell us about your business.','Get your files','We refine the one you like, then send every file for print, web and social.','See pricing','#start','$100 one time.'],
+ cards:['Approve them on screen','We design your cards to match your logo and site, and you see them before anything prints.','Shipped to your door','We print 100 cards and ship them to you.','See pricing','#start','$49 for 100 cards, shipping included.'],
+ merch:['See it with your logo','Tell us what you need, like shirts, hats or truck stickers, and we show you a mockup.','Get a price, then gear','We price it for you. Once you say yes, we order it and ship it to you.','See pricing','#start','Priced by quote.']};
+ const set=k=>{const d=HW[k];box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+  $('hw2t').textContent=d[0];$('hw2p').textContent=d[1];$('hw3t').textContent=d[2];$('hw3p').textContent=d[3];
+  const a=$('hwbtn');a.textContent=d[4];a.setAttribute('href',d[5]);$('hwprice').textContent=d[6];$('hwsoon').hidden=!d[7]};
+ box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(b.dataset.k)});$('hwbtn').addEventListener('click',e=>{if($('hwbtn').getAttribute('href')==='#start'){e.preventDefault();$('navgo').click()}});set('web');}}
 
 /* smoke parallax: drifts slower than the page and thins out as you scroll */
 {const sm=document.querySelector('.smoke');if(sm&&!matchMedia('(prefers-reduced-motion: reduce)').matches){let t=0;
@@ -1954,20 +2050,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  else{reset();new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!T.length)run();else if(!v)reset()},{threshold:.35}).observe(PM)}
 }}
 /* numbers: auto-rotating panels with animated visuals */
-{const NS=$('numbers');if(NS){const nps=[...NS.querySelectorAll('.np')],pills=[...NS.querySelectorAll('.npills button')],RM=matchMedia('(prefers-reduced-motion: reduce)').matches,DUR=6000;let cur=0,vis=false,hover=false,tm=null,left=DUR,t0=0;
- const count=np=>np.querySelectorAll('b[data-c]').forEach(b=>{const end=+b.dataset.c;if(b.dataset.s==null)b.dataset.s=b.textContent.replace(/[\d.]/g,'');const suf=b.dataset.s,s0=performance.now(),d=1300,tok=b._t=(b._t||0)+1;
-  const f=t=>{if(b._t!==tok)return;const k=Math.max(0,Math.min(1,(t-s0)/d)),e=1-Math.pow(1-k,3);b.textContent=Math.round(end*e)+suf;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);setTimeout(()=>{if(b._t===tok)b.textContent=end+suf},d+100)});
- const sched=()=>{clearTimeout(tm);if(RM||!vis||hover)return;t0=Date.now();tm=setTimeout(()=>show(cur+1),left)};
- const show=(i)=>{cur=(i+nps.length)%nps.length;nps.forEach((n,k)=>{n.classList.toggle('cur',k===cur);n.classList.remove('go');n.setAttribute('aria-hidden',k!==cur)});
-  pills.forEach((p,k)=>{p.setAttribute('aria-selected',k===cur);const bar=p.querySelector('i');bar.style.animation='none';void bar.offsetWidth;bar.style.animation=''});
-  if(vis){const np=nps[cur];void np.offsetWidth;np.classList.add('go');if(!RM)count(np)}
-  left=DUR;sched()};
- pills.forEach((p,k)=>p.onclick=()=>show(k));
- NS.addEventListener('pointerenter',e=>{if(e.pointerType!=='mouse')return;hover=true;left=Math.max(800,left-(Date.now()-t0));clearTimeout(tm);NS.classList.add('paused')});
- NS.addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;hover=false;NS.classList.remove('paused');sched()});
- new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!vis){vis=true;show(cur)}else if(!v&&vis){vis=false;clearTimeout(tm)}},{threshold:.3}).observe(NS);
- window.ccgNumShow=i=>show(i);show(0);
-}}
+
 /* services slider + synced numbers */
 {const tr=$('svtrack');if(tr){
  const tabs=[...document.querySelectorAll('.svtabs button')],dots=[...document.querySelectorAll('#svdots i')],nps=[...document.querySelectorAll('#numbers .np')],N=tabs.length;let cur=0;
