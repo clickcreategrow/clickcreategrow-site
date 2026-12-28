@@ -2457,11 +2457,11 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  const fit=()=>{const w=SC.getBoundingClientRect().width;if(w)ST.style.transform=`scale(${(w/393).toFixed(4)})`};new ResizeObserver(fit).observe(SC);
  const sh={};D.querySelectorAll('.psh').forEach(i=>sh[i.dataset.k]=i);
  let T=[],t=0;
- const at=(ms,f)=>{t=ms;T.push(setTimeout(f,ms))},after=(ms,f)=>at(t+ms,f);
+ const SP=.75,at=(ms,f)=>{t=ms;T.push(setTimeout(f,ms))},after=(ms,f)=>at(t+Math.round(ms*SP),f);
  const cap=x=>{CAP.classList.add('out');setTimeout(()=>{CAP.textContent=x;CAP.classList.remove('out')},220)};
  const LAY=document.createElement('div');LAY.className='play';VW.appendChild(LAY);LAY.appendChild(TY);
  const show=(k,off=0)=>{Object.values(sh).forEach(i=>{const on=i.dataset.k===k;i.classList.toggle('on',on);if(on){i.style.transition='none';i.style.transform=off?`translateY(${-off}px)`:''}});LAY.style.transition='none';LAY.style.transform=off?`translateY(${-off}px)`:'';HD.style.backgroundImage=`url(${sh[k].getAttribute('src')})`};
- const scr=(k,off)=>{const i=sh[k],tr='transform .9s cubic-bezier(.45,.05,.25,1)';i.style.transition=tr;i.style.transform=`translateY(${-off}px)`;LAY.style.transition=tr;LAY.style.transform=`translateY(${-off}px)`};
+ const scr=(k,off)=>{const i=sh[k],tr='transform .68s cubic-bezier(.45,.05,.25,1)';i.style.transition=tr;i.style.transform=`translateY(${-off}px)`;LAY.style.transition=tr;LAY.style.transform=`translateY(${-off}px)`};
  const tapAt=(x,y)=>{TAP.style.left=x+'px';TAP.style.top=y+'px';TAP.classList.remove('go');void TAP.offsetWidth;TAP.classList.add('go')};
  const pos=(el,k,off)=>{const b=B[k];el.style.left=(b[2]+17)+'px';if(ML.includes(k)){el.classList.add('ml');el.style.top=(b[3]+13)+'px';el.style.width=(b[4]-30)+'px'}else{el.classList.remove('ml');el.style.top=(b[1]-13)+'px';el.style.width=''}};
  const clearKeep=()=>D.querySelectorAll('.pkeep').forEach(e=>e.remove());
@@ -2492,15 +2492,15 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  const shots={};M.querySelectorAll('.vshot').forEach(i=>shots[i.dataset.k]=i);
  let ready=null;const load=()=>ready||(ready=Promise.all(Object.values(shots).filter(i=>i.dataset.k in HT).map(i=>{if(i.dataset.src){i.src=i.dataset.src;i.removeAttribute('data-src')}return i.decode?i.decode().catch(()=>{}):null})));
  let T=[],t=0,cx=640,cy=420,rq=0,live=true,t0=0,TOTAL=1;
- const at=(ms,f)=>{t=ms;T.push(setTimeout(f,ms))},after=(ms,f)=>at(t+ms,f);
+ const SP=.75,at=(ms,f)=>{t=ms;T.push(setTimeout(f,ms))},after=(ms,f)=>at(t+Math.round(ms*SP),f);
  const place=(x,y)=>{cx=x;cy=y;CUR.style.translate=`${x}px ${y}px`};
  /* a calm, human-looking move: ease in and out along a very slight curve, no overshoot */
- function glide(x0,y0,x,y,d){const dx=x-x0,dy=y-y0,dist=Math.hypot(dx,dy)||1,bend=(dx>0?-1:1)*Math.min(16,dist*.05),s0=performance.now();cancelAnimationFrame(rq);
+ function glide(x0,y0,x,y,d){d*=SP;const dx=x-x0,dy=y-y0,dist=Math.hypot(dx,dy)||1,bend=(dx>0?-1:1)*Math.min(16,dist*.05),s0=performance.now();cancelAnimationFrame(rq);
   const f=now=>{const k=Math.min(1,(now-s0)/d),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,arc=Math.sin(Math.PI*e)*bend;place(x0+dx*e-dy/dist*arc,y0+dy*e+dx/dist*arc);if(k<1)rq=requestAnimationFrame(f)};rq=requestAnimationFrame(f)}
  const dur=(x0,y0,x,y)=>Math.round(Math.min(1250,550+Math.hypot(x-x0,y-y0)*.75));
  const click=()=>{const C=$('vclk');C.style.left=cx+'px';C.style.top=cy+'px';C.classList.remove('go');void C.offsetWidth;C.classList.add('go');CUR.classList.add('dn');setTimeout(()=>CUR.classList.remove('dn'),160)};
  const show=(id,off=0)=>{Object.values(shots).forEach(i=>{const on=i.dataset.k===id;i.classList.toggle('on',on);if(on){i.style.transition='none';i.style.transform=off?`translateY(${-off}px)`:''}});LAY.style.transition='none';LAY.style.transform=off?`translateY(${-off}px)`:'';['vgap','vmail','vsite'].forEach(x=>$(x).classList.toggle('on',x===id))};
- const scr=(id,off)=>{const i=shots[id],tr='transform .9s cubic-bezier(.45,.05,.25,1)';i.style.transition=tr;i.style.transform=`translateY(${-off}px)`;LAY.style.transition=tr;LAY.style.transform=`translateY(${-off}px)`};
+ const scr=(id,off)=>{const i=shots[id],tr='transform .68s cubic-bezier(.45,.05,.25,1)';i.style.transition=tr;i.style.transform=`translateY(${-off}px)`;LAY.style.transition=tr;LAY.style.transform=`translateY(${-off}px)`};
  const url=u=>{$('vurl').textContent=u};
  const TY=$('vtyp'),LAY=document.createElement('div');LAY.className='vlay';TY.parentNode.appendChild(LAY);LAY.appendChild(TY);
  const pos=(el,k,off)=>{const b=B[k];if(ML.includes(k)){el.classList.add('ml');el.style.left=((b[2]+17)*K)+'px';el.style.top=((b[3]+13)*K)+'px';el.style.width=((b[4]-30)*K)+'px'}else{el.classList.remove('ml');el.style.left=((b[2]+17)*K)+'px';el.style.top=(b[1]*K-8)+'px';el.style.width=''}};
@@ -2526,8 +2526,8 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   after(1300,()=>{click();$('vmr').classList.add('sel')});after(300,()=>$('vmo').classList.add('on'));
   after(1600,()=>{const r=$('vmb').getBoundingClientRect(),c=VS.getBoundingClientRect(),k=c.width/W,x=(r.left-c.left+r.width/2)/k,y=(r.top-c.top+r.height/2)/k;glide(cx,cy,x,y,dur(cx,cy,x,y))});
   after(1300,click);after(350,()=>{show('vsite');url('luciaspizzeria.clickcreategrow.com');glide(cx,cy,900,560,800)});
-  after(1300,()=>{sin.style.transition='transform 6s cubic-bezier(.45,.05,.25,1)';sin.style.transform=`translateY(${-(IH-(H-44))}px)`});
-  after(6600,()=>{sin.style.transition='transform 1.2s cubic-bezier(.6,0,.2,1)';sin.style.transform=''});
+  after(1300,()=>{sin.style.transition='transform 4.5s cubic-bezier(.45,.05,.25,1)';sin.style.transform=`translateY(${-(IH-(H-44))}px)`});
+  after(6600,()=>{sin.style.transition='transform .9s cubic-bezier(.6,0,.2,1)';sin.style.transform=''});
   after(1800,()=>M.classList.add('fade'));after(400,()=>{M.classList.remove('fade');run()});
   TOTAL=t}
  const prog=()=>{if(live)$('vprog').style.transform=`scaleX(${Math.min(1,(performance.now()-t0)/TOTAL)})`;requestAnimationFrame(prog)};
