@@ -48,6 +48,7 @@ Until the AI key and the bot check exist, `/start` answers 503 and the form keep
 
 ## Rules built in
 
+- `photos` from the form decides the pictures: `stock`; `own` (only their files, empty spots close up); `google` or `google+own` (live from Google, stock only where Google has too few or today's free limit is used up). If nothing usable arrives, stock is used.
 - The free preview is the home page only, whatever pages the form sends (`pages` is optional). The code for more pages stays: `makeBrief(lead, { full: true })` builds every page, for the paid site.
 - Google info and photos are loaded live, credited, and never stored or given to the AI. Only the place ID is kept.
 - The AI may use only facts the owner gave. Claims are checked, rewritten once, then swapped for a safe line.

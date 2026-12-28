@@ -9,7 +9,7 @@ export function panelData(r, base, { google = false, canUpload = false, until = 
   const pool = photoPool(r.brief, r.spec);
   return { base, edit: r.edit, design: r.spec.design, designs: Object.entries(DESIGNS).map(([id, d]) => ({ id, name: d.name, font: d.font, weight: WEIGHT[id] || 700 })), looks: looks(r.spec),
     services: r.spec.services.items.map(x => x.name), phone: r.edit.phone || r.brief.phone, canUpload, until, google: google && !!r.brief.placeId, wanted: !!r.wanted, isMenu: r.brief.menu,
-    photos: [...pool.own, ...pool.stock].map(p => ({ ref: p.ref, src: p.key ? `${base}/media/${p.ref.slice(4)}?w=720` : `${base}/_a/stock/${p.name}-s.webp`, video: !!p.video, alt: p.alt })), stockUsed: !r.brief.media.length };
+    photos: [...pool.own, ...pool.stock].map(p => ({ ref: p.ref, src: p.key ? `${base}/media/${p.ref.slice(4)}?w=720` : `${base}/_a/stock/${p.name}-s.webp`, video: !!p.video, alt: p.alt })), stockUsed: !r.brief.media.length, googlePhotos: google && r.brief.googlePhotos, ownOnly: r.brief.ownOnly };
 }
 
 // The browser sends its whole list of changes; keep only the shapes we know.

@@ -43,7 +43,7 @@ export function photoPool(brief, spec) {
   const own = brief.media.map((m, n) => ({ ref: 'own:' + n, key: m.key, video: m.type.startsWith('video/'), alt: alts[n]?.alt || m.note || `${brief.business} photo ${n + 1}`,
     slot: ({ 'Top of the home page': 'hero', Gallery: 'gallery', About: 'about', Services: 'services', Reviews: 'gallery' })[m.section] || alts[n]?.slot || 'gallery', asked: m.section && !/^(Let us decide|Somewhere else)$/.test(m.section) }));
   const stock = brief.stock.filter(n => PHOTOS[n]).map(n => ({ ref: stockRef(n), name: n, alt: PHOTOS[n][0], w: PHOTOS[n][1], h: PHOTOS[n][2] }));
-  const google = brief.placeId ? Array.from({ length: 10 }, (_, i) => ({ ref: 'g:' + i, google: i, alt: '' })) : [];
+  const google = brief.googlePhotos ? Array.from({ length: 10 }, (_, i) => ({ ref: 'g:' + i, google: i, alt: '' })) : [];
   return { own, stock, all: [...own, ...google, ...stock] };
 }
 export function placePhotos(brief, spec, edit = {}) {
@@ -53,15 +53,20 @@ export function placePhotos(brief, spec, edit = {}) {
   const free = f => own.filter(p => !used.has(p.ref) && f(p)).sort((a, b) => !!b.asked - !!a.asked);
   put('hero', free(p => p.slot === 'hero')[0]); put('about', free(p => p.slot === 'about')[0]);
   ['s0', 's1', 's2'].forEach(s => put(s, free(p => p.slot === 'services')[0]));
+  const needs = ['hero', 'about', ...NEEDS[spec.design]];
+  // "Only my photos": the top and the sections come first, then the gallery. Spots left over go away instead of getting stock.
+  if (brief.ownOnly) for (const s of needs) if (!out[s]) put(s, free(p => !p.video)[0] || (s === 'hero' ? free(() => true)[0] : null));
   for (let i = 0; i < 6; i++) put('g' + i, free(() => true)[0]);
   // no photo was meant for the top: a good gallery shot beats a stranger's stock photo
   if (!out.hero) { const g = ['g0', 'g1', 'g2', 'g3', 'g4', 'g5'].find(k => out[k] && !out[k].video && out[k].ref.startsWith('own:')); if (g) { out.hero = out[g]; delete out[g]; } }
-  const left = () => stock.find(p => !used.has(p.ref)), needs = ['hero', 'about', ...NEEDS[spec.design]];
-  for (const s of needs) if (!out[s]) put(s, left() || stock[SLOTS.indexOf(s) % stock.length]);
+  const left = () => stock.find(p => !used.has(p.ref));
+  // Every photo was asked for elsewhere: use one of them at the top as well.
+  if (brief.ownOnly) put('hero', own.find(p => !p.video) || own[0]);
+  else for (const s of needs) if (!out[s]) put(s, left() || stock[SLOTS.indexOf(s) % stock.length]);
   const g = ['g0', 'g1', 'g2', 'g3', 'g4', 'g5'].map(k => out[k]).filter(Boolean);
   // The home page gallery never repeats a photo; the Gallery page may, because it has to show something.
-  if (g.length < 3) for (const p of stock) if (g.length < 5 && !g.includes(p) && !needs.some(s => out[s]?.ref === p.ref)) g.push(p);
-  out.full = g.length >= 3 ? g : [...g, ...stock.filter(p => !g.includes(p))].slice(0, 5);
+  if (g.length < 3 && !brief.ownOnly) for (const p of stock) if (g.length < 5 && !g.includes(p) && !needs.some(s => out[s]?.ref === p.ref)) g.push(p);
+  out.full = g.length >= 3 || (brief.ownOnly && g.length) ? g : [...g, ...stock.filter(p => !g.includes(p))].slice(0, 5);
   out.gallery = g;
   return out;
 }
@@ -80,7 +85,7 @@ function pic(c, slot, { sizes = '100vw', cls = '', eager = false } = {}) {
   if (!p) return '';
   const mark = c.owner && id ? ` data-photo="${id}"` : '';
   // Google photos arrive in the browser; the stock photo is only there in case Google has none.
-  if (c.google && !p.key && !(p.name && Object.values(c.edit.photos || {}).includes(p.ref))) { const f = p.name ? p : { name: c.brief.stock[0], alt: '' }; return `<figure class="ph ${cls}"${mark} data-g data-slot="${id}"${p.google !== undefined ? ` data-gi="${p.google}"` : ''}><img data-s="${src(c, f, 1600)}" alt="${esc(f.alt)}"></figure>`; }
+  if (c.google && c.brief.googlePhotos && !p.key && !(p.name && Object.values(c.edit.photos || {}).includes(p.ref))) { const f = p.name ? p : { name: c.brief.stock[0], alt: '' }; return `<figure class="ph ${cls}"${mark} data-g data-slot="${id}"${p.google !== undefined ? ` data-gi="${p.google}"` : ''}><img data-s="${src(c, f, 1600)}" alt="${esc(f.alt)}"></figure>`; }
   if (p.google !== undefined) return pic({ ...c, google: false }, { p: photoPool(c.brief, c.raw).stock[0], id }, { sizes, cls, eager });
   if (p.video) return `<figure class="ph ${cls}"${mark}><video src="${src(c, p, 0)}" muted loop playsinline autoplay preload="metadata" aria-label="${esc(p.alt)}"></video></figure>`;
   return `<figure class="ph ${cls}"${mark}><img src="${src(c, p, 1600)}" srcset="${src(c, p, 720)} 720w, ${src(c, p, 1600)} 1600w" sizes="${sizes}" alt="${esc(p.alt)}"${p.w ? ` width="${p.w}" height="${p.h}"` : ''} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></figure>`;
@@ -135,7 +140,7 @@ const SERVICES = {
 };
 export const services = c => `<section class="services" id="p-services">${SERVICES[c.s.design](c)}</section>`;
 export const about = c => `<section class="about" id="p-about"><div class="wrap split">${pic(c, 'about', { sizes: '(min-width:860px) 45vw, 90vw' })}<div class="words">${t(c, 'about.title', 'h2')}${t(c, 'about.text', 'p')}</div></div></section>`;
-export const gallery = (c, full) => { const g = full ? c.photos.full : c.photos.gallery; return g.length < 3 && !full ? '<section id="p-gallery" hidden></section>' : `<section class="gallery" id="p-gallery"><div class="wrap"><div class="mosaic m${g.length}">${g.map((p, i) => pic(c, { p, id: 'g' + i }, { sizes: '(min-width:860px) 40vw, 90vw' })).join('')}</div></div></section>`; };
+export const gallery = (c, full) => { const g = full ? c.photos.full : c.photos.gallery; return g.length < (c.brief.ownOnly ? 1 : 3) && !full ? '<section id="p-gallery" hidden></section>' : `<section class="gallery" id="p-gallery"><div class="wrap"><div class="mosaic m${g.length}">${g.map((p, i) => pic(c, { p, id: 'g' + i }, { sizes: '(min-width:860px) 40vw, 90vw' })).join('')}</div></div></section>`; };
 const form = (c, booking) => `<form class="ask" data-demo><label>Name<input name="name" autocomplete="name" required></label><label>Phone<input name="phone" type="tel" autocomplete="tel" required></label>${booking ? '<label class="wide">Day and time that works for you<input name="when"></label>' : ''}<label class="wide">What do you need?<textarea name="msg" rows="4" required></textarea></label><button class="btn">Send</button><p class="wide note" role="status" hidden>This is a preview, so nothing was sent. On the finished site this message goes straight to the owner.</p></form>`;
 export const contact = (c, { booking = false } = {}) => `<section class="contact" id="p-contact"><div class="wrap split"><div class="words">${t(c, 'contact.title', 'h2')}${t(c, 'contact.text', 'p')}<p class="big">${call(c, 'plain')}</p>${c.brief.city ? `<p class="where">${icon('pin')}${esc(c.brief.city)}</p>` : ''}</div>${form(c, booking)}</div></section>`;
 const google = c => c.google && !c.edit.hideGoogle ? '<section class="google" data-google hidden></section>' : '';
@@ -157,7 +162,10 @@ function custom(c, page) {
 }
 export const findPage = (brief, path) => brief.pages.find(p => pageSlug(p) === path.replace(/^\/|\/$/g, ''));
 
-export const themeCss = c => `:root{${cssVars(c.colors)};color-scheme:${c.s.dark ? 'dark' : 'light'}}${BASE_CSS}${DESIGNS[c.s.design].css}${c.google ? GOOGLE_CSS : ''}`.replaceAll('/_a/', `${c.base}/_a/`);
+// Sections whose photo spot is empty (only happens with "only my photos") close the gap.
+const FEW_CSS = `.mosaic.m1 .ph.ph{grid-column:1/-1}.strip .ph:only-child{flex-basis:100%}.wall .ph:only-child{grid-column:1/-1!important}.cols:not(:has(.ph)),.bento:not(:has(.ph)){grid-template-columns:1fr!important}
+@media(min-width:860px){.mosaic.m2 .ph.ph.ph{grid-column:span 6;height:28rem}.wall .ph:nth-child(2):last-child{grid-row:1/-1}.about .split:not(:has(.ph)) .words{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:2rem clamp(2.5rem,6vw,5.5rem);align-items:start}.d-crew .about .split:not(:has(.ph)) .words{padding-inline:max(3rem,calc((100vw - 78rem)/2))}.d-corner .cols:not(:has(.ph)) .menu{grid-template-columns:repeat(3,1fr)}}`;
+export const themeCss = c => `:root{${cssVars(c.colors)};color-scheme:${c.s.dark ? 'dark' : 'light'}}${BASE_CSS}${DESIGNS[c.s.design].css}${c.brief.ownOnly ? FEW_CSS : ''}${c.google ? GOOGLE_CSS : ''}`.replaceAll('/_a/', `${c.base}/_a/`);
 export function renderPage(c, page, { body, extra = '' } = {}) {
   let inner = body ?? (PAGES[page] ? PAGES[page](c) : custom(c, page));
   // One h1 per page: sections that lead an inner page get their h2 promoted.
@@ -165,5 +173,5 @@ export function renderPage(c, page, { body, extra = '' } = {}) {
   const ttl = page === 'Home' ? `${c.brief.business}${c.brief.city ? ` | ${c.brief.trade} in ${c.brief.city}` : ''}` : `${page} | ${c.brief.business}`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(ttl)}</title><meta name="description" content="${esc(c.s.description)}"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="${c.colors.bg}"><link rel="icon" href="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${c.colors.accent}"/><text x="16" y="23" font-size="20" font-family="Arial" font-weight="700" text-anchor="middle" fill="${c.colors.onAccent}">${esc(c.brief.business[0].toUpperCase())}</text></svg>`)}">
 <style id="theme">${themeCss(c)}</style></head><body class="d-${c.s.design}${page === 'Home' ? '' : ' inner'}"><div class="preview"><span>Home page preview by ClickCreateGrow<i>. Your other pages come when you sign up.</i></span>${c.owner ? '<button type="button" data-want-bar>I want this one</button>' : ''}</div><div id="site">${head(c, page)}<main>${inner}</main>${foot(c)}</div>
-<script>document.addEventListener('submit',function(e){var f=e.target.closest('[data-demo]');if(!f)return;e.preventDefault();var n=f.querySelector('.note');n.hidden=false});document.addEventListener('click',function(e){var d=document.querySelector('.fold[open]');if(d&&(!d.contains(e.target)||e.target.closest('a')))d.open=false})</script>${c.google ? googleScript(c.base, c.live ? 6 : 0) : ''}${extra}</body></html>`;
+<script>document.addEventListener('submit',function(e){var f=e.target.closest('[data-demo]');if(!f)return;e.preventDefault();var n=f.querySelector('.note');n.hidden=false});document.addEventListener('click',function(e){var d=document.querySelector('.fold[open]');if(d&&(!d.contains(e.target)||e.target.closest('a')))d.open=false})</script>${c.google ? googleScript(c.base, c.live && c.brief.googlePhotos ? 6 : 0) : ''}${extra}</body></html>`;
 }

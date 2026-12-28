@@ -25,6 +25,8 @@ export function makeBrief(d, { full = false } = {}) {
     // Extras they picked on the pricing page. Only for our emails: never shown on the site or given to the AI.
     addons: (Array.isArray(d.addons) ? d.addons : []).slice(0, 12).map(a => ({ title: str(a?.title, 80), price: str(a?.price, 40) })).filter(a => a.title),
     media, pages: uniq, menu: uniq.includes('Menu') ? !uniq.includes('Services') : /^(Bakery|Restaurant)/.test(trade), logoChoice: str(d.logo?.choice, 40),
+    // What they chose for photos: 'stock', 'own', 'google' or 'google+own'. Their own files only count if some arrived.
+    ownOnly: d.photos === 'own' && media.length > 0, googlePhotos: PLACE_ID.test(d.placeId || '') && !['stock', 'own'].includes(d.photos),
     logoKey: d.mediaPermission && KEY.test(lk) && /^image\//.test(d.logo?.file?.type || '') ? lk : '',
     name: str(d.name, 80), email: str(d.email, 160), phone: String(d.phone || '').replace(/\D/g, '').length >= 10 ? str(d.phone, 30) : '', stock: t.photos, items: t.items,
   };

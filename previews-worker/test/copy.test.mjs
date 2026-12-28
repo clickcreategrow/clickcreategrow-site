@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { makeBrief, slugify, validLead } from '../src/brief.js';
 import { problems, knownText, tidy } from '../src/check.js';
-import { normalize, audit, finishedKeys, safeSpec, useSafe, sweep, extraPages, schemaFor, systemFor } from '../src/spec.js';
+import { normalize, audit, finishedKeys, safeSpec, useSafe, sweep, extraPages, schemaFor, systemFor, DESIGN_IDS } from '../src/spec.js';
 import { palette, contrast, colorsFromText } from '../src/color.js';
 import { TRADES } from '../src/trades.js';
 import { context, renderPage, looks, esc, placePhotos } from '../src/render.js';
@@ -52,4 +52,14 @@ test('a free preview is one home page, whatever pages the form sends', () => {
     assert.deepEqual(b.pages, ['Home']); assert.ok(!schemaFor(b).properties.pages && !/^pages:/m.test(systemFor(b)));
     for (const [, id] of h.matchAll(/href="#([^"]+)"/g)) assert.ok(h.includes(`id="${id}"`), id); assert.ok(h.includes('href="#p-services"')); }
   const f = makeBrief({ ...samples[0], pages: ['Home', 'FAQ'] }, { full: true }); assert.ok(schemaFor(f).properties.pages && /^pages:/m.test(systemFor(f)));
+});
+test('the photo choice on the form is followed', () => {
+  const m = n => Array.from({ length: n }, (_, i) => ({ key: `leads/x/${i}.jpg`, type: i === 1 ? 'video/mp4' : 'image/jpeg', name: 'p', section: i === 2 ? 'Gallery' : '' }));
+  const show = (o, design) => { const b = makeBrief({ ...samples[0], mediaPermission: true, media: [], placeId: 'FAKE_place_0001', ...o }), h = renderPage(context({ brief: b, spec: normalize({ ...samples[0].sample, design }, b), google: true }), 'Home'); return h.match(/<main>[\s\S]*<\/main>/)[0]; };
+  for (const design of DESIGN_IDS) {
+    for (const n of [1, 2, 3, 8]) { const h = show({ photos: 'own', media: m(n) }, design), own = [...h.matchAll(/(?:src)="[^"]*media\/(\d)/g)].map(x => x[1]); assert.ok(!/_a\/stock| data-g[ >]/.test(h), `${design} ${n}`); assert.equal(new Set(own).size, own.length, 'no photo twice'); assert.equal(own.length, n, `every photo is shown: ${design} ${n}`); }
+    assert.match(show({ photos: 'own' }, design), /_a\/stock/); // nothing arrived, so stock fills in
+    const s = show({ photos: 'stock' }, design); assert.ok(/_a\/stock/.test(s) && !/ data-g[ >]/.test(s) && /data-google/.test(s)); // rating and reviews stay
+    assert.match(show({ photos: 'google' }, design), / data-g[ >]/); const both = show({ photos: 'google+own', media: m(2) }, design); assert.ok(/ data-g[ >]/.test(both) && /media\/0/.test(both));
+  }
 });
