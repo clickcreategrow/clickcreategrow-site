@@ -1946,8 +1946,8 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
         <div class="gpf gpcity"><label for="gpcity"><span>City <em>optional</em></span></label>
           <input id="gpcity" name="city" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gpcl" autocomplete="off" placeholder="Start typing, like Miami">
           <ul class="gpcl" id="gpcl" role="listbox" aria-label="Cities" hidden></ul></div>
-        <label class="gpf"><span>Google Maps listing or website <em>optional</em></span><input name="link" inputmode="url" placeholder="Paste a link if you have one"></label>
-        <p class="gpn">This is the page that shows up on Google Maps with your hours, photos and reviews. Paste its link, or your current website, and we'll start from your real info. Not on Google yet? Just skip it.</p>
+        <label class="gpf"><span>Your current website <em>optional</em></span><input name="link" inputmode="url" placeholder="Like luciaspizzeria.com"></label>
+        <p class="gpn">If you have one, we'll start from what's on it. No website yet? Just skip it.</p>
       </section>
       <section class="gps" data-g="2">
         <h2>What do you do?</h2>
@@ -2227,7 +2227,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;const y=Math.min(scrollY,1200);sm.style.setProperty('--sy',(y*.35).toFixed(1));sm.style.opacity=(1-y/1400).toFixed(3)})},{passive:true})}}
 /* hero demo v3 (2026-12-28): walks through the real Get website preview flow, the email, then the finished site */
 {const M=$('mock');if(M){
- const VS=$('vstage'),CUR=$('vcur'),W=960,H=600,K=960/1440,B={"biz": [720, 418, 492], "city": [720, 519, 492], "next1": [881, 800, 813], "rest": [580, 311, 492], "next2": [881, 974, 813], "next3": [881, 1158, 813], "gal": [647, 491, 602], "next4": [881, 734, 813], "logo": [720, 509, 492], "next5": [881, 624, 813], "nm": [720, 393, 492], "em": [720, 494, 492], "send": [849, 650, 749]};
+ const VS=$('vstage'),CUR=$('vcur'),W=960,H=600,K=960/1440,B={"biz": [720, 418, 492], "city": [720, 519, 492], "next1": [881, 777, 813], "rest": [580, 311, 492], "next2": [881, 974, 813], "next3": [881, 1158, 813], "gal": [647, 491, 602], "next4": [881, 734, 813], "logo": [720, 509, 492], "next5": [881, 624, 813], "nm": [720, 393, 492], "em": [720, 494, 492], "send": [849, 650, 749]};
  const fit=()=>{const w=M.getBoundingClientRect().width;if(w)VS.style.transform=`scale(${(w/W).toFixed(4)})`};fit();new ResizeObserver(fit).observe(M);
  const shots={};M.querySelectorAll('.vshot').forEach(i=>shots[i.dataset.k]=i);
  let OFF=0;const P=k=>[B[k][0]*K,44+B[k][1]*K-OFF];
@@ -2393,7 +2393,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  P.querySelectorAll('.gpcs').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button.gpc');if(!b)return;if(g.dataset.one)g.querySelectorAll('.gpc').forEach(x=>x.setAttribute('aria-pressed',x===b));else b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
   const n=g.dataset.name;if(n==='pages')pagesNote();if(n==='trade'){$('gpother').hidden=b.dataset.v!=='Something else';if(!$('gpother').hidden)F.elements.tradeOther.focus()}
   if(n==='colors')$('gpcolt').hidden=b.dataset.v!=='I have colors in mind';if(n==='logo')$('gplogodrop').hidden=b.dataset.v!=='Upload';err('')}));
- const go=k=>{s=k;if(k===6)tsLoad();if(k===3){$('gpmh').textContent=hasLink()?'More photos and videos':'Photos and videos';$('gpmp').textContent=hasLink()?'Besides what\'s on your Google profile, anything else you want on your site? Tell us where each one goes.':'Upload anything you want on your site, and tell us where each one goes.'}
+ const go=k=>{s=k;if(k===6)tsLoad();if(k===3){$('gpmh').textContent=placeId?'More photos and videos':'Photos and videos';$('gpmp').textContent=placeId?'Besides what\'s on your Google profile, anything else you want on your site? Tell us where each one goes.':'Upload anything you want on your site, and tell us where each one goes.'}
   if(k===5)logoOpts();if(k===6)permShow();
   steps.forEach(x=>x.classList.toggle('on',+x.dataset.g===k));const f=k<=N;$('gpnav').hidden=!f;$('gpstep').hidden=!f;P.querySelector('.gpbar').hidden=!f;
   $('gpfill').style.width=(Math.min(k,N)/N*100)+'%';$('gpstep').textContent='Step '+k+' of '+N;$('gpback').style.visibility=k>1&&f?'visible':'hidden';$('gpnext').textContent=k===N?'Send my request':'Continue';$('gpskip').hidden=!(k===3||k===4||k===5);err('');P.scrollTop=0;
