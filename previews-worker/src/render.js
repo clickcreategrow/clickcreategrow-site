@@ -72,6 +72,8 @@ export function context({ brief, spec, edit = {}, base = '', owner = false, live
   return { brief, s, raw: spec, edit, base, owner, live, google: google && !!brief.placeId, colors, photos: placePhotos(brief, spec, edit), phone: edit.phone || brief.phone };
 }
 const href = (c, page) => `${c.base}/${pageSlug(page)}`;
+// Menu links as [label, address]. A one-page preview links to its own sections.
+const nav = c => c.brief.pages.length > 1 ? c.brief.pages.slice(1).map(p => [p, href(c, p)]) : [[c.brief.menu ? 'Menu' : 'Services', '#p-services'], ['About', '#p-about'], ['Contact', '#p-contact']];
 const src = (c, p, w) => p.key ? `${c.base}/media/${encodeURIComponent(p.ref.slice(4))}?w=${w}` : `${c.base}/_a/stock/${p.name}${w <= 720 ? '-s' : ''}.webp`;
 function pic(c, slot, { sizes = '100vw', cls = '', eager = false } = {}) {
   const p = typeof slot === 'object' ? slot.p : c.photos[slot], id = typeof slot === 'object' ? slot.id : slot;
@@ -89,13 +91,12 @@ const t = (c, path, tag = 'span', cls = '') => `<${tag}${cls ? ` class="${cls}"`
 const call = (c, cls = 'btn') => c.phone ? `<a class="${cls}" href="tel:${tel(c.phone)}">${icon('phone')}${phoneText(c.phone)}</a>` : c.google ? `<a class="${cls}" data-gphone hidden>${icon('phone')}<span></span></a>` : '';
 const contactPage = c => c.brief.pages.find(p => p === 'Booking') || (c.brief.pages.includes('Contact') ? 'Contact' : null);
 const ctaBtn = (c, cls = 'btn') => { const to = contactPage(c), dial = !!c.phone && (/\bcall\b/i.test(c.s.cta) || !to); return `<a class="${cls}" href="${dial ? 'tel:' + tel(c.phone) : to ? href(c, to) : '#p-contact'}"${c.owner ? ' data-text="cta"' : ''}>${esc(c.s.cta)}</a>`; };
-const listPage = c => c.brief.pages.find(p => p === 'Menu') || c.brief.pages.find(p => p === 'Services');
 
 function brandMark(c) {
   return `<a class="mark${!c.brief.logoKey && c.brief.business.length > 26 ? ' long' : ''}" href="${c.base}/">${c.brief.logoKey ? `<img src="${c.base}/media/logo?w=480" alt="${esc(c.brief.business)}">` : esc(c.brief.business)}</a>`;
 }
 export function head(c, page) {
-  const links = c.brief.pages.filter(p => p !== 'Home').map(p => `<a href="${href(c, p)}"${p === page ? ' aria-current="page"' : ''}>${esc(p)}</a>`).join('');
+  const links = nav(c).map(([p, to]) => `<a href="${to}"${p === page ? ' aria-current="page"' : ''}>${esc(p)}</a>`).join('');
   const many = c.brief.pages.length > 6 || c.brief.pages.join('').length + Math.min(26, c.brief.business.length) > 66;
   return `<header class="top${many ? ' many' : ''}"><div class="wrap">${brandMark(c)}<nav class="links" aria-label="Main">${links}</nav>${call(c, 'btn small')}
 ${links ? `<details class="fold"><summary aria-label="Menu">${icon('menu')}</summary><nav aria-label="Main">${links}</nav></details>` : ''}</div></header>`;
@@ -103,7 +104,7 @@ ${links ? `<details class="fold"><summary aria-label="Menu">${icon('menu')}</sum
 export function foot(c) {
   const b = c.brief;
   return `<footer class="foot"><div class="wrap"><div><b class="fname">${esc(b.business)}</b><p>${esc(b.trade)}${b.city ? `, ${esc(b.city)}` : ''}</p></div>
-<nav aria-label="Footer">${b.pages.map(p => `<a href="${href(c, p)}">${esc(p)}</a>`).join('')}</nav><div>${call(c, 'plain')}</div>
+<nav aria-label="Footer">${[['Home', `${c.base}/`], ...nav(c)].map(([p, to]) => `<a href="${to}">${esc(p)}</a>`).join('')}</nav><div>${call(c, 'plain')}</div>
 <small>© ${new Date().getFullYear()} ${esc(b.business)}</small></div></footer>`;
 }
 
@@ -115,7 +116,7 @@ const HERO = {
   frame: c => `<div class="wrap"><div class="words">${t(c, 'headline', 'h1')}${t(c, 'intro', 'p', 'lead')}<div class="acts">${ctaBtn(c)}${more(c)}</div></div></div><div class="wall">${pic(c, 'hero', { sizes: '66vw', eager: true })}${pic(c, 's0', { sizes: '33vw', eager: true })}${pic(c, 's1', { sizes: '33vw', eager: true })}</div>`,
   sunny: c => `<div class="wrap"><div class="block"><div class="words">${t(c, 'headline', 'h1')}${t(c, 'intro', 'p', 'lead')}<div class="acts">${ctaBtn(c)}${more(c)}</div></div>${pic(c, 'hero', { sizes: '(min-width:860px) 50vw, 90vw', eager: true })}</div></div>`,
 };
-const more = c => { const p = listPage(c); return p ? `<a class="btn quiet" href="${href(c, p)}">${p === 'Menu' ? 'See the menu' : 'See our services'}</a>` : ''; };
+const more = c => { const to = nav(c).find(([p]) => p === 'Menu' || p === 'Services')?.[1]; return to ? `<a class="btn quiet" href="${to}">${c.brief.menu ? 'See the menu' : 'See our services'}</a>` : ''; };
 export const hero = c => `<section class="hero" id="p-hero" style="--lw:${Math.max(6, ...c.s.headline.split(/\s+/).map(w => w.length))}">${HERO[c.s.design](c)}</section>`;
 
 // Item text is only editable when the row maps back to the spec (owner-added rows have no text yet).
@@ -163,6 +164,6 @@ export function renderPage(c, page, { body, extra = '' } = {}) {
   if (!/<h1/.test(inner)) inner = inner.replace(/<h2([\s\S]*?)<\/h2>/, '<h1 class="h2"$1</h1>').replace('class="h2" class="', 'class="h2 ');
   const ttl = page === 'Home' ? `${c.brief.business}${c.brief.city ? ` | ${c.brief.trade} in ${c.brief.city}` : ''}` : `${page} | ${c.brief.business}`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(ttl)}</title><meta name="description" content="${esc(c.s.description)}"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="${c.colors.bg}"><link rel="icon" href="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${c.colors.accent}"/><text x="16" y="23" font-size="20" font-family="Arial" font-weight="700" text-anchor="middle" fill="${c.colors.onAccent}">${esc(c.brief.business[0].toUpperCase())}</text></svg>`)}">
-<style id="theme">${themeCss(c)}</style></head><body class="d-${c.s.design}${page === 'Home' ? '' : ' inner'}"><div class="preview"><span>Website preview by ClickCreateGrow<i>. This site is not live yet.</i></span>${c.owner ? '<button type="button" data-want-bar>I want this one</button>' : ''}</div><div id="site">${head(c, page)}<main>${inner}</main>${foot(c)}</div>
-<script>document.addEventListener('submit',function(e){var f=e.target.closest('[data-demo]');if(!f)return;e.preventDefault();var n=f.querySelector('.note');n.hidden=false});document.addEventListener('click',function(e){var d=document.querySelector('.fold[open]');if(d&&!d.contains(e.target))d.open=false})</script>${c.google ? googleScript(c.base, c.live ? 6 : 0) : ''}${extra}</body></html>`;
+<style id="theme">${themeCss(c)}</style></head><body class="d-${c.s.design}${page === 'Home' ? '' : ' inner'}"><div class="preview"><span>Home page preview by ClickCreateGrow<i>. Your other pages come when you sign up.</i></span>${c.owner ? '<button type="button" data-want-bar>I want this one</button>' : ''}</div><div id="site">${head(c, page)}<main>${inner}</main>${foot(c)}</div>
+<script>document.addEventListener('submit',function(e){var f=e.target.closest('[data-demo]');if(!f)return;e.preventDefault();var n=f.querySelector('.note');n.hidden=false});document.addEventListener('click',function(e){var d=document.querySelector('.fold[open]');if(d&&(!d.contains(e.target)||e.target.closest('a')))d.open=false})</script>${c.google ? googleScript(c.base, c.live ? 6 : 0) : ''}${extra}</body></html>`;
 }

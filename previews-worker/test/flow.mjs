@@ -18,15 +18,15 @@ test('ready preview, edits, guests, emails', async () => {
   assert.equal((await s.post(lead('plumber', { kind: 'request' }))).status, 400, 'extras-only requests never start a preview');
   assert.equal((await s.post(l)).url, r.url, 'same request gives the same preview');
   const p = await s.open(r.url); await p.until(/id="ccg-data"/);
-  const guest = await (await p.get('/', {})).text(); assert.ok(guest.includes('Marlin Plumbing') && !guest.includes('ccg-data') && guest.includes('Website preview by ClickCreateGrow') && !guest.includes('data-want-bar>'));
+  const guest = await (await p.get('/', {})).text(); assert.ok(guest.includes('Marlin Plumbing') && !guest.includes('ccg-data') && guest.includes('Home page preview by ClickCreateGrow') && !guest.includes('data-want-bar>'));
   assert.match((await p.get('/', {})).headers.get('x-robots-tag'), /noindex/);
   assert.equal((await fetch(p.base + '/edit', { method: 'POST', body: '{}' })).status, 403, 'guests cannot edit');
   assert.equal((await fetch(p.base + '/edit', { method: 'POST', headers: { ...p.h, origin: 'https://evil.example' }, body: '{}' })).status, 403, 'other sites cannot edit');
   await fetch(p.base + '/edit', { method: 'POST', headers: p.h, body: JSON.stringify({ design: 'linen', look: 3, off: [0], added: ['Gas lines <b>'], text: { headline: 'Pipes <script>x</script> fixed', nope: 'x' }, phone: '7865550100', photos: { hero: 'stock:plumb-1', bad: 'x' } }) });
   const e = await (await p.get('/')).text(); assert.ok(e.includes('d-linen') && !e.includes('data-text="services.items.0.name"') && e.includes('Gas lines') && !/<script>x/.test(e) && e.includes('(786) 555-0100'));
-  assert.equal((await p.get('/about')).status, 200); assert.equal((await p.get('/nope')).status, 404); assert.equal((await fetch(s.o + '/p/not-a-real-abc123/')).status, 404);
+  assert.equal((await p.get('/about')).status, 404, 'the free preview is one page'); assert.equal((await p.get('/nope')).status, 404); assert.equal((await fetch(s.o + '/p/not-a-real-abc123/')).status, 404);
   assert.ok((await fetch(p.base + '/want', { method: 'POST', headers: p.h })).ok); await wait(500);
-  const m = mails(s.log()) + s.log(); assert.match(m, /Your website preview for Marlin Plumbing/); assert.match(m, /Preview sent: Marlin Plumbing/); assert.match(m, /They want it/); assert.match(m, /They also picked: Logo design \(\$100\)/); assert.ok(!guest.includes('Logo design'));
+  const m = mails(s.log()) + s.log(); assert.match(m, /Your website preview for Marlin Plumbing/); assert.match(m, /Preview sent: Marlin Plumbing/); assert.match(m, /They want it/); assert.match(m, /we build the rest of your pages/); assert.match(m, /They also picked: Logo design \(\$100\)/); assert.ok(!guest.includes('Logo design'));
 });
 test('approval first', async () => {
   const s = await up(8802, { APPROVE_FIRST: '1' }), r = await s.post(lead('spa')), p = await s.open(r.url);

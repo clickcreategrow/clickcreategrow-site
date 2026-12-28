@@ -48,6 +48,7 @@ Until the AI key and the bot check exist, `/start` answers 503 and the form keep
 
 ## Rules built in
 
+- The free preview is the home page only, whatever pages the form sends (`pages` is optional). The code for more pages stays: `makeBrief(lead, { full: true })` builds every page, for the paid site.
 - Google info and photos are loaded live, credited, and never stored or given to the AI. Only the place ID is kept.
 - The AI may use only facts the owner gave. Claims are checked, rewritten once, then swapped for a safe line.
 - Previews: noindex, private key, forms off, 14 days, then a "bring it back" page. Everything is erased at 30 days.

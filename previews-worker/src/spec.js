@@ -8,7 +8,7 @@ export const DESIGN_IDS = ['corner', 'crew', 'studio', 'linen', 'frame', 'sunny'
 const S = { type: 'string' };
 const obj = props => ({ type: 'object', properties: props, required: Object.keys(props), additionalProperties: false });
 const arr = items => ({ type: 'array', items });
-export const SCHEMA = obj({
+const PARTS = {
   design: { type: 'string', enum: DESIGN_IDS }, brand: S, second: S, dark: { type: 'boolean' },
   headline: S, intro: S, cta: S,
   services: obj({ title: S, items: arr(obj({ name: S, text: S })) }),
@@ -17,13 +17,16 @@ export const SCHEMA = obj({
   pages: arr(obj({ name: S, title: S, intro: S, blocks: arr(obj({ title: S, text: S })) })),
   photos: arr(obj({ n: { type: 'integer' }, slot: { type: 'string', enum: ['hero', 'about', 'services', 'gallery'] }, alt: S })),
   description: S,
-});
+};
 
 // Pages our templates already fill without extra writing.
 const BUILT_IN = ['Home', 'Services', 'Menu', 'About', 'Contact', 'Gallery', 'Reviews', 'Where we are', 'Booking'];
 export const extraPages = brief => brief.pages.filter(p => !BUILT_IN.includes(p));
+// Extra pages cost writing time, so they are asked for only when there are some. A free preview never has any.
+export const schemaFor = brief => { const { pages, ...home } = PARTS; return obj(extraPages(brief).length ? PARTS : home); };
+export const systemFor = brief => extraPages(brief).length ? SYSTEM.replace('\nphotos: one', () => PAGES_RULE + '\nphotos: one') : SYSTEM;
 
-export const SYSTEM = `You write and art-direct small-business websites. A business owner filled out a form; you return one JSON spec that our templates turn into their site. They will read it a minute from now, so it should sound like a person in their trade wrote it for them.
+const SYSTEM = `You write and art-direct small-business websites. A business owner filled out a form; you return one JSON spec that our templates turn into their home page. They will read it a minute from now, so it should sound like a person in their trade wrote it for them.
 
 FACTS
 Only the owner's answers and their own website text are facts. Everything else about the business is unknown to you, including things that are usually true for the trade. Never state or hint at: years in business, licensing, insurance, awards, ratings, reviews, guarantees, prices, "free" anything, discounts, opening hours, emergency or same-day service, walk-ins, delivery, family or local ownership, team size, brands used, ingredients, methods, or how many customers they have. No numbers unless the owner gave them. If the owner did state something, use it; real details are what make the page good.
@@ -48,14 +51,15 @@ brand and second are #rrggbb. Follow the colors the owner asked for, or the logo
 
 LENGTHS (characters)
 headline 18-52. intro 70-160. cta 6-18, an action such as "Call now" or "Book a visit"; when phone_on_site is false, never mention calling and point people to the message form. services.title 8-34. 5 or 6 services, each name 4-26 and text 45-105. about.title 10-44. about.text 180-380. contact.title 10-40, contact.text 40-120. description 90-150, for search results.
-pages: exactly one entry per name in extra_pages, same names, in order; title 6-44, intro 60-180, 3 blocks each with title 4-34 and text 60-170. Empty array when extra_pages is empty.
 photos: one entry per attached or listed owner photo. n is its number. Honor the section and note the owner gave. alt is a plain description. Empty array when there are none.`;
+
+const PAGES_RULE = '\npages: exactly one entry per name in extra_pages, same names, in order; title 6-44, intro 60-180, 3 blocks each with title 4-34 and text 60-170.';
 
 export function userPrompt(brief, site, inspo) {
   const b = brief;
   return JSON.stringify({
     business: b.business, trade: b.trade, city: b.city || null, about_in_their_words: b.about || null, phone_on_site: !!(b.phone || b.placeId),
-    pages: b.pages, extra_pages: extraPages(b),
+    ...(extraPages(b).length ? { extra_pages: extraPages(b) } : {}),
     colors: { choice: b.colorChoice || 'Pick for me', words: b.colorText || null },
     websites_they_like: inspo.length ? inspo : null,
     their_current_website: site ? { title: site.title, description: site.desc, colors: site.colors, text: site.text } : null,
@@ -72,7 +76,7 @@ export function safeSpec(b) {
   return {
     design: b.startDesign, brand: b.startColors.brand, second: b.startColors.second, dark: b.startColors.dark,
     headline: b.business, intro: `${b.trade}${where}. Tell us what you need and we will take it from there.`, cta: b.cta,
-    services: { title: b.pages.includes('Menu') ? 'On the menu' : 'What we do', items: b.items.map(name => ({ name, text: `Ask us about ${low(name)} and we will walk you through it.` })) },
+    services: { title: b.menu ? 'On the menu' : 'What we do', items: b.items.map(name => ({ name, text: `Ask us about ${low(name)} and we will walk you through it.` })) },
     about: { title: `About ${b.business}`.slice(0, 50), text: `We are ${b.business}${where}. ${b.phone ? 'Call or send' : 'Send'} a message, tell us what you have in mind, and we will talk it through with you.` },
     contact: { title: 'Get in touch', text: `${b.phone ? 'Call us or send' : 'Send'} a message and tell us what you need.` },
     pages: extraPages(b).map(name => ({ name, title: name, intro: `${b.phone ? 'Call us or send' : 'Send'} a message to ask about ${low(name)}.`, blocks: [] })),

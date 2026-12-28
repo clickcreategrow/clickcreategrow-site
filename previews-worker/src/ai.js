@@ -1,7 +1,7 @@
 // The AI behind the previews. To use another company, add an object with the same three functions
 // (write, rewrite, readFacts) and pick it with AI_PROVIDER. Nothing else in the project knows which AI it is.
 import Anthropic from '@anthropic-ai/sdk';
-import { SYSTEM, SCHEMA, userPrompt } from './spec.js';
+import { systemFor, schemaFor, userPrompt } from './spec.js';
 
 const obj = props => ({ type: 'object', properties: props, required: Object.keys(props), additionalProperties: false });
 const LINES = obj({ lines: { type: 'array', items: obj({ path: { type: 'string' }, text: { type: 'string' } }) } });
@@ -33,12 +33,12 @@ const claude = env => {
   return {
     async write({ brief, site, inspo, images }, onText) {
       const content = [...images.flatMap(i => [{ type: 'text', text: i.label }, { type: 'image', source: { type: 'base64', media_type: i.type, data: i.data } }]), { type: 'text', text: userPrompt(brief, site, inspo) }];
-      const stream = client.beta.messages.stream({ model, max_tokens: 16000, ...fallback, system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }], output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } }, messages: [{ role: 'user', content }] });
+      const stream = client.beta.messages.stream({ model, max_tokens: 16000, ...fallback, system: [{ type: 'text', text: systemFor(brief), cache_control: { type: 'ephemeral' } }], output_config: { effort: 'low', format: { type: 'json_schema', schema: schemaFor(brief) } }, messages: [{ role: 'user', content }] });
       stream.on('text', (_, all) => onText(all));
       return read(await stream.finalMessage());
     },
     async rewrite({ brief, bad }) {
-      const msg = await client.beta.messages.create({ model, max_tokens: 6000, ...fallback, system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }], output_config: { effort: 'low', format: { type: 'json_schema', schema: LINES } },
+      const msg = await client.beta.messages.create({ model, max_tokens: 6000, ...fallback, system: [{ type: 'text', text: systemFor(brief), cache_control: { type: 'ephemeral' } }], output_config: { effort: 'low', format: { type: 'json_schema', schema: LINES } },
         messages: [{ role: 'user', content: `${userPrompt(brief, null, [])}\n\nThese lines from your draft failed review. Rewrite each one so the problem is gone and keep the length. Leave out the claim completely; do not soften it.\n${JSON.stringify(bad)}` }] });
       const r = read(msg); return { lines: r.data.lines, usd: r.usd };
     },

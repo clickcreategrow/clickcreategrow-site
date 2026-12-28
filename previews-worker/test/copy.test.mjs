@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { makeBrief, slugify, validLead } from '../src/brief.js';
 import { problems, knownText, tidy } from '../src/check.js';
-import { normalize, audit, finishedKeys, safeSpec, useSafe, sweep, extraPages } from '../src/spec.js';
+import { normalize, audit, finishedKeys, safeSpec, useSafe, sweep, extraPages, schemaFor, systemFor } from '../src/spec.js';
 import { palette, contrast, colorsFromText } from '../src/color.js';
 import { TRADES } from '../src/trades.js';
 import { context, renderPage, looks, esc, placePhotos } from '../src/render.js';
@@ -16,7 +16,7 @@ test('made-up claims are caught', () => {
 });
 test('claims the owner made are allowed', () => assert.deepEqual(problems('Family-owned since 1998, licensed and insured', knownText({ business: 'Joe', city: '', trade: 'Plumbing', about: 'We are family owned since 1998. Licensed and insured.', pages: [], media: [] })), []));
 test('sample copy passes the checks', () => { for (const l of samples) { const b = makeBrief(l), s = normalize(l.sample, b); assert.deepEqual(audit(s, knownText(b)), [], l.business); } });
-test('safe wording passes the checks for every trade', () => { for (const trade of Object.keys(TRADES)) { const b = makeBrief({ ...samples[0], trade, tradeOther: '', about: '', pages: ['Home', 'How it works', 'FAQ'] }); assert.deepEqual(audit(safeSpec(b), knownText(b)), [], trade); } });
+test('safe wording passes the checks for every trade', () => { for (const trade of Object.keys(TRADES)) { const b = makeBrief({ ...samples[0], trade, tradeOther: '', about: '', pages: ['Home', 'How it works', 'FAQ'] }, { full: true }); assert.deepEqual(audit(safeSpec(b), knownText(b)), [], trade); } });
 test('text is readable in every color set', () => {
   const seeds = ['#ffffff', '#000000', '#ffff00', '#00ff00', '#0000ff', '#ff0000', '#808080', '#f7e7ce', '#1b1b1d', '#ff69b4', '#00ffff', ...Object.values(TRADES).flatMap(t => t.colors.slice(0, 2))];
   for (const brand of seeds) for (const second of ['#ffffff', '#f2b61b', brand, '#111111']) for (const dark of [true, false]) { const p = palette({ brand, second, dark });
@@ -28,11 +28,11 @@ test('partly written JSON only yields finished keys', () => {
   assert.deepEqual(finishedKeys('{"a":"x, \\"y\\"","b":{"c":[1,'), { a: 'x, "y"' });
 });
 test('bad AI output still becomes a full page', () => {
-  for (const raw of [null, {}, { design: 'x', brand: 'red', services: { items: 'no' } && { items: [{ name: '' }] }, pages: [{ name: 'zz' }], photos: [{ n: 99 }] }]) { const b = makeBrief(samples.find(s => extraPages(makeBrief(s)).length)); const h = renderPage(context({ brief: b, spec: normalize(raw, b) }), 'How it works'); assert.ok(h.includes('</html>') && !/undefined|NaN|\[object/.test(h)); }
+  for (const raw of [null, {}, { design: 'x', brand: 'red', services: { items: 'no' } && { items: [{ name: '' }] }, pages: [{ name: 'zz' }], photos: [{ n: 99 }] }]) { const b = makeBrief(samples.find(s => extraPages(makeBrief(s, { full: true })).length), { full: true }); const h = renderPage(context({ brief: b, spec: normalize(raw, b) }), 'How it works'); assert.ok(h.includes('</html>') && !/undefined|NaN|\[object/.test(h)); }
 });
 test('failed lines fall back to safe ones', () => { const l = samples.find(x => x.id === 'sample-plumber'), b = makeBrief(l), s = normalize(l.sample, b); useSafe(s, b, 'services.items.0.text'); useSafe(s, b, 'services.items.1.name'); useSafe(s, b, 'about.text'); sweep(s, b); assert.equal(s.services.items.length, 4); assert.deepEqual(audit(s, knownText(b)), []); });
 test('nothing typed in the form can become code', () => {
-  const x = '"><script>alert(1)</script><img src=x onerror=alert(1)>', b = makeBrief({ ...samples[0], business: x, city: x, tradeOther: x, trade: 'Something else', pages: ['Home', x, 'About'], name: x }), h = renderPage(context({ brief: b, spec: normalize({ headline: x, about: { title: x, text: x } }, b), owner: true }), 'Home');
+  const x = '"><script>alert(1)</script><img src=x onerror=alert(1)>', b = makeBrief({ ...samples[0], business: x, city: x, tradeOther: x, trade: 'Something else', pages: ['Home', x, 'About'], name: x }, { full: true }), h = renderPage(context({ brief: b, spec: normalize({ headline: x, about: { title: x, text: x } }, b), owner: true }), 'Home');
   assert.ok(!/<script>alert|<img src=x/.test(h)); assert.equal(esc(`<a b="'">`), '&lt;a b=&quot;&#39;&quot;&gt;');
 });
 test('owner photos go where they asked, stock only fills gaps', () => {
@@ -46,4 +46,10 @@ test('small helpers', () => {
   assert.deepEqual(colorsFromText('navy and gold'), ['#17305c', '#c79a2f']); assert.equal(tidy('Fast — and clean!', 50), 'Fast, and clean.');
   assert.equal(siteUrl('https://maps.google.com/x'), null); assert.equal(siteUrl('https://maps.app.goo.gl/x'), null); assert.equal(siteUrl('http://169.254.169.254/'), null); assert.equal(siteUrl('joesplumbing.com'), 'https://joesplumbing.com/'); assert.equal(siteUrl('Nike'), null);
   assert.ok(!validLead({ business: 'a', trade: 'b', name: 'c', email: 'x@y', phone: '' })); assert.ok(validLead({ business: 'a', trade: 'b', name: 'c', email: 'x@y.com' })); assert.equal(looks({ brand: '#111111', second: '#222222', dark: false }).length, 8);
+});
+test('a free preview is one home page, whatever pages the form sends', () => {
+  for (const pages of [undefined, [], ['Home', 'Services', 'FAQ']]) { const b = makeBrief({ ...samples[0], pages }), h = renderPage(context({ brief: b, spec: normalize(samples[0].sample, b) }), 'Home');
+    assert.deepEqual(b.pages, ['Home']); assert.ok(!schemaFor(b).properties.pages && !/^pages:/m.test(systemFor(b)));
+    for (const [, id] of h.matchAll(/href="#([^"]+)"/g)) assert.ok(h.includes(`id="${id}"`), id); assert.ok(h.includes('href="#p-services"')); }
+  const f = makeBrief({ ...samples[0], pages: ['Home', 'FAQ'] }, { full: true }); assert.ok(schemaFor(f).properties.pages && /^pages:/m.test(systemFor(f)));
 });

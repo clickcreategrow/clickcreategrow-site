@@ -3,7 +3,7 @@
 const face = (n, f, w, s = '') => `@font-face{font-family:"${n}";src:url(/_a/fonts/${f}.woff2) format("woff2");font-weight:${w};font-display:swap;${s}}`;
 
 export const BASE_CSS = `
-*,*::before,*::after{box-sizing:border-box}html{font-size:max(100%,.92vw);-webkit-text-size-adjust:100%;scroll-behavior:smooth;scrollbar-color:var(--muted) var(--bg)}
+*,*::before,*::after{box-sizing:border-box}html{font-size:max(100%,.92vw);-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:4rem;scrollbar-color:var(--muted) var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-wrap:break-word;overflow-x:clip}
 h1,h2,h3,p,ul,figure{margin:0;padding:0}ul{list-style:none}h1,h2,h3{font-family:var(--disp);font-weight:var(--dw,700);line-height:1.08;text-wrap:balance}p{text-wrap:pretty;max-width:62ch}h1,h2,h3{hyphens:auto}.hero h1{hyphens:manual}.wrap>*,.hero>*,.panel>*,.block>*,.split>*,.lines li>*,.table li>*{min-width:0}
 a{color:inherit;text-underline-offset:.2em}img,video{display:block;width:100%;height:100%;object-fit:cover}::selection{background:var(--accent);color:var(--on-accent)}:focus-visible{outline:3px solid var(--link);outline-offset:3px}

@@ -8,9 +8,10 @@ export const slugify = s => str(s, 60).normalize('NFKD').replace(/[\u0300-\u036f
 export const pageSlug = n => ({ Home: '', 'Where we are': 'location' })[n] ?? slugify(n);
 
 const KEY = /^leads\/[A-Za-z0-9-]{1,64}\/[\w.\- ]{1,160}$/;
-export function makeBrief(d) {
+// The free preview is the home page only. full = true keeps every page they asked for, for building the paid site.
+export function makeBrief(d, { full = false } = {}) {
   const trade = str(d.trade, 60), other = str(d.tradeOther, 80), t = tradeFor(trade, other);
-  const pages = ['Home', ...new Set((Array.isArray(d.pages) ? d.pages : []).map(p => str(p, 40)).filter(p => p && p !== 'Home'))].slice(0, 13);
+  const pages = ['Home', ...new Set((full && Array.isArray(d.pages) ? d.pages : []).map(p => str(p, 40)).filter(p => p && p !== 'Home'))].slice(0, 13);
   const seen = new Set(), uniq = pages.filter(p => { const s = pageSlug(p); if (seen.has(s)) return false; seen.add(s); return true; });
   const media = (Array.isArray(d.media) ? d.media : []).slice(0, 30)
     .map(m => ({ key: str(m.key, 260), type: str(m.type, 60), name: str(m.name, 120), section: str(m.section, 40), note: str(m.note, 200) }))
@@ -23,7 +24,7 @@ export function makeBrief(d) {
     inspo: (Array.isArray(d.inspo) ? d.inspo : []).slice(0, 5).map(x => ({ site: str(x.site, 120), like: str(x.like, 300) })).filter(x => x.site || x.like),
     // Extras they picked on the pricing page. Only for our emails: never shown on the site or given to the AI.
     addons: (Array.isArray(d.addons) ? d.addons : []).slice(0, 12).map(a => ({ title: str(a?.title, 80), price: str(a?.price, 40) })).filter(a => a.title),
-    media, pages: uniq, logoChoice: str(d.logo?.choice, 40),
+    media, pages: uniq, menu: uniq.includes('Menu') ? !uniq.includes('Services') : /^(Bakery|Restaurant)/.test(trade), logoChoice: str(d.logo?.choice, 40),
     logoKey: d.mediaPermission && KEY.test(lk) && /^image\//.test(d.logo?.file?.type || '') ? lk : '',
     name: str(d.name, 80), email: str(d.email, 160), phone: String(d.phone || '').replace(/\D/g, '').length >= 10 ? str(d.phone, 30) : '', stock: t.photos, items: t.items,
   };
