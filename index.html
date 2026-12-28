@@ -1088,6 +1088,14 @@ html.pp-open,html.pp-open body{overflow:hidden}
 .ppadd,.ppx,.ppacts .btn{white-space:nowrap}
 @media(max-width:600px){.pplogo img{height:24px}.ppx{padding:0 12px 0 8px;font-size:14px}.pptop{height:56px}}
 .lead .w1::after,.lead .w2::after,.lead .w3::after{display:none}
+
+/* thinner top bar (Jordan 2026-12-28): one height, ~56px */
+.topbar{padding-block:8px!important}
+.topbar #navgo,.topbar .navcta{min-height:40px!important;padding:0 18px!important;font-size:15px!important}
+.topbar .lgi{height:30px}.topbar .lgw{font-size:19px}
+.topbar nav a{font-size:15px}
+@media(max-width:900px){.topbar .lgi{height:26px}.topbar .lgw{font-size:16px}.menu{min-height:40px;width:40px}}
+section[id],header[id]{scroll-margin-top:52px}
 </style>
 </head>
 <body>
