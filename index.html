@@ -192,7 +192,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;
 @keyframes flick{40%{opacity:.9}50%{opacity:.45}60%{opacity:.9}}
 #demo.fade{animation:pop .5s ease both}
 .adv div,.plan{transition:transform .3s,border-color .3s}.adv div:hover,.plan:hover{transform:translateY(-6px);border-color:var(--blue)}
-.topbar{transition:padding .3s}.topbar.sm{padding-block:6px}
+/* bar keeps one height: shrinking it on scroll made the page jump */
 .glow{position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(color-mix(in srgb,var(--blue) 33%,transparent),transparent 65%);top:-120px;right:-120px;pointer-events:none;z-index:1;animation:drift 14s ease-in-out infinite}
 @keyframes drift{50%{transform:translate(-160px,120px)}}
 @media (prefers-reduced-motion:reduce){.js .rv,.js .phone .msg{opacity:1;transform:none}.js .bars i{transform:none}}
@@ -907,11 +907,11 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
 .vsug{position:absolute;top:282px;left:50%;margin-left:-260px;z-index:2;width:520px;display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:12px;background:#fff;box-shadow:0 10px 30px -12px rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.05);opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s,background .15s;font-size:16px}
 .vsug.on{opacity:1;transform:none}.vsug.dn{background:#f0f4ff}.vsug svg{width:16px;height:20px;flex:none}.vsug b{display:block;font-weight:600}.vsug em{font-style:normal;color:#6e6e73;font-size:14px}
 .vgo{margin-top:30px;height:52px;padding:0 28px;border-radius:999px;background:#2563EB;color:#fff;display:inline-flex;align-items:center;font-size:17px;font-weight:600;white-space:nowrap;transition:transform .12s,background .12s}.vgo.dn{transform:scale(.96);background:#1D4ED8}
-.vsite{background:#fff}.vsin{will-change:transform}
+.vsite{background:#fff}
 .vsin .g{font-size:16px}.vsin .g .gh h1{font-size:50px}.vsin .g.L3 .gh h1{font-size:62px}.vsin .g .ab h2,.vsin .g .gs>h2{font-size:34px}.vsin .g .ct h2{font-size:32px}
 .vsin .g .gh{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)!important}.vsin .g.L2 .gh{grid-template-columns:minmax(0,1fr)!important}.vsin .g .ab{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
 .vpart{opacity:0;transform:translateY(14px);transition:opacity .45s ease,transform .55s cubic-bezier(.2,.8,.2,1)}.vpart.in{opacity:1;transform:none}
-.vstat{position:absolute;left:50%;translate:-50% 0;bottom:20px;padding:7px 12px;border-radius:999px;background:rgba(29,29,31,.86);color:#fff;font-size:13px;font-weight:500;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s}.vstat.on{opacity:1;transform:none}
+.vstat{position:absolute;right:14px;top:9px;padding:7px 12px;border-radius:999px;background:rgba(29,29,31,.86);color:#fff;font-size:13px;font-weight:500;opacity:0;transform:translateY(-4px);transition:opacity .25s,transform .25s}.vstat.on{opacity:1;transform:none}
 .vcur{position:absolute;left:0;top:0;width:15px;height:23px;z-index:5;transition:scale .12s;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}.vcur.dn{scale:.86}
 .vclk{position:absolute;width:34px;height:34px;margin:-15px 0 0 -15px;border-radius:50%;background:rgba(0,0,0,.18);opacity:0;pointer-events:none;z-index:4}.vclk.go{animation:vck .45s ease-out}@keyframes vck{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.4)}}
 .vprog{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.08);z-index:6}.vprog i{display:block;height:100%;background:#2563EB;transform-origin:0 0;transform:scaleX(0)}
@@ -1087,6 +1087,7 @@ html.pp-open,html.pp-open body{overflow:hidden}
 @media(max-width:600px){.ppr{grid-template-columns:minmax(0,1fr)}.ppw{padding-bottom:190px}.ppbw{padding-block:12px}.ppacts{width:100%}.ppacts .btn{flex:1;padding:0 12px;font-size:15px}.ppd .ppadd{margin-left:0}}
 .ppadd,.ppx,.ppacts .btn{white-space:nowrap}
 @media(max-width:600px){.pplogo img{height:24px}.ppx{padding:0 12px 0 8px;font-size:14px}.pptop{height:56px}}
+.lead .w1::after,.lead .w2::after,.lead .w3::after{display:none}
 </style>
 </head>
 <body>
