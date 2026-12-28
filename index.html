@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>(function(){var q=null;try{q=new URLSearchParams(location.search).get('look');if(q)localStorage.setItem('ccgLook',q);else q=localStorage.getItem('ccgLook')}catch(e){}document.documentElement.classList.add(q==='classic'?'lk-classic':'lk-new')})()</script>
+<script>(function(){var q=null;try{q=new URLSearchParams(location.search).get('look');if(q)localStorage.setItem('ccgLook2',q);else q=localStorage.getItem('ccgLook2')}catch(e){}var h=document.documentElement;if(q==='classic')h.classList.add('lk-classic');else{h.classList.add('lk-new');if(q!=='new')h.classList.add('lk-white')}})()</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1096,6 +1096,53 @@ html.pp-open,html.pp-open body{overflow:hidden}
 .topbar nav a{font-size:15px}
 @media(max-width:900px){.topbar .lgi{height:26px}.topbar .lgw{font-size:16px}.menu{min-height:40px;width:40px}}
 section[id],header[id]{scroll-margin-top:52px}
+
+/* smaller hero text column (Jordan 2026-12-28), White + Black looks */
+html.lk-new .hero h1{font-size:clamp(40px,4.3vw,70px)}
+html.lk-new .hk{font-size:clamp(17px,1.5vw,21px);margin-bottom:10px}
+html.lk-new .lead{font-size:clamp(16px,1.2vw,19px)}
+html.lk-new .from{font-size:clamp(15px,1.1vw,17px)}html.lk-new .from b{font-size:clamp(32px,2.8vw,44px)}
+html.lk-new .hero .checks{font-size:clamp(14px,.95vw,16px);gap:8px 22px}
+html.lk-new .hero .checks li{padding-left:27px}html.lk-new .hero .checks li::before{width:18px;height:18px;top:2px}html.lk-new .hero .checks li::after{left:5px;top:7px;width:7px}
+html.lk-new .hero .btn{min-height:46px;padding:0 22px;font-size:15px}
+html.lk-new .hero .also{font-size:14px}
+/* White look (Jordan 2026-12-28): all white, black bar, blue only on buttons/accents */
+html.lk-white .hero{background:#fff!important;color:#1d1d1f}
+html.lk-white .hero .wrap>div:first-child{--ink:#1d1d1f;--mute:#6e6e73;--blue:#2563EB;color:#1d1d1f}
+html.lk-white .hero .wrap>div:first-child h1{color:#1d1d1f}
+html.lk-white .hero h1 .gw{color:#2563EB}
+html.lk-white .hero .wrap>div:first-child .hk{color:#6e6e73}
+html.lk-white .hero .wrap>div:first-child p.lead{color:#424245}
+html.lk-white .hero .from{color:#6e6e73}html.lk-white .hero .from b,html.lk-white .hero .from span{color:#1d1d1f}
+html.lk-white .hero .checks li{color:#1d1d1f}
+html.lk-white .hero .checks li::before{background:#2563EB}html.lk-white .hero .checks li::after{border-color:#fff}
+html.lk-white .hero .hsec{background:#fff;color:#1d1d1f;border-color:#d2d2d7}
+@media(hover:hover){html.lk-white .hero .hsec:hover{border-color:#1d1d1f}}
+html.lk-white .hero .also{color:#6e6e73}
+html.lk-white .hero .also a{background:#fff;border-color:#d2d2d7;color:#1d1d1f}
+html.lk-white .hero .vid{box-shadow:0 0 0 1px #d2d2d7,0 24px 60px -28px rgba(0,0,0,.35)}
+html.lk-white .builder{box-shadow:0 0 0 1px #d2d2d7,0 30px 70px -30px rgba(0,0,0,.35)}
+html.lk-white #services,html.lk-white .band.dark,html.lk-white #our-work,html.lk-white #how,html.lk-white #roi,html.lk-white #faq,html.lk-white #pricing,html.lk-white #contact,html.lk-white .final,html.lk-white #preview,html.lk-white #reviews{background:#fff!important}
+html.lk-white main>section+section,html.lk-white .hero+section,html.lk-white section+section{border-top:1px solid #e8e8ed}
+html.lk-white .band.dark{color:#1d1d1f;--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea}
+html.lk-white .band.dark .kick{color:#2563EB}html.lk-white .band.dark h2{color:#1d1d1f}html.lk-white .band.dark .src a{color:#1d1d1f}
+html.lk-white #how .how div,html.lk-white #pricing .plan,html.lk-white #contact .cgrid a,html.lk-white #pricing .addons,html.lk-white #pricing .addons a{background:#fff!important;border:1px solid #e5e5ea!important}
+html.lk-white #pricing .plan.hot{border-color:#2563EB!important}
+html.lk-white .final{color:#1d1d1f}html.lk-white .final h2{color:#1d1d1f}html.lk-white .final p{color:#6e6e73}
+html.lk-white #numbers{--acc-hi:#2563EB}
+html.lk-white .nstats>div{background:#fff;border:1px solid #e5e5ea}
+html.lk-white .nstats b{color:#1d1d1f}html.lk-white .nstats>div:first-child b{color:#2563EB}
+html.lk-white .nstats p{color:#424245}html.lk-white .nstats small{color:#6e6e73}
+html.lk-white .waffle i{background:#e8e8ed}html.lk-white .people svg{fill:#e0e0e5}
+html.lk-white .hbars>div{color:#6e6e73}html.lk-white .hbars b{color:#1d1d1f!important}
+html.lk-white .hbars i{background:#ececf0}html.lk-white .hbars i::after{background:#c7c7cc}html.lk-white .hbars i.hi::after{background:#2563EB}
+html.lk-white .gbar{box-shadow:0 0 0 1px #e0e0e5,0 6px 18px -10px rgba(0,0,0,.25)}
+html.lk-white .npills button{background:#fff;color:#6e6e73;border-color:#e0e0e5}
+html.lk-white .npills button[aria-selected=true]{color:#1d1d1f;border-color:#1d1d1f}
+html.lk-white .ring .tr{stroke:#ececf0}html.lk-white .gfill{background:#ececf0}
+html.lk-white .pptop{background:#000;border-bottom-color:#000;height:57px}
+html.lk-white .pptop .pplogo img{content:url(/assets/brand/logo-horizontal-dark-bg.svg)}
+html.lk-white .pptop .ppx{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
 </style>
 </head>
 <body>
@@ -1862,7 +1909,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
 /* adaptive top bar */
 {const tb=document.querySelector('.topbar'),H=document.documentElement;let rq=0;
  const darks=()=>[...document.querySelectorAll('.hero,.band.dark,.final,footer.ft')];
- const upd=()=>{rq=0;if(!H.classList.contains('lk-new')){tb.classList.remove('tb-lt');return}const y=tb.getBoundingClientRect().bottom+6;
+ const upd=()=>{rq=0;if(!H.classList.contains('lk-new')||H.classList.contains('lk-white')){tb.classList.remove('tb-lt');return}const y=tb.getBoundingClientRect().bottom+6;
   tb.classList.toggle('tb-lt',darks().some(d=>{if(d.hidden||!d.offsetHeight)return false;const r=d.getBoundingClientRect();return r.top<=y&&r.bottom>y}))};
  const q=()=>{if(!rq)rq=requestAnimationFrame(upd)};
  addEventListener('scroll',q,{passive:true});addEventListener('resize',q);new MutationObserver(q).observe(H,{attributes:true,attributeFilter:['class']});upd();}
@@ -1956,7 +2003,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 mb.onclick=()=>mb.setAttribute('aria-expanded',tb.classList.toggle('open'));tb.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',close));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tb.classList.contains('open')){close();mb.focus()}})})()</script>
 <script>(function(){if(/(^|\.)clickcreategrow\.com$/.test(location.hostname))return;var d=document.createElement('div');d.className='lkpick';d.setAttribute('role','group');d.setAttribute('aria-label','Compare looks');
-var cur=document.documentElement.classList.contains('lk-classic')?'classic':'new';d.innerHTML='<span>Look</span><button type="button" data-l="new">New</button><button type="button" data-l="classic">Old</button>';
-d.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===cur);b.onclick=function(){var l=b.dataset.l;try{localStorage.setItem('ccgLook',l)}catch(e){}var h=document.documentElement;h.classList.toggle('lk-new',l==='new');h.classList.toggle('lk-classic',l==='classic');d.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.l===l)})}});document.body.appendChild(d)})()</script>
+var H0=document.documentElement,cur=H0.classList.contains('lk-classic')?'classic':H0.classList.contains('lk-white')?'white':'new';d.innerHTML='<span>Look</span><button type="button" data-l="white">White</button><button type="button" data-l="new">Black</button><button type="button" data-l="classic">Old</button>';
+d.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===cur);b.onclick=function(){var l=b.dataset.l;try{localStorage.setItem('ccgLook2',l)}catch(e){}var h=document.documentElement;h.classList.toggle('lk-new',l!=='classic');h.classList.toggle('lk-white',l==='white');window.dispatchEvent(new Event('scroll'));h.classList.toggle('lk-classic',l==='classic');d.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.l===l)})}});document.body.appendChild(d)})()</script>
 </body>
 </html>
