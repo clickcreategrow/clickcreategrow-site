@@ -1443,76 +1443,112 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
 .gpwarn{margin:0 auto 22px;max-width:40ch;padding:12px 16px;border-radius:12px;background:#fff7e6;color:#7a4b00;font-size:15px}.gpwarn a{color:inherit}
 @media(max-width:560px){.gpir{grid-template-columns:minmax(0,1fr) 40px}.gpir input:nth-child(2){grid-column:1;grid-row:2}.gpir .gprm{grid-row:1/3;grid-column:2}}
 
-/* ===== phone layout (Jordan 2026-12-28: felt tight and claustrophobic) =====
-   Desktop is untouched. On phones: wider gutters, more space between blocks,
-   fewer things on screen at once, shorter lists. */
+/* ===== phone layout v2 (Jordan 2026-12-28), modeled on how cruzrehabpro.com reads on a phone =====
+   Centered headings and text, one idea per card, stacked full-width buttons, a dark band for contrast.
+   Desktop is untouched: everything here is inside max-width:700px. */
 @media (max-width:700px){
-  html.lk-new section.band,html.lk-new header.hero,html.lk-new footer{padding-left:24px!important;padding-right:24px!important}
-  html.lk-new section.band{padding-top:76px!important;padding-bottom:76px!important}
-  html.lk-new body{font-size:17px;line-height:1.55}
-  html.lk-new section.band h2{font-size:clamp(30px,8.4vw,36px)!important;line-height:1.12!important;letter-spacing:-.02em;margin-bottom:16px!important}
-  html.lk-new section.band p{line-height:1.6}
-  /* hero: one idea per line, the button above the fold */
-  html.lk-new .hero{padding-top:44px!important;padding-bottom:64px!important}
-  html.lk-new .hero h1{font-size:clamp(46px,13vw,56px)!important;margin:10px 0 18px!important}
-  html.lk-new .hero .lead{font-size:18px;margin-bottom:22px}
-  html.lk-new .hero .from{margin-bottom:18px}
-  html.lk-new .hero .checks{gap:12px!important;margin-bottom:30px}
-  html.lk-new .hero .checks li:nth-child(n+4){display:none}
-  html.lk-new .hero .hcta{display:flex;flex-direction:column;gap:12px}
+  html.lk-new section.band,html.lk-new header.hero,html.lk-new footer{padding-left:20px!important;padding-right:20px!important}
+  html.lk-new section.band{padding-top:64px!important;padding-bottom:64px!important;text-align:center}
+  html.lk-new section.band h2{font-size:clamp(27px,7.6vw,32px)!important;line-height:1.15!important;letter-spacing:-.015em;margin:0 auto 12px!important;max-width:20ch;text-align:center}
+  html.lk-new section.band h2::after{content:"";display:block;width:44px;height:3px;border-radius:3px;background:#2563EB;margin:16px auto 0}
+  html.lk-new section.band .wrap>p,html.lk-new .wkhead p,html.lk-new #pricing .mute{font-size:15px;line-height:1.6;color:#6e6e73;max-width:34ch;margin-left:auto!important;margin-right:auto!important;text-align:center}
+  html.lk-new .mcard{background:#fff;border:1px solid #e8e8ed;border-radius:18px;box-shadow:0 8px 24px -18px rgba(11,18,32,.35)}
+  html.lk-new section.band .btn{width:100%;max-width:340px;justify-content:center;min-height:52px}
+
+  /* hero: centered like a storefront sign */
+  html.lk-new .hero{padding-top:36px!important;padding-bottom:56px!important;text-align:center}
+  html.lk-new .hero .kick.hk{display:block;font-size:14px}
+  html.lk-new .hero h1{font-size:clamp(44px,12.5vw,54px)!important;margin:8px 0 14px!important}
+  html.lk-new .hero .lead{font-size:16px;line-height:1.55;color:#6e6e73;max-width:32ch;margin:0 auto 24px}
+  html.lk-new .hero .from{display:none}
+  html.lk-new .hero .checks{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:0!important;margin:28px 0 0!important;padding:16px 6px!important;list-style:none;background:#fff;border:1px solid #e8e8ed;border-radius:16px;order:5}
+  html.lk-new .hero .checks li{display:none;padding:0 6px!important;font-size:12px;line-height:1.35;color:#6e6e73}
+  html.lk-new .hero .checks li::before{display:none!important}
+  html.lk-new .hero .checks li:nth-child(-n+3){display:block}
+  html.lk-new .hero .checks li+li{border-left:1px solid #e8e8ed}
+  html.lk-new .hero .checks li b{display:block;font-size:19px;color:#2563EB;margin-bottom:2px;font-weight:700}
+  html.lk-new .hero .wrap>div:first-child{display:flex;flex-direction:column}
+  html.lk-new .hero .hcta{display:flex;flex-direction:column;align-items:stretch;gap:12px;order:4}
   html.lk-new .hero .hcta .btn{width:100%;justify-content:center;min-height:54px}
   html.lk-new .hero .also{display:none}
-  /* services: the tabs scroll, each slide shows the key points only */
-  html.lk-new .svtabs{margin:26px -24px 22px!important;padding:0 24px!important;gap:10px!important}
-  html.lk-new .slide .stxt{padding:4px 0 0!important}
-  html.lk-new .slide h3{font-size:25px!important;line-height:1.2;margin-bottom:12px}
-  html.lk-new .slide .stxt>p{margin-bottom:22px}
-  html.lk-new .slide .cols2{display:block!important}
-  html.lk-new .slide .cols2>div:first-child{display:none}
-  html.lk-new .slide .mini-ticks li:nth-child(n+4){display:none}
-  html.lk-new .slide .mini-ticks{gap:12px!important;margin-bottom:26px}
-  html.lk-new .slide h4{margin-bottom:14px}
-  html.lk-new .slide .svis{margin-top:34px}
-  /* why it matters: statement and what we do; the extra line goes */
-  html.lk-new #numbers .sts{display:none!important}
-  html.lk-new #numbers .stq{font-size:26px!important;line-height:1.25!important}
-  html.lk-new #numbers .stw{margin-top:18px!important}
-  html.lk-new #numbers .stv{margin-top:28px!important;max-width:320px;height:270px;overflow:hidden;align-items:flex-start}
-  html.lk-new #stp1 .stv>*{transform:scale(.56);transform-origin:top center}
-  html.lk-new #stp2 .stv>*{transform:scale(.7);transform-origin:top center}
-  html.lk-new #numbers .stnav{margin-bottom:26px!important}
-  /* our work, reviews, start now */
-  html.lk-new .wkhead p{margin-bottom:30px}
-  html.lk-new .wkg{gap:28px!important}
-  /* how it works */
-  html.lk-new #how .hwpick{gap:10px!important;margin:6px 0 30px!important}
-  /* pays for itself: the comparison becomes a short list */
+
+  /* services: every service is its own card, stacked (no slider on phones) */
+  html.lk-new #services .svtabs,html.lk-new #services .svarr,html.lk-new #services .svnav,html.lk-new #services .svcue,html.lk-new #services .svfoot{display:none!important}
+  html.lk-new #svview{height:auto!important;overflow:visible;background:none!important;border:0!important;box-shadow:none!important;border-radius:0}
+  html.lk-new #svtrack{display:flex!important;flex-direction:column;gap:14px;transform:none!important}
+  html.lk-new #services .slide{display:block!important;padding:26px 22px!important;background:#fff;border:1px solid #e8e8ed;border-radius:18px;box-shadow:0 8px 24px -18px rgba(11,18,32,.35);text-align:center}
+  html.lk-new #services .slide .svis,html.lk-new #services .slide .brandgrid,html.lk-new #services .slide .cols2,html.lk-new #services .slide .phone2{display:none!important}
+  html.lk-new #services .slide .tg2{display:inline-block;margin-bottom:12px}
+  html.lk-new #services .slide h3{font-size:20px!important;line-height:1.25;margin:0 0 8px}
+  html.lk-new #services .slide .stxt>p{font-size:14.5px;line-height:1.55;color:#6e6e73;margin:0 0 18px}
+  html.lk-new #services .slide .btn{min-height:46px;font-size:15px}
+  html.lk-new #services .slide .stxt>*:not(.tg2):not(h3):not(p):not(.btn):not(a){display:none!important}
+
+  /* why it matters: a dark band of stacked fact cards */
+  html.lk-new #numbers{background:#0B1220!important;color:#fff}
+  html.lk-new #numbers h2{color:#fff!important}
+  html.lk-new #numbers .stnav,html.lk-new #numbers .stv,html.lk-new #numbers .sts{display:none!important}
+  html.lk-new #numbers .stpanel{height:auto!important;display:flex;flex-direction:column;gap:14px}
+  html.lk-new #numbers .stp{position:static!important;display:block!important;opacity:1!important;transform:none!important;pointer-events:auto;padding:24px 20px;background:#151C2B;border:1px solid rgba(255,255,255,.08);border-radius:18px;text-align:center}
+  html.lk-new #numbers .stk{display:block;font-size:13px;color:#60A5FA!important;margin-bottom:8px}
+  html.lk-new #numbers .stq{font-size:18px!important;line-height:1.4!important;color:#fff!important;margin:0 0 10px}
+  html.lk-new #numbers .stq b{display:block;font-size:40px;line-height:1.05;color:#60A5FA!important;margin-bottom:6px}
+  html.lk-new #stp3 .stq b,html.lk-new #stp4 .stq b{display:inline;font-size:inherit;margin:0}
+  html.lk-new #numbers cite,html.lk-new #numbers .stc{font-size:12px;color:#8a93a6!important}
+  html.lk-new #numbers .stw{font-size:14px;line-height:1.55;color:#c7cdd8!important;margin-top:12px!important}
+  html.lk-new #numbers .stw b{color:#fff}
+
+  /* our work */
+  html.lk-new .wkhead{text-align:center}
+  html.lk-new .wkg{gap:18px!important}
+  html.lk-new .wkg figcaption{text-align:left}
+
+  /* how it works: numbered step cards */
+  html.lk-new #how .hw3{display:flex!important;flex-direction:column;gap:14px;padding:0;margin:24px 0 0;list-style:none}
+  html.lk-new #how .hw3>li{padding:26px 20px 24px!important;border:1px solid #e8e8ed!important;border-radius:18px;background:#fff;box-shadow:0 8px 24px -18px rgba(11,18,32,.35);text-align:center}
+  html.lk-new #how .hw3>li::before,html.lk-new #how .hw3>li::after{display:none!important}
+  html.lk-new #how .hwn{display:inline-flex;align-items:center;justify-content:center;font-size:0!important;width:40px;height:40px;border-radius:50%;background:#2563EB;color:#fff;margin:0 auto 12px}
+  html.lk-new #how .hw3>li:nth-child(1) .hwn::after{content:"1";font-size:17px!important;font-weight:700;color:#fff!important}
+  html.lk-new #how .hw3>li:nth-child(2) .hwn::after{content:"2";font-size:17px!important;font-weight:700;color:#fff!important}
+  html.lk-new #how .hw3>li:nth-child(3) .hwn::after{content:"3";font-size:17px!important;font-weight:700;color:#fff!important}
+  html.lk-new #how .hw3 h3{font-size:19px;margin:0 0 8px}
+  html.lk-new #how .hw3 p{font-size:14.5px;line-height:1.55;color:#6e6e73;margin:0}
+  html.lk-new #how .hwpick{justify-content:center;gap:8px!important;margin:14px 0 0!important}
+  html.lk-new #how .hwgo{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:26px}
+
+  /* start now */
+  html.lk-new #start-now .c2ok{justify-content:center}
+
+  /* pays for itself */
+  html.lk-new #roi .pay{text-align:left;padding:22px 20px!important;border:1px solid #e8e8ed;border-radius:18px;background:#fff}
   html.lk-new .cmp thead{display:none}
   html.lk-new .cmp,html.lk-new .cmp tbody{display:block!important;width:100%}
-  html.lk-new .cmp tr{display:flex!important;align-items:baseline;justify-content:space-between;gap:16px;padding:18px 20px!important;margin:0 0 10px!important;border-radius:16px}
-  html.lk-new .cmp tr th{display:block;padding:0!important;font-size:17px}
+  html.lk-new .cmp tr{display:flex!important;align-items:baseline;justify-content:space-between;gap:16px;padding:16px 18px!important;margin:0 0 10px!important;border-radius:14px;text-align:left}
+  html.lk-new .cmp tr th{display:block;padding:0!important;font-size:16px}
   html.lk-new .cmp tr th small{display:none!important}
   html.lk-new .cmp td{display:none!important}
   html.lk-new .cmp td[data-l="Monthly"]{display:block!important;padding:0!important;text-align:right;font-weight:600;max-width:52%}
   html.lk-new .cmp td[data-l="Monthly"]::before{display:none!important}
-  html.lk-new .cmph{margin-top:56px!important;margin-bottom:18px!important}
-  /* pricing */
-  html.lk-new #pricing .plan{padding:28px 24px!important}
-  html.lk-new #pricing .plan li{margin-bottom:12px}
-  html.lk-new #pricing .plan.d2{display:none!important}
-  /* faq */
-  html.lk-new #faq summary{padding-top:20px!important;padding-bottom:20px!important}
-  /* footer: drop the long trade list */
-  html.lk-new footer .fwide{display:none!important}
-  html.lk-new footer{padding-top:56px!important}
-  /* pricing page and preview form: same gutters as the page */
-  .ppw,.gpw{padding-left:24px!important;padding-right:24px!important}
-  /* the look switch folds into one small button */
-  .lkpick{right:14px;bottom:14px}
-  .lkpick:not(.open) button{display:none}
-  .lkpick:not(.open) span{padding:6px 12px;color:#fff;cursor:pointer}
-}
+  html.lk-new .cmph{margin-top:44px!important;margin-bottom:14px!important;font-size:19px}
 
+  /* pricing */
+  html.lk-new #pricing .plan{padding:28px 22px!important;text-align:left}
+  html.lk-new #pricing .plan.d2{display:none!important}
+  html.lk-new #pricing .plan li{margin-bottom:10px}
+
+  /* faq */
+  html.lk-new #faq .fq{text-align:left}
+  html.lk-new #faq summary{padding-top:18px!important;padding-bottom:18px!important;font-size:16px}
+
+  /* footer: centered and short */
+  html.lk-new footer{text-align:center;padding-top:52px!important}
+  html.lk-new footer .fwide{display:none!important}
+  html.lk-new footer .fsoc,html.lk-new footer .fico{justify-content:center}
+
+  /* pricing page and preview form */
+  .ppw,.gpw{padding-left:22px!important;padding-right:22px!important}
+}
+.ph-only{display:none}@media (max-width:700px){html.lk-new .ph-only{display:block}}
 /* phone: floating Get started button, shows when scrolling stops */
 .fcta{display:none}
 @media (max-width:700px){
@@ -1540,9 +1576,9 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
     <p class="lead"><b class="w1">Click</b> to see your free preview. We <b class="w2">create</b> a custom site made for your business. You <b class="w3">grow</b> while we handle the rest.</p>
     <p class="from"><b>$100</b><span>/month</span> for your website.</p>
     <ul class="checks">
-      <li>Up to 4 pages, you pick them</li>
-      <li>Free preview, no card needed</li>
-      <li>Your own domain, in your name</li>
+      <li><b class="ph-only">$100</b>a month, up to 4 pages</li>
+      <li><b class="ph-only">Free</b>preview, no card needed</li>
+      <li><b class="ph-only">Yours</b>domain, in your name</li>
       <li>Unlimited changes by text</li>
       <li>Hosting and security included</li>
       <li>No contract, cancel anytime</li>
