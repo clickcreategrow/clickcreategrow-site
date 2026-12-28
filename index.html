@@ -2659,7 +2659,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   const cur=picked('logo')[0];$('gplogo').innerHTML=opts.map(o=>`<button type="button" class="gpc" data-v="${o[0]}" aria-pressed="${o[0]===cur}"><b>${o[1]}</b><small>${o[2]}</small></button>`).join('');
   $('gplogol').textContent='Upload it and we\'ll put it on your preview. No logo? We can make you one, or use your name in a clean style.';$('gplogodrop').hidden=picked('logo')[0]!=='Upload'};
  $('gplogofile').addEventListener('change',e=>{const f=e.target.files[0];if(f&&f.size>MAXB){err('That file is over 100 MB.');return}logoFile=f||null;$('gplogoname').textContent=f?f.name+' · '+fmt(f.size):'PNG, JPG, SVG or PDF. The original file is kept.';permShow()});
- const hasG=()=>!!(placeId||/google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps|g\.page|business\.google/i.test(val('link'))),gOn=()=>window.GPHOTOS&&hasG();
+ const hasG=()=>!!placeId,gOn=()=>window.GPHOTOS&&hasG();
  const phChoice=()=>gOn()?({'Use my Google photos':'google','Use my Google photos and add my own':'google+own','Only use my own photos':'own'})[picked('gphotos')[0]]||'google':(picked('photos')[0]==='Upload my own'?'own':'stock');
  const ownPh=()=>/own/.test(phChoice()),useF=()=>ownPh()?files:[];
  const phSync=()=>{const g=gOn(),up=ownPh();$('gpphotosg').hidden=!g;$('gpphotos').hidden=g;$('gpmp').textContent=g?"Pick which photos go on your preview. You can change them later.":"No photos handy? We'll use stock photos for your preview. Once you love your site, you can send your own.";$('gpdrop').hidden=!up;$('gpfl').hidden=!up;permShow()};
