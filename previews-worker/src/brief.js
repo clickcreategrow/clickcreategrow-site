@@ -21,6 +21,8 @@ export function makeBrief(d) {
     trade: other || trade, tradeKey: trade, about: str(d.about, 1200), cta: !str(d.phone) && /call/i.test(t.cta) ? 'Get in touch' : t.cta, startDesign: t.design,
     colorChoice: str(d.colors?.choice, 40), colorText: str(d.colors?.text, 200), startColors: startColors(d, t),
     inspo: (Array.isArray(d.inspo) ? d.inspo : []).slice(0, 5).map(x => ({ site: str(x.site, 120), like: str(x.like, 300) })).filter(x => x.site || x.like),
+    // Extras they picked on the pricing page. Only for our emails: never shown on the site or given to the AI.
+    addons: (Array.isArray(d.addons) ? d.addons : []).slice(0, 12).map(a => ({ title: str(a?.title, 80), price: str(a?.price, 40) })).filter(a => a.title),
     media, pages: uniq, logoChoice: str(d.logo?.choice, 40),
     logoKey: d.mediaPermission && KEY.test(lk) && /^image\//.test(d.logo?.file?.type || '') ? lk : '',
     name: str(d.name, 80), email: str(d.email, 160), phone: String(d.phone || '').replace(/\D/g, '').length >= 10 ? str(d.phone, 30) : '', stock: t.photos, items: t.items,
@@ -34,5 +36,5 @@ function startColors(d, t) {
   return { brand: c[0], second: c[1] || c[0], dark };
 }
 export function validLead(d) {
-  return !!(d && str(d.business) && str(d.trade) && str(d.name) && /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[a-z]{2,}$/i.test(String(d.email || '').trim()) );
+  return !!(d && d.kind !== 'request' && str(d.business) && str(d.trade) && str(d.name) && /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[a-z]{2,}$/i.test(String(d.email || '').trim()) );
 }

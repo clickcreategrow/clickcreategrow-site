@@ -14,7 +14,8 @@ const mails = log => [...log.matchAll(/(\/\S+\.(?:txt|html|eml))/g)].map(m => { 
 const T = [];
 const test = (name, f) => T.push([name, f]);
 test('ready preview, edits, guests, emails', async () => {
-  const s = await up(8801, {}), l = lead('plumber'), r = await s.post(l); assert.ok(r.ok);
+  const s = await up(8801, {}), l = lead('plumber', { addons: [{ key: 'logo', title: 'Logo design', price: '$100' }] }), r = await s.post(l); assert.ok(r.ok);
+  assert.equal((await s.post(lead('plumber', { kind: 'request' }))).status, 400, 'extras-only requests never start a preview');
   assert.equal((await s.post(l)).url, r.url, 'same request gives the same preview');
   const p = await s.open(r.url); await p.until(/id="ccg-data"/);
   const guest = await (await p.get('/', {})).text(); assert.ok(guest.includes('Marlin Plumbing') && !guest.includes('ccg-data') && guest.includes('Website preview by ClickCreateGrow') && !guest.includes('data-want-bar>'));
@@ -25,7 +26,7 @@ test('ready preview, edits, guests, emails', async () => {
   const e = await (await p.get('/')).text(); assert.ok(e.includes('d-linen') && !e.includes('data-text="services.items.0.name"') && e.includes('Gas lines') && !/<script>x/.test(e) && e.includes('(786) 555-0100'));
   assert.equal((await p.get('/about')).status, 200); assert.equal((await p.get('/nope')).status, 404); assert.equal((await fetch(s.o + '/p/not-a-real-abc123/')).status, 404);
   assert.ok((await fetch(p.base + '/want', { method: 'POST', headers: p.h })).ok); await wait(500);
-  const m = mails(s.log()) + s.log(); assert.match(m, /Your website preview for Marlin Plumbing/); assert.match(m, /Preview sent: Marlin Plumbing/); assert.match(m, /They want it/);
+  const m = mails(s.log()) + s.log(); assert.match(m, /Your website preview for Marlin Plumbing/); assert.match(m, /Preview sent: Marlin Plumbing/); assert.match(m, /They want it/); assert.match(m, /They also picked: Logo design \(\$100\)/); assert.ok(!guest.includes('Logo design'));
 });
 test('approval first', async () => {
   const s = await up(8802, { APPROVE_FIRST: '1' }), r = await s.post(lead('spa')), p = await s.open(r.url);

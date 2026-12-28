@@ -272,7 +272,7 @@ export class Preview extends DurableObject {
   }
   async change(request, r, path) {
     if (path === '/edit') { const raw = await request.text(); if (raw.length > 20_000) return json({ ok: false }, 413); let e; try { e = JSON.parse(raw); } catch { return json({ ok: false }, 400); } r.edit = cleanEdit(e, r); await this.save(r); return json({ ok: true }); }
-    if (path === '/want') { if (!r.wanted) { r.wanted = Date.now(); await this.save(r); await mailOwner(this.env, `They want it: ${r.brief.business}`, [`${r.brief.name} pressed "I want this one". Email them at ${r.brief.email}${r.brief.phone ? ` or call ${r.brief.phone}` : ''}.`], [['Their preview', `${r.origin}/?k=${r.key}`]]); }
+    if (path === '/want') { if (!r.wanted) { r.wanted = Date.now(); await this.save(r); await mailOwner(this.env, `They want it: ${r.brief.business}`, [`${r.brief.name} pressed "I want this one". Email them at ${r.brief.email}${r.brief.phone ? ` or call ${r.brief.phone}` : ''}.`, ...(r.brief.addons?.length ? [`They also picked: ${r.brief.addons.map(a => a.title + (a.price ? ` (${a.price})` : '')).join(', ')}.`] : [])], [['Their preview', `${r.origin}/?k=${r.key}`]]); }
       // Once there is a Stripe Payment Link, set CHECKOUT_URL and the button goes straight to it.
       return json({ ok: true, ...(this.env.CHECKOUT_URL ? { checkout: `${this.env.CHECKOUT_URL}?client_reference_id=${r.slug}&prefilled_email=${encodeURIComponent(r.brief.email)}` } : {}) }); }
     if (path === '/upload' && this.env.MEDIA) {
