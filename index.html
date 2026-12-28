@@ -1421,6 +1421,8 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
 .gph{font-size:19px;margin:26px 0 10px}.gps .gph:first-of-type{margin-top:6px}
 .gpn0{margin:-4px 0 12px!important}
 .gpcity{position:relative}.gpcity label{display:block}
+.gpcl li small{display:block;color:#6e6e73;font-size:14px;margin-top:2px}.gpcl li.gpsrc{cursor:default;font-size:12px;color:#6e6e73;padding:8px 12px 4px;background:none!important}
+.gpts{margin:14px 0 0;min-height:65px}
 .gpcl{position:absolute;left:0;right:0;top:100%;z-index:5;margin:6px 0 0;padding:6px;list-style:none;background:#fff;border:1px solid #d2d2d7;border-radius:12px;box-shadow:0 18px 40px -18px rgba(0,0,0,.35);max-height:300px;overflow:auto}
 .gpcl li{padding:11px 12px;border-radius:8px;cursor:pointer;font-size:16px}.gpcl li[aria-selected=true],.gpcl li:hover{background:#f0f5ff}
 .gpir{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 40px;gap:8px;margin-bottom:8px}
@@ -1938,7 +1940,9 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
       <section class="gps on" data-g="1">
         <h1 id="gpT">Let's see your new website.</h1>
         <p class="gpl">Tell us about your business and we'll build your free preview. Your preview in 72 hours. No card, no call.</p>
-        <label class="gpf"><span>Business name</span><input name="business" autocomplete="organization" required placeholder="Lucia's Pizzeria"></label>
+        <div class="gpf gpcity"><label for="gpbiz"><span>Business name</span></label>
+          <input id="gpbiz" name="business" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gpbl" autocomplete="off" required placeholder="Lucia's Pizzeria">
+          <ul class="gpcl" id="gpbl" role="listbox" aria-label="Businesses on Google Maps" hidden></ul></div>
         <div class="gpf gpcity"><label for="gpcity"><span>City <em>optional</em></span></label>
           <input id="gpcity" name="city" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="gpcl" autocomplete="off" placeholder="Start typing, like Miami">
           <ul class="gpcl" id="gpcl" role="listbox" aria-label="Cities" hidden></ul></div>
@@ -1954,6 +1958,7 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
       <section class="gps" data-g="3">
         <h2>Make it yours.</h2>
         <p class="gpl">All optional. The more you share, the closer your preview gets on the first try.</p>
+        <label class="gpf"><span>What should people know about you? <em>optional</em></span><textarea name="about" rows="3" maxlength="1200" placeholder="Like: family owned since 1998, wood-fired oven, we cater weddings"></textarea></label>
         <h3 class="gph">Colors</h3>
         <div class="gpcs" data-name="colors" data-one="1"><button type="button" class="gpc" data-v="Pick for me" aria-pressed="true">Pick for me</button><button type="button" class="gpc" data-v="Match my logo" aria-pressed="false">Match my logo</button><button type="button" class="gpc" data-v="I have colors in mind" aria-pressed="false">I have colors in mind</button></div>
         <label class="gpf" id="gpcolt" hidden><span>Which colors?</span><input name="colorText" placeholder="Like navy and gold, or black and white"></label>
@@ -1984,7 +1989,8 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
         <p class="gpl">We'll email you a link to your preview within 72 hours.</p>
         <label class="gpf"><span>Your name</span><input name="name" autocomplete="name" required></label>
         <label class="gpf"><span>Email</span><input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
-        <label class="gpk" id="gpperm" hidden><input type="checkbox" name="perm" value="yes"><span>The photos, videos and logo I share, and the ones on my Google profile, are mine or I have permission to use them.</span></label>
+        <label class="gpk" id="gpperm" hidden><input type="checkbox" name="perm" value="yes"><span>The photos, videos and logo I share are mine, or I have permission to use them.</span></label>
+        <div class="gpts" id="gpts" hidden></div>
         <p class="gpn">By sending this you agree to our <a href="/privacy.html" target="_blank" rel="noopener">privacy policy</a>. Nothing to pay unless you love it.</p>
       </section>
       <section class="gps gpdone" data-g="7" tabindex="-1">
@@ -2221,7 +2227,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;const y=Math.min(scrollY,1200);sm.style.setProperty('--sy',(y*.35).toFixed(1));sm.style.opacity=(1-y/1400).toFixed(3)})},{passive:true})}}
 /* hero demo v3 (2026-12-28): walks through the real Get website preview flow, the email, then the finished site */
 {const M=$('mock');if(M){
- const VS=$('vstage'),CUR=$('vcur'),W=960,H=600,K=960/1440,B={"biz": [720, 418, 492], "city": [720, 519, 492], "next1": [881, 800, 813], "rest": [580, 311, 492], "next2": [881, 974, 813], "next3": [881, 1007, 813], "gal": [647, 491, 602], "next4": [881, 734, 813], "logo": [720, 509, 492], "next5": [881, 624, 813], "nm": [720, 393, 492], "em": [720, 494, 492], "send": [849, 650, 749]};
+ const VS=$('vstage'),CUR=$('vcur'),W=960,H=600,K=960/1440,B={"biz": [720, 418, 492], "city": [720, 519, 492], "next1": [881, 800, 813], "rest": [580, 311, 492], "next2": [881, 974, 813], "next3": [881, 1158, 813], "gal": [647, 491, 602], "next4": [881, 734, 813], "logo": [720, 509, 492], "next5": [881, 624, 813], "nm": [720, 393, 492], "em": [720, 494, 492], "send": [849, 650, 749]};
  const fit=()=>{const w=M.getBoundingClientRect().width;if(w)VS.style.transform=`scale(${(w/W).toFixed(4)})`};fit();new ResizeObserver(fit).observe(M);
  const shots={};M.querySelectorAll('.vshot').forEach(i=>shots[i.dataset.k]=i);
  let OFF=0;const P=k=>[B[k][0]*K,44+B[k][1]*K-OFF];
@@ -2248,7 +2254,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   after(150,()=>to('city'));after(700,click);type('city','Coral Gables, FL');after(250,()=>{clearKeep();TY.classList.remove('on');show('f1b')});
   after(200,()=>scr('f1b',60));after(500,()=>to('next1'));after(800,click);after(200,()=>show('f2'));
   after(400,()=>to('rest'));after(800,click);after(120,()=>show('f2b'));after(300,()=>scr('f2b',175));after(650,()=>to('next2'));after(800,click);after(200,()=>show('f3'));
-  after(900,()=>scr('f3',195));after(900,()=>to('next3'));after(800,click);after(200,()=>show('f3b'));
+  after(900,()=>scr('f3',240));after(900,()=>to('next3'));after(800,click);after(200,()=>show('f3b'));
   after(400,()=>to('gal'));after(800,click);after(120,()=>show('f4'));after(350,()=>to('next4'));after(800,click);after(200,()=>show('f4b'));
   after(400,()=>to('logo'));after(750,click);after(120,()=>show('f5'));after(350,()=>to('next5'));after(800,click);after(200,()=>show('f5b'));
   after(400,()=>to('nm'));after(700,click);type('nm','Lucia');after(150,()=>keep('nm','Lucia'));
@@ -2326,7 +2332,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
 /* get website preview flow */
 {const P=document.getElementById('getprev');if(P){const F=$('gpform'),N=6,MAXF=30,MAXB=100*1024*1024,ID=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));let s=1,last=null,sending=false;
  const steps=[...P.querySelectorAll('.gps')],val=n=>(F.elements[n]?F.elements[n].value||'':'').trim(),picked=n=>[...P.querySelectorAll(`.gpcs[data-name="${n}"] .gpc[aria-pressed=true]`)].map(b=>b.dataset.v);
- const err=t=>{$('gperr').textContent=t||''};const hasLink=()=>!!val('link');
+ const err=t=>{$('gperr').textContent=t||''};let placeId='';const hasLink=()=>!!(val('link')||placeId);
  const files=[];let logoFile=null;
  const fmt=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
  /* city type-ahead over every US city (GeoNames data, CC BY 4.0, places over 1,000 people, biggest first); Florida first */
@@ -2343,6 +2349,25 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   I.addEventListener('keydown',e=>{if(L.hidden)return;if(e.key==='ArrowDown'){e.preventDefault();mark(Math.min(items.length-1,ai+1))}else if(e.key==='ArrowUp'){e.preventDefault();mark(Math.max(0,ai-1))}else if(e.key==='Enter'&&ai>=0){e.preventDefault();e.stopPropagation();pick(items[ai])}else if(e.key==='Escape'){e.stopPropagation();close()}});
   L.addEventListener('pointerdown',e=>{const li=e.target.closest('li');if(li){e.preventDefault();pick(li.textContent)}});
   I.addEventListener('blur',()=>setTimeout(close,120));}
+ /* business name search on Google Maps (answers 503 until set up; then plain typing) */
+ {const I=$('gpbiz'),L=$('gpbl'),S=Math.random().toString(36).slice(2,12);let items=[],ai=-1,tmr=0,off=false,qn=0;
+  const esc=t=>String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  const close=()=>{L.hidden=true;I.setAttribute('aria-expanded','false');I.removeAttribute('aria-activedescendant');ai=-1};
+  const mark=k=>{ai=k;[...L.querySelectorAll('[role=option]')].forEach((li,j)=>li.setAttribute('aria-selected',j===k));if(k>=0)I.setAttribute('aria-activedescendant','gpbo'+k)};
+  const pick=p=>{I.value=p.name||I.value;placeId=p.placeId||'';if(p.where&&!val('city'))F.elements.city.value=p.where;
+   if(p.trade){const t=String(p.trade).toLowerCase(),c=[...document.querySelectorAll('[data-name="trade"] .gpc')].find(b=>b.dataset.v.toLowerCase()===t||b.dataset.v.toLowerCase().split(' or ').includes(t));if(c&&!picked('trade').length)c.click()}
+   close();permShow()};
+  const run=async()=>{const q=I.value.trim(),n=++qn;if(off||q.length<3){close();return}
+   try{const r=await fetch('/api/places?q='+encodeURIComponent(q)+'&s='+S);const j=await r.json();if(n!==qn)return;if(!r.ok||!j.ok){if(r.status===503||r.status===404)off=true;close();return}
+    items=(j.places||[]).slice(0,6);if(!items.length){close();return}
+    L.innerHTML=items.map((p,k)=>`<li role="option" id="gpbo${k}" aria-selected="false">${esc(p.name)}<small>${esc(p.where)}</small></li>`).join('')+'<li class="gpsrc" aria-hidden="true">Results from Google Maps</li>';L.hidden=false;I.setAttribute('aria-expanded','true');ai=-1}catch(e){off=true;close()}};
+  I.addEventListener('input',()=>{placeId='';clearTimeout(tmr);tmr=setTimeout(run,250)});
+  I.addEventListener('keydown',e=>{if(L.hidden)return;if(e.key==='ArrowDown'){e.preventDefault();mark(Math.min(items.length-1,ai+1))}else if(e.key==='ArrowUp'){e.preventDefault();mark(Math.max(0,ai-1))}else if(e.key==='Enter'&&ai>=0){e.preventDefault();e.stopPropagation();pick(items[ai])}else if(e.key==='Escape'){e.stopPropagation();close()}});
+  L.addEventListener('pointerdown',e=>{const li=e.target.closest('[role=option]');if(li){e.preventDefault();pick(items[+li.id.slice(4)])}});
+  I.addEventListener('blur',()=>setTimeout(close,120));}
+ /* bot check: Cloudflare Turnstile, only once a site key is set here */
+ const TS_KEY='';let tsTok='';const tsToken=()=>tsTok;
+ const tsLoad=()=>{if(!TS_KEY||window.turnstile||document.getElementById('tsjs'))return;const sc=document.createElement('script');sc.id='tsjs';sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?onload=gpTs&render=explicit';sc.async=true;window.gpTs=()=>{$('gpts').hidden=false;turnstile.render('#gpts',{sitekey:TS_KEY,callback:t=>{tsTok=t},'expired-callback':()=>{tsTok=''}})};document.head.appendChild(sc)};
  /* websites they like */
  const inspoRow=()=>{const W=$('gpinspo');if(W.children.length>=5)return;const d=document.createElement('div');d.className='gpir';d.innerHTML='<input placeholder="Website or company, like apple.com" aria-label="Website or company"><input placeholder="What you like about it" aria-label="What you like about it"><button type="button" class="gprm" aria-label="Remove">&times;</button>';W.appendChild(d);d.querySelector('.gprm').onclick=()=>{d.remove();$('gpinspoadd').hidden=false};$('gpinspoadd').hidden=W.children.length>=5};
  inspoRow();$('gpinspoadd').onclick=()=>{inspoRow();$('gpinspo').lastChild.querySelector('input').focus()};
@@ -2356,11 +2381,11 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  $('gpfiles').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
  const D=$('gpdrop');['dragover','dragenter'].forEach(t=>D.addEventListener(t,e=>{e.preventDefault();D.classList.add('ov')}));['dragleave','drop'].forEach(t=>D.addEventListener(t,()=>D.classList.remove('ov')));D.addEventListener('drop',e=>{e.preventDefault();addFiles([...e.dataTransfer.files])});
  /* logo step adapts to the Google link */
- const logoOpts=()=>{const g=hasLink(),opts=g?[['Use my Google logo','Use the logo from my Google profile','We take it straight from your listing.'],['Upload','Upload a better one','A sharper file makes a sharper site.'],['Make me one','I don\'t have one. Make me one.','Logo design is $100 one time. Only if you want it.']]:[['Upload','Upload my logo','PNG, JPG, SVG or PDF.'],['Make me one','I don\'t have one. Make me one.','Logo design is $100 one time. Only if you want it.'],['Not right now','Not right now','We\'ll use your business name in a clean style.']];
+ const logoOpts=()=>{const g=hasLink(),opts=[['Upload','Upload my logo','PNG, JPG, SVG or PDF.'],['Make me one','I don\'t have one. Make me one.','Logo design is $100 one time. Only if you want it.'],['Not right now','Not right now','We\'ll use your business name in a clean style.']];
   const cur=picked('logo')[0];$('gplogo').innerHTML=opts.map(o=>`<button type="button" class="gpc" data-v="${o[0]}" aria-pressed="${o[0]===cur}"><b>${o[1]}</b><small>${o[2]}</small></button>`).join('');
-  $('gplogol').textContent=g?'Want to use the logo from your Google profile, or upload a better one?':'Upload it and we\'ll put it on your preview. No logo? We can make you one.';$('gplogodrop').hidden=picked('logo')[0]!=='Upload'};
+  $('gplogol').textContent='Upload it and we\'ll put it on your preview. No logo? We can make you one, or use your name in a clean style.';$('gplogodrop').hidden=picked('logo')[0]!=='Upload'};
  $('gplogofile').addEventListener('change',e=>{const f=e.target.files[0];if(f&&f.size>MAXB){err('That file is over 100 MB.');return}logoFile=f||null;$('gplogoname').textContent=f?f.name+' · '+fmt(f.size):'PNG, JPG, SVG or PDF. The original file is kept.';permShow()});
- const permShow=()=>{$('gpperm').hidden=!(files.length||logoFile||hasLink())};
+ const permShow=()=>{$('gpperm').hidden=!(files.length||logoFile)};
  /* pages: custom page names */
  const addPage=()=>{const v=$('gpownin').value.trim().slice(0,40);if(!v)return;const b=document.createElement('button');b.type='button';b.className='gpc';b.dataset.v=v;b.setAttribute('aria-pressed','true');b.textContent=v;$('gppages').appendChild(b);$('gpownin').value='';pagesNote()};
  $('gpownadd').onclick=addPage;$('gpownin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addPage()}});
@@ -2368,7 +2393,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  P.querySelectorAll('.gpcs').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button.gpc');if(!b)return;if(g.dataset.one)g.querySelectorAll('.gpc').forEach(x=>x.setAttribute('aria-pressed',x===b));else b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
   const n=g.dataset.name;if(n==='pages')pagesNote();if(n==='trade'){$('gpother').hidden=b.dataset.v!=='Something else';if(!$('gpother').hidden)F.elements.tradeOther.focus()}
   if(n==='colors')$('gpcolt').hidden=b.dataset.v!=='I have colors in mind';if(n==='logo')$('gplogodrop').hidden=b.dataset.v!=='Upload';err('')}));
- const go=k=>{s=k;if(k===3){$('gpmh').textContent=hasLink()?'More photos and videos':'Photos and videos';$('gpmp').textContent=hasLink()?'Besides what\'s on your Google profile, anything else you want on your site? Tell us where each one goes.':'Upload anything you want on your site, and tell us where each one goes.'}
+ const go=k=>{s=k;if(k===6)tsLoad();if(k===3){$('gpmh').textContent=hasLink()?'More photos and videos':'Photos and videos';$('gpmp').textContent=hasLink()?'Besides what\'s on your Google profile, anything else you want on your site? Tell us where each one goes.':'Upload anything you want on your site, and tell us where each one goes.'}
   if(k===5)logoOpts();if(k===6)permShow();
   steps.forEach(x=>x.classList.toggle('on',+x.dataset.g===k));const f=k<=N;$('gpnav').hidden=!f;$('gpstep').hidden=!f;P.querySelector('.gpbar').hidden=!f;
   $('gpfill').style.width=(Math.min(k,N)/N*100)+'%';$('gpstep').textContent='Step '+k+' of '+N;$('gpback').style.visibility=k>1&&f?'visible':'hidden';$('gpnext').textContent=k===N?'Send my request':'Continue';$('gpskip').hidden=!(k===3||k===4||k===5);err('');P.scrollTop=0;
@@ -2384,8 +2409,8 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   colors:{choice:picked('colors')[0]||'Pick for me',text:val('colorText')},inspo:[...$('gpinspo').children].map(r=>{const i=r.querySelectorAll('input');return{site:i[0].value.trim(),like:i[1].value.trim()}}).filter(x=>x.site||x.like),
   media:files.map((f,k)=>({name:f.file.name,size:f.file.size,type:f.file.type,section:f.section,note:f.note.trim(),key:up&&up.media[k]||null})),
   pages:['Home',...picked('pages')],logo:{choice:picked('logo')[0]||'',file:logoFile?{name:logoFile.name,size:logoFile.size,type:logoFile.type,key:up&&up.logo||null}:null},
-  name:val('name'),email:val('email'),mediaPermission:F.elements.perm.checked,page:location.href});
- const mail=d=>'mailto:contact@clickcreategrow.com?subject='+encodeURIComponent('Website preview request: '+d.business)+'&body='+encodeURIComponent(['Business: '+d.business,'City: '+(d.city||'-'),'Link: '+(d.link||'-'),'Type: '+d.trade+(d.tradeOther?' ('+d.tradeOther+')':''),'Colors: '+d.colors.choice+(d.colors.text?' ('+d.colors.text+')':''),'Sites I like: '+(d.inspo.map(x=>x.site+(x.like?' ('+x.like+')':'')).join('; ')||'-'),'Photos/videos: '+(d.media.length?d.media.map(m=>m.name+' -> '+m.section+(m.note?' ('+m.note+')':'')).join('; ')+' (attached)':'none'),'Pages: '+d.pages.join(', '),'Logo: '+d.logo.choice,'','Name: '+d.name,'Email: '+d.email].join('\n'));
+  name:val('name'),email:val('email'),mediaPermission:F.elements.perm.checked,placeId,about:val('about'),turnstile:tsToken(),page:location.href});
+ const mail=d=>'mailto:contact@clickcreategrow.com?subject='+encodeURIComponent('Website preview request: '+d.business)+'&body='+encodeURIComponent(['Business: '+d.business,'City: '+(d.city||'-'),'About us: '+(d.about||'-'),'Link: '+(d.link||'-'),'Type: '+d.trade+(d.tradeOther?' ('+d.tradeOther+')':''),'Colors: '+d.colors.choice+(d.colors.text?' ('+d.colors.text+')':''),'Sites I like: '+(d.inspo.map(x=>x.site+(x.like?' ('+x.like+')':'')).join('; ')||'-'),'Photos/videos: '+(d.media.length?d.media.map(m=>m.name+' -> '+m.section+(m.note?' ('+m.note+')':'')).join('; ')+' (attached)':'none'),'Pages: '+d.pages.join(', '),'Logo: '+d.logo.choice,'','Name: '+d.name,'Email: '+d.email].join('\n'));
  /* uploads go to /api/upload; until storage exists it answers 503 and we say so */
  const upload=async()=>{const all=[...files.map(f=>f.file),...(logoFile?[logoFile]:[])];if(!all.length)return{ok:true,media:[],logo:null};const keys=[];
   for(let k=0;k<all.length;k++){$('gpnext').textContent=`Uploading ${k+1} of ${all.length}...`;try{const r=await fetch('/api/upload?lead='+encodeURIComponent(ID)+'&name='+encodeURIComponent(all[k].name),{method:'PUT',headers:{'content-type':all[k].type||'application/octet-stream'},body:all[k]});const j=await r.json().catch(()=>({}));if(!r.ok||!j.key)return{ok:false,media:[],logo:null};keys.push(j.key)}catch(e){return{ok:false,media:[],logo:null}}}
@@ -2393,6 +2418,8 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  const send=async()=>{if(sending)return;sending=true;const b=$('gpnext');b.disabled=true;const hasF=files.length||logoFile;let up={ok:true,media:[],logo:null};
   try{if(hasF)up=await upload();b.textContent='Sending...';const d=data(up);d.filesUploaded=!!(hasF&&up.ok);
    const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw 0;
+   /* instant preview when the automation is set up; otherwise the 72-hour path */
+   try{const pr=await fetch('/api/preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const pj=await pr.json().catch(()=>({}));if(pr.ok&&pj.ok&&typeof pj.url==='string'&&/^https:\/\//.test(pj.url)){location.href=pj.url;return}}catch(e){}
    $('gpem').textContent=d.email;$('gpfwarn').hidden=!(hasF&&!up.ok);go(7)}
   catch(e){$('gpmail').href=mail(data(null));$('gpfnote').hidden=!hasF;go(8)}finally{sending=false;b.disabled=false}};
  F.addEventListener('submit',e=>{e.preventDefault();if(!check())return;if(s<N)go(s+1);else send()});
