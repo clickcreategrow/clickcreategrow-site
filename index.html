@@ -751,7 +751,7 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
 .svtabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:18px;padding-bottom:2px}.svtabs::-webkit-scrollbar{display:none}
 .svtabs button{flex:none;min-height:44px;padding:0 16px;border-radius:999px;background:rgba(11,18,32,.05);color:#4b5263;font:600 14.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;border:1px solid transparent;transition:background .25s,color .25s}
 .svtabs button i{font-style:normal;opacity:.55;margin-right:8px;font-size:12.5px}
-.svtabs button[aria-selected=true]{background:#0B1220;color:#fff}
+.svtabs button[aria-selected=true]{background:#000;color:#fff}
 .svview{overflow:hidden;border-radius:28px;background:#fff;border:1px solid rgba(11,18,32,.08);box-shadow:0 30px 70px -40px rgba(11,18,32,.35);touch-action:pan-y}
 .svtrack{display:flex;transition:transform .65s cubic-bezier(.2,.8,.2,1)}
 .slide{flex:0 0 100%;min-width:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(24px,4vw,56px)}
@@ -773,7 +773,7 @@ body::before{background:radial-gradient(40% 35% at 12% 18%,rgba(22,22,26,.06),tr
 .sframe{position:relative;aspect-ratio:16/11;overflow:hidden}
 .sin{position:absolute;left:0;top:0;width:1100px;transform-origin:0 0;animation:svscroll 16s ease-in-out infinite}
 @keyframes svscroll{0%,12%{translate:0 0}45%,58%{translate:0 -38%}88%,100%{translate:0 0}}
-.pages4{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;justify-content:center}.pages4 span{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(11,18,32,.06);color:#4b5263}.pages4 span.on{background:#0B1220;color:#fff}
+.pages4{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap;justify-content:center}.pages4 span{font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:rgba(11,18,32,.06);color:#4b5263}.pages4 span.on{background:#000;color:#fff}
 .slide .phone2{width:min(100%,320px)}
 .slide .funnel{width:100%;box-shadow:none;background:#f5f7fa;border-color:rgba(11,18,32,.06)}
 .brandgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}.brandgrid .art{height:170px}.brandgrid .art-merch{grid-column:span 2}
@@ -1554,11 +1554,11 @@ html.is-android .pnt{border-radius:22px;background:#fff}html.is-android .pnt img
   html.lk-new #services .slide .stxt>*:not(.tg2):not(h3):not(p):not(.btn):not(a){display:none!important}
 
   /* why it matters: a dark band of stacked fact cards */
-  html.lk-new #numbers{background:#0B1220!important;color:#fff}
+  html.lk-new #numbers{background:#000!important;color:#fff}
   html.lk-new #numbers h2{color:#fff!important}
   html.lk-new #numbers .stnav,html.lk-new #numbers .stv,html.lk-new #numbers .sts{display:none!important}
   html.lk-new #numbers .stpanel{height:auto!important;display:flex;flex-direction:column;gap:14px}
-  html.lk-new #numbers .stp{position:static!important;display:block!important;opacity:1!important;transform:none!important;pointer-events:auto;padding:24px 20px;background:#151C2B;border:1px solid rgba(255,255,255,.08);border-radius:18px;text-align:center}
+  html.lk-new #numbers .stp{position:static!important;display:block!important;opacity:1!important;transform:none!important;pointer-events:auto;padding:24px 20px;background:#161616;border:1px solid rgba(255,255,255,.1);border-radius:18px;text-align:center}
   html.lk-new #numbers .stk{display:block;font-size:13px;color:#60A5FA!important;margin-bottom:8px}
   html.lk-new #numbers .stq{font-size:18px!important;line-height:1.4!important;color:#fff!important;margin:0 0 10px}
   html.lk-new #numbers .stq b{display:block;font-size:40px;line-height:1.05;color:#60A5FA!important;margin-bottom:6px}
