@@ -3,7 +3,7 @@
 import { EmailMessage } from 'cloudflare:email';
 
 const hdr = v => String(v ?? '').replace(/[\r\n]+/g, ' ').trim();
-const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const b64 = s => { let o = ''; for (const c of new TextEncoder().encode(s)) o += String.fromCharCode(c); return btoa(o); };
 const enc = s => /^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${b64(s)}?=`;
 
 export default {
