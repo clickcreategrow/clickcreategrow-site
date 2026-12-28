@@ -1362,6 +1362,41 @@ html.lk-navy .stk,html.lk-new:not(.lk-white) .stk{color:#4C8BFF}html.lk-navy .st
 .stv-clone .art-logos{padding:22px;gap:14px}
 @media(max-width:900px){.stv>span{max-width:420px!important}.zph{width:270px}.zph .zth{min-height:200px}.zgq{left:0}.stv-clone .art{height:230px!important}}
 html.lk-white .stw{color:#1d1d1f}html.lk-navy .stw{color:#F4F6FA}
+
+/* get website preview flow (2026-12-28), modeled on systamic.co/start */
+.gp{z-index:95}
+.gpw{max-width:600px;margin:0 auto;padding:clamp(28px,5vw,56px) max(5vw,18px) 80px}
+.gpbar{height:4px;border-radius:2px;background:#ececf0;overflow:hidden}.gpbar i{display:block;height:100%;width:20%;background:#2563EB;border-radius:2px;transition:width .3s cubic-bezier(.23,1,.32,1)}
+.gpstep{margin:12px 0 26px;font-size:14px;font-weight:600;color:#6e6e73}
+.gps{display:none}.gps.on{display:block;animation:gpin .28s cubic-bezier(.23,1,.32,1)}
+@keyframes gpin{from{opacity:0;transform:translateY(8px)}}
+.gps h1,.gps h2{font-size:clamp(30px,4.4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px}
+.gpl{font-size:17px;color:#6e6e73;margin:0 0 26px;line-height:1.5}
+.gpf{display:block;margin-bottom:18px}.gpf span{display:block;font-size:15px;font-weight:600;margin-bottom:7px}.gpf em{font-style:normal;font-weight:400;color:#8e8e93}
+.gpf input,.gpf textarea{width:100%;box-sizing:border-box;min-height:52px;padding:13px 16px;border:1px solid #d2d2d7;border-radius:12px;font:17px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1d1d1f;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
+.gpf textarea{resize:vertical;min-height:96px}
+.gpf input:focus,.gpf textarea:focus{outline:0;border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.18)}
+.gpf input[aria-invalid=true]{border-color:#d70015}
+.gpn{font-size:14.5px;color:#6e6e73;margin:6px 0 0}.gpn a{color:#1d1d1f}
+.gpcs{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+.gpc{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid #d2d2d7;background:#fff;color:#1d1d1f;font:500 15.5px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .12s ease-out}
+.gpc:active{transform:scale(.97)}@media(hover:hover){.gpc:hover{border-color:#1d1d1f}}
+.gpc[aria-pressed=true]{background:#1d1d1f;border-color:#1d1d1f;color:#fff}
+.gplock{background:#f5f5f7;border-color:#e5e5ea;cursor:default;color:#1d1d1f}.gplock small{color:#6e6e73;font-size:13px}
+.gpstack{flex-direction:column}.gpstack .gpc{border-radius:14px;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:14px 18px;text-align:left;width:100%}
+.gpstack .gpc b{font-size:16.5px}.gpstack .gpc small{font-size:14px;color:#6e6e73;font-weight:400}.gpstack .gpc[aria-pressed=true] small{color:#d1d1d6}
+.gpk{display:flex;gap:12px;align-items:flex-start;margin:4px 0 14px;font-size:14.5px;color:#3a3a3c;line-height:1.45;cursor:pointer}.gpk input{width:20px;height:20px;margin:1px 0 0;accent-color:#2563EB;flex:none}
+.gperr{min-height:22px;margin:8px 0 0;color:#d70015;font-size:15px;font-weight:500}
+.gpnav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px}
+.gpback{min-height:48px;padding:0 6px;background:none;border:0;font:600 16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1d1d1f;cursor:pointer;visibility:hidden}
+.gpnav .btn{min-height:52px;padding:0 30px;font-size:17px}
+.gpnav .btn[disabled]{opacity:.6;cursor:progress}
+.gpdone,.gpfail{text-align:center}.gpdone .gpl,.gpfail .gpl{margin-inline:auto;max-width:36ch}
+.gpok{width:64px;height:64px;margin:0 auto 20px;border-radius:50%;background:#2563EB;display:grid;place-items:center}.gpok svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.gpacts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:14px}
+.gplink{background:none;border:0;color:#6e6e73;text-decoration:underline;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;cursor:pointer;min-height:40px}
+html.lk-navy .gp{background:#fff;color:#1d1d1f}html.lk-navy .gp .pptop{background:#fff;border-bottom-color:#e5e5ea}html.lk-navy .gp .pplogo img{content:none}html.lk-navy .gp .ppx{color:#1d1d1f;border-color:#d2d2d7}
+html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:url(/assets/brand/logo-horizontal-dark-bg.svg)}html.lk-white .gp .ppx{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
 </style>
 </head>
 <body>
@@ -1381,7 +1416,7 @@ html.lk-white .stw{color:#1d1d1f}html.lk-navy .stw{color:#F4F6FA}
     <p class="lead"><b class="w1">Click</b> to see your free preview. We <b class="w2">create</b> a custom site made for your business. You <b class="w3">grow</b> while we handle the rest.</p>
     <p class="from"><b>$100</b><span>/month</span> for your website.</p>
     <ul class="checks">
-      <li>Custom 4-page website</li>
+      <li>Up to 4 pages, you pick them</li>
       <li>Free preview, no card needed</li>
       <li>Your own domain, in your name</li>
       <li>Unlimited changes by text</li>
@@ -1492,7 +1527,7 @@ html.lk-white .stw{color:#1d1d1f}html.lk-navy .stw{color:#F4F6FA}
         <p>Not a template. A site designed around your trade, your area and your customers, hosted and kept up to date for you.</p>
         <div class="cols2">
           <div><h4>How it works</h4><ol class="mini-steps"><li>Get your free preview</li><li>Tell us what to change</li><li>Go live on your own domain</li></ol></div>
-          <div><h4>What you get</h4><ul class="mini-ticks"><li>4 pages: Home, Services, About, Contact</li><li>Your domain, in your name</li><li>Hosting and security</li><li>Unlimited changes by text</li><li>Monthly report: calls, forms, visits</li></ul></div>
+          <div><h4>What you get</h4><ul class="mini-ticks"><li>Up to 4 pages you pick, like Home, Services, About, Contact</li><li>Your domain, in your name</li><li>Hosting and security</li><li>Unlimited changes by text</li><li>Monthly report: calls, forms, visits</li></ul></div>
         </div>
         <a class="btn pri" href="#builder">Get website preview</a>
       </div>
@@ -1784,13 +1819,13 @@ html.lk-white .stw{color:#1d1d1f}html.lk-navy .stw{color:#F4F6FA}
 <section class="band" id="pricing"><div class="wrap">
   <span class="kick rv">Pricing</span>
   <h2 class="rv d1">One simple price. Everything included.</h2>
-  <p class="mute">The preview is always free. Every site includes 4 pages; extra pages are $30 each.</p>
+  <p class="mute">The preview is always free. Every site includes up to 4 pages you pick. Extra pages are $30 each, one time.</p>
   <div class="plans">
     <div class="plan hot rv">
       <h3>Monthly</h3><p class="mute">We build it, host it and keep it fresh.</p>
       <div class="price">$100<small> a month</small></div>
       <p class="small">No setup fee. No contract. Cancel anytime.</p>
-      <ul><li>Full multi-page site for your business</li><li>Hosting, security and a free web address</li><li>Unlimited changes by text</li><li>4 pages included, +$30 per extra page</li><li>Monthly report: calls, form requests, visits</li></ul>
+      <ul><li>Full multi-page site for your business</li><li>Hosting, security and a free web address</li><li>Unlimited changes by text</li><li>Up to 4 pages you pick, extra pages $30 one time</li><li>Monthly report: calls, form requests, visits</li></ul>
       <a class="btn pri" href="#builder">Start with a free preview</a>
     </div>
     <div class="plan rv d2">
@@ -1811,7 +1846,8 @@ html.lk-white .stw{color:#1d1d1f}html.lk-navy .stw{color:#F4F6FA}
   <div class="fq">
     <div class="fqh"><h2 class="rv">Questions, answered.</h2><p class="rv d1">Something else? Email <a href="mailto:contact@clickcreategrow.com">contact@clickcreategrow.com</a> or message <a href="https://instagram.com/clickcreategrowco" rel="noopener" target="_blank">@clickcreategrowco</a> on Instagram.</p></div>
     <div class="fql">
-    <details><summary>Is the preview really free?</summary><p>Yes. Seeing your preview costs nothing and needs no card. You only pay if you want it to go live.</p></details>
+    <details><summary>How many pages do I get?</summary><p>Up to 4, and you pick them. Most businesses go with Home, Services, About and Contact, but you can swap in Gallery, Reviews, Where we are or anything else. Smaller things like reviews, hours or a map can sit on your Home page with their own menu link. Need more pages? They are $30 each, one time.</p></details>
+    <details><summary>Is the preview really free?</summary><p>Yes. Tell us about your business and we email your preview within 72 hours. It costs nothing and needs no card. You only pay if you want it to go live.</p></details>
     <details><summary>Who owns the site and the domain?</summary><p>Your domain is registered in your name from day one, so it stays yours. If you ever leave, it goes with you and we help you move it.</p></details>
     <details><summary>I already have a website. Can you still help?</summary><p>Yes. We build you a new one and point your current domain at it, so your web address stays the same.</p></details>
     <details><summary>Do I need to get on a call?</summary><p>No. Everything can happen by text or email. If you would rather talk, we can do that too.</p></details>
@@ -1847,6 +1883,63 @@ html.lk-white .stw{color:#1d1d1f}html.lk-navy .stw{color:#F4F6FA}
   </div>
   <div class="fbot"><span>&copy; <span id="fyr">2026</span> ClickCreateGrow</span><a href="#builder">Get website preview</a></div>
 </div></footer>
+<div class="pp gp" id="getprev" role="dialog" aria-modal="true" aria-labelledby="gpT" hidden>
+  <div class="pptop"><a href="#top" class="pplogo" data-gclose><img src="/assets/brand/logo-horizontal.svg" alt="ClickCreateGrow" width="170" height="32"></a><button type="button" class="ppx" data-gclose><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to site</button></div>
+  <div class="gpw">
+    <div class="gpbar" aria-hidden="true"><i id="gpfill"></i></div>
+    <p class="gpstep" id="gpstep">Step 1 of 5</p>
+    <form id="gpform" novalidate>
+      <section class="gps on" data-g="1">
+        <h1 id="gpT">Let's see your new website.</h1>
+        <p class="gpl">Tell us a little about your business and we'll build your free preview. Your preview in 72 hours. No card, no call.</p>
+        <label class="gpf"><span>Business name</span><input name="business" autocomplete="organization" required placeholder="Lucia's Pizzeria"></label>
+        <label class="gpf"><span>City</span><input name="city" autocomplete="address-level2" required placeholder="Miami, FL"></label>
+        <label class="gpf"><span>Google listing or current website <em>optional</em></span><input name="link" inputmode="url" placeholder="Paste a link if you have one"></label>
+        <p class="gpn">Not on Google yet? That's fine. Just type your name in.</p>
+      </section>
+      <section class="gps" data-g="2">
+        <h2>What do you do?</h2>
+        <p class="gpl">Pick the closest one. It sets the look and the words we start with.</p>
+        <div class="gpcs" data-name="trade" data-one="1"><button type="button" class="gpc" data-v="Restaurant or food" aria-pressed="false">Restaurant or food</button><button type="button" class="gpc" data-v="Barber or salon" aria-pressed="false">Barber or salon</button><button type="button" class="gpc" data-v="Contractor or remodeling" aria-pressed="false">Contractor or remodeling</button><button type="button" class="gpc" data-v="Plumbing or HVAC" aria-pressed="false">Plumbing or HVAC</button><button type="button" class="gpc" data-v="Cleaning" aria-pressed="false">Cleaning</button><button type="button" class="gpc" data-v="Landscaping or lawn care" aria-pressed="false">Landscaping or lawn care</button><button type="button" class="gpc" data-v="Auto repair" aria-pressed="false">Auto repair</button><button type="button" class="gpc" data-v="Dental or health" aria-pressed="false">Dental or health</button><button type="button" class="gpc" data-v="Retail shop" aria-pressed="false">Retail shop</button><button type="button" class="gpc" data-v="Something else" aria-pressed="false">Something else</button></div>
+        <label class="gpf"><span>Anything we should know? <em>optional</em></span><textarea name="about" rows="3" placeholder="Your main services, what makes you different, colors you like..."></textarea></label>
+      </section>
+      <section class="gps" data-g="3">
+        <h2>Which pages do you want?</h2>
+        <p class="gpl">Your site includes up to 4 pages: Home plus 3 you pick. Swap any of them. Need more? Extra pages are $30 each, one time. Reviews, hours and a map can go on Home with their own menu link.</p>
+        <div class="gpcs" data-name="pages"><span class="gpc gplock" aria-disabled="true">Home <small>included</small></span><button type="button" class="gpc" data-v="Services" aria-pressed="true">Services</button><button type="button" class="gpc" data-v="About" aria-pressed="true">About</button><button type="button" class="gpc" data-v="Contact" aria-pressed="true">Contact</button><button type="button" class="gpc" data-v="Reviews" aria-pressed="false">Reviews</button><button type="button" class="gpc" data-v="Gallery" aria-pressed="false">Gallery</button><button type="button" class="gpc" data-v="Where we are" aria-pressed="false">Where we are</button><button type="button" class="gpc" data-v="How it works" aria-pressed="false">How it works</button></div>
+        <p class="gpn" id="gppn">Home plus 3 pages. Included.</p>
+      </section>
+      <section class="gps" data-g="4">
+        <h2>Do you have a logo?</h2>
+        <p class="gpl">We'll use it on your preview. If not, we can make you one.</p>
+        <div class="gpcs gpstack" data-name="logo" data-one="1"><button type="button" class="gpc" data-v="Yes, I'll send it" aria-pressed="false"><b>Yes, I have one</b><small>Reply to our email with it attached.</small></button><button type="button" class="gpc" data-v="No, make me one" aria-pressed="false"><b>No, make me one</b><small>Logo design is $100 one time. Only if you want it.</small></button><button type="button" class="gpc" data-v="Not right now" aria-pressed="false"><b>Not right now</b><small>We'll use your business name in a clean style.</small></button></div>
+      </section>
+      <section class="gps" data-g="5">
+        <h2>Where should we send it?</h2>
+        <p class="gpl">We'll email you a link to your preview within 72 hours.</p>
+        <label class="gpf"><span>Your name</span><input name="name" autocomplete="name" required></label>
+        <label class="gpf"><span>Email</span><input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+        <label class="gpf"><span>Mobile number</span><input name="phone" type="tel" autocomplete="tel" required placeholder="(305) 555-0148"></label>
+        <label class="gpk"><input type="checkbox" name="sms" value="yes"><span>You can text me about my preview. Message and data rates may apply. Reply STOP anytime.</span></label>
+        <p class="gpn">By sending this you agree to our <a href="/privacy.html" target="_blank" rel="noopener">privacy policy</a>. Nothing to pay unless you love it.</p>
+      </section>
+      <section class="gps gpdone" data-g="6" tabindex="-1">
+        <div class="gpok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h2>Got it. We're building your preview.</h2>
+        <p class="gpl">We'll email the link to <b id="gpem"></b> within 72 hours. Nothing to pay unless you love it.</p>
+        <button type="button" class="btn pri" data-gclose>Back to site</button>
+      </section>
+      <section class="gps gpfail" data-g="7" tabindex="-1">
+        <h2>That didn't send.</h2>
+        <p class="gpl">Your details are still here. Send them to us by email in one tap, or message us on Instagram.</p>
+        <div class="gpacts"><a class="btn pri" id="gpmail" href="#">Email my details</a><a class="btn hsec" href="https://ig.me/m/clickcreategrowco" target="_blank" rel="noopener">Message on Instagram</a></div>
+        <button type="button" class="gplink" id="gpretry">Try sending again</button>
+      </section>
+      <p class="gperr" id="gperr" role="alert"></p>
+      <div class="gpnav" id="gpnav"><button type="button" class="gpback" id="gpback">Back</button><button type="submit" class="btn pri" id="gpnext">Continue</button></div>
+    </form>
+  </div>
+</div>
 <div class="pp" id="plans" role="dialog" aria-modal="true" aria-labelledby="ppT" hidden>
   <div class="pptop"><a href="#top" class="pplogo" data-close><img src="/assets/brand/logo-horizontal.svg" alt="ClickCreateGrow" width="170" height="32"></a><button type="button" class="ppx" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to site</button></div>
   <div class="ppw">
@@ -2110,10 +2203,10 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
 
 /* pricing page. Edit prices here: n = price, u = 'mo' or 'once', soon = coming soon (not charged), n:null = quote */
 {const SV=[
- {k:'web',g:'Monthly',t:'Custom website',n:100,u:'mo',extra:'Extra pages $30 each',
+ {k:'web',g:'Monthly',t:'Custom website',n:100,u:'mo',extra:'Extra pages $30 each, one time',
   d:'A site designed for your business, not a template. We build it, host it and keep it up to date, so you never have to touch it.',
   how:['Get your free preview','Tell us what to change','Go live on your own domain'],
-  get:['4 pages: Home, Services, About, Contact','Your own domain, in your name','Hosting and security included','Unlimited changes by text','Monthly report: calls, forms, visits']},
+  get:['Up to 4 pages you pick, like Home, Services, About, Contact','Your own domain, in your name','Hosting and security included','Unlimited changes by text','Monthly report: calls, forms, visits']},
  {k:'mct',g:'Monthly',t:'Missed-call text back',n:50,u:'mo',soon:1,
   d:'When you can\'t pick up, the caller gets a text from your business within seconds, so they don\'t call the next company on Google.',
   how:['Someone calls and you miss it','They get a text from you right away','They reply or book a time, and you get notified'],
@@ -2161,6 +2254,37 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  if(location.hash==='#plans')open(false);
  $('fyr').textContent=new Date().getFullYear();}
 
+
+/* get website preview flow */
+{const P=document.getElementById('getprev');if(P){const F=$('gpform'),N=5;let s=1,last=null,sending=false;
+ const steps=[...P.querySelectorAll('.gps')],val=n=>(F.elements[n]?F.elements[n].value||'':'').trim(),picked=n=>[...P.querySelectorAll(`.gpcs[data-name="${n}"] .gpc[aria-pressed=true]`)].map(b=>b.dataset.v);
+ const err=t=>{$('gperr').textContent=t||''};
+ const go=k=>{s=k;steps.forEach(x=>x.classList.toggle('on',+x.dataset.g===k));const f=k<=N;$('gpnav').hidden=!f;$('gpstep').hidden=!f;P.querySelector('.gpbar').hidden=!f;
+  $('gpfill').style.width=(Math.min(k,N)/N*100)+'%';$('gpstep').textContent='Step '+k+' of '+N;$('gpback').style.visibility=k>1&&f?'visible':'hidden';$('gpnext').textContent=k===N?'Send my request':'Continue';err('');P.scrollTop=0;
+  const t=steps.find(x=>+x.dataset.g===k);const inp=t.querySelector('input:not([type=checkbox]),textarea');if(inp&&f&&matchMedia('(hover:hover)').matches)inp.focus({preventScroll:true});else if(!f)t.focus({preventScroll:true})};
+ P.querySelectorAll('.gpcs').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button.gpc');if(!b)return;if(g.dataset.one)g.querySelectorAll('.gpc').forEach(x=>x.setAttribute('aria-pressed',x===b));else b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
+  if(g.dataset.name==='pages'){const n=picked('pages').length,ex=Math.max(0,n-3);$('gppn').textContent=ex?`Home plus ${n} pages. ${ex} extra page${ex>1?'s':''} at $30 each, one time.`:`Home plus ${n} page${n===1?'':'s'}. Included.`}err('')}));
+ const check=()=>{const bad=[];const need=(n,ok)=>{const el=F.elements[n];const v=ok===undefined?!!val(n):ok;el.setAttribute('aria-invalid',!v);if(!v)bad.push(el)};
+  if(s===1){need('business');need('city')}
+  if(s===2&&!picked('trade').length){err('Pick the closest one.');return false}
+  if(s===4&&!picked('logo').length){err('Pick one to continue.');return false}
+  if(s===5){need('name');need('email',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email')));need('phone',val('phone').replace(/\D/g,'').length>=10)}
+  if(bad.length){err(s===5&&bad.some(b=>b.name==='email')?'Check your email address.':s===5&&bad.some(b=>b.name==='phone')?'Check your mobile number.':'Fill in the highlighted fields.');bad[0].focus();return false}return true};
+ const data=()=>({business:val('business'),city:val('city'),link:val('link'),trade:picked('trade')[0]||'',about:val('about'),pages:['Home',...picked('pages')],logo:picked('logo')[0]||'',name:val('name'),email:val('email'),phone:val('phone'),sms:F.elements.sms.checked,page:location.href});
+ const mail=d=>'mailto:contact@clickcreategrow.com?subject='+encodeURIComponent('Website preview request: '+d.business)+'&body='+encodeURIComponent(['Business: '+d.business,'City: '+d.city,'Link: '+(d.link||'-'),'Type: '+d.trade,'Pages: '+d.pages.join(', '),'Logo: '+d.logo,'About: '+(d.about||'-'),'','Name: '+d.name,'Email: '+d.email,'Mobile: '+d.phone,'OK to text: '+(d.sms?'yes':'no')].join('\n'));
+ const send=async()=>{if(sending)return;sending=true;const b=$('gpnext');b.disabled=true;b.textContent='Sending...';const d=data();
+  try{const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw 0;$('gpem').textContent=d.email;go(6)}
+  catch(e){$('gpmail').href=mail(d);go(7)}finally{sending=false;b.disabled=false}};
+ F.addEventListener('submit',e=>{e.preventDefault();if(!check())return;if(s<N)go(s+1);else send()});
+ $('gpback').addEventListener('click',()=>{if(s>1)go(s-1)});$('gpretry').addEventListener('click',()=>{go(5);send()});
+ const open=push=>{last=document.activeElement;P.hidden=false;document.documentElement.classList.add('pp-open');requestAnimationFrame(()=>P.classList.add('in'));if(push)history.pushState({gp:1},'','#get-preview');if(s>5)go(1);else go(s);document.querySelector('.topbar').classList.remove('open')};
+ const close=fromPop=>{if(P.hidden)return;P.classList.remove('in');if(document.getElementById('plans').hidden)document.documentElement.classList.remove('pp-open');setTimeout(()=>{P.hidden=true},200);if(!fromPop&&history.state&&history.state.gp)history.back();last&&last.focus&&last.focus({preventScroll:true})};
+ document.addEventListener('click',e=>{const a=e.target.closest('a[href="#builder"],#ppprev,#mock');if(!a)return;e.preventDefault();e.stopImmediatePropagation();open(true)},true);
+ P.querySelectorAll('[data-gclose]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();close(false)}));
+ addEventListener('popstate',()=>{if(location.hash==='#get-preview')open(false);else close(true)});
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden)close(false)});
+ if(location.hash==='#get-preview')open(false);go(1);P.hidden=true;
+}}
 /* adaptive top bar */
 {const tb=document.querySelector('.topbar'),H=document.documentElement;let rq=0;
  const darks=()=>[...document.querySelectorAll('.hero,.band.dark,.final,footer.ft')];
