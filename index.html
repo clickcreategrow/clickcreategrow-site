@@ -3,6 +3,7 @@
 <head>
 <script>(function(){/* White is the look (Jordan 2026-12-28). Other looks stay in the code, reachable only with ?look=new|navy|classic for testing. */var q=null;try{q=new URLSearchParams(location.search).get('look');localStorage.removeItem('ccgLook2')}catch(e){}var h=document.documentElement;if(q==='classic')h.classList.add('lk-classic');else{h.classList.add('lk-new');if(q==='navy')h.classList.add('lk-white','lk-navy');else if(q!=='new')h.classList.add('lk-white')}})()</script>
 
+<script>/* which device is this? phones get the phone demo, tablets and computers get the monitor demo */(function(){var u=navigator.userAgent,h=document.documentElement,m=Math.min(screen.width,screen.height);var ph=/iPhone|iPod|Windows Phone|Android.+Mobile|Mobile.+Firefox/i.test(u)||(!/iPad|Tablet/i.test(u)&&matchMedia('(pointer:coarse)').matches&&m<600);if(ph)h.classList.add('is-phone');if(/Android/i.test(u))h.classList.add('is-android')})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ClickCreateGrow | Websites that grow your business</title>
@@ -13,6 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&display=swap" rel="stylesheet">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400&text=%20%27%2C.%40CFGLPabceilmoprsuz&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#060a16;--panel:#0d1428;--panel2:#121b36;--line:#1f2a4d;--ink:#eef2ff;--mute:#9aa6c8;--blue:#3d6bff;--blue2:#8aa6ff;--coral:#ff6b4a;--onc:#1d0a04;--deep:#13245f;--deep2:#1a3290;--deep3:#0a1230}
@@ -1081,6 +1083,14 @@ html.pp-open,html.pp-open body{overflow:hidden}
 .ppbar{position:fixed;left:0;right:0;bottom:0;z-index:3;background:#fff;border-top:1px solid #e5e5ea;box-shadow:0 -10px 30px -20px rgba(0,0,0,.25)}
 .ppbw{max-width:1200px;margin:0 auto;padding:14px max(5vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
 .ppsum small{display:block;font-size:12.5px;color:#6e6e73}.ppsum b{font:800 28px/1.1 "Schibsted Grotesk",sans-serif}.ppsum b span{font:600 15px -apple-system,BlinkMacSystemFont,sans-serif;color:#6e6e73;margin-left:4px}.ppsum em{display:block;font-style:normal;font-size:13.5px;color:#424245}
+.ppqb[hidden]{display:none!important}
+.ppq{max-width:560px;margin:0 auto;padding:clamp(28px,5vw,56px) max(5vw,20px) 80px}
+.ppqb{visibility:visible!important;display:inline-flex;align-items:center;gap:4px;margin:0 0 18px -6px;color:#6e6e73}.ppqb svg{width:18px;height:18px}
+.ppqs{margin:0 0 24px;padding:16px 18px;border-radius:14px;background:#f5f5f7}.ppqs small{display:block;font-size:13px;color:#6e6e73;margin-bottom:6px}
+.ppqs ul{list-style:none;margin:0;padding:0}.ppqs li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:16px}.ppqs li em{font-style:normal;color:#6e6e73;white-space:nowrap}
+.ppqs b{display:block;margin-top:8px;padding-top:10px;border-top:1px solid #e5e5ea;font-size:15px}
+.ppqgo{width:100%;min-height:54px;font-size:17px;margin:6px 0 12px;justify-content:center}.ppqgo[disabled]{opacity:.6}
+.ppq .gpdone{text-align:center;padding-top:20px}
 .ppacts{display:flex;gap:10px}.ppacts .btn{border-radius:999px;min-height:48px}
 .ppsend.dis,#ppsend.dis{opacity:.45;pointer-events:none}
 @media(max-width:1000px){.ppr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ppa{grid-column:1/-1}.ppd{grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 16px}.ppadd{margin:0 0 0 auto}}
@@ -1288,7 +1298,15 @@ html.lk-navy .rvsoon{border-color:rgba(255,255,255,.16)}
 .c2ok li{display:flex;align-items:center;gap:7px}
 .c2ok li::before{content:"";width:14px;height:8px;border-left:2px solid #2563EB;border-bottom:2px solid #2563EB;transform:rotate(-45deg) translateY(-3px)}
 .c2ng{margin:14px 0 0!important;font-size:14px}
-html.lk-white .cta2{background:#f5f5f7!important}
+html.lk-white .cta2{background:#fff!important}
+.c2box{width:100%;max-width:1080px;margin:0 auto;padding:clamp(44px,6vw,80px) clamp(22px,5vw,64px);border-radius:28px;background:#2563EB;color:#fff;display:flex;flex-direction:column;align-items:center;text-align:center}
+.cta2 .c2box h2{color:#fff!important;margin:0 0 14px;max-width:18ch}
+.cta2 .c2box h2::after{display:none!important}
+.cta2 .c2box p{color:rgba(255,255,255,.86)!important;max-width:44ch;margin:0 0 28px;font-size:clamp(16px,1.4vw,19px);line-height:1.55}
+.c2btn{background:#fff!important;color:#1d4ed8!important;border:0!important;min-height:54px;padding:0 34px;border-radius:999px;font-weight:600;font-size:17px;transition:transform .12s,background .15s}
+.c2btn:hover{background:#eef3ff!important}.c2btn:active{transform:scale(.97)}
+.cta2 .c2box .c2ok{color:rgba(255,255,255,.9);margin-top:26px}
+.cta2 .c2box .c2ok li::before{border-color:#fff!important}
 html.lk-navy #services,html.lk-navy .band.dark,html.lk-navy #our-work,html.lk-navy #how,html.lk-navy #roi,html.lk-navy #faq,html.lk-navy #pricing,html.lk-navy #contact,html.lk-navy .final,html.lk-navy #reviews,html.lk-navy #numbers{background:#0E1420!important}
 html.lk-navy .cta2{background:#151C2B!important}html.lk-navy .c2ok li::before{border-color:#4C8BFF}
 html.lk-navy .svtabs button[aria-selected=true]{background:#F4F6FA!important;color:#0E1420!important;border-color:#F4F6FA!important}
@@ -1400,7 +1418,7 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
 
 /* hero demo v3 */
 .vshot{width:100%;height:auto;display:block}
-.vtyp{position:absolute;z-index:3;width:281px;font:11.3px/16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1d1d1f;background:#fff;padding-right:3px;opacity:0;white-space:nowrap}
+.vtyp{position:absolute;z-index:3;width:281px;font:11.3px/16px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1d1d1f;background:#fff;padding-right:3px;opacity:0;white-space:nowrap}
 .vtyp.on{opacity:1}.vtyp.on:not(.vkeep)::after{content:"";display:inline-block;width:1px;height:13px;background:#2563EB;vertical-align:-2px;margin-left:1px;animation:vbl 1s steps(1) infinite}
 @keyframes vbl{50%{opacity:0}}
 .vgap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.94);text-align:center}
@@ -1443,6 +1461,55 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
 .gpwarn{margin:0 auto 22px;max-width:40ch;padding:12px 16px;border-radius:12px;background:#fff7e6;color:#7a4b00;font-size:15px}.gpwarn a{color:inherit}
 @media(max-width:560px){.gpir{grid-template-columns:minmax(0,1fr) 40px}.gpir input:nth-child(2){grid-column:1;grid-row:2}.gpir .gprm{grid-row:1/3;grid-column:2}}
 
+
+/* ===== phone hero demo (Jordan 2026-12-28): phones see the real phone flow inside a phone; tablets and computers keep the monitor ===== */
+.pdemo{display:none}
+html.is-phone .hero .rcol .vid,html.is-phone .hero .rcol .vcap{display:none!important}
+html.is-phone .pdemo{display:block}
+@media(max-width:700px){.pdemo{display:block}}
+.pdemo{margin:40px auto 0;width:min(272px,74vw)}
+.pfr{position:relative;padding:10px;border-radius:52px;background:#1c1c1e;box-shadow:inset 0 0 0 1.5px #3a3a3c,0 0 0 1px #0b0b0c,0 30px 60px -30px rgba(11,18,32,.45)}
+.pscr{position:relative;overflow:hidden;border-radius:42px;background:#fff;aspect-ratio:393/852}
+.pstage{position:absolute;left:0;top:0;width:393px;height:852px;transform-origin:0 0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#000}
+.pst{position:absolute;left:0;right:0;top:0;height:54px;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 52px;z-index:4}
+.pst b{font-size:17px;font-weight:600;letter-spacing:-.2px}
+.pisl{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000;box-shadow:0 0 0 1px #111}
+.pico{display:flex;align-items:center;gap:6px}.pico svg{height:12px;width:auto;fill:#fff}
+.pbat{position:relative;width:26px;height:12.5px;border-radius:4px;border:1.2px solid rgba(255,255,255,.45);padding:1.5px}.pbat i{display:block;height:100%;width:80%;border-radius:2px;background:#fff}.pbat::after{content:"";position:absolute;right:-4px;top:3.5px;width:2px;height:4px;border-radius:0 1px 1px 0;background:rgba(255,255,255,.45)}
+.pab{display:none}
+.pvw{position:absolute;left:0;top:54px;width:393px;height:659px;overflow:hidden;background:#fff}
+.psh{position:absolute;left:0;top:0;width:393px;height:auto;display:block;opacity:0}
+.psh.on{opacity:1}
+.phd{position:absolute;left:0;top:0;width:393px;height:57px;background-size:393px auto;background-position:0 0;z-index:2}
+.pty{position:absolute;z-index:3;width:300px;text-align:left;height:26px;font:17px/26px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1d1d1f;background:#fff;opacity:0;white-space:nowrap;overflow:hidden}
+.pty.on{opacity:1}.pty.on:not(.pkeep)::after{content:"";display:inline-block;width:2px;height:21px;background:#2563EB;vertical-align:-4px;margin-left:1px;animation:vbl 1s steps(1) infinite}
+.ptap{position:absolute;z-index:5;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(60,60,67,.28);box-shadow:0 0 0 1.5px rgba(255,255,255,.7);opacity:0;pointer-events:none}
+.ptap.go{animation:ptp .5s ease-out}@keyframes ptp{0%{opacity:0;transform:scale(.55)}25%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
+.psaf{position:absolute;left:0;right:0;bottom:0;height:139px;background:#f6f6f8;border-top:1px solid #e3e3e8;padding:10px 14px 0}
+.ppill{display:flex;align-items:center;gap:10px;height:50px;padding:0 16px;border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.08);font-size:16px;color:#1d1d1f}
+.ppill em{font-style:normal;font-size:15px;font-weight:600}.ppill b{flex:1;text-align:center;font-weight:400}.ppill svg{width:17px;height:17px;color:#1d1d1f}
+.ptools{display:flex;justify-content:space-between;padding:14px 16px 0}.ptools svg{width:26px;height:26px;fill:none;stroke:#2563EB;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.phome{position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:#000;z-index:6}
+.pnt{position:absolute;left:10px;right:10px;top:8px;z-index:7;text-align:left;display:flex;gap:12px;padding:13px 14px;border-radius:24px;background:rgba(246,246,248,.98);box-shadow:0 12px 30px -10px rgba(0,0,0,.35);transform:translateY(-130%);transition:transform .55s cubic-bezier(.2,.9,.25,1)}
+.pnt.on{transform:none}
+.pnt img{width:38px;height:38px;border-radius:9px;flex:none}
+.pnt div{min-width:0;font-size:15px;line-height:1.3}.pnt p{margin:0;display:flex;justify-content:space-between;font-size:13px;color:#6e6e73}.pnt p b{font-weight:500;text-transform:uppercase;letter-spacing:.02em;font-size:12px}.pnt p em{font-style:normal}
+.pnt strong{display:block;font-weight:600}.pnt span{display:block;color:#3a3a3c}
+.pcap{margin:18px 0 0;text-align:center;font-size:15px;font-weight:600;color:#1d1d1f;min-height:22px;transition:opacity .25s}.pcap.out{opacity:0}
+/* Android: punch-hole camera, Chrome address bar on top, gesture bar at the bottom */
+html.is-android .pfr{border-radius:40px}html.is-android .pscr{border-radius:31px;aspect-ratio:393/800}
+html.is-android .pstage{height:800px}
+html.is-android .pst{height:34px;padding:0 22px;background:#000}html.is-android .pst b{font-size:14px;font-weight:500}
+html.is-android .pisl{top:9px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#0a0a0a;box-shadow:0 0 0 2px #1a1a1a}
+html.is-android .pab{display:flex;position:absolute;left:0;right:0;top:34px;height:62px;align-items:center;padding:0 14px;background:#fff;border-bottom:1px solid #ececf0;z-index:4}
+html.is-android .pab span{flex:1;height:44px;border-radius:22px;background:#f1f3f4;display:flex;align-items:center;padding:0 18px;font-size:16px;color:#202124}
+html.is-android .pvw{top:96px}
+html.is-android .psaf{display:none}
+html.is-android .phome{width:108px;height:4px;margin-left:-54px;bottom:12px;background:#202124}
+html.is-android .pnt{border-radius:22px;background:#fff}html.is-android .pnt img{border-radius:50%}
+@media (prefers-reduced-motion:reduce){.ptap.go{animation:none}}
+/* phone top bar (big-site pass): the menu is a plain icon, not a boxed button */
+@media (max-width:700px){html.lk-new .topbar .menu{border:0!important;background:none!important;box-shadow:none!important;width:44px;height:44px;margin-right:-8px}}
 /* ===== phone layout v2 (Jordan 2026-12-28), modeled on how cruzrehabpro.com reads on a phone =====
    Centered headings and text, one idea per card, stacked full-width buttons, a dark band for contrast.
    Desktop is untouched: everything here is inside max-width:700px. */
@@ -1515,10 +1582,7 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
   html.lk-new #how .hw3{display:flex!important;flex-direction:column;gap:14px;padding:0;margin:24px 0 0;list-style:none}
   html.lk-new #how .hw3>li{padding:26px 20px 24px!important;border:1px solid #e8e8ed!important;border-radius:18px;background:#fff;box-shadow:0 8px 24px -18px rgba(11,18,32,.35);text-align:center}
   html.lk-new #how .hw3>li::before,html.lk-new #how .hw3>li::after{display:none!important}
-  html.lk-new #how .hwn{display:inline-flex;align-items:center;justify-content:center;font-size:0!important;width:40px;height:40px;border-radius:50%;background:#2563EB;color:#fff;margin:0 auto 12px}
-  html.lk-new #how .hw3>li:nth-child(1) .hwn::after{content:"1";font-size:17px!important;font-weight:700;color:#fff!important}
-  html.lk-new #how .hw3>li:nth-child(2) .hwn::after{content:"2";font-size:17px!important;font-weight:700;color:#fff!important}
-  html.lk-new #how .hw3>li:nth-child(3) .hwn::after{content:"3";font-size:17px!important;font-weight:700;color:#fff!important}
+  html.lk-new #how .hwn{display:block;width:auto;height:auto;background:none;font-size:13px!important;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#2563EB!important;margin:0 0 8px}
   html.lk-new #how .hw3 h3{font-size:19px;margin:0 0 8px}
   html.lk-new #how .hw3 p{font-size:14.5px;line-height:1.55;color:#6e6e73;margin:0}
   html.lk-new #how .hwpick{justify-content:center;gap:8px!important;margin:14px 0 0!important}
@@ -1618,6 +1682,17 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
     <div class="vprog"><i id="vprog"></i></div>
   </div>
   <p class="vcap" id="vcap">Tell us about your business. Get your preview in 72 hours.</p>
+  <div class="pdemo" id="pdemo" role="img" aria-label="Short video on a phone: tap Get website preview, fill in your business, pick your pages, add your email, and your preview arrives by email">
+    <div class="pfr" id="pfr"><div class="pscr" id="pscr"><div class="pstage" id="pstage">
+      <div class="pst"><b>9:41</b><span class="pisl"></span><span class="pico"><svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.3-1.4A10.6 10.6 0 0 0 8 .3 10.6 10.6 0 0 0 .7 3.2L2 4.6a8.7 8.7 0 0 1 6-2.4Zm0 3.7c1.3 0 2.5.5 3.4 1.3l1.3-1.4A6.9 6.9 0 0 0 8 4a6.9 6.9 0 0 0-4.7 1.8l1.3 1.4C5.5 6.4 6.7 5.9 8 5.9Zm0 3.6a1.6 1.6 0 1 0 0 2.4 1.6 1.6 0 0 0 0-2.4Z"/></svg><span class="pbat"><i></i></span></span></div>
+      <div class="pab"><span>clickcreategrow.com</span></div>
+      <div class="pvw" id="pvw"><img class="psh" data-k="m0" data-src="/assets/demo/phone/m0.jpg" alt="" width="393" height="659" decoding="async"><img class="psh" data-k="m1" data-src="/assets/demo/phone/m1.jpg" alt="" width="393" height="812" decoding="async"><img class="psh" data-k="m1b" data-src="/assets/demo/phone/m1b.jpg" alt="" width="393" height="812" decoding="async"><img class="psh" data-k="m2" data-src="/assets/demo/phone/m2.jpg" alt="" width="393" height="1248" decoding="async"><img class="psh" data-k="m2b" data-src="/assets/demo/phone/m2b.jpg" alt="" width="393" height="1248" decoding="async"><img class="psh" data-k="m3" data-src="/assets/demo/phone/m3.jpg" alt="" width="393" height="1236" decoding="async"><img class="psh" data-k="m4" data-src="/assets/demo/phone/m4.jpg" alt="" width="393" height="824" decoding="async"><img class="psh" data-k="m4b" data-src="/assets/demo/phone/m4b.jpg" alt="" width="393" height="848" decoding="async"><img class="psh" data-k="m5" data-src="/assets/demo/phone/m5.jpg" alt="" width="393" height="691" decoding="async"><img class="psh" data-k="m5b" data-src="/assets/demo/phone/m5b.jpg" alt="" width="393" height="691" decoding="async"><img class="psh" data-k="m6" data-src="/assets/demo/phone/m6.jpg" alt="" width="393" height="684" decoding="async"><img class="psh" data-k="m6b" data-src="/assets/demo/phone/m6b.jpg" alt="" width="393" height="684" decoding="async"><img class="psh" data-k="m7" data-src="/assets/demo/phone/m7.jpg" alt="" width="393" height="659" decoding="async"><span class="phd" id="phd"></span><span class="pty" id="pty"></span><span class="ptap" id="ptap"></span></div>
+      <div class="psaf"><span class="ppill"><em>AA</em><b>clickcreategrow.com</b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2v3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ptools"><svg viewBox="0 0 24 24" style="opacity:1"><path d="M15 4l-8 8 8 8"/></svg><svg viewBox="0 0 24 24" style="opacity:0.35"><path d="M9 4l8 8-8 8"/></svg><svg viewBox="0 0 24 24" style="opacity:1"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v9h14v-9"/></svg><svg viewBox="0 0 24 24" style="opacity:1"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/></svg><svg viewBox="0 0 24 24" style="opacity:1"><path d="M7 7h11v11H7zM4 15V4h11"/></svg></span></div>
+      <span class="phome"></span>
+      <div class="pnt" id="pnt"><img src="/assets/brand/apple-touch-icon-180.png" alt="" width="38" height="38"><div><p><b>Mail</b><em>now</em></p><strong>ClickCreateGrow</strong><span>Your new website is ready to see. Hi Lucia, your preview for Lucia's Pizzeria is ready.</span></div></div>
+    </div></div></div>
+    <p class="pcap" id="pcap">Tap Get website preview</p>
+  </div>
   
 <section class="builder" id="builder" aria-live="polite">
     <div class="top"><span id="steplbl">Website preview</span><div class="prog" id="prog"><i></i><i></i><i></i></div></div>
@@ -1717,7 +1792,7 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
           <div><h4>How it works</h4><ol class="mini-steps"><li>You miss a call</li><li>They get a text right away</li><li>They tap a callback time</li><li>It's on your calendar</li></ol></div>
           <div><h4>Why it matters</h4><ul class="mini-ticks"><li>Keeps the job you would have lost</li><li>Works while you're on the job</li><li>Your number, your words</li><li>Name, number and need on every booking</li></ul></div>
         </div>
-        <a class="btn hsec" href="#contact">Ask about missed-call text back</a>
+        <a class="btn hsec" href="#start" data-ask="mct">Ask about missed-call text back</a>
       </div>
       <div class="svis">
         <div class="phone2" id="mcphone" aria-label="Example: a missed call followed by an automatic text and a booked callback">
@@ -1744,7 +1819,7 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
           <div><h4>How it works</h4><ol class="mini-steps"><li>We find businesses near you</li><li>We pick the ones that fit</li><li>We write each a personal email</li><li>Replies go straight to you</li></ol></div>
           <div><h4>What's included</h4><ul class="mini-ticks"><li>Targets by area, industry and size</li><li>Written for each business, not a blast</li><li>Sent from a separate address</li><li>Opt-out and legal rules handled</li></ul></div>
         </div>
-        <a class="btn hsec" href="#contact">Ask about lead finder</a>
+        <a class="btn hsec" href="#start" data-ask="lead">Ask about lead finder</a>
       </div>
       <div class="svis">
         <div class="funnel" id="svfunnel" role="img" aria-label="Example lead finder results: 240 businesses found, 85 good fits, 85 personal emails sent, 9 replies">
@@ -1766,7 +1841,7 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
           <div><h4>How it works</h4><ol class="mini-steps"><li>Tell us about your business</li><li>Pick from a few directions</li><li>We refine the one you like</li><li>You get every file</li></ol></div>
           <div><h4>What you get</h4><ul class="mini-ticks"><li>Full-color and one-color versions</li><li>Files for print and web</li><li>A square icon for Google and Instagram</li><li>Yours to keep</li></ul></div>
         </div>
-        <a class="btn hsec" href="mailto:contact@clickcreategrow.com?subject=Logo%20design">Ask about a logo</a>
+        <a class="btn hsec" href="#start" data-ask="logo">Ask about a logo</a>
       </div>
       <div class="svis">
         <div class="brandgrid bg1">
@@ -1789,7 +1864,7 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
           <div><h4>How it works</h4><ol class="mini-steps"><li>We design them from your brand</li><li>You approve them on screen</li><li>Printed and shipped to you</li></ol></div>
           <div><h4>What you get</h4><ul class="mini-ticks"><li>100 cards, front and back</li><li>Your logo, number and website</li><li>Shipping included</li></ul></div>
         </div>
-        <a class="btn hsec" href="mailto:contact@clickcreategrow.com?subject=Business%20cards">Ask about cards</a>
+        <a class="btn hsec" href="#start" data-ask="cards">Ask about cards</a>
       </div>
       <div class="svis">
         <div class="brandgrid bg1">
@@ -1811,7 +1886,7 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
           <div><h4>How it works</h4><ol class="mini-steps"><li>Tell us what you need</li><li>See it with your logo first</li><li>Get a price, then we order it</li></ol></div>
           <div><h4>What you get</h4><ul class="mini-ticks"><li>Shirts and hats for your crew</li><li>Stickers for the truck</li><li>Your logo and colors</li></ul></div>
         </div>
-        <a class="btn hsec" href="mailto:contact@clickcreategrow.com?subject=Merch">Ask about merch</a>
+        <a class="btn hsec" href="#start" data-ask="merch">Ask about merch</a>
       </div>
       <div class="svis">
         <div class="brandgrid bg1">
@@ -1900,13 +1975,12 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
 <script>/* preview only: show the reviews placeholder; on clickcreategrow.com the section stays hidden until a real review is added */
 (function(){var r=document.getElementById('reviews'),g=document.getElementById('rvgrid'),z=document.getElementById('rvsoon');if(g.querySelector('.rvc')){z.remove();return}if(!/(^|\.)clickcreategrow\.com$/.test(location.hostname))r.hidden=false})()</script>
 
-<section class="band cta2" id="start-now"><div class="wrap">
-  <h2 class="rv">Ready when you are.</h2>
-  <p class="rv d1">Pick what you need and see every price up front. Your website preview is free.</p>
-  <a class="btn pri rv d1" href="#start">Start now</a>
-  <ul class="c2ok rv d2"><li>Free website preview</li><li>No card to look</li><li>No contract</li><li>Cancel monthly plans anytime</li></ul>
-  <p class="c2ng rv d2">Not on Google yet? Answer a few quick questions instead.</p>
-</div></section>
+<section class="band cta2" id="start-now"><div class="wrap"><div class="c2box rv">
+  <h2>See every price before you start.</h2>
+  <p>Pick the services you need and your total adds up as you go. Your website preview is free.</p>
+  <a class="btn c2btn" href="#start">See pricing</a>
+  <ul class="c2ok"><li>Free website preview</li><li>No card needed</li><li>No contract</li><li>Cancel monthly plans anytime</li></ul>
+</div></div></section>
 <section class="band" id="preview" hidden><div class="wrap">
   <div class="pbar">
     <div><h2 id="ptitle">Your preview</h2><p class="mute" id="why" style="max-width:70ch"></p><div class="chips" id="chips"></div></div>
@@ -2142,9 +2216,32 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
     <div id="pprows"></div>
     <p class="ppfine">Nothing is charged until you approve your work. Prices in US dollars.</p>
   </div>
+  <div class="ppq" id="ppreq" hidden>
+    <form class="ppqf" id="ppform" novalidate>
+      <button type="button" class="gpback ppqb" id="ppqback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to pricing</button>
+      <div class="gps on" id="ppqa">
+        <h2>Where should we reach you?</h2>
+        <p class="gpl">We'll email you back with next steps. Nothing is charged until you approve your work.</p>
+        <div class="ppqs"><small>You picked</small><ul id="ppqlist"></ul><b id="ppqtot"></b></div>
+        <label class="gpf"><span>Your name</span><input name="name" autocomplete="name" required></label>
+        <label class="gpf"><span>Business name</span><input name="business" autocomplete="organization" required></label>
+        <label class="gpf"><span>Email</span><input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+        <label class="gpf"><span>Anything we should know? <em>optional</em></span><textarea name="note" maxlength="1200" placeholder="Like: I need 200 cards, or shirts for a crew of 6"></textarea></label>
+        <p class="gperr" id="ppqerr" role="alert" hidden></p>
+        <button type="submit" class="btn pri ppqgo" id="ppqgo">Send my request</button>
+        <p class="gpn">By sending this you agree to our <a href="/privacy.html" target="_blank" rel="noopener">privacy policy</a>.</p>
+      </div>
+      <div class="gps gpdone" id="ppqok" tabindex="-1">
+        <div class="gpok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+        <h2>Got it. We'll be in touch.</h2>
+        <p class="gpl">We'll email <b id="ppqem"></b> with next steps. Nothing to pay until you approve your work.</p>
+        <button type="button" class="btn pri" data-close>Back to site</button>
+      </div>
+    </form>
+  </div>
   <div class="ppbar"><div class="ppbw">
     <div class="ppsum"><small>Your plan</small><b id="pptot">$100<span>/month</span></b><em id="ppq"></em></div>
-    <div class="ppacts"><a class="btn sec" id="ppprev" href="#builder" data-close>Get website preview</a><a class="btn pri" id="ppsend" href="mailto:contact@clickcreategrow.com">Send my request</a></div>
+    <div class="ppacts"><a class="btn pri" id="ppprev" href="#builder" data-close>Get my free preview</a><button type="button" class="btn pri" id="ppsend">Continue</button></div>
   </div></div>
 </div>
 
@@ -2334,7 +2431,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  jv.addEventListener('input',upd);upd();}}
 /* how it works picker */
 {const box=document.querySelector('.hwpick');if(box){
- const HW={web:['See your free preview','Type your business name and your homepage builds right on this page. Tell us what to change until you love it.','Go live','Your site goes live on your own domain. After that, changes are just a text away.','Get website preview','#builder','$100 a month. No contract.'],
+ const HW={web:['See your free preview','Tell us about your business in a few quick steps. Your preview lands in your inbox within 72 hours, and we change it until you love it.','Go live','Your site goes live on your own domain. After that, changes are just a text away.','Get website preview','#builder','$100 a month. No contract.'],
  mct:['We set it up on your number','When a call goes unanswered, the caller gets a text from your number with a few times to call back. You write the message.','Keep the job','They pick a time and it lands on your calendar with their name and number.','See pricing','#start','$50 a month, added to your website.',1],
  lead:['Tell us who you sell to','We build a short list of businesses in your area that fit what you sell.','Replies come to you','We write each one a personal email, send a few a day, and forward every reply to you.','See pricing','#start','$200 a month.',1],
  logo:['Pick from a few directions','We design a few options from what you tell us about your business.','Get your files','We refine the one you like, then send every file for print, web and social.','See pricing','#start','$100 one time.'],
@@ -2348,6 +2445,42 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
 /* smoke parallax: drifts slower than the page and thins out as you scroll */
 {const sm=document.querySelector('.smoke');if(sm&&!matchMedia('(prefers-reduced-motion: reduce)').matches){let t=0;
  addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;const y=Math.min(scrollY,1200);sm.style.setProperty('--sy',(y*.35).toFixed(1));sm.style.opacity=(1-y/1400).toFixed(3)})},{passive:true})}}
+
+/* phone hero demo: same flow, on a phone, with taps instead of a cursor */
+{const D=$('pdemo');if(D){
+ const ST=$('pstage'),SC=$('pscr'),VW=$('pvw'),TAP=$('ptap'),TY=$('pty'),HD=$('phd'),NT=$('pnt'),CAP=$('pcap');
+ const B={"go": [197, 391, 20], "biz": [197, 386, 22], "city": [197, 487, 22], "next1": [304, 744, 236], "rest": [110, 294, 22], "next2": [304, 1181, 236], "next3": [304, 1168, 236], "gal": [283, 459, 238], "next4": [304, 780, 236], "logo": [197, 508, 22], "next5": [304, 623, 236], "nm": [197, 360, 22], "em": [197, 461, 22], "send": [272, 618, 172]},VH=659;
+ const fit=()=>{const w=SC.getBoundingClientRect().width;if(w)ST.style.transform=`scale(${(w/393).toFixed(4)})`};new ResizeObserver(fit).observe(SC);
+ const sh={};D.querySelectorAll('.psh').forEach(i=>sh[i.dataset.k]=i);
+ let OFF=0,T=[],t=0,cur='m0';
+ const at=(ms,f)=>{t=ms;T.push(setTimeout(f,ms))},after=(ms,f)=>at(t+ms,f);
+ const cap=x=>{CAP.classList.add('out');setTimeout(()=>{CAP.textContent=x;CAP.classList.remove('out')},220)};
+ const show=k=>{cur=k;OFF=0;Object.values(sh).forEach(i=>{const on=i.dataset.k===k;i.classList.toggle('on',on);if(on){i.style.transition='none';i.style.transform=''}});HD.style.backgroundImage=`url(${sh[k].getAttribute('src')})`};
+ const scr=(k,off)=>{OFF=off;const i=sh[k];i.style.transition='transform .6s cubic-bezier(.45,.05,.25,1)';i.style.transform=`translateY(${-off}px)`};
+ const toBtn=k=>{const h=+sh[cur].getAttribute('height');const need=Math.max(0,Math.min(h-VH,B[k][1]-VH+110));if(need>OFF)scr(cur,need)};
+ const tap=k=>{TAP.style.left=B[k][0]+'px';TAP.style.top=(B[k][1]-OFF)+'px';TAP.classList.remove('go');void TAP.offsetWidth;TAP.classList.add('go')};
+ const type=(k,txt)=>{after(0,()=>{TY.style.left=(B[k][2]+17)+'px';TY.style.top=(B[k][1]-OFF-13)+'px';TY.textContent='';TY.classList.add('on')});for(let i=1;i<=txt.length;i++)after(i===1?250:55+Math.round(Math.random()*70)+(txt[i-2]===' '?60:0),()=>TY.textContent=txt.slice(0,i))};
+ const keep=(k,txt)=>{const sp=document.createElement('span');sp.className='pty on pkeep';sp.style.left=(B[k][2]+17)+'px';sp.style.top=(B[k][1]-OFF-13)+'px';sp.textContent=txt;VW.appendChild(sp);TY.classList.remove('on');TY.textContent=''};
+ const clearKeep=()=>D.querySelectorAll('.pkeep').forEach(e=>e.remove());
+ function reset(){T.splice(0).forEach(clearTimeout);t=0;clearKeep();TY.classList.remove('on');NT.classList.remove('on');show('m0');CAP.textContent='Tap Get website preview'}
+ function run(){reset();
+  at(900,()=>tap('go'));after(350,()=>{show('m1');cap('Type your business name and city')});
+  after(700,()=>tap('biz'));type('biz',"Lucia's Pizzeria");after(200,()=>keep('biz',"Lucia's Pizzeria"));
+  after(250,()=>tap('city'));type('city','Coral Gables, FL');after(300,()=>{clearKeep();TY.classList.remove('on');show('m1b');cap('Tap Continue')});
+  after(300,()=>toBtn('next1'));after(800,()=>tap('next1'));after(300,()=>{show('m2');cap('Pick what you do')});
+  after(800,()=>tap('rest'));after(200,()=>show('m2b'));after(400,()=>{toBtn('next2');cap('Tap Continue')});after(850,()=>tap('next2'));after(300,()=>{show('m3');cap('Add colors or photos, or skip it')});
+  after(1100,()=>toBtn('next3'));after(900,()=>tap('next3'));after(300,()=>{show('m4');cap('Pick your pages')});
+  after(800,()=>tap('gal'));after(200,()=>show('m4b'));after(400,()=>toBtn('next4'));after(800,()=>tap('next4'));after(300,()=>{show('m5');cap('Pick a logo option')});
+  after(800,()=>tap('logo'));after(200,()=>show('m5b'));after(400,()=>toBtn('next5'));after(700,()=>tap('next5'));after(300,()=>{show('m6');cap('Add your name and email')});
+  after(700,()=>tap('nm'));type('nm','Lucia');after(200,()=>keep('nm','Lucia'));
+  after(250,()=>tap('em'));type('em','lucia@luciaspizzeria.com');after(300,()=>{clearKeep();TY.classList.remove('on');show('m6b');cap('Tap Send my request')});
+  after(300,()=>toBtn('send'));after(800,()=>tap('send'));after(300,()=>{show('m7');cap('Done. No card, no call.')});
+  after(2200,()=>{NT.classList.add('on');cap('Your preview arrives by email')});
+  after(3600,()=>NT.classList.remove('on'));after(900,run)}
+ let started=false,live=false;
+ const load=()=>{D.querySelectorAll('.psh[data-src]').forEach(i=>{i.src=i.dataset.src;i.removeAttribute('data-src')})};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){load();fit();show('m6b');o.disconnect()}}).observe(D)}
+ else new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!live){live=true;load();fit();run()}else if(!v&&live){live=false;reset()}},{threshold:.2}).observe(D)}}
 /* hero demo v3 (2026-12-28): walks through the real Get website preview flow, the email, then the finished site */
 {const M=$('mock');if(M){
  const VS=$('vstage'),CUR=$('vcur'),W=960,H=600,K=960/1440,B={"biz": [720, 418, 492], "city": [720, 519, 492], "next1": [881, 777, 813], "rest": [580, 311, 492], "next2": [881, 974, 813], "next3": [881, 1158, 813], "gal": [647, 491, 602], "next4": [881, 734, 813], "logo": [720, 509, 492], "next5": [881, 624, 813], "nm": [720, 393, 492], "em": [720, 494, 492], "send": [849, 650, 749]};
@@ -2365,7 +2498,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  const show=id=>{OFF=0;Object.values(shots).forEach(i=>{i.classList.toggle('on',i.dataset.k===id);if(i.dataset.k===id){i.style.transition='none';i.style.transform=''}});['vgap','vmail','vsite'].forEach(x=>$(x).classList.toggle('on',x===id))};
  const url=u=>{$('vurl').textContent=u};
  const TY=$('vtyp');
- const type=(k,txt)=>{const [,y]=P(k);TY.style.left=((B[k][2]+17)*K)+'px';TY.style.top=(y-44-8)+'px';TY.textContent='';TY.classList.add('on');for(let i=1;i<=txt.length;i++)after(i===1?250:45+Math.round(Math.random()*70)+(txt[i-2]===' '?60:0),()=>TY.textContent=txt.slice(0,i));after(250,()=>{})};
+ const type=(k,txt)=>{after(0,()=>{const [,y]=P(k);TY.style.left=((B[k][2]+17)*K)+'px';TY.style.top=(y-44-8)+'px';TY.textContent='';TY.classList.add('on')});for(let i=1;i<=txt.length;i++)after(i===1?250:45+Math.round(Math.random()*70)+(txt[i-2]===' '?60:0),()=>TY.textContent=txt.slice(0,i));after(250,()=>{})};
  const keep=(k,txt)=>{const sp=document.createElement('span');sp.className='vtyp on vkeep';const [,y]=P(k);sp.style.left=((B[k][2]+17)*K)+'px';sp.style.top=(y-44-8)+'px';sp.textContent=txt;TY.parentNode.appendChild(sp);TY.classList.remove('on');TY.textContent=''};
  const clearKeep=()=>M.querySelectorAll('.vkeep').forEach(e=>e.remove());
  function reset(){T.splice(0).forEach(clearTimeout);t=0;cancelAnimationFrame(rq);clearKeep();TY.classList.remove('on');$('vmo').classList.remove('on');$('vmr').classList.remove('sel');
@@ -2436,15 +2569,29 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   const on=SV.filter(o=>sel.has(o.k)),live=on.filter(o=>!o.soon),mo=live.filter(o=>o.u==='mo').reduce((x,o)=>x+o.n,0),once=live.filter(o=>o.u==='once').reduce((x,o)=>x+o.n,0),q=live.filter(o=>o.n==null).map(o=>o.q),soon=on.filter(o=>o.soon).map(o=>o.t.toLowerCase());
   $('pptot').innerHTML=mo?`$${mo}<span>/month</span>`:once?`$${once}<span>one time</span>`:q.length?'Quote':'Pick a service';
   const l=[];if(mo&&once)l.push(`+ $${once} one time`);if(q.length)l.push('+ quote for '+and(q));if(soon.length)l.push('Updates on '+and(soon));$('ppq').textContent=l.join(' · ');
-  $('ppprev').hidden=!sel.has('web');
-  const body=['Hi, I\'d like to get started with:','',...on.map(o=>'- '+o.t+' ('+(o.soon?'coming soon, let me know':o.n==null?'quote':'$'+o.n+(o.u==='mo'?'/month':' one time'))+')'),'','Business name:','City:','Best phone number:'].join('\n');
-  $('ppsend').href='mailto:contact@clickcreategrow.com?subject='+encodeURIComponent('Getting started with ClickCreateGrow')+'&body='+encodeURIComponent(body);$('ppsend').classList.toggle('dis',!on.length)};
+  const web=sel.has('web');$('ppprev').hidden=!web;$('ppsend').hidden=web;$('ppsend').textContent='Continue';$('ppsend').classList.toggle('dis',!on.length);
+  window.ccgAddons=on.filter(o=>o.k!=='web').map(o=>({key:o.k,title:o.t,price:o.soon?'coming soon':o.n==null?'quote':'$'+o.n+(o.u==='mo'?'/month':' one time')}));
+  
+  $('ppqlist').innerHTML=on.map(o=>`<li><span>${o.t}</span><em>${o.soon?'Coming soon':o.n==null?'Quote':'$'+o.n+(o.u==='mo'?'/mo':' one time')}</em></li>`).join('');
+  $('ppqtot').textContent='Total: '+(mo?`$${mo} a month`:once?`$${once} one time`:q.length?'quote':'free')+($('ppq').textContent?' · '+$('ppq').textContent:'')};
  R.addEventListener('click',e=>{const b=e.target.closest('.ppadd');if(!b)return;const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);upd()});upd();
  let last=null;
  const open=(push)=>{last=document.activeElement;P.hidden=false;document.documentElement.classList.add('pp-open');P.scrollTop=0;requestAnimationFrame(()=>P.classList.add('in'));if(push)history.pushState({plans:1},'','#plans');P.querySelector('.ppx').focus({preventScroll:true});document.querySelector('.topbar').classList.remove('open')};
- const close=(fromPop)=>{if(P.hidden)return;P.classList.remove('in');document.documentElement.classList.remove('pp-open');setTimeout(()=>{P.hidden=true},200);if(!fromPop&&history.state&&history.state.plans)history.back();last&&last.focus&&last.focus({preventScroll:true})};
- document.querySelectorAll('a[href="#start"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();open(true)}));
+ const close=(fromPop)=>{if(P.hidden)return;P.classList.remove('in');setTimeout(()=>{if(!RQ.hidden)reqView(false)},220);document.documentElement.classList.remove('pp-open');setTimeout(()=>{P.hidden=true},200);if(!fromPop&&history.state&&history.state.plans)history.back();last&&last.focus&&last.focus({preventScroll:true})};
+ document.querySelectorAll('a[href="#start"]:not([data-ask])').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();open(true)}));
  P.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click',e=>{if(el.tagName==='A'&&el.getAttribute('href')==='#top')e.preventDefault();close(false)}));
+ const RQ=$('ppreq'),RF=$('ppform'),reqView=on=>{RQ.hidden=!on;P.querySelector('.ppw').hidden=on;P.querySelector('.ppbar').hidden=on;P.scrollTop=0;if(on){$('ppqback').hidden=false;$('ppqa').classList.add('on');$('ppqok').classList.remove('on');setTimeout(()=>RF.elements.name.focus({preventScroll:true}),50)}};
+ $('ppsend').addEventListener('click',()=>{if(sel.size&&!sel.has('web'))reqView(true)});$('ppqback').addEventListener('click',()=>reqView(false));
+ window.ccgAsk=k=>{sel.clear();sel.add(k);upd();open(true);reqView(true)};
+ document.querySelectorAll('[data-ask]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();window.ccgAsk(a.dataset.ask)}));
+ let rqs=false;RF.addEventListener('submit',async e=>{e.preventDefault();if(rqs)return;const E=RF.elements,v=n=>E[n].value.trim(),er=$('ppqerr');let bad=null;
+  ['name','business','email'].forEach(n=>{const b=!v(n)||(n==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v(n)));E[n].setAttribute('aria-invalid',b);if(b&&!bad)bad=E[n]});
+  if(bad){er.textContent=bad.name==='email'&&v('email')?'Check your email address.':'Fill in the highlighted field.';er.hidden=false;bad.focus();return}er.hidden=true;
+  rqs=true;const b=$('ppqgo');b.disabled=true;b.textContent='Sending...';
+  const d={kind:'request',id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),business:v('business'),trade:'Service request',name:v('name'),email:v('email'),note:v('note'),addons:window.ccgAddons||[],page:location.href};
+  try{const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw 0;
+   $('ppqem').textContent=d.email;$('ppqa').classList.remove('on');$('ppqok').classList.add('on');$('ppqback').hidden=true;$('ppqok').focus({preventScroll:true});P.scrollTop=0}
+  catch(x){er.textContent="That didn't go through. Please try again in a minute.";er.hidden=false}finally{rqs=false;b.disabled=false;b.textContent='Send my request'}});
  $('ppprev').addEventListener('click',()=>{document.querySelector('.hero').classList.add('building');if(st.s===0)show(1,true)});
  addEventListener('popstate',()=>{if(location.hash==='#plans')open(false);else close(true)});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden)close(false)});
@@ -2532,7 +2679,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   colors:{choice:picked('colors')[0]||'Pick for me',text:val('colorText')},inspo:[...$('gpinspo').children].map(r=>{const i=r.querySelectorAll('input');return{site:i[0].value.trim(),like:i[1].value.trim()}}).filter(x=>x.site||x.like),
   media:files.map((f,k)=>({name:f.file.name,size:f.file.size,type:f.file.type,section:f.section,note:f.note.trim(),key:up&&up.media[k]||null})),
   pages:['Home',...picked('pages')],logo:{choice:picked('logo')[0]||'',file:logoFile?{name:logoFile.name,size:logoFile.size,type:logoFile.type,key:up&&up.logo||null}:null},
-  name:val('name'),email:val('email'),mediaPermission:F.elements.perm.checked,placeId,about:val('about'),turnstile:tsToken(),page:location.href});
+  name:val('name'),email:val('email'),mediaPermission:F.elements.perm.checked,placeId,about:val('about'),addons:window.ccgAddons||[],turnstile:tsToken(),page:location.href});
  const mail=d=>'mailto:contact@clickcreategrow.com?subject='+encodeURIComponent('Website preview request: '+d.business)+'&body='+encodeURIComponent(['Business: '+d.business,'City: '+(d.city||'-'),'About us: '+(d.about||'-'),'Link: '+(d.link||'-'),'Type: '+d.trade+(d.tradeOther?' ('+d.tradeOther+')':''),'Colors: '+d.colors.choice+(d.colors.text?' ('+d.colors.text+')':''),'Sites I like: '+(d.inspo.map(x=>x.site+(x.like?' ('+x.like+')':'')).join('; ')||'-'),'Photos/videos: '+(d.media.length?d.media.map(m=>m.name+' -> '+m.section+(m.note?' ('+m.note+')':'')).join('; ')+' (attached)':'none'),'Pages: '+d.pages.join(', '),'Logo: '+d.logo.choice,'','Name: '+d.name,'Email: '+d.email].join('\n'));
  /* uploads go to /api/upload; until storage exists it answers 503 and we say so */
  const upload=async()=>{const all=[...files.map(f=>f.file),...(logoFile?[logoFile]:[])];if(!all.length)return{ok:true,media:[],logo:null};const keys=[];

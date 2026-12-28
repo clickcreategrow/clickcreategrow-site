@@ -11,7 +11,25 @@ export default {
     if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
     const d = await request.json();
     const list = (a, f) => (a || []).map(f).join('\r\n') || '  -';
-    const body = [
+    const wants = (d.addons || []).map(x => `  ${x.title} (${x.price})`).join('\r\n');
+    const isReq = d.kind === 'request';
+    const body = isReq ? [
+      'New service request (from the pricing page)',
+      '',
+      `Business: ${d.business}`,
+      'They want:', wants || '  -',
+      `Note: ${d.note || '-'}`,
+      '',
+      `Name: ${d.name}`,
+      `Email: ${d.email}`,
+      '',
+      `Request id: ${d.id}`,
+      `Sent from: ${d.page}`,
+      `Time: ${new Date().toISOString()}`,
+      '',
+      'Full answers:',
+      JSON.stringify(d, null, 2),
+    ].join('\r\n') : [
       'New website preview request',
       '',
       `Business: ${d.business}`,
@@ -24,6 +42,7 @@ export default {
       'Websites they like:', list(d.inspo, x => `  ${x.site}${x.like ? ' - ' + x.like : ''}`),
       `Photos and videos (${(d.media || []).length}, ${d.filesUploaded ? 'uploaded' : 'NOT uploaded'}):`, list(d.media, m => `  ${m.name} -> ${m.section}${m.note ? ' (' + m.note + ')' : ''}${m.key ? ' [' + m.key + ']' : ''}`),
       `Pages: ${(d.pages || []).join(', ')}`,
+      `Also wants (from pricing page): ${wants ? '\r\n' + wants : '-'}`,
       `Logo: ${d.logo?.choice || '-'}${d.logo?.file ? ' (' + d.logo.file.name + (d.logo.file.key ? ' [' + d.logo.file.key + ']' : '') + ')' : ''}`,
       '',
       `Name: ${d.name}`,
@@ -43,7 +62,7 @@ export default {
       `From: ClickCreateGrow Website <${from}>`,
       `To: ${to}`,
       `Reply-To: ${hdr(d.email)}`,
-      `Subject: ${enc('Preview request: ' + hdr(d.business) + ' (' + hdr(d.city) + ')')}`,
+      `Subject: ${enc(isReq ? 'Service request: ' + hdr(d.business) : 'Preview request: ' + hdr(d.business) + ' (' + hdr(d.city) + ')')}`,
       `Message-ID: <${crypto.randomUUID()}@clickcreategrow.com>`,
       `Date: ${new Date().toUTCString()}`,
       'MIME-Version: 1.0',
