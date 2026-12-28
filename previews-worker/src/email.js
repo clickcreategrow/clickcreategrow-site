@@ -7,7 +7,7 @@ const shell = inner => `<!doctype html><html><body style="margin:0;background:#f
 export function readyMessage(r) {
   const first = r.brief.name.split(' ')[0], url = `${r.origin}/?k=${r.key}`, biz = r.brief.business;
   const p = [`Hi ${first},`, `The website preview for ${biz} is ready. Open it on your phone or computer and make it yours: switch the style, change the colors, swap photos and edit the words.`];
-  const after = [`We guessed the list of services, so take a look and uncheck anything you don't do.`, `If you like it, press "I want this one" on the page or reply to this email. It is $100 a month and you can cancel anytime. If not, you owe nothing, and the preview goes away on its own after 14 days.`, 'ClickCreateGrow'];
+  const after = [`We guessed the list of services, so take a look and uncheck anything you don't do.`, `If you like it, press "I want this one" on the page or reply to this email. It is $200 a month and you can cancel anytime. If not, you owe nothing, and the preview goes away on its own after 14 days.`, 'ClickCreateGrow'];
   return { subject: `Your website preview for ${biz}`, text: [...p, url, ...after, `You got this email because you asked for a preview at clickcreategrow.com.`].join('\n\n'),
     html: shell(p.map(x => `<p>${esc(x)}</p>`).join('') + button(['See your website', url]) + after.map(x => `<p>${esc(x)}</p>`).join('') + '<p style="font-size:14px;color:#5c6470">You got this email because you asked for a preview at clickcreategrow.com.</p>') };
 }
