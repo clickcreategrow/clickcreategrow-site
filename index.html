@@ -1397,6 +1397,25 @@ html.lk-white .stw{color:#1d1d1f}html.lk-navy .stw{color:#F4F6FA}
 .gplink{background:none;border:0;color:#6e6e73;text-decoration:underline;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;cursor:pointer;min-height:40px}
 html.lk-navy .gp{background:#fff;color:#1d1d1f}html.lk-navy .gp .pptop{background:#fff;border-bottom-color:#e5e5ea}html.lk-navy .gp .pplogo img{content:none}html.lk-navy .gp .ppx{color:#1d1d1f;border-color:#d2d2d7}
 html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:url(/assets/brand/logo-horizontal-dark-bg.svg)}html.lk-white .gp .ppx{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
+
+/* hero demo v3 */
+.vshot{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.vtyp{position:absolute;z-index:3;width:281px;font:11.3px/16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:#1d1d1f;background:#fff;padding-right:3px;opacity:0;white-space:nowrap}
+.vtyp.on{opacity:1}.vtyp.on:not(.vkeep)::after{content:"";display:inline-block;width:1px;height:13px;background:#2563EB;vertical-align:-2px;margin-left:1px;animation:vbl 1s steps(1) infinite}
+@keyframes vbl{50%{opacity:0}}
+.vgap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.94);text-align:center}
+.vgap b{font:800 44px/1 "Schibsted Grotesk",sans-serif;letter-spacing:-.02em;color:#1d1d1f}.vgap span{font-size:17px;color:#6e6e73}
+.vmail{background:#f5f5f7}
+.vml{position:absolute;inset:26px 60px;background:#fff;border-radius:12px;box-shadow:0 0 0 1px #e5e5ea,0 20px 40px -24px rgba(0,0,0,.3);overflow:hidden;font-size:14px;color:#1d1d1f}
+.vmh{display:flex;align-items:baseline;gap:10px;padding:18px 22px;border-bottom:1px solid #ececf0}.vmh b{font-size:20px}.vmh span{color:#6e6e73;font-size:13px}
+.vmr{display:flex;align-items:center;gap:12px;padding:14px 22px;border-bottom:1px solid #f0f0f3;transition:background-color .15s ease}.vmr.sel{background:#eef4ff}
+.vmr .vmt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.vmr .vmt>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#6e6e73}.vmr .vmt>span b{color:#1d1d1f}
+.vmr em{font-style:normal;font-size:12.5px;color:#2563EB;font-weight:600}.vmr.old em{color:#8e8e93;font-weight:400}.vmr.old .vmt>b{font-weight:500}
+.vmav{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;background:#2563EB;color:#fff;font-weight:600}.vmav.g{background:#c7c7cc}
+.vmo{position:absolute;inset:0;background:#fff;display:flex;gap:14px;padding:26px 30px;opacity:0;transform:translateX(16px);transition:opacity .25s cubic-bezier(.23,1,.32,1),transform .3s cubic-bezier(.23,1,.32,1);pointer-events:none}
+.vmo.on{opacity:1;transform:none}
+.vmo small{display:block;color:#8e8e93;font-size:12.5px;margin-top:2px}.vmo h5{font:700 22px/1.2 "Schibsted Grotesk",sans-serif;margin:18px 0 14px}.vmo p{margin:0 0 10px;font-size:15px;line-height:1.5;max-width:56ch;color:#3a3a3c}
+.vmb{display:inline-flex;align-items:center;min-height:42px;padding:0 22px;margin-top:8px;border-radius:999px;background:#2563EB;color:#fff;font-weight:600;font-size:15px}
 </style>
 </head>
 <body>
@@ -1427,17 +1446,20 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
     <div class="also"><span>We also do:</span><a href="#services" data-go="1">Missed-call text back</a><a href="#services" data-go="2">Lead finder</a><a href="#services" data-go="3">Logo design</a><a href="#services" data-go="4">Business cards</a><a href="#services" data-go="5">Merch</a></div>
   </div>
 <div class="rcol">
-  <div class="vid" id="mock" role="img" aria-label="Short video: a business name is typed in and its website comes together, section by section">
+  <div class="vid" id="mock" role="img" aria-label="Short video: someone clicks Get website preview, fills in their business details, and within 72 hours gets an email with their finished website">
     <div class="vstage" id="vstage"><div class="vcam" id="vcam">
       <div class="vbar"><span class="vdots"><i></i><i></i><i></i></span><span class="vurl"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4.5a3 3 0 0 1 6 0V6" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="1.5" y="6" width="9" height="7" rx="1.6" fill="currentColor"/></svg><b id="vurl">clickcreategrow.com/preview</b></span><span class="vsp"></span></div>
       <div class="vview">
-        <div class="vsc vfind on" id="vfind">
-          <small>Free website preview</small>
-          <h4>What's your business called?</h4>
-          <div class="vin" id="vin"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="vtype"></span><i class="vcar"></i></div>
-          <div class="vsug" id="vsug"><svg viewBox="0 0 16 20" aria-hidden="true"><path d="M8 1a6 6 0 0 0-6 6c0 4.5 6 12 6 12s6-7.5 6-12a6 6 0 0 0-6-6z" fill="#EA4335"/><circle cx="8" cy="7" r="2.3" fill="#fff"/></svg><span><b id="vsn"></b><em id="vsc"></em></span></div>
-          <span class="vgo" id="vgo">Build my preview</span>
-        </div>
+        <img class="vsc vshot" data-k="home" src="/assets/demo/home.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f1" src="/assets/demo/f1.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f1b" src="/assets/demo/f1b.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f2" src="/assets/demo/f2.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f2b" src="/assets/demo/f2b.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f3" src="/assets/demo/f3.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f3b" src="/assets/demo/f3b.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f4" src="/assets/demo/f4.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f4b" src="/assets/demo/f4b.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f5" src="/assets/demo/f5.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f5b" src="/assets/demo/f5b.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f6" src="/assets/demo/f6.jpg" alt="" width="1440" height="834" decoding="async">
+        <span class="vtyp" id="vtyp"></span>
+        <div class="vsc vgap" id="vgap"><b>Within 72 hours</b><span>Your preview lands in your inbox.</span></div>
+        <div class="vsc vmail" id="vmail"><div class="vml">
+          <div class="vmh"><b>Inbox</b><span>1 new</span></div>
+          <div class="vmr" id="vmr"><span class="vmav">C</span><span class="vmt"><b>ClickCreateGrow</b><span><b>Your new website is ready to see</b> · Hi Lucia, your preview for Lucia's Pizzeria is ready...</span></span><em>9:02 AM</em></div>
+          <div class="vmr old"><span class="vmav g">S</span><span class="vmt"><b>Supplier</b><span>Your order has shipped</span></span><em>Yesterday</em></div>
+          <div class="vmr old"><span class="vmav g">B</span><span class="vmt"><b>Bank</b><span>Your monthly statement is ready</span></span><em>Mon</em></div>
+          <div class="vmo" id="vmo"><span class="vmav">C</span><div><b>ClickCreateGrow</b><small>to lucia@luciaspizzeria.com</small><h5>Your new website is ready to see</h5><p>Hi Lucia,</p><p>Your preview for Lucia's Pizzeria is ready. Take a look, then reply and tell us anything you want changed.</p><span class="vmb" id="vmb">See my website</span></div></div>
+        </div></div>
         <div class="vsc vsite" id="vsite"><div class="vsin" id="vsin"></div></div>
       </div>
       <span class="vstat" id="vstat"></span>
@@ -1446,7 +1468,7 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
     </div></div>
     <div class="vprog"><i id="vprog"></i></div>
   </div>
-  <p class="vcap" id="vcap">Type your business name. Watch your site come together.</p>
+  <p class="vcap" id="vcap">Tell us about your business. Get your preview in 72 hours.</p>
   
 <section class="builder" id="builder" aria-live="polite">
     <div class="top"><span id="steplbl">Website preview</span><div class="prog" id="prog"><i></i><i></i><i></i></div></div>
@@ -2153,54 +2175,55 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
 /* smoke parallax: drifts slower than the page and thins out as you scroll */
 {const sm=document.querySelector('.smoke');if(sm&&!matchMedia('(prefers-reduced-motion: reduce)').matches){let t=0;
  addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;const y=Math.min(scrollY,1200);sm.style.setProperty('--sy',(y*.35).toFixed(1));sm.style.opacity=(1-y/1400).toFixed(3)})},{passive:true})}}
-/* hero demo video v2: desktop then phone, loops forever */
+/* hero demo v3 (2026-12-28): walks through the real Get website preview flow, the email, then the finished site */
 {const M=$('mock');if(M){
- const VS=$('vstage'),CAM=$('vcam'),CUR=$('vcur'),W=960,H=600;
+ const VS=$('vstage'),CUR=$('vcur'),W=960,H=600,K=960/1440,B={"homeBtn": [175, 663], "biz": [720, 418, 492], "city": [720, 519, 492], "next1": [881, 754], "rest": [580, 337], "next2": [881, 815], "gal": [647, 491], "next3": [881, 682], "logo": [720, 349], "next4": [881, 624], "nm": [720, 393, 492], "em": [720, 494, 492], "ph": [720, 595, 492], "send": [849, 814]};
  const fit=()=>{const w=M.getBoundingClientRect().width;if(w)VS.style.transform=`scale(${(w/W).toFixed(4)})`};fit();new ResizeObserver(fit).observe(M);
- const list=[{name:"Lucia's Pizzeria",city:'Coral Gables, FL',img:'/assets/examples/lucias-pizzeria.jpg',url:'luciaspizzeria.com',h:3335},{name:'Fade District Barbers',city:'Hialeah, FL',img:'/assets/examples/fade-district.jpg',url:'fadedistrict.com',h:3039},{name:'Biscayne Home Services',city:'Miami, FL',img:'/assets/examples/biscayne-home.jpg',url:'biscaynehome.com',h:2695}];list.forEach(x=>{const i=new Image();i.src=x.img});let n=0,T=[],t=0,cx=760,cy=470,live=true,rq=0,t0=0,TOTAL=1;
+ const shots={};M.querySelectorAll('.vshot').forEach(i=>shots[i.dataset.k]=i);
+ const P=k=>[B[k][0]*K,44+B[k][1]*K];
+ let T=[],t=0,cx=640,cy=420,rq=0,live=true,t0=0,TOTAL=1;
  const at=(ms,f)=>{t=ms;T.push(setTimeout(f,ms))},after=(ms,f)=>at(t+ms,f);
- const pos=el=>{const c=CAM.getBoundingClientRect(),r=el.getBoundingClientRect(),k=c.width/W;return[(r.left-c.left+r.width/2)/k,(r.top-c.top+r.height/2)/k]};
  const place=(x,y)=>{cx=x;cy=y;CUR.style.transform=`translate(${x}px,${y}px)`};
- function glide(x,y,dur){const x0=cx,y0=cy,dx=x-x0,dy=y-y0,dist=Math.hypot(dx,dy),d=dur||Math.min(1100,380+dist*.9),bend=(Math.random()<.5?-1:1)*Math.min(60,dist*.12),s0=performance.now();cancelAnimationFrame(rq);
-  const f=now=>{const k=Math.min(1,(now-s0)/d),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,arc=Math.sin(Math.PI*e)*bend;
-   place(x0+dx*e-dy/(dist||1)*arc,y0+dy*e+dx/(dist||1)*arc);if(k<1)rq=requestAnimationFrame(f)};rq=requestAnimationFrame(f);return d}
- const goTo=(el,ox=0,oy=0)=>{const [x,y]=pos(el);return glide(x+ox,y+oy)};
- const click=el=>{const C=$('vclk');C.style.left=cx+'px';C.style.top=cy+'px';C.classList.remove('go');void C.offsetWidth;C.classList.add('go');CUR.classList.add('dn');setTimeout(()=>CUR.classList.remove('dn'),140);if(el){el.classList.add('dn');setTimeout(()=>el.classList.remove('dn'),160)}};
- const zoom=(el,s)=>{if(!el){CAM.style.transform='';return}const [x,y]=pos(el);CAM.style.transformOrigin=`${x}px ${y}px`;CAM.style.transform=`scale(${s})`};
- const stat=(txt)=>{const S=$('vstat');S.textContent=txt||'';S.classList.toggle('on',!!txt)};
- function reset(){T.splice(0).forEach(clearTimeout);t=0;cancelAnimationFrame(rq);zoom(null);stat('');
-  $('vfind').classList.add('on');$('vsite').classList.remove('on');$('vsug').classList.remove('on');$('vtype').textContent='';$('vin').classList.remove('foc');
-  $('vurl').textContent='clickcreategrow.com/preview';$('vsin').style.transition='none';$('vsin').style.transform='';$('vsin').style.clipPath='';}
- function run(){reset();const a=list[n%list.length];n++;
-  const sin=$('vsin'),IH=Math.round(a.h*W/1920);sin.innerHTML=`<img src="${a.img}" alt="" width="${W}" height="${IH}" style="display:block;width:${W}px;height:${IH}px">`;sin.style.clipPath='inset(0 0 100% 0)';const parts=[64,560,1000,IH];
-  $('vsn').textContent=a.name;$('vsc').textContent=a.city;
-  const q=a.name;let typed=0;t0=performance.now();
-  at(500,()=>goTo($('vin'),-150,4));
-  after(900,()=>{click();$('vin').classList.add('foc')});
-  for(let i=1;i<=q.length;i++){after(i===1?350:55+Math.round(Math.random()*85)+(q[i-2]===' '?90:0),()=>$('vtype').textContent=q.slice(0,i))}
-  after(450,()=>$('vsug').classList.add('on'));
-  after(450,()=>goTo($('vsug'),-120,0));
-  after(900,()=>{click($('vsug'));$('vsug').classList.remove('on');$('vtype').textContent=q+', '+a.city.split(',')[0]});
-  after(500,()=>goTo($('vgo')));
-  after(850,()=>zoom($('vgo'),1.18));
-  after(450,()=>click($('vgo')));
-  after(350,()=>{zoom(null);$('vfind').classList.remove('on');$('vsite').classList.add('on');$('vurl').textContent=a.url;stat('Building your site');glide(870,560)});
-  parts.forEach((h,i)=>after(i?480:300,()=>{sin.style.transition='clip-path .5s cubic-bezier(.2,.8,.2,1)';sin.style.clipPath=`inset(0 0 calc(100% - ${h}px) 0)`}));
-  after(500,()=>stat('Preview ready'));
-  after(900,()=>{const h=IH-(H-44);sin.style.clipPath='none';sin.style.transition='transform 4.6s cubic-bezier(.45,.05,.25,1)';sin.style.transform=`translateY(${-Math.max(0,h)}px)`;stat('')});
-  after(4700,()=>{sin.style.transition='transform 1.3s cubic-bezier(.6,0,.2,1)';sin.style.transform=''});
-  after(1900,()=>{M.classList.add('fade')});
-  after(400,()=>{M.classList.remove('fade');run()});
-  TOTAL=t;}
- const prog=()=>{if(live){$('vprog').style.transform=`scaleX(${Math.min(1,(performance.now()-t0)/TOTAL)})`}requestAnimationFrame(prog)};
+ function glide(x,y,dur){const x0=cx,y0=cy,dx=x-x0,dy=y-y0,dist=Math.hypot(dx,dy),d=dur||Math.min(900,320+dist*.8),bend=(dx>0?-1:1)*Math.min(40,dist*.1),s0=performance.now();cancelAnimationFrame(rq);
+  const f=now=>{const k=Math.min(1,(now-s0)/d),e=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,arc=Math.sin(Math.PI*e)*bend;place(x0+dx*e-dy/(dist||1)*arc,y0+dy*e+dx/(dist||1)*arc);if(k<1)rq=requestAnimationFrame(f)};rq=requestAnimationFrame(f);return d}
+ const to=k=>{const [x,y]=P(k);return glide(x,y)};
+ const click=()=>{const C=$('vclk');C.style.left=cx+'px';C.style.top=cy+'px';C.classList.remove('go');void C.offsetWidth;C.classList.add('go');CUR.classList.add('dn');setTimeout(()=>CUR.classList.remove('dn'),140)};
+ const show=id=>{Object.values(shots).forEach(i=>i.classList.toggle('on',i.dataset.k===id));['vgap','vmail','vsite'].forEach(x=>$(x).classList.toggle('on',x===id))};
+ const url=u=>{$('vurl').textContent=u};
+ const TY=$('vtyp');
+ const type=(k,txt)=>{const [,y]=P(k);TY.style.left=((B[k][2]+17)*K)+'px';TY.style.top=(y-44-8)+'px';TY.textContent='';TY.classList.add('on');for(let i=1;i<=txt.length;i++)after(i===1?250:45+Math.round(Math.random()*70)+(txt[i-2]===' '?60:0),()=>TY.textContent=txt.slice(0,i));after(250,()=>{})};
+ const keep=(k,txt)=>{const sp=document.createElement('span');sp.className='vtyp on vkeep';const [,y]=P(k);sp.style.left=((B[k][2]+17)*K)+'px';sp.style.top=(y-44-8)+'px';sp.textContent=txt;TY.parentNode.appendChild(sp);TY.classList.remove('on');TY.textContent=''};
+ const clearKeep=()=>M.querySelectorAll('.vkeep').forEach(e=>e.remove());
+ function reset(){T.splice(0).forEach(clearTimeout);t=0;cancelAnimationFrame(rq);clearKeep();TY.classList.remove('on');$('vmo').classList.remove('on');$('vmr').classList.remove('sel');
+  $('vsin').style.transition='none';$('vsin').style.transform='';show('home');url('clickcreategrow.com');place(640,420)}
+ function run(){reset();t0=performance.now();
+  const sin=$('vsin'),IH=Math.round(3335*W/1920);if(!sin.firstChild)sin.innerHTML=`<img src="/assets/examples/lucias-pizzeria.jpg" alt="" width="${W}" height="${IH}" style="display:block;width:${W}px;height:${IH}px">`;
+  at(600,()=>to('homeBtn'));after(950,click);after(250,()=>{show('f1');url('clickcreategrow.com/#get-preview')});
+  after(500,()=>to('biz'));after(800,click);type('biz',"Lucia's Pizzeria");after(200,()=>keep('biz',"Lucia's Pizzeria"));
+  after(150,()=>to('city'));after(700,click);type('city','Coral Gables, FL');after(250,()=>{clearKeep();TY.classList.remove('on');show('f1b')});
+  after(150,()=>to('next1'));after(800,click);after(200,()=>show('f2'));
+  after(400,()=>to('rest'));after(800,click);after(120,()=>show('f2b'));after(350,()=>to('next2'));after(800,click);after(200,()=>show('f3'));
+  after(400,()=>to('gal'));after(800,click);after(120,()=>show('f3b'));after(350,()=>to('next3'));after(800,click);after(200,()=>show('f4'));
+  after(400,()=>to('logo'));after(750,click);after(120,()=>show('f4b'));after(350,()=>to('next4'));after(800,click);after(200,()=>show('f5'));
+  after(400,()=>to('nm'));after(700,click);type('nm','Lucia');after(150,()=>keep('nm','Lucia'));
+  after(100,()=>to('em'));after(600,click);type('em','lucia@luciaspizzeria.com');after(150,()=>keep('em','lucia@luciaspizzeria.com'));
+  after(100,()=>to('ph'));after(600,click);type('ph','(305) 555-0148');after(250,()=>{clearKeep();TY.classList.remove('on');show('f5b')});
+  after(150,()=>to('send'));after(850,click);after(250,()=>show('f6'));
+  after(2000,()=>{show('vgap');glide(900,560,900)});
+  after(2100,()=>{show('vmail');url('Inbox')});
+  after(600,()=>{const r=$('vmr').getBoundingClientRect(),c=VS.getBoundingClientRect(),k=c.width/W;glide((r.left-c.left)/k+300,(r.top-c.top+r.height/2)/k)});
+  after(950,()=>{click();$('vmr').classList.add('sel')});after(250,()=>$('vmo').classList.add('on'));
+  after(1300,()=>{const r=$('vmb').getBoundingClientRect(),c=VS.getBoundingClientRect(),k=c.width/W;glide((r.left-c.left+r.width/2)/k,(r.top-c.top+r.height/2)/k)});
+  after(1000,click);after(300,()=>{show('vsite');url('luciaspizzeria.clickcreategrow.com');glide(900,560,700)});
+  after(1200,()=>{sin.style.transition='transform 5s cubic-bezier(.45,.05,.25,1)';sin.style.transform=`translateY(${-(IH-(H-44))}px)`});
+  after(5600,()=>{sin.style.transition='transform 1.2s cubic-bezier(.6,0,.2,1)';sin.style.transform=''});
+  after(1700,()=>M.classList.add('fade'));after(400,()=>{M.classList.remove('fade');run()});
+  TOTAL=t}
+ const prog=()=>{if(live)$('vprog').style.transform=`scaleX(${Math.min(1,(performance.now()-t0)/TOTAL)})`;requestAnimationFrame(prog)};
  place(cx,cy);
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){const a=list[0];$('vsin').innerHTML=`<img src="${a.img}" alt="" style="display:block;width:${W}px">`;$('vfind').classList.remove('on');$('vsite').classList.add('on');$('vurl').textContent=a.url;CUR.style.display='none'}
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){show('f6');CUR.style.display='none'}
  else{let started=false;new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!started){started=true;run();prog()}else if(v&&!live){live=true;run()}else if(!v&&started){live=false;reset()}},{threshold:.15}).observe(M)}
- const open=()=>{document.querySelector('.hero').classList.add('building');live=false;reset();if(st.s===0)show(1,true)};
- document.querySelectorAll('a[href="#builder"]').forEach(el=>el.addEventListener('click',open));
- M.addEventListener('click',open);
 }}
-
 /* pricing page. Edit prices here: n = price, u = 'mo' or 'once', soon = coming soon (not charged), n:null = quote */
 {const SV=[
  {k:'web',g:'Monthly',t:'Custom website',n:100,u:'mo',extra:'Extra pages $30 each, one time',
