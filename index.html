@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>(function(){var q=null;try{q=new URLSearchParams(location.search).get('look');if(q)localStorage.setItem('ccgLook2',q);else q=localStorage.getItem('ccgLook2')}catch(e){}var h=document.documentElement;if(q==='classic')h.classList.add('lk-classic');else{h.classList.add('lk-new');if(q==='navy')h.classList.add('lk-white','lk-navy');else if(q!=='new')h.classList.add('lk-white')}})()</script>
+<script>(function(){/* White is the look (Jordan 2026-12-28). Other looks stay in the code, reachable only with ?look=new|navy|classic for testing. */var q=null;try{q=new URLSearchParams(location.search).get('look');localStorage.removeItem('ccgLook2')}catch(e){}var h=document.documentElement;if(q==='classic')h.classList.add('lk-classic');else{h.classList.add('lk-new');if(q==='navy')h.classList.add('lk-white','lk-navy');else if(q!=='new')h.classList.add('lk-white')}})()</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1512,6 +1512,15 @@ html.lk-white .gp .pptop{background:#000}html.lk-white .gp .pplogo img{content:u
   .lkpick:not(.open) button{display:none}
   .lkpick:not(.open) span{padding:6px 12px;color:#fff;cursor:pointer}
 }
+
+/* phone: floating Get started button, shows when scrolling stops */
+.fcta{display:none}
+@media (max-width:700px){
+  .fcta{display:inline-flex;align-items:center;gap:8px;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;min-height:50px;padding:0 22px;border-radius:999px;background:#2563EB;color:#fff;font:600 16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;text-decoration:none;box-shadow:0 10px 24px -10px rgba(37,99,235,.7);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .22s ease-out,transform .22s ease-out}
+  .fcta.on{opacity:1;transform:none;pointer-events:auto}
+  html.pp-open .fcta{display:none}
+}
+@media (prefers-reduced-motion:reduce){.fcta{transition:none}}
 </style>
 </head>
 <body>
@@ -2605,8 +2614,11 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 <script>(()=>{const tb=document.querySelector('.topbar'),mb=tb.querySelector('.menu'),close=()=>{tb.classList.remove('open');mb.setAttribute('aria-expanded','false')};
 mb.onclick=()=>mb.setAttribute('aria-expanded',tb.classList.toggle('open'));tb.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',close));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tb.classList.contains('open')){close();mb.focus()}})})()</script>
-<script>(function(){if(/(^|\.)clickcreategrow\.com$/.test(location.hostname))return;var d=document.createElement('div');d.className='lkpick';d.setAttribute('role','group');d.setAttribute('aria-label','Compare looks');
-var H0=document.documentElement,cur=H0.classList.contains('lk-classic')?'classic':H0.classList.contains('lk-navy')?'navy':H0.classList.contains('lk-white')?'white':'new';d.innerHTML='<span>Look</span><button type="button" data-l="white">White</button><button type="button" data-l="new">Black</button><button type="button" data-l="navy">Navy</button>';
-d.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===cur);b.onclick=function(){var l=b.dataset.l;try{localStorage.setItem('ccgLook2',l)}catch(e){}var h=document.documentElement;h.classList.toggle('lk-new',l!=='classic');h.classList.toggle('lk-white',l==='white'||l==='navy');h.classList.toggle('lk-navy',l==='navy');window.dispatchEvent(new Event('scroll'));h.classList.toggle('lk-classic',l==='classic');d.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.l===l)})}});d.querySelector('span').onclick=function(){d.classList.toggle('open')};document.body.appendChild(d)})()</script>
+
+<a class="fcta" id="fcta" href="#builder">Get started</a>
+<script>(function(){var b=document.getElementById('fcta');if(!b)return;var t=0,seen=0,mq=matchMedia('(max-width:700px)');
+var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target._v=e.isIntersecting});seen=[].some.call(document.querySelectorAll('a.btn[href="#builder"]'),function(a){return a._v});if(seen)b.classList.remove('on')});
+document.querySelectorAll('a.btn[href="#builder"]').forEach(function(a){io.observe(a)});
+addEventListener('scroll',function(){if(!mq.matches)return;b.classList.remove('on');clearTimeout(t);t=setTimeout(function(){if(!seen&&scrollY>300)b.classList.add('on')},450)},{passive:true})})()</script>
 </body>
 </html>
