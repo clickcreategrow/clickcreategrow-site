@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>(function(){var q=null;try{q=new URLSearchParams(location.search).get('look');if(q)localStorage.setItem('ccgLook2',q);else q=localStorage.getItem('ccgLook2')}catch(e){}var h=document.documentElement;if(q==='classic')h.classList.add('lk-classic');else{h.classList.add('lk-new');if(q!=='new')h.classList.add('lk-white')}})()</script>
+<script>(function(){var q=null;try{q=new URLSearchParams(location.search).get('look');if(q)localStorage.setItem('ccgLook2',q);else q=localStorage.getItem('ccgLook2')}catch(e){}var h=document.documentElement;if(q==='classic')h.classList.add('lk-classic');else{h.classList.add('lk-new');if(q==='navy')h.classList.add('lk-white','lk-navy');else if(q!=='new')h.classList.add('lk-white')}})()</script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1123,7 +1123,6 @@ html.lk-white .hero .also a{background:#fff;border-color:#d2d2d7;color:#1d1d1f}
 html.lk-white .hero .vid{box-shadow:0 0 0 1px #d2d2d7,0 24px 60px -28px rgba(0,0,0,.35)}
 html.lk-white .builder{box-shadow:0 0 0 1px #d2d2d7,0 30px 70px -30px rgba(0,0,0,.35)}
 html.lk-white #services,html.lk-white .band.dark,html.lk-white #our-work,html.lk-white #how,html.lk-white #roi,html.lk-white #faq,html.lk-white #pricing,html.lk-white #contact,html.lk-white .final,html.lk-white #preview,html.lk-white #reviews{background:#fff!important}
-html.lk-white main>section+section,html.lk-white .hero+section,html.lk-white section+section{border-top:1px solid #e8e8ed}
 html.lk-white .band.dark{color:#1d1d1f;--ink:#1d1d1f;--mute:#6e6e73;--line:#e5e5ea}
 html.lk-white .band.dark .kick{color:#2563EB}html.lk-white .band.dark h2{color:#1d1d1f}html.lk-white .band.dark .src a{color:#1d1d1f}
 html.lk-white #how .how div,html.lk-white #pricing .plan,html.lk-white #contact .cgrid a,html.lk-white #pricing .addons,html.lk-white #pricing .addons a{background:#fff!important;border:1px solid #e5e5ea!important}
@@ -1214,6 +1213,87 @@ html.lk-new #how .hw3 li{background:none!important}
 @media(max-width:900px){.fq{grid-template-columns:minmax(0,1fr)}.fqh{position:static}}
 .fcon{margin:26px auto 0;font-size:15px;color:var(--mute)}.fcon a{color:inherit;text-underline-offset:3px}
 html.lk-new .final .fcon a{color:#f5f5f7}html.lk-white .final .fcon a{color:#1d1d1f}
+
+/* our work, cousin's concept (2026-12-28) */
+.wkg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.wkc2{margin:0}
+.wkc2 figcaption{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;padding:16px 2px 0}
+.wkc2 small{color:var(--mute);font-size:14.5px}
+.wkc2 b{grid-column:1/-1;font:700 clamp(19px,1.5vw,22px)/1.25 "Schibsted Grotesk",sans-serif}.wkc2 b span{font-weight:500;color:var(--mute)}
+.wkc2 figcaption a{grid-column:1/-1;display:inline-flex;align-items:center;gap:4px;justify-self:start;font-weight:600;font-size:15px;color:#2563EB;text-decoration:none}
+.wkc2 figcaption a svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;transition:transform .2s cubic-bezier(.23,1,.32,1)}
+@media(hover:hover){.wkc2 figcaption a:hover svg{transform:translate(2px,-2px)}}
+.wkempty{display:flex!important;flex-direction:column;background:#fafafa!important;box-shadow:0 0 0 1px #e5e5ea!important}
+.wke{flex:1;aspect-ratio:16/10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;border:2px dashed #d2d2d7;margin:14px;border-radius:12px}
+.wke b{font:700 clamp(20px,1.8vw,26px)/1.2 "Schibsted Grotesk",sans-serif;color:#1d1d1f}.wke>span:not(.btn){color:#6e6e73;max-width:30ch}
+.wke .btn{margin-top:8px}
+@media(max-width:760px){.wkg{grid-template-columns:minmax(0,1fr)}}
+/* how it works motion (Emil: ease-out under 300ms text, line sweep) */
+.hw3>li{position:relative;border-top:2px solid #e5e5ea!important}
+.hw3>li::before{content:"";position:absolute;left:0;top:-2px;height:2px;width:100%;background:#2563EB;transform-origin:left}
+.hw3>li.sw::before{animation:hwl .55s cubic-bezier(.23,1,.32,1) both}.hw3>li:nth-child(3).sw::before{animation-delay:.12s}
+.hw3>li.sw h3,.hw3>li.sw p:not([hidden]){animation:hwt .28s cubic-bezier(.23,1,.32,1) both}.hw3>li:nth-child(3).sw h3,.hw3>li:nth-child(3).sw p{animation-delay:.08s}
+@keyframes hwl{from{transform:scaleX(0)}}@keyframes hwt{from{opacity:0;transform:translateY(6px)}}
+.hwn{display:inline-flex;align-items:center;gap:8px;color:#2563EB!important}
+.hwpick button:active{transform:scale(.97)}.hwpick button{transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .12s ease-out}
+@media(prefers-reduced-motion:reduce){.hw3>li.sw::before,.hw3>li.sw h3,.hw3>li.sw p{animation:none}}
+/* NAVY look: systamic.co's palette (read from its CSS 2026-12-28): bg #0E1420, deep #07090F, surface #151C2B/#1C2436, text #F4F6FA, muted #A3ACBD, blue #1F6BFF/#4C8BFF */
+html.lk-navy body{background:#0E1420;color:#F4F6FA}
+html.lk-navy .topbar{background:#07090F!important;border-bottom:1px solid rgba(255,255,255,.09)!important}
+html.lk-navy .hero{background:#07090F!important;color:#F4F6FA}
+html.lk-navy .hero .wrap>div:first-child{--ink:#F4F6FA;--mute:#A3ACBD;--blue:#4C8BFF;color:#F4F6FA}
+html.lk-navy .hero .wrap>div:first-child h1{color:#F4F6FA}html.lk-navy .hero h1 .gw{color:#4C8BFF}
+html.lk-navy .hero .wrap>div:first-child .hk{color:#A3ACBD}html.lk-navy .hero .wrap>div:first-child p.lead{color:#C3CAD8}
+html.lk-navy .hero .from{color:#A3ACBD}html.lk-navy .hero .from b,html.lk-navy .hero .from span{color:#F4F6FA}
+html.lk-navy .hero .checks li{color:#F4F6FA}html.lk-navy .hero .checks li::before{background:#1F6BFF}
+html.lk-navy .hero .hsec,html.lk-navy .hero .also a{background:transparent;color:#F4F6FA;border-color:rgba(255,255,255,.16)}
+html.lk-navy .hero .also{color:#A3ACBD}
+html.lk-navy .hero .vid{box-shadow:0 0 0 1px rgba(255,255,255,.12),0 30px 80px -30px rgba(0,0,0,.9)}
+html.lk-navy main>section,html.lk-navy section.band:not(.hero){background:#0E1420!important;color:#F4F6FA;--ink:#F4F6FA;--mute:#A3ACBD;--line:rgba(255,255,255,.09);--panel:#151C2B}
+
+html.lk-navy .band h2,html.lk-navy .band h3,html.lk-navy .final h2,html.lk-navy .band.dark h2{color:#F4F6FA}
+html.lk-navy .btn.pri,html.lk-navy button.pri,html.lk-navy #navgo,html.lk-navy .navcta{background:#1F6BFF!important;border-color:#1F6BFF!important;color:#fff!important}
+html.lk-navy .btn.hsec,html.lk-navy .btn.sec{background:transparent;color:#F4F6FA;border-color:rgba(255,255,255,.16)}
+html.lk-navy .svtabs button{background:#151C2B;color:#A3ACBD;border-color:rgba(255,255,255,.09)}html.lk-navy .svtabs button[aria-selected=true]{background:#F4F6FA;color:#0E1420}
+html.lk-navy .arw{background:#151C2B;color:#F4F6FA;border-color:rgba(255,255,255,.12)}
+html.lk-navy .slide,html.lk-navy .svview{background:#151C2B!important;border-color:rgba(255,255,255,.09)!important;box-shadow:none!important}
+html.lk-navy .slide h3,html.lk-navy .slide h4{color:#F4F6FA}html.lk-navy .slide p,html.lk-navy .slide li{color:#C3CAD8}
+html.lk-navy .tg2{background:rgba(76,139,255,.14)!important;color:#4C8BFF!important}
+html.lk-navy .nstats>div,html.lk-navy .facts li{border-color:rgba(255,255,255,.09)}
+html.lk-navy .facts b{color:#F4F6FA}html.lk-navy .facts p{color:#C3CAD8}
+html.lk-navy .wkc2 figcaption a{color:#4C8BFF}
+html.lk-navy .wkempty{background:#151C2B!important;box-shadow:0 0 0 1px rgba(255,255,255,.09)!important}html.lk-navy .wke{border-color:rgba(255,255,255,.16)}html.lk-navy .wke b{color:#F4F6FA}html.lk-navy .wke>span:not(.btn){color:#A3ACBD}
+html.lk-navy .wkt{background:rgba(255,255,255,.08);color:#C3CAD8}html.lk-navy .wkt.real{background:rgba(76,139,255,.16);color:#4C8BFF}
+html.lk-navy .hw3>li{border-top-color:rgba(255,255,255,.12)!important}html.lk-navy .hw3>li::before{background:#4C8BFF}html.lk-navy .hwn{color:#4C8BFF!important}
+html.lk-navy .hwpick button{background:#151C2B;color:#F4F6FA;border-color:rgba(255,255,255,.14)}html.lk-navy .hwpick button[aria-pressed=true]{background:#F4F6FA;color:#0E1420;border-color:#F4F6FA}
+html.lk-navy .hwsoon{color:#F4F6FA!important}
+html.lk-navy .payin output{color:#4C8BFF}html.lk-navy .payin input{accent-color:#1F6BFF}html.lk-navy .payout .tot dd{color:#22C55E}
+html.lk-navy .cmp tr.us th,html.lk-navy .cmp tr.us td{background:#1C2436}html.lk-navy .cmp tr.us{border-color:rgba(76,139,255,.4)}
+html.lk-navy #pricing .plan,html.lk-navy #pricing .addons,html.lk-navy #pricing .addons a,html.lk-navy #how .how div{background:#151C2B!important;border-color:rgba(255,255,255,.09)!important;color:#F4F6FA}
+html.lk-navy #pricing .plan.hot{border-color:#1F6BFF!important}
+html.lk-navy #pricing .plan *,html.lk-navy #pricing .addons *{color:inherit}html.lk-navy #pricing .addons span,html.lk-navy #pricing .plan p,html.lk-navy #pricing .plan small{color:#A3ACBD!important}
+html.lk-navy .fqh a,html.lk-navy .fcon a,html.lk-navy .final .fcon a{color:#F4F6FA}
+html.lk-navy summary{color:#F4F6FA}html.lk-navy details p{color:#A3ACBD}
+html.lk-navy .final p{color:#A3ACBD}
+html.lk-navy footer.ft{background:#07090F}
+html.lk-navy .pp{background:#0E1420;color:#F4F6FA}html.lk-navy .pptop{background:#07090F}
+
+.rvsoon{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:clamp(36px,5vw,60px) 20px;border:2px dashed #d2d2d7;border-radius:16px;margin-top:8px}
+.rvsoon b{font:700 clamp(20px,1.8vw,26px)/1.2 "Schibsted Grotesk",sans-serif}.rvsoon span{color:var(--mute)}
+html.lk-navy .rvsoon{border-color:rgba(255,255,255,.16)}
+
+.cta2 .wrap{text-align:center;display:flex;flex-direction:column;align-items:center}
+.cta2 h2{margin:0 0 12px}.cta2 p{color:var(--mute);margin:0 0 24px;max-width:46ch}
+.c2ok{list-style:none;padding:0;margin:22px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px;font-size:15px;font-weight:500}
+.c2ok li{display:flex;align-items:center;gap:7px}
+.c2ok li::before{content:"";width:14px;height:8px;border-left:2px solid #2563EB;border-bottom:2px solid #2563EB;transform:rotate(-45deg) translateY(-3px)}
+.c2ng{margin:14px 0 0!important;font-size:14px}
+html.lk-white .cta2{background:#f5f5f7!important}
+html.lk-navy #services,html.lk-navy .band.dark,html.lk-navy #our-work,html.lk-navy #how,html.lk-navy #roi,html.lk-navy #faq,html.lk-navy #pricing,html.lk-navy #contact,html.lk-navy .final,html.lk-navy #reviews,html.lk-navy #numbers{background:#0E1420!important}
+html.lk-navy .cta2{background:#151C2B!important}html.lk-navy .c2ok li::before{border-color:#4C8BFF}
+html.lk-navy .svtabs button[aria-selected=true]{background:#F4F6FA!important;color:#0E1420!important;border-color:#F4F6FA!important}
+html.lk-navy .arw svg{stroke:#F4F6FA}
+html.lk-navy .final h2,html.lk-navy #faq h2,html.lk-navy #how h2,html.lk-navy #roi h2,html.lk-navy #our-work h2,html.lk-navy #pricing h2,html.lk-navy .cmph{color:#F4F6FA!important}
 </style>
 </head>
 <body>
@@ -1520,28 +1600,36 @@ html.lk-new .final .fcon a{color:#f5f5f7}html.lk-white .final .fcon a{color:#1d1
 </div></section>
 
 <section class="band" id="our-work"><div class="wrap">
-  <span class="kick rv">Our work</span>
-  <h2 class="rv d1">Built for a real Miami business</h2>
-  <div class="wk1 rv d1">
-    <a class="wkshot" href="https://cruzrehabpro.com" target="_blank" rel="noopener" aria-label="Open cruzrehabpro.com in a new tab"><span class="wkb"><i></i><i></i><i></i><em>cruzrehabpro.com</em></span><img src="/assets/examples/cruzrehabpro.jpg" alt="CruzRehabPro homepage: kitchen and bathroom remodeling in Miami-Dade" width="2400" height="1500" loading="lazy" decoding="async"></a>
-    <div class="wkinfo">
-      <span class="wkt real">Client</span>
-      <h3>CruzRehabPro</h3>
-      <p>Kitchen and bathroom remodeling in Miami-Dade. A bilingual site with their before and after photos, two click-to-call numbers and a free estimate form.</p>
-      <a class="btn pri" href="https://cruzrehabpro.com" target="_blank" rel="noopener">Visit cruzrehabpro.com</a>
-    </div>
+  <div class="wkhead"><h2 class="rv">See what your customers would see.</h2><p class="rv d1">A real site we built for a Miami business, live right now. Tap it to open the full site.</p></div>
+  <div class="wkg">
+    <figure class="wkc2 rv">
+      <a class="wkshot" href="https://cruzrehabpro.com" target="_blank" rel="noopener" aria-label="Open cruzrehabpro.com in a new tab"><span class="wkb"><i></i><i></i><i></i><em>cruzrehabpro.com</em></span><img src="/assets/examples/cruzrehabpro.jpg" alt="CruzRehabPro homepage: kitchen and bathroom remodeling in Miami-Dade" width="2400" height="1500" loading="lazy" decoding="async"></a>
+      <figcaption><span class="wkt real">Client site</span><small>Kitchen and bath remodeling</small><b>CruzRehabPro<span> · Miami-Dade</span></b><a href="https://cruzrehabpro.com" target="_blank" rel="noopener">Open it <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></figcaption>
+    </figure>
+    <figure class="wkc2 wknext rv d1">
+      <a class="wkshot wkempty" href="#builder"><span class="wkb"><i></i><i></i><i></i><em>yourbusiness.com</em></span><span class="wke"><b>Your site could be next.</b><span>See your free preview first. Pay only if you love it.</span><span class="btn pri">Get website preview</span></span></a>
+      <figcaption><span class="wkt">Your business</span><small>Any local trade</small><b>Your name<span> · Your city</span></b></figcaption>
+    </figure>
   </div>
 </div></section>
 
 <section class="band" id="reviews" hidden><div class="wrap">
-  <span class="kick">Reviews</span>
-  <h2>What our clients say</h2>
-  <p class="mute rvsrc">Real reviews from our <a href="#" id="gbplink" target="_blank" rel="noopener">Google Business Profile</a>.</p>
+  <div class="wkhead"><h2>What our clients say</h2><p class="mute rvsrc">Real reviews, straight from our <a href="#" id="gbplink" target="_blank" rel="noopener">Google Business Profile</a>.</p></div>
   <div class="rvgrid" id="rvgrid"><!-- Add real reviews only, copied from Google with the reviewer's first name, e.g.:
     <figure class="rvc"><div class="stars" aria-label="5 out of 5 stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><blockquote>Review text</blockquote><figcaption><b>First name</b><span>Business · Google review</span></figcaption></figure>
   --></div>
+  <div class="rvsoon" id="rvsoon"><b>Reviews coming soon.</b><span>Our first clients' Google reviews will show up here.</span></div>
 </div></section>
+<script>/* preview only: show the reviews placeholder; on clickcreategrow.com the section stays hidden until a real review is added */
+(function(){var r=document.getElementById('reviews'),g=document.getElementById('rvgrid'),z=document.getElementById('rvsoon');if(g.querySelector('.rvc')){z.remove();return}if(!/(^|\.)clickcreategrow\.com$/.test(location.hostname))r.hidden=false})()</script>
 
+<section class="band cta2" id="start-now"><div class="wrap">
+  <h2 class="rv">Ready when you are.</h2>
+  <p class="rv d1">Pick what you need and see every price up front. Your website preview is free.</p>
+  <a class="btn pri rv d1" href="#start">Start now</a>
+  <ul class="c2ok rv d2"><li>Free website preview</li><li>No card to look</li><li>No contract</li><li>Cancel monthly plans anytime</li></ul>
+  <p class="c2ng rv d2">Not on Google yet? Answer a few quick questions instead.</p>
+</div></section>
 <section class="band" id="preview" hidden><div class="wrap">
   <div class="pbar">
     <div><h2 id="ptitle">Your preview</h2><p class="mute" id="why" style="max-width:70ch"></p><div class="chips" id="chips"></div></div>
@@ -1895,7 +1983,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  merch:['See it with your logo','Tell us what you need, like shirts, hats or truck stickers, and we show you a mockup.','Get a price, then gear','We price it for you. Once you say yes, we order it and ship it to you.','See pricing','#start','Priced by quote.']};
  const set=k=>{const d=HW[k];box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
   $('hw2t').textContent=d[0];$('hw2p').textContent=d[1];$('hw3t').textContent=d[2];$('hw3p').textContent=d[3];
-  const a=$('hwbtn');a.textContent=d[4];a.setAttribute('href',d[5]);$('hwprice').textContent=d[6];$('hwsoon').hidden=!d[7]};
+  const a=$('hwbtn');a.textContent=d[4];a.setAttribute('href',d[5]);$('hwprice').textContent=d[6];$('hwsoon').hidden=!d[7];document.querySelectorAll('.hw3>li:not(:first-child)').forEach(li=>{li.classList.remove('sw');void li.offsetWidth;li.classList.add('sw')})};
  box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(b.dataset.k)});$('hwbtn').addEventListener('click',e=>{if($('hwbtn').getAttribute('href')==='#start'){e.preventDefault();$('navgo').click()}});set('web');}}
 
 /* smoke parallax: drifts slower than the page and thins out as you scroll */
@@ -2086,7 +2174,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.ho
 mb.onclick=()=>mb.setAttribute('aria-expanded',tb.classList.toggle('open'));tb.querySelectorAll('nav a').forEach(a=>a.addEventListener('click',close));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tb.classList.contains('open')){close();mb.focus()}})})()</script>
 <script>(function(){if(/(^|\.)clickcreategrow\.com$/.test(location.hostname))return;var d=document.createElement('div');d.className='lkpick';d.setAttribute('role','group');d.setAttribute('aria-label','Compare looks');
-var H0=document.documentElement,cur=H0.classList.contains('lk-classic')?'classic':H0.classList.contains('lk-white')?'white':'new';d.innerHTML='<span>Look</span><button type="button" data-l="white">White</button><button type="button" data-l="new">Black</button><button type="button" data-l="classic">Old</button>';
-d.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===cur);b.onclick=function(){var l=b.dataset.l;try{localStorage.setItem('ccgLook2',l)}catch(e){}var h=document.documentElement;h.classList.toggle('lk-new',l!=='classic');h.classList.toggle('lk-white',l==='white');window.dispatchEvent(new Event('scroll'));h.classList.toggle('lk-classic',l==='classic');d.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.l===l)})}});document.body.appendChild(d)})()</script>
+var H0=document.documentElement,cur=H0.classList.contains('lk-classic')?'classic':H0.classList.contains('lk-navy')?'navy':H0.classList.contains('lk-white')?'white':'new';d.innerHTML='<span>Look</span><button type="button" data-l="white">White</button><button type="button" data-l="new">Black</button><button type="button" data-l="navy">Navy</button>';
+d.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.l===cur);b.onclick=function(){var l=b.dataset.l;try{localStorage.setItem('ccgLook2',l)}catch(e){}var h=document.documentElement;h.classList.toggle('lk-new',l!=='classic');h.classList.toggle('lk-white',l==='white'||l==='navy');h.classList.toggle('lk-navy',l==='navy');window.dispatchEvent(new Event('scroll'));h.classList.toggle('lk-classic',l==='classic');d.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x.dataset.l===l)})}});document.body.appendChild(d)})()</script>
 </body>
 </html>
