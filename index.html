@@ -2085,7 +2085,7 @@ html.is-android .pnt{border-radius:22px;background:#fff}html.is-android .pnt img
   </div>
   <div class="addons rv">
     <h3>Add when you're ready</h3>
-    <div><a href="#services" data-go="1"><b>Missed-call text back</b><span>$50/month · Coming soon</span></a><a href="#services" data-go="2"><b>Lead finder</b><span>$200/month · Coming soon</span></a><a href="#services" data-go="3"><b>Logo design</b><span>$100 one time</span></a><a href="#services" data-go="4"><b>Business cards</b><span>100 cards $49, shipped</span></a><a href="#services" data-go="5"><b>Merch</b><span>Priced by quote</span></a></div>
+    <div><a href="#start" data-ask="mct"><b>Missed-call text back</b><span>$50/month · Coming soon</span></a><a href="#start" data-ask="lead"><b>Lead finder</b><span>$200/month · Coming soon</span></a><a href="#start" data-ask="logo"><b>Logo design</b><span>$100 one time</span></a><a href="#start" data-ask="cards"><b>Business cards</b><span>100 cards $49, shipped</span></a><a href="#start" data-ask="merch"><b>Merch</b><span>Priced by quote</span></a></div>
   </div>
 </div></section>
 
@@ -2203,10 +2203,10 @@ html.is-android .pnt{border-radius:22px;background:#fff}html.is-android .pnt img
       </section>
       <section class="gps gpfail" data-g="8" tabindex="-1">
         <h2>That didn't send.</h2>
-        <p class="gpl">Your details are still here. Send them to us by email in one tap, or message us on Instagram.</p>
-        <div class="gpacts"><a class="btn pri" id="gpmail" href="#">Email my details</a><a class="btn hsec" href="https://ig.me/m/clickcreategrowco" target="_blank" rel="noopener">Message on Instagram</a></div>
+        <p class="gpl">Your details are still here. It's usually a weak connection, so try again in a moment.</p>
+        <div class="gpacts"><button type="button" class="btn pri" id="gpretry">Try sending again</button><a class="btn hsec" href="https://ig.me/m/clickcreategrowco" target="_blank" rel="noopener">Message us on Instagram</a></div>
+        <p class="gpn">Still not working? <a id="gpmail" href="#">Email us your details</a> instead.</p>
         <p class="gpn" id="gpfnote" hidden>Attach your photos and videos to that email, since they didn't upload.</p>
-        <button type="button" class="gplink" id="gpretry">Try sending again</button>
       </section>
       <p class="gperr" id="gperr" role="alert"></p>
       <div class="gpnav" id="gpnav"><button type="button" class="gpback" id="gpback">Back</button><span class="gpnr"><button type="button" class="gplink gpskip" id="gpskip" hidden>Skip</button><button type="submit" class="btn pri" id="gpnext">Continue</button></span></div>
@@ -2767,7 +2767,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  R.querySelectorAll('.stv-clone').forEach(c=>{const src=document.querySelector('#services .'+c.dataset.from);if(src){const n=src.cloneNode(true);n.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));c.appendChild(n)}});
  const fit=()=>{P.style.height='';let h=0;panes.forEach(p=>{p.style.position='relative';h=Math.max(h,p.offsetHeight);p.style.position=''});P.style.height=h+'px'};
  const sched=()=>{clearTimeout(tm);if(RM||!vis||hold)return;t0=Date.now();tm=setTimeout(()=>show(cur+1),left)};
- const show=(i,user)=>{cur=(i+panes.length)%panes.length;panes.forEach((p,k)=>{p.classList.toggle('on',k===cur);p.inert=k!==cur});
+ const show=(i,user)=>{cur=(i+panes.length)%panes.length;panes.forEach((p,k)=>{p.classList.toggle('on',k===cur);p.inert=k!==cur&&!matchMedia('(max-width:700px)').matches});if(!R.dataset.mq){R.dataset.mq=1;matchMedia('(max-width:700px)').addEventListener('change',()=>panes.forEach((p,k)=>p.inert=k!==cur&&!matchMedia('(max-width:700px)').matches))}
   btns.forEach((b,k)=>{b.setAttribute('aria-current',k===cur?'true':'false');const bar=b.querySelector('i');bar.style.animation='none';void bar.offsetWidth;bar.style.animation=''});
   const nv=R.querySelector('.stnav');if(nv.scrollWidth>nv.clientWidth){const li=btns[cur].parentElement;nv.scrollTo({left:li.offsetLeft-nv.offsetLeft,behavior:RM?'auto':'smooth'})}
   left=DUR;sched()};
@@ -2790,7 +2790,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   window.ccgNumShow&&ccgNumShow(cur);
   const ph=$('mcphone'),fu=$('svfunnel');ph.classList.remove('in');fu.classList.remove('in');
   if(cur===1)setTimeout(()=>ph.classList.add('in'),350);if(cur===2)setTimeout(()=>fu.classList.add('in'),350);
-  [...tr.children].forEach((s,k)=>s.inert=k!==cur);
+  const unst=()=>[...tr.children].forEach((s,k)=>s.inert=k!==cur&&!matchMedia('(max-width:700px)').matches);unst();if(!tr.dataset.mq){tr.dataset.mq=1;matchMedia('(max-width:700px)').addEventListener('change',unst)}
   sizeV();
   if(focus)tabs[cur].focus();
   const ti=tabs[cur];ti.parentElement.scrollTo({left:ti.offsetLeft-ti.parentElement.offsetLeft-16,behavior:'smooth'})};
