@@ -5,6 +5,7 @@ import { isHex } from './color.js';
 import { pageSlug } from './brief.js';
 import { PHOTOS } from './stock-photos.js';
 import { DESIGN_IDS } from './fonts.js';
+import { ICONS } from './icon-set.js';
 import { guideFor, chooseLook } from './looks.js';
 
 export { DESIGN_IDS };
@@ -12,7 +13,7 @@ const S = { type: 'string' };
 const obj = props => ({ type: 'object', properties: props, required: Object.keys(props), additionalProperties: false });
 const arr = items => ({ type: 'array', items });
 const PARTS = {
-  brand: S, second: S, dark: { type: 'boolean' }, fitting: arr(S), tops: arr(S),
+  brand: S, second: S, dark: { type: 'boolean' }, fitting: arr(S), icon: S, tops: arr(S),
   headline: S, intro: S, cta: S,
   facts: arr(S),
   services: obj({ title: S, items: arr(obj({ name: S, text: S, photo: S })) }),
@@ -33,7 +34,7 @@ export const wholeLibrary = brief => brief.typed && !brief.ownOnly;
 // Extra pages cost writing time, so they are asked for only when there are some. A free preview never has any.
 export const schemaFor = brief => {
   const p = { ...PARTS };
-  if (!wholeLibrary(brief)) delete p.fitting; // a trade we know has its own checked set of photos
+  if (!wholeLibrary(brief)) { delete p.fitting; delete p.icon; } // a trade we know has its own checked set of photos
   if (!extraPages(brief).length) delete p.pages;
   if (brief.colorsFrom !== 'ai') { delete p.brand; delete p.second; delete p.dark; } // already settled by the logo, their words or the trade
   return obj(p);
@@ -61,7 +62,7 @@ COLOR (only when brand, second and dark are asked for; otherwise the colors are 
 brand and second are #rrggbb. Take them from the logo if you can see one, then from the colors the owner described, then from their current website. If none of those help, choose a pair that belongs to this trade and city and that a designer would defend: one confident color and one that supports it. Avoid purple-blue gradients-and-glow looks and default bright blue. dark is true only when the site should have a dark background. Our code handles text contrast.
 
 LENGTHS (characters)
-headline 18-52. intro 70-160. cta 6-18, an action such as "Call now" or "Book a visit"; when phone_on_site is false, never mention calling and point people to the message form. services.title 8-34. 5 or 6 services, each name 4-26 and text 45-105. Each service has a photo: the name of the one stock_photos entry that plainly shows that service, or "own:n" for an owner photo that does, or "" when none does. Use a photo once and never the first one in tops. Put services with a photo first. A wrong picture is worse than none: a kitchen on a car business, or a car on a cleaning business, ruins the page. about.title 10-44. about.text 180-380. fitting (only when asked for): every stock_photos name, up to 14 and best first, that someone in exactly this business could have on their own website; read what each photo shows and leave out anything from another trade; an empty array is right when none fit. Take tops and service photos only from it. tops: up to 3 different stock_photos names that would each work large at the top of the page with this headline, best first; prefer ones you did not match to a service. facts: up to 4 things the owner stated about this business, 8-34 each, in their words, shown as a strip under the headline; empty array when they stated fewer than 2. steps: how a customer gets started, title 10-44 and exactly 3 items in the order they happen, name 6-26, text 40-110, starting with getting in touch. tips: title 8-36 and 4 questions a first-time customer of this trade really asks, q 14-58, a 60-170; answer with useful general advice (what to have ready, how to prepare, how to choose), never with a fact about this business. contact.title 10-40, contact.text 40-120. description 90-150, for search results.
+headline 18-52. intro 70-160. cta 6-18, an action such as "Call now" or "Book a visit"; when phone_on_site is false, never mention calling and point people to the message form. services.title 8-34. 5 or 6 services, each name 4-26 and text 45-105. Each service has a photo: the name of the one stock_photos entry that plainly shows that service, or "own:n" for an owner photo that does, or "" when none does. Use a photo once and never the first one in tops. Put services with a photo first. A wrong picture is worse than none: a kitchen on a car business, or a car on a cleaning business, ruins the page. about.title 10-44. about.text 180-380. icon (only when asked for): the one name from icons that best stands for this business; it becomes the sign in the simple logo we draw. fitting (only when asked for): every stock_photos name, up to 14 and best first, that someone in exactly this business could have on their own website; read what each photo shows and leave out anything from another trade; an empty array is right when none fit. Take tops and service photos only from it. tops: up to 3 different stock_photos names that would each work large at the top of the page with this headline, best first; prefer ones you did not match to a service. facts: up to 4 things the owner stated about this business, 8-34 each, in their words, shown as a strip under the headline; empty array when they stated fewer than 2. steps: how a customer gets started, title 10-44 and exactly 3 items in the order they happen, name 6-26, text 40-110, starting with getting in touch. tips: title 8-36 and 4 questions a first-time customer of this trade really asks, q 14-58, a 60-170; answer with useful general advice (what to have ready, how to prepare, how to choose), never with a fact about this business. contact.title 10-40, contact.text 40-120. description 90-150, for search results.
 photos: one entry per attached or listed owner photo. n is its number. Honor the section and note the owner gave. alt is a plain description. Empty array when there are none.`;
 
 const PAGES_RULE = '\npages: exactly one entry per name in extra_pages, same names, in order; title 6-44, intro 60-180, 3 blocks each with title 4-34 and text 60-170.';
@@ -71,7 +72,7 @@ export function userPrompt(brief, site, inspo) {
   return JSON.stringify({
     business: b.business, trade: b.trade, city: b.city || null, about_in_their_words: b.about || null, phone_on_site: !!(b.phone || b.placeId),
     ...(extraPages(b).length ? { extra_pages: extraPages(b) } : {}),
-    trade_guide: guideFor(b).say,
+    trade_guide: guideFor(b).say, ...(wholeLibrary(b) ? { icons: Object.keys(ICONS) } : {}),
     stock_photos: b.ownOnly ? {} : Object.fromEntries((wholeLibrary(b) ? Object.keys(PHOTOS) : b.stock).map(n => [n, PHOTOS[n][0]])),
     colors: { choice: b.colorChoice || 'Pick for me', words: b.colorText || null },
     websites_they_like: inspo.length ? inspo : null,
@@ -152,7 +153,7 @@ export function normalize(raw, brief) {
       return p ? { name, title: tidy(p.title, 50) || name, intro: tidy(p.intro, 210) || s.intro, blocks: (p.blocks || []).slice(0, 5).map(x => ({ title: tidy(x?.title, 40), text: tidy(x?.text, 200) })).filter(x => x.title && x.text) } : s;
     }),
     photos: (r.photos || []).filter(p => brief.media[p?.n]).map(p => ({ n: p.n, slot: ['hero', 'about', 'services', 'gallery'].includes(p.slot) ? p.slot : 'gallery', alt: tidy(p.alt, 120) })),
-    description: tidy(r.description, 158) || safe.description,
+    description: tidy(r.description, 158) || safe.description, icon: Object.hasOwn(ICONS, String(r.icon)) ? r.icon : '',
   };
 }
 

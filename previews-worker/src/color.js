@@ -71,7 +71,9 @@ export function palette({ brand, second, dark = false, paper = false, calm = fal
   const fights = calm && sC > 0.06 && bC > 0.06 && Math.min(Math.abs(bH - sH), 360 - Math.abs(bH - sH)) > 45, [block, onBlock] = fights ? [deep, onDeep] : [pop, onPop];
   // Icons and small marks carry the second color, darkened until it reads.
   const link = until(accent, soft, 4.6, dark ? 1 : -1), spark = sC > 0.06 && Math.min(Math.abs(bH - sH), 360 - Math.abs(bH - sH)) > 25 ? until(second, soft, 4.6, dark ? 1 : -1) : link;
-  return { bg, soft, ink, block, onBlock, spark, muted, deep, onDeep, accent, onAccent, pop, onPop,
+  // On a dark photo: the brighter of their two colors, so a navy or forest green button never sinks into the picture.
+  const night1 = '#1a1a1a', hot = contrast(accent, night1) >= 2.6 && toOklch(accent)[1] > 0.09 ? accent : pop, onHot = hot === accent ? onAccent : onPop;
+  return { hot, onHot, bg, soft, ink, block, onBlock, spark, muted, deep, onDeep, accent, onAccent, pop, onPop,
     link, deepLink: until(toHex(Math.max(bL, 0.72), bC, bH), deep, 4.6, 1), deepPop: until(toOklch(pop)[1] < 0.03 && bC > 0.03 ? accent : pop, deep, 4.6, 1) };
 }
 

@@ -88,7 +88,7 @@ function pic(c, slot, { sizes = '100vw', cls = '', eager = false } = {}) {
   if (p.video) return `<figure class="ph ${cls}"><video src="${src(c, p, 0)}" muted loop playsinline autoplay preload="metadata" aria-label="${esc(p.alt)}"></video></figure>`;
   return `<figure class="ph ${cls}"><img src="${src(c, p, 1600)}" srcset="${src(c, p, 720)} ${p.w ? Math.min(720, Math.round(p.w * Math.min(1, 1080 / p.h))) : 720}w, ${src(c, p, 1600)} ${Math.min(1600, p.w || 1600)}w" sizes="${sizes}" alt="${esc(p.alt)}"${p.w ? ` width="${p.w}" height="${p.h}"` : ''} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></figure>`;
 }
-const sign = c => tradeIcon(c.brief.tradeKey, c.brief.trade) || 'star';
+const sign = c => (c.brief.typed && c.s.icon) || tradeIcon(c.brief.tradeKey, c.brief.trade) || c.s.icon || 'star';
 const t = (c, path, tag = 'span', cls = '') => `<${tag}${cls ? ` class="${cls}"` : ''}>${esc(getPath(c.s, path))}</${tag}>`;
 // The end of the headline takes the brand color.
 const h1 = c => { const w = c.s.headline.split(/\s+/), n = w.length < 4 ? 0 : w.at(-1).length + w.at(-2).length < 9 && w.length > 5 ? 3 : 2; return `<h1>${esc(w.slice(0, w.length - n).join(' '))}${n ? ` <em>${esc(w.slice(-n).join(' '))}</em>` : ''}</h1>`; };
@@ -100,7 +100,7 @@ const ctaBtn = (c, cls = 'btn') => { const to = contactPage(c), dial = !!c.phone
 // Their logo, or a simple one we draw: a badge with the sign of the trade, and the name with its city or trade small under it.
 function brandMark(c) {
   const b = c.brief; if (b.logoKey) return `<a class="mark logo" style="--plate:${b.logo?.plate || '#ffffff'}" href="${c.base}/"><img src="${c.assets}/media/logo?w=480" alt="${esc(b.business)}"></a>`;
-  const [a, z] = splitName(b.business, b.city), n = tradeIcon(b.tradeKey, b.trade);
+  const [a, z] = splitName(b.business, b.city), n = sign(c) === 'star' ? '' : sign(c);
   return `<a class="mark drawn${a.length > 22 ? ' long' : ''}" href="${c.base}/"><span class="badge" aria-hidden="true">${n ? icon(n) : esc(a[0].toUpperCase())}</span><span class="nm">${esc(a)}${z ? ` <small>${esc(z)}</small>` : ''}</span></a>`;
 }
 export function head(c, page) {
@@ -128,7 +128,7 @@ const HERO = {
   studio: c => `<div class="wrap">${h1(c)}</div><div class="strip">${pic(c, 's1', { sizes: '32vw', eager: true })}${pic(c, 'hero', { sizes: '(min-width:860px) 52vw, 78vw', eager: true })}${pic(c, 's0', { sizes: '32vw', eager: true })}</div><div class="wrap side">${t(c, 'intro', 'p', 'lead')}${acts(c)}</div>`,
   linen: c => `<div class="wrap"><div class="words">${h1(c)}${t(c, 'intro', 'p', 'lead')}${acts(c)}</div>${pic(c, 'hero', { sizes: '(min-width:860px) 62rem, 86vw', cls: 'arch', eager: true })}</div>`,
   frame: c => `<div class="wrap"><div class="words">${h1(c)}${t(c, 'intro', 'p', 'lead')}${acts(c)}</div></div><div class="wall">${pic(c, 'hero', { sizes: '66vw', eager: true })}${pic(c, 's0', { sizes: '33vw', eager: true })}${pic(c, 's1', { sizes: '33vw', eager: true })}</div>`,
-  sunny: c => `<div class="wrap ${c.s.hero === 'card' ? 'onphoto' : 'pair'}"><div class="words">${h1(c)}${t(c, 'intro', 'p', 'lead')}${acts(c)}</div><div class="shotbox">${pic(c, 'hero', { sizes: '(min-width:860px) 50vw, 94vw', eager: true })}${chips(c)}</div></div>`,
+  sunny: c => `<div class="wrap ${c.s.hero === 'card' && c.photos.hero ? 'onphoto' : 'pair'}"><div class="words">${h1(c)}${t(c, 'intro', 'p', 'lead')}${acts(c)}</div><div class="shotbox">${pic(c, 'hero', { sizes: '(min-width:860px) 50vw, 94vw', eager: true })}${chips(c)}</div></div>`,
 };
 const more = c => { const to = nav(c).find(([p]) => p === 'Menu' || p === 'Services')?.[1]; return to ? `<a class="btn quiet" href="${to}">${c.brief.menu ? 'See the menu' : 'See our services'}</a>` : ''; };
 export const hero = c => `<section class="hero" id="p-hero" style="--lw:${Math.max(6, ...c.s.headline.split(/\s+/).map(w => w.length))};--lc:${c.s.headline.length}">${HERO[c.s.design](c)}</section>`;
