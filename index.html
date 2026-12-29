@@ -1,15 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>(function(){/* White is the look (Jordan 2026-12-28). Other looks stay in the code, reachable only with ?look=new|navy|classic for testing. */var q=null;try{q=new URLSearchParams(location.search).get('look');localStorage.removeItem('ccgLook2')}catch(e){}var h=document.documentElement;if(q==='classic')h.classList.add('lk-classic');else{h.classList.add('lk-new');if(q==='navy')h.classList.add('lk-white','lk-navy');else if(q!=='new')h.classList.add('lk-white')}})()</script>
+<script>(function(){/* White is the look (Jordan 2026-12-28). Other looks stay in the code, reachable only with ?look=new|navy|classic for testing. */var q=null;try{if(!/(^|\.)clickcreategrow\.com$/.test(location.hostname))q=new URLSearchParams(location.search).get('look');localStorage.removeItem('ccgLook2')}catch(e){}var h=document.documentElement;if(q==='classic')h.classList.add('lk-classic');else{h.classList.add('lk-new');if(q==='navy')h.classList.add('lk-white','lk-navy');else if(q!=='new')h.classList.add('lk-white')}})()</script>
 
-<script>/* Google photo choices: stay OFF until the Google key works. Test them with ?gphotos=1 */window.GPHOTOS=false;try{if(new URLSearchParams(location.search).get('gphotos')==='1')window.GPHOTOS=true}catch(e){}</script>
+<script>/* Google photo choices: stay OFF until the Google key works. Test them with ?gphotos=1 */window.GPHOTOS=false;try{if(!/(^|\.)clickcreategrow\.com$/.test(location.hostname)&&new URLSearchParams(location.search).get('gphotos')==='1')window.GPHOTOS=true}catch(e){}</script>
 <script>/* which device is this? phones get the phone demo, tablets and computers get the monitor demo */(function(){var u=navigator.userAgent,h=document.documentElement,m=Math.min(screen.width,screen.height);var ph=/iPhone|iPod|Windows Phone|Android.+Mobile|Mobile.+Firefox/i.test(u)||(!/iPad|Tablet/i.test(u)&&matchMedia('(pointer:coarse)').matches&&m<600);if(ph)h.classList.add('is-phone');if(/Android/i.test(u))h.classList.add('is-android')})()</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ClickCreateGrow | Websites that grow your business</title>
 <link rel="canonical" href="https://clickcreategrow.com/">
-<meta name="claude:search" content="A dark, premium marketing homepage for a done-for-you website service for any local business, with a working Get website preview builder. Visitors say whether they have a Google Business Profile or answer a short questionnaire, and the page generates a unique site preview with color-theory palettes and distinct fonts. Also shows text-to-edit changes, two pricing plans and matching business cards in a branded box. Like a SaaS landing page at night in deep blue-black with electric blue and coral.">
+<meta name="description" content="Custom websites for local businesses, built, hosted and kept up to date for you. $200 a month, no contract. See your new home page free within 72 hours.">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ClickCreateGrow">
+<meta property="og:url" content="https://clickcreategrow.com/">
+<meta property="og:title" content="ClickCreateGrow | A custom website for your business, $200 a month">
+<meta property="og:description" content="Tell us about your business and we build your home page free. You get the link within 72 hours. No card, no contract.">
+<meta property="og:image" content="https://clickcreategrow.com/assets/brand/og-image.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&display=swap" rel="stylesheet">
@@ -1636,7 +1645,7 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
 @media(max-width:700px){html.lk-new .hero h1.hoffer{font-size:38px;max-width:none}}
 .psite{position:absolute;left:0;top:0;width:393px;height:auto;display:block;opacity:0;z-index:4}.psite.on{opacity:1}
 .pexl,.vexl{position:absolute;right:12px;bottom:12px;z-index:6;background:rgba(17,18,20,.8);color:#fff;font:600 11.5px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:7px 11px;border-radius:999px;letter-spacing:.01em;pointer-events:none}
-.pexl{opacity:0}.psite.on~.pexl{opacity:1}.vsite{position:absolute}
+.pexl{opacity:0}.psite.on~.pexl{opacity:1}.vsite{position:absolute}.zbr{position:relative}
 .svweb .swrap{position:relative;width:100%;padding:0 9% 34px 0}
 .svweb .sin{width:1440px;animation:none}.svweb .sin img{animation:svweb 26s cubic-bezier(.45,0,.3,1) infinite}
 @keyframes svweb{0%,7%{translate:0 0}24%,32%{translate:0 -27%}49%,57%{translate:0 -54%}74%,82%{translate:0 -82%}96%,100%{translate:0 0}}
@@ -1798,7 +1807,7 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
       <div class="svis svweb">
         <div class="swrap">
           <div class="sbrowser"><div class="sbar"><i></i><i></i><i></i><span>barkingdogmiami.com</span></div><div class="sframe" id="svsite"><div class="sin" id="svsitein"></div><span class="vexl">Example site</span></div></div>
-          <div class="sphone" aria-hidden="true"><div class="sphs"><img src="/assets/examples/barking-dog-miami-phone.jpg" alt="" width="393" height="7988" loading="lazy" decoding="async"></div></div>
+          <div class="sphone" aria-hidden="true"><div class="sphs"><img src="/assets/examples/barking-dog-miami-phone.webp" alt="" width="393" height="7988" loading="lazy" decoding="async"></div></div>
         </div>
         <div class="pages4"><span class="on">Home</span><span>Services</span><span>About</span><span>Contact</span></div>
       </div>
@@ -1962,7 +1971,7 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
   <div class="st6 rv d1" id="st6">
     <ol class="stnav" aria-label="Services"><li><button type="button" data-i="0" aria-controls="stp0">Website<i></i></button></li><li><button type="button" data-i="1" aria-controls="stp1">Missed-call text back<i></i></button></li><li><button type="button" data-i="2" aria-controls="stp2">Lead finder<i></i></button></li><li><button type="button" data-i="3" aria-controls="stp3">Logo design<i></i></button></li><li><button type="button" data-i="4" aria-controls="stp4">Business cards<i></i></button></li><li><button type="button" data-i="5" aria-controls="stp5">Merch<i></i></button></li></ol>
     <div class="stpanel" id="stpanel">
-<div class="stp" id="stp0" data-i="0" role="group" aria-label="Website"><div class="stt"><span class="stk">Website</span><p class="stq"><b>67%</b> of people start on Google when they look for a local business.</p><cite><a href="https://www.dreamhost.com/blog/dreamhost-2026-local-business-trust-index/" rel="noopener" target="_blank">DreamHost Local Business Trust Index, 2026</a></cite><p class="sts">And 39% have walked away from a business because it had no website.</p><p class="stw"><b>What we do:</b> We build you a site that shows up when they search, with your services, photos and a tap-to-call button.</p></div><div class="stv" aria-hidden="true"><span class="stv-site"><span class="zgq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4.5-4.5" stroke="currentColor" stroke-width="2"/></svg>kitchen remodel miami</span><span class="zbr"><span class="wkb"><i></i><i></i><i></i><em>cruzrehabpro.com</em></span><img src="/assets/examples/cruzrehabpro.jpg" alt="" width="2400" height="1500" loading="lazy"></span></span></div></div>
+<div class="stp" id="stp0" data-i="0" role="group" aria-label="Website"><div class="stt"><span class="stk">Website</span><p class="stq"><b>67%</b> of people start on Google when they look for a local business.</p><cite><a href="https://www.dreamhost.com/blog/dreamhost-2026-local-business-trust-index/" rel="noopener" target="_blank">DreamHost Local Business Trust Index, 2026</a></cite><p class="sts">And 39% have walked away from a business because it had no website.</p><p class="stw"><b>What we do:</b> We build you a site that shows up when they search, with your services, photos and a tap-to-call button.</p></div><div class="stv" aria-hidden="true"><span class="stv-site"><span class="zgq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4.5-4.5" stroke="currentColor" stroke-width="2"/></svg>pool cleaning miami</span><span class="zbr"><span class="wkb"><i></i><i></i><i></i><em>saltlinepool.com</em></span><img src="/assets/examples/saltline-pool.webp" alt="" width="2400" height="1500" loading="lazy"><span class="vexl">Example site</span></span></span></div></div>
 <div class="stp" id="stp1" data-i="1" role="group" aria-label="Missed-call text back"><div class="stt"><span class="stk">Missed-call text back</span><p class="stq"><b>62%</b> of calls to small businesses went unanswered in a 30-day study.</p><cite><a href="https://411locals.us/small-business-owners-dont-answer-62-of-phone-calls/" rel="noopener" target="_blank">411 Locals call study, 85 businesses</a></cite><p class="sts">Texts get seen fast: 87% of people check a new text within 15 minutes (EZ Texting, 2026).</p><p class="stw"><b>What we do:</b> When you can't pick up, the caller gets a text from your number, so the job doesn't go to the next name on Google.</p></div><div class="stv" aria-hidden="true"><span class="stv-phone"><span class="zph"><span class="zsb"><b>9:41</b><i></i></span><span class="zhd"><span class="zav">L</span><b>Lucia's Pizzeria</b><small>Text message</small></span><span class="zth"><span class="zsys">Missed call · Today 2:14 PM</span><span class="zin">Sorry we missed your call! This is Lucia's Pizzeria. Reply 1 for a call back at 3 PM, or 2 for 5 PM.</span><span class="zout">2</span><span class="zin">Got it. We'll call you at 5 PM. Talk soon!</span><span class="zdl">Delivered</span></span></span><span class="zex">Example conversation</span></span></div></div>
 <div class="stp" id="stp2" data-i="2" role="group" aria-label="Lead finder"><div class="stt"><span class="stk">Lead finder</span><p class="stq"><b>82%</b> of business buyers accept meetings, at least sometimes, with sellers who reach out.</p><cite><a href="https://www.td.org/insights/what-works-when-trying-to-create-sales-discussions" rel="noopener" target="_blank">RAIN Group, 488 B2B buyers</a></cite><p class="sts">Most businesses are open to a good offer. They just have to hear about it.</p><p class="stw"><b>What we do:</b> We find businesses that fit what you sell, write each one a personal email, and forward every reply to you.</p></div><div class="stv" aria-hidden="true"><span class="stv-mail"><span class="zmw"><span class="zmt"><i></i><i></i><i></i><b>Inbox</b></span><span class="zmh"><span class="zav">B</span><span><b>Office manager, Brickell Dental</b><small>to you · 9:42 AM</small></span></span><span class="zms">Re: Snacks for your break room</span><span class="zmb">Hi, thanks for reaching out. This sounds useful for our office. Can you call me Tuesday morning to go over options?</span><span class="zmq">On Mon, you wrote: Hi, I run a vending company in Miami and noticed your office...</span><span class="zma"><span>Reply</span><span>Forward</span></span></span><span class="zex">Example reply</span></span></div></div>
 <div class="stp" id="stp3" data-i="3" role="group" aria-label="Logo design"><div class="stt"><span class="stk">Logo design</span><p class="stq">Your logo goes on <b>everything</b>: your site, your Google listing, your cards and your truck.</p><p class="sts">One clear mark makes all of it look like the same business, and people remember what they see often.</p><p class="stw"><b>What we do:</b> We design a few options, refine the one you like, and send every file for print, web and social.</p></div><div class="stv" aria-hidden="true"><span class="stv-clone" data-from="art-logos"></span></div></div>
@@ -1976,7 +1985,7 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
   <div class="wkhead"><h2 class="rv">See what your customers would see.</h2><p class="rv d1">A real site we built for a Miami business, live right now. Tap it to open the full site.</p></div>
   <div class="wkg">
     <figure class="wkc2 rv">
-      <a class="wkshot" href="https://cruzrehabpro.com" target="_blank" rel="noopener" aria-label="Open cruzrehabpro.com in a new tab"><span class="wkb"><i></i><i></i><i></i><em>cruzrehabpro.com</em></span><img src="/assets/examples/cruzrehabpro.jpg" alt="CruzRehabPro homepage: kitchen and bathroom remodeling in Miami-Dade" width="2400" height="1500" loading="lazy" decoding="async"></a>
+      <a class="wkshot" href="https://cruzrehabpro.com" target="_blank" rel="noopener" aria-label="Open cruzrehabpro.com in a new tab"><span class="wkb"><i></i><i></i><i></i><em>cruzrehabpro.com</em></span><img src="/assets/examples/cruzrehabpro.webp" alt="CruzRehabPro homepage: kitchen and bathroom remodeling in Miami-Dade" width="2400" height="1500" loading="lazy" decoding="async"></a>
       <figcaption><span class="wkt real">Client site</span><small>Kitchen and bath remodeling</small><b>CruzRehabPro<span> · Miami-Dade</span></b><a href="https://cruzrehabpro.com" target="_blank" rel="noopener">Open it <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></figcaption>
     </figure>
     <figure class="wkc2 wknext rv d1">
@@ -2479,7 +2488,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  const SP=.62,GS=.7,at=(ms,f)=>{t=ms;T.push(setTimeout(f,ms))},after=(ms,f)=>at(t+Math.round(ms*SP),f);
  const cap=x=>{CAP.classList.add('out');setTimeout(()=>{CAP.textContent=x;CAP.classList.remove('out')},220)};
  const LAY=document.createElement('div');LAY.className='play';VW.appendChild(LAY);LAY.appendChild(TY);
- const PSH=Math.round(7988),PS=document.createElement('img');PS.className='psite';PS.alt='';PS.width=393;PS.height=PSH;PS.dataset.src='/assets/examples/barking-dog-miami-phone.jpg';VW.appendChild(PS);
+ const PSH=Math.round(7988),PS=document.createElement('img');PS.className='psite';PS.alt='';PS.width=393;PS.height=PSH;PS.dataset.src='/assets/examples/barking-dog-miami-phone.webp';VW.appendChild(PS);
  const EX=document.createElement('span');EX.className='pexl';EX.textContent='Example site';VW.appendChild(EX);
  const setUrl=u=>{D.querySelectorAll('.ppill b,.pab span').forEach(e=>e.textContent=u)};
  const show=(k,off=0)=>{Object.values(sh).forEach(i=>{const on=i.dataset.k===k;i.classList.toggle('on',on);if(on){i.style.transition='none';i.style.transform=off?`translateY(${-off}px)`:''}});LAY.style.transition='none';LAY.style.transform=off?`translateY(${-off}px)`:'';HD.style.backgroundImage=`url(${sh[k].getAttribute('src')})`};
@@ -2533,7 +2542,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  function reset(){T.splice(0).forEach(clearTimeout);t=0;cancelAnimationFrame(rq);clearKeep();TY.classList.remove('on');$('vmo').classList.remove('on');$('vmr').classList.remove('sel');
   $('vsin').style.transition='none';$('vsin').style.transform='';show('home');url('clickcreategrow.com');place(640,420)}
  function run(){reset();t0=performance.now();
-  const sin=$('vsin'),IH=Math.round(5775*W/1440);if(!sin.firstChild)sin.innerHTML=`<img src="/assets/examples/barking-dog-miami.jpg" alt="" width="${W}" height="${IH}" style="display:block;width:${W}px;height:${IH}px">`;
+  const sin=$('vsin'),IH=Math.round(5775*W/1440);if(!sin.firstChild)sin.innerHTML=`<img src="/assets/examples/barking-dog-miami.webp" alt="" width="${W}" height="${IH}" style="display:block;width:${W}px;height:${IH}px">`;
   /* plan every move ahead of time, so each step knows where the cursor and the page will be */
   let cur='home',off=0,px=640,py=420,nav=true,pend=false;const NAV=['go','n1','n2','n3','n4','n5','send'];at(900,()=>{});
   for(const st of S){const [op,k,txt]=st;
@@ -2807,7 +2816,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
 /* services slider + synced numbers */
 {const tr=$('svtrack');if(tr){
  const tabs=[...document.querySelectorAll('.svtabs button')],dots=[...document.querySelectorAll('#svdots i')],nps=[...document.querySelectorAll('#numbers .np')],N=tabs.length;let cur=0;
- $('svsitein').innerHTML='<img src="/assets/examples/barking-dog-miami.jpg" alt="Example home page for a dog sitting business" width="1440" height="5775" loading="lazy" decoding="async" style="display:block;width:1440px;height:auto">';
+ $('svsitein').innerHTML='<img src="/assets/examples/barking-dog-miami.webp" alt="Example home page for a dog sitting business" width="1440" height="5775" loading="lazy" decoding="async" style="display:block;width:1440px;height:auto">';
  const fit=()=>{const f=$('svsite');if(f.clientWidth)$('svsitein').style.transform=`scale(${f.clientWidth/1440})`};fit();new ResizeObserver(fit).observe($('svsite'));
  const sizeV=()=>{const sl=tr.children[cur];if(sl)$('svview').style.height=sl.offsetHeight+'px'};new ResizeObserver(sizeV).observe(tr);
  const go=(i,focus)=>{cur=(i+N)%N;tr.style.transform=`translateX(${-cur*100}%)`;
@@ -2841,8 +2850,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&tb.classList.contains('open'
 
 <a class="fcta" id="fcta" href="#builder">Get started</a>
 <script>(function(){var b=document.getElementById('fcta');if(!b)return;var t=0,seen=0,mq=matchMedia('(max-width:700px)');
-var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target._v=e.isIntersecting});seen=[].some.call(document.querySelectorAll('a.btn[href="#builder"]'),function(a){return a._v});if(seen)b.classList.remove('on')});
-document.querySelectorAll('a.btn[href="#builder"]').forEach(function(a){io.observe(a)});
+var io=new IntersectionObserver(function(es){es.forEach(function(e){e.target._v=e.isIntersecting});seen=[].some.call(document.querySelectorAll('a[href="#builder"]:not(#fcta)'),function(a){return a._v});if(seen)b.classList.remove('on')});
+document.querySelectorAll('a[href="#builder"]:not(#fcta)').forEach(function(a){io.observe(a)});
 addEventListener('scroll',function(){if(!mq.matches)return;b.classList.remove('on');clearTimeout(t);t=setTimeout(function(){if(!seen&&scrollY>300)b.classList.add('on')},450)},{passive:true})})()</script>
 </body>
 </html>
