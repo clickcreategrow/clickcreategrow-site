@@ -35,7 +35,7 @@ export function applyEdit(spec, edit = {}, brief) {
 }
 
 /* ---------- photos: the owner's first, in the place they asked for; free stock only fills gaps ---------- */
-const NEEDS = { corner: ['how'], crew: ['how'], studio: ['s0', 's1', 'how'], linen: ['s0', 'how'], frame: ['s0', 's1'], sunny: ['how'] };
+const NEEDS = { corner: ['how'], crew: ['how'], studio: ['s0', 's1', 'how'], linen: ['how'], frame: ['s0', 's1'], sunny: ['how'] };
 const PICTURED = { corner: 3, crew: 3, studio: 4, linen: 3, frame: 4, sunny: 4 }; // how many services can show their own photo
 const SLOTS = ['hero', 'about', 's0', 's1', 's2', 'how', 'v0', 'v1', 'v2', 'v3', 'v4', 'v5', 'g0', 'g1', 'g2', 'g3', 'g4', 'g5'];
 export const stockRef = n => 'stock:' + n;
@@ -124,13 +124,13 @@ export function foot(c) {
 const HERO = {
   corner: c => `<div class="panel"><div>${t(c, 'headline', 'h1')}${t(c, 'intro', 'p', 'lead')}<div class="acts">${ctaBtn(c)}${more(c)}</div></div></div>${pic(c, 'hero', { sizes: '(min-width:860px) 58vw, 100vw', eager: true })}`,
   crew: c => `${pic(c, 'hero', { eager: true })}<div class="wrap">${t(c, 'headline', 'h1')}<div class="panel">${t(c, 'intro', 'p', 'lead')}<div class="acts">${ctaBtn(c)}${more(c)}</div></div></div>`,
-  studio: c => `<div class="wrap">${t(c, 'headline', 'h1')}<div class="side">${t(c, 'intro', 'p', 'lead')}<div class="acts">${ctaBtn(c)}${more(c)}</div></div></div><div class="strip">${pic(c, 's1', { sizes: '30vw', eager: true })}${pic(c, 'hero', { sizes: '55vw', eager: true })}${pic(c, 's0', { sizes: '30vw', eager: true })}</div>`,
-  linen: c => `<div class="wrap"><div class="words">${t(c, 'headline', 'h1')}${t(c, 'intro', 'p', 'lead')}<div class="acts">${ctaBtn(c)}${more(c)}</div></div><div class="pair">${pic(c, 'hero', { sizes: '(min-width:860px) 42vw, 90vw', cls: 'big', eager: true })}${pic(c, 's0', { sizes: '24vw', cls: 'little', eager: true })}</div></div>`,
+  studio: c => `<div class="wrap">${t(c, 'headline', 'h1')}</div><div class="strip">${pic(c, 's1', { sizes: '32vw', eager: true })}${pic(c, 'hero', { sizes: '(min-width:860px) 52vw, 78vw', eager: true })}${pic(c, 's0', { sizes: '32vw', eager: true })}</div><div class="wrap side">${t(c, 'intro', 'p', 'lead')}<div class="acts">${ctaBtn(c)}${more(c)}</div></div>`,
+  linen: c => `<div class="wrap"><div class="words">${t(c, 'headline', 'h1')}${t(c, 'intro', 'p', 'lead')}<div class="acts">${ctaBtn(c)}${more(c)}</div></div>${pic(c, 'hero', { sizes: '(min-width:860px) 62rem, 86vw', cls: 'arch', eager: true })}</div>`,
   frame: c => `<div class="wrap"><div class="words">${t(c, 'headline', 'h1')}${t(c, 'intro', 'p', 'lead')}<div class="acts">${ctaBtn(c)}${more(c)}</div></div></div><div class="wall">${pic(c, 'hero', { sizes: '66vw', eager: true })}${pic(c, 's0', { sizes: '33vw', eager: true })}${pic(c, 's1', { sizes: '33vw', eager: true })}</div>`,
-  sunny: c => `<div class="wrap"><div class="block"><div class="words">${t(c, 'headline', 'h1')}${t(c, 'intro', 'p', 'lead')}<div class="acts">${ctaBtn(c)}${more(c)}</div></div>${pic(c, 'hero', { sizes: '(min-width:860px) 50vw, 90vw', eager: true })}</div></div>`,
+  sunny: c => `<div class="wrap"><div class="block">${pic(c, 'hero', { sizes: '94vw', eager: true })}<div class="words">${t(c, 'headline', 'h1')}${t(c, 'intro', 'p', 'lead')}<div class="acts">${ctaBtn(c)}${more(c)}</div></div></div></div>`,
 };
 const more = c => { const to = nav(c).find(([p]) => p === 'Menu' || p === 'Services')?.[1]; return to ? `<a class="btn quiet" href="${to}">${c.brief.menu ? 'See the menu' : 'See our services'}</a>` : ''; };
-export const hero = c => `<section class="hero" id="p-hero" style="--lw:${Math.max(6, ...c.s.headline.split(/\s+/).map(w => w.length))}">${HERO[c.s.design](c)}</section>`;
+export const hero = c => `<section class="hero" id="p-hero" style="--lw:${Math.max(6, ...c.s.headline.split(/\s+/).map(w => w.length))};--lc:${c.s.headline.length}">${HERO[c.s.design](c)}</section>`;
 
 // Item text is only editable when the row maps back to the spec (owner-added rows have no text yet).
 const word = (c, x, tag, f) => x[f] ? `<${tag}${c.owner && x.k !== undefined ? ` data-text="services.items.${x.k}.${f}"` : ''}>${esc(x[f])}</${tag}>` : '';

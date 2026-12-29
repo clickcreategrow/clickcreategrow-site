@@ -7,7 +7,7 @@ import { toOklch, logoInfo, svgInfo } from './color.js';
 
 export const guideKey = b => tradeKey(b.tradeKey, b.trade) || 'other';
 export const guideFor = b => GUIDES[guideKey(b)] || OTHER_GUIDE;
-const KIN = { corner: 'block', sunny: 'block', linen: 'quiet', frame: 'quiet', crew: 'bold', studio: 'wide' }; // layouts that feel related
+const KIN = { corner: 'block', sunny: 'block', linen: 'center', frame: 'photos', crew: 'full', studio: 'poster' }; // layouts whose first screens feel related
 const hueGap = (a, b) => { const [, ca, ha] = toOklch(a), [, cb, hb] = toOklch(b), d = Math.abs(ha - hb); return ca < 0.04 || cb < 0.04 ? 180 : Math.min(d, 360 - d); };
 const ground = g => ({ dark: g === 'dark', paper: g === 'paper' });
 export const sameLook = (a, b) => a.design === b.design && a.font === b.font && a.brand === b.brand;
@@ -30,8 +30,8 @@ export function chooseLooks(b, used = [], seed = b.id || b.business) {
     const sets = own ? [own[n]] : g.p.map(([brand, second, at]) => ({ brand, second, ...ground(at) })); let best, low = Infinity;
     g.d.forEach((design, rank) => { for (const font of Object.keys(FONTS[design])) for (const c of sets) {
       const l = { design, font, ...c };
-      let s = roll() * 2 + rank * (n ? 0.2 : 0.7) + (used.some(u => sameLook(u, l)) ? 60 : 0) + seen(u => u.design === design && u.font === font) * 8 + seen(u => u.design === design) * 1.5 + (own ? 0 : seen(u => u.brand === c.brand) * 4);
-      for (const o of out) s += (o.design === design ? 500 : 0) + (KIN[o.design] === KIN[design] ? 15 : 0) + (own ? 0 : (o.brand === c.brand ? 200 : 0) + (hueGap(o.brand, c.brand) < 35 ? 12 : 0) + (o.dark === c.dark && o.paper === c.paper ? 5 : 0));
+      let s = roll() * (n ? 5 : 2) + rank * (n ? 0.2 : 0.7) + (used.some(u => sameLook(u, l)) ? 60 : 0) + seen(u => u.design === design && u.font === font) * 8 + seen(u => u.design === design) * 1.5 + (own ? 0 : seen(u => u.brand === c.brand) * 4);
+      for (const o of out) s += (o.design === design ? 500 : 0) + (KIN[o.design] === KIN[design] ? 15 : 0) + (own ? 0 : (o.brand === c.brand ? 200 : 0) + (hueGap(o.brand, c.brand) < 35 ? 12 : 0) + (o.dark === c.dark && o.paper === c.paper ? 9 : 0));
       if (s < low) { low = s; best = l; }
     } });
     out.push(best);
