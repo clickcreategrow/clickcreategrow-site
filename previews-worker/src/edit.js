@@ -17,9 +17,9 @@ export function cleanEdit(e, r) {
   const s = (v, n) => tidy(String(v ?? ''), n), ok = new Set(fields(r.spec).map(f => f[0])), refs = new Set(photoPool(r.brief, r.spec).all.map(p => p.ref)), out = {};
   if (DESIGNS[e.design]) out.design = e.design;
   if (Number.isInteger(e.look) && looks(r.spec)[e.look]) out.look = e.look;
-  const long = p => /text$|intro$/.test(p) ? 600 : 80;
+  const long = p => /text$|intro$|\.a$/.test(p) ? 600 : 80;
   out.text = Object.fromEntries(Object.entries(e.text || {}).filter(([p, v]) => ok.has(p) && typeof v === 'string' && v.trim()).map(([p, v]) => [p, s(v, long(p))]));
-  out.photos = Object.fromEntries(Object.entries(e.photos || {}).filter(([p, v]) => /^(hero|about|s[0-2]|g[0-5])$/.test(p) && refs.has(v)));
+  out.photos = Object.fromEntries(Object.entries(e.photos || {}).filter(([p, v]) => /^(hero|about|s[0-2]|v[0-5]|how|g[0-5])$/.test(p) && refs.has(v)));
   const n = r.spec.services.items.length; out.off = [...new Set((e.off || []).filter(i => Number.isInteger(i) && i >= 0 && i < n))]; if (out.off.length >= n && !(e.added || []).length) out.off.pop();
   out.added = (Array.isArray(e.added) ? e.added : []).slice(0, 12).map(x => s(x, 40)).filter(Boolean);
   if (e.hideGoogle === true) out.hideGoogle = true;

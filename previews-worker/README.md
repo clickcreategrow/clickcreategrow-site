@@ -51,6 +51,9 @@ Until the AI key and the bot check exist, `/start` answers 503 and the form keep
 - `photos` from the form decides the pictures: `stock`; `own` (only their files, empty spots close up); `google` or `google+own` (live from Google, stock only where Google has too few or today's free limit is used up). If nothing usable arrives, stock is used.
 - The free preview is the home page only, whatever pages the form sends (`pages` is optional). The code for more pages stays: `makeBrief(lead, { full: true })` builds every page, for the paid site.
 - Google info and photos are loaded live, credited, and never stored or given to the AI. Only the place ID is kept.
+- The home page runs: opening, facts the owner gave, services with matching photos, how it works, about, photos, Google info, map, common questions, contact. Each design has its own order and look (`ORDER` in `render.js`). A section with nothing true to say disappears.
+- The AI picks which stock photo shows which service, from the list for that trade, or none. The services, steps and questions are ordinary for the trade; the owner can change every line.
+- The map (`src/near.js`, `assets/cities.json`: GeoNames, CC BY 4.0) shows real towns at their real distance. The text asks "Are you near ...?" and never says the business serves them. 
 - The AI may use only facts the owner gave. Claims are checked, rewritten once, then swapped for a safe line.
 - Previews: noindex, private key, forms off, 14 days, then a "bring it back" page. Everything is erased at 30 days.
 - Before a paid customer's 30 days are up, copy their files from `leads/` to `customers/<site slug>/`. This step is manual today.

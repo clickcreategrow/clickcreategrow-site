@@ -1,12 +1,12 @@
 // Everything around the customer's site: the live build, the "make it yours" bar, and small message pages.
-import { esc, renderPage, hero } from './render.js';
+import { esc, renderPage, hero, ORDER } from './render.js';
 const SYS = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 
 const LIVE_CSS = `
 #ccg-live{position:fixed;left:50%;bottom:max(1.25rem,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:.8rem;background:#111214;color:#fff;border-radius:3rem;padding:.85rem 1.4rem .85rem 1.1rem;font:500 1rem/1.3 ${SYS};box-shadow:0 .6rem 2rem rgb(0 0 0/.35);width:max-content;max-width:calc(100vw - 2rem)}
 #ccg-live i{flex:none;width:1.1rem;height:1.1rem;border-radius:50%;border:2.5px solid #ffffff45;border-top-color:#fff;animation:ccgspin .9s linear infinite}@keyframes ccgspin{to{transform:rotate(1turn)}}
 .wait{min-height:14rem;padding:0}.wait::before{content:"";display:block;width:min(100% - 2.5rem,78rem);height:10rem;margin:2rem auto;background:var(--soft);border-radius:.5rem}
-@media(prefers-reduced-motion:no-preference){.in>*{animation:ccgin .7s cubic-bezier(.23,1,.32,1) both}@keyframes ccgin{from{clip-path:inset(0 0 100% 0);transform:translateY(1.5rem)}to{clip-path:inset(0);transform:none}}}
+@media(prefers-reduced-motion:no-preference){.in>*{animation:ccgin .7s cubic-bezier(.23,1,.32,1) backwards}@keyframes ccgin{from{clip-path:inset(0 -2rem 100%);transform:translateY(1.5rem)}to{clip-path:inset(0 -2rem);transform:none}}}
 @media(prefers-reduced-motion:reduce){#ccg-live i{animation:none!important}}`;
 const LIVE_JS = `(function(){
 var bar=document.getElementById('ccg-live'),msg=bar.querySelector('span'),live=true,B=BASE,es;
@@ -19,14 +19,14 @@ smooth(function(){document.title=d.title;document.getElementById('theme').textCo
 var p=d.getElementById('ccg-data');if(p){document.head.append(d.getElementById('ccg-css'));var s=document.createElement('script');s.textContent=p.textContent;document.body.append(s)}})}).catch(function(){location.reload()})}
 function open(){es=new EventSource(B+'/events');es.onmessage=function(e){var d=JSON.parse(e.data);
 if(d.t==='status')msg.textContent=d.text;
-if(d.t==='look')smooth(function(){document.getElementById('theme').textContent=d.css;document.body.className='d-'+d.design;swap('header.top',d.top);swap('footer.foot',d.foot);window.ccgGoogle&&ccgGoogle.paint()});
+if(d.t==='look')smooth(function(){document.getElementById('theme').textContent=d.css;document.body.className='d-'+d.design;swap('header.top',d.top);swap('footer.foot',d.foot);var end=document.getElementById('p-contact');d.order.forEach(function(k){var n=document.getElementById('p-'+k);n&&end.before(n)});window.ccgGoogle&&ccgGoogle.paint()});
 if(d.t==='part'){var n=swap('#p-'+d.id,d.html);if(n)n.classList.add('in');window.ccgGoogle&&ccgGoogle.paint()}
 if(d.t==='done'){es.close();msg.textContent='Your site is ready';setTimeout(finish,500)}
 if(d.t==='held')stop('We have everything. We will email your preview within 72 hours.');}}
 open();document.addEventListener('click',function(e){if(live&&e.target.closest('#site a'))e.preventDefault()},true);
 })()`;
 // The first paint is already their name, colors and photos. Parts replace the gray blocks as they are written.
-export const livePage = c => renderPage(c, 'Home', { body: hero(c) + ['services', 'about', 'gallery', 'contact'].map(id => `<section class="wait" id="p-${id}"></section>`).join('') })
+export const livePage = c => renderPage(c, 'Home', { body: hero(c) + [...ORDER[c.s.design].filter(k => k !== 'google'), 'contact'].map(id => id === 'facts' ? '<section id="p-facts" hidden></section>' : `<section class="wait" id="p-${id}"></section>`).join('') })
   .replace('</head>', () => `<style>${LIVE_CSS}</style></head>`).replace('</body>', () => `<div id="ccg-live" role="status"><i></i><span>Setting up your site</span></div><script>${LIVE_JS.replace('BASE', JSON.stringify(c.base))}</script></body>`);
 
 const FONT_CSS = [['Caprasimo', 'caprasimo', '400'], ['Sofia Sans Extra Condensed', 'sofia-sans-extra-condensed', '100 900'], ['Archivo', 'archivo', '100 900;font-stretch:62% 125%'], ['Tenor Sans', 'tenor-sans', '400'], ['Familjen Grotesk', 'familjen-grotesk', '400 700'], ['Gabarito', 'gabarito', '400 900']];

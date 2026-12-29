@@ -28,7 +28,7 @@ export function makeBrief(d, { full = false } = {}) {
     // What they chose for photos: 'stock', 'own', 'google' or 'google+own'. Their own files only count if some arrived.
     ownOnly: d.photos === 'own' && media.length > 0, googlePhotos: PLACE_ID.test(d.placeId || '') && !['stock', 'own'].includes(d.photos),
     logoKey: d.mediaPermission && KEY.test(lk) && /^image\//.test(d.logo?.file?.type || '') ? lk : '',
-    name: str(d.name, 80), email: str(d.email, 160), phone: String(d.phone || '').replace(/\D/g, '').length >= 10 ? str(d.phone, 30) : '', stock: t.photos, items: t.items,
+    name: str(d.name, 80), email: str(d.email, 160), phone: String(d.phone || '').replace(/\D/g, '').length >= 10 ? str(d.phone, 30) : '', stock: t.photos, items: t.items, pics: t.pics, where: t.where, near: null,
   };
 }
 function startColors(d, t) {

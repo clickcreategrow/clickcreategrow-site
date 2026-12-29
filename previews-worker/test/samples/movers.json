@@ -35,34 +35,83 @@
   "headline": "You bought the couch. We bring it home.",
   "intro": "We pick up furniture from stores and marketplace sellers around Homestead and carry it into your house.",
   "cta": "Get a quote",
+  "facts": [
+   "Two guys and a box truck",
+   "Store pickups",
+   "Marketplace pickups",
+   "Old couches taken away"
+  ],
   "services": {
    "title": "What we move",
    "items": [
     {
      "name": "Store pickups",
-     "text": "Send us the receipt and we collect it from the store for you."
+     "text": "Send us the receipt and we collect it from the store for you.",
+     "photo": ""
     },
     {
      "name": "Marketplace finds",
-     "text": "We meet the seller, load it up and bring it to you."
+     "text": "We meet the seller, load it up and bring it to you.",
+     "photo": "move-8"
     },
     {
      "name": "Old couches",
-     "text": "We take the old one away when the new one comes in."
+     "text": "We take the old one away when the new one comes in.",
+     "photo": ""
     },
     {
      "name": "Beds and mattresses",
-     "text": "Frames, box springs and mattresses, up the stairs too."
+     "text": "Frames, box springs and mattresses, up the stairs too.",
+     "photo": "move-9"
     },
     {
      "name": "Tables and dressers",
-     "text": "Wrapped before they go in the truck."
+     "text": "Wrapped before they go in the truck.",
+     "photo": "move-10"
     }
    ]
   },
   "about": {
    "title": "Two guys and a box truck",
    "text": "We are Big Ernie's. We pick up furniture from stores and marketplace sellers and bring it to your house. Tell us what it is, where it is and where it needs to go. If there are stairs or a tight doorway, say so and we will plan for it. We can take your old couch with us when we leave."
+  },
+  "steps": {
+   "title": "Getting it home",
+   "items": [
+    {
+     "name": "Tell us what it is",
+     "text": "Send a photo or the listing, the pickup address and where it is going."
+    },
+    {
+     "name": "Check the way in",
+     "text": "Measure the doors and the stairs. We plan the carry before we show up."
+    },
+    {
+     "name": "Point to the spot",
+     "text": "We bring it in and set it down where you want it."
+    }
+   ]
+  },
+  "tips": {
+   "title": "Before pickup day",
+   "items": [
+    {
+     "q": "Will my couch fit through the door?",
+     "a": "Measure the couch at its narrowest side, then the door opening without the door. Send us both and we will look at it together."
+    },
+    {
+     "q": "What do you need from the seller?",
+     "a": "The address, a name and a phone number, and a time when someone will be there."
+    },
+    {
+     "q": "Should I empty the dresser?",
+     "a": "Yes. Empty drawers are lighter and nothing slides around in the truck."
+    },
+    {
+     "q": "What about the old one?",
+     "a": "Tell us when you write to us so we leave room for it in the truck."
+    }
+   ]
   },
   "contact": {
    "title": "What do you need picked up?",
@@ -90,6 +139,7 @@
    }
   ],
   "photos": [],
-  "description": "Big Ernie's picks up furniture from stores and marketplace sellers around Homestead, Florida and brings it to your house."
+  "description": "Big Ernie's picks up furniture from stores and marketplace sellers around Homestead, Florida and brings it to your house.",
+  "top": "move-7"
  }
 }

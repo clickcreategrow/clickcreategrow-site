@@ -40,34 +40,78 @@
   "headline": "Sharp fades and clean lines in Miami",
   "intro": "Pick a chair, tell your barber what you want, and leave with a cut that still looks right next week.",
   "cta": "Book a chair",
+  "facts": [],
   "services": {
    "title": "Cuts and shaves",
    "items": [
     {
      "name": "Fades",
-     "text": "Low, mid, high or skin. Bring a photo if you have one."
+     "text": "Low, mid, high or skin. Bring a photo if you have one.",
+     "photo": "barber-5"
     },
     {
      "name": "Haircuts",
-     "text": "Scissor or clipper work, shaped to how you wear it."
+     "text": "Scissor or clipper work, shaped to how you wear it.",
+     "photo": "barber-8"
     },
     {
      "name": "Beard trims",
-     "text": "Lined up, evened out and shaped to your jaw."
+     "text": "Lined up, evened out and shaped to your jaw.",
+     "photo": "barber-7"
     },
     {
      "name": "Hot towel shaves",
-     "text": "Warm towel, lather and a straight razor."
+     "text": "Warm towel, lather and a straight razor.",
+     "photo": "barber-1"
     },
     {
      "name": "Kids cuts",
-     "text": "For the ones who can sit still and the ones who cannot."
+     "text": "For the ones who can sit still and the ones who cannot.",
+     "photo": ""
     }
    ]
   },
   "about": {
    "title": "Tell us how you wear it",
    "text": "Every cut starts with a quick talk. Show us a picture or describe the last cut you liked. We will go over the length on top, the fade and the line, then get to work. If your hair does something odd in the back, we want to know before we start."
+  },
+  "steps": {
+   "title": "How it goes",
+   "items": [
+    {
+     "name": "Get a chair",
+     "text": "Call the shop or send the day and time you want."
+    },
+    {
+     "name": "Show us the cut",
+     "text": "A photo helps. So does telling us what you did not like last time."
+    },
+    {
+     "name": "Check it in the mirror",
+     "text": "Look at the back and the sides before you get up and say so if you want more off."
+    }
+   ]
+  },
+  "tips": {
+   "title": "Good to know",
+   "items": [
+    {
+     "q": "How often should I come back?",
+     "a": "A tight fade starts to grow out in a couple of weeks. Longer cuts can go a month or more."
+    },
+    {
+     "q": "Should I wash my hair first?",
+     "a": "Clean, dry hair with no product shows us how it really sits, so it is easier to cut."
+    },
+    {
+     "q": "What do I ask for if I do not know the name?",
+     "a": "Say how short you want the sides, how much to leave on top and which way you comb it."
+    },
+    {
+     "q": "Can I book a cut and a beard together?",
+     "a": "Say so when you book so there is time for both."
+    }
+   ]
   },
   "contact": {
    "title": "Grab a time",

@@ -6,9 +6,10 @@ import { makeBrief, validLead, slugify } from './brief.js';
 import { knownText, tidy } from './check.js';
 import { getAi } from './ai.js';
 import { readSite } from './reader.js';
-import { safeSpec, normalize, audit, setPath, useSafe, sweep, fields } from './spec.js';
+import { safeSpec, normalize, audit, setPath, useSafe, sweep, written } from './spec.js';
 import { context, renderPage, findPage } from './render.js';
 import { liveParts } from './live.js';
+import { nearby } from './near.js';
 import { panelData, cleanEdit } from './edit.js';
 import { livePage, ownerPanel, notePage, approvePage, expiredPage } from './pages.js';
 import { mailReady, mailOwner } from './email.js';
@@ -66,6 +67,7 @@ async function start(request, env, u) {
   }
   const brief = makeBrief(d); if (dev && d.sample) brief.sample = d.sample;
   if (!brief.id) return json({ ok: false, error: 'missing_fields' }, 400);
+  brief.near = await env.ASSETS.fetch('https://a/cities.json').then(r => r.json()).then(c => nearby(c, brief.city)).catch(() => null);
   const fresh = `${slugify(brief.business)}-${token(6)}`, key = token();
   const gate = await ledger(env).admit({ id: brief.id, ip, email: brief.email.toLowerCase(), slug: fresh, key });
   if (!gate.ok) return json({ ok: false, error: gate.why }, 429);
@@ -172,7 +174,7 @@ export class Preview extends DurableObject {
     } else site = r.site;
 
     this.say({ t: 'status', text: 'Checking every line for things you never told us' });
-    const known = knownText(b, site), lines = Object.fromEntries(fields(draft));
+    const known = knownText(b, site), lines = Object.fromEntries(written(draft));
     const seen = await ai.readFacts({ brief: b, site, lines }); await pay(seen.usd);
     if (!seen.build) return this.hold(r, `The checker flagged this business: ${tidy(seen.reason, 300)}`);
     const merge = () => { const m = new Map(audit(draft, known).map(x => [x.path, x.why])); for (const x of seen.unsupported) if (lines[x.path]) m.set(x.path, [...(m.get(x.path) || []), tidy(x.why, 160)]); return m; };

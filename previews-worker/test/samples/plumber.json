@@ -35,34 +35,78 @@
   "headline": "Leaks fixed, drains cleared, water back on",
   "intro": "We handle plumbing repairs and installs for homes in Hialeah. Tell us what is leaking, clogged or cold and we will come take a look.",
   "cta": "Call now",
+  "facts": [],
   "services": {
    "title": "Plumbing work we take on",
    "items": [
     {
      "name": "Leak repair",
-     "text": "Dripping faucets, wet cabinets and stains on the ceiling. We find where the water starts and stop it."
+     "text": "Dripping faucets, wet cabinets and stains on the ceiling. We find where the water starts and stop it.",
+     "photo": "plumb-12"
     },
     {
      "name": "Drain cleaning",
-     "text": "Slow sinks, backed-up tubs and floor drains that will not empty."
+     "text": "Slow sinks, backed-up tubs and floor drains that will not empty.",
+     "photo": "plumb-9"
     },
     {
      "name": "Water heaters",
-     "text": "Repairs, replacements and new installs for tank and tankless units."
+     "text": "Repairs, replacements and new installs for tank and tankless units.",
+     "photo": ""
     },
     {
      "name": "Faucets and fixtures",
-     "text": "Bring the one you bought or ask us what fits your sink, tub or shower."
+     "text": "Bring the one you bought or ask us what fits your sink, tub or shower.",
+     "photo": "plumb-2"
     },
     {
      "name": "Toilets",
-     "text": "Running, rocking or leaking at the base. We repair them and install new ones."
+     "text": "Running, rocking or leaking at the base. We repair them and install new ones.",
+     "photo": ""
     }
    ]
   },
   "about": {
    "title": "Start with a phone call",
    "text": "Most people call us with water already on the floor, so we keep it simple. Tell us what you see and where. We will ask a few questions, look at the problem in person and explain the repair before any work starts. You decide what happens next."
+  },
+  "steps": {
+   "title": "What happens when you call",
+   "items": [
+    {
+     "name": "Tell us what you see",
+     "text": "Where the water is, when it started and whether you have shut it off."
+    },
+    {
+     "name": "We take a look",
+     "text": "We find the cause and show you what is wrong."
+    },
+    {
+     "name": "You say go",
+     "text": "We explain the repair first. Work starts when you are ready."
+    }
+   ]
+  },
+  "tips": {
+   "title": "Until we get there",
+   "items": [
+    {
+     "q": "Where is my water shutoff?",
+     "a": "Look near the water meter, the garage or the wall where the main line comes in. Turn the handle until it stops."
+    },
+    {
+     "q": "Should I use drain cleaner first?",
+     "a": "Tell us if you already did. It can sit in the pipe and burn skin, so we need to know before we open it."
+    },
+    {
+     "q": "My toilet keeps running. What can I check?",
+     "a": "Lift the tank lid and see if the flapper closes all the way. A stuck chain is a common cause."
+    },
+    {
+     "q": "What should I move out of the way?",
+     "a": "Clear out the cabinet under the sink or the space around the heater so we can get to the pipes."
+    }
+   ]
   },
   "contact": {
    "title": "What is going on with your plumbing?",

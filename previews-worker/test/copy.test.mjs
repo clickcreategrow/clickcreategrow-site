@@ -8,6 +8,7 @@ import { palette, contrast, colorsFromText } from '../src/color.js';
 import { TRADES } from '../src/trades.js';
 import { context, renderPage, looks, esc, placePhotos } from '../src/render.js';
 import { siteUrl } from '../src/reader.js';
+import { nearby } from '../src/near.js';
 
 const samples = readdirSync(new URL('./samples/', import.meta.url)).map(f => JSON.parse(readFileSync(new URL('./samples/' + f, import.meta.url))));
 test('made-up claims are caught', () => {
@@ -38,7 +39,7 @@ test('nothing typed in the form can become code', () => {
 test('owner photos go where they asked, stock only fills gaps', () => {
   const m = (n, section) => ({ key: `leads/x/${n}.jpg`, type: 'image/jpeg', name: n, section, note: '' });
   const b = makeBrief({ ...samples[0], mediaPermission: true, media: [m('a', 'Gallery'), m('b', 'About'), m('c', 'Top of the home page'), m('d', 'Services')] }), p = placePhotos(b, normalize({}, b));
-  assert.deepEqual([p.hero.ref, p.about.ref, p.s0.ref, p.gallery[0].ref], ['own:2', 'own:1', 'own:3', 'own:0']);
+  assert.deepEqual([p.hero.ref, p.about.ref, p.v0.ref, p.gallery[0].ref], ['own:2', 'own:1', 'own:3', 'own:0']);
   assert.equal(makeBrief({ ...samples[0], mediaPermission: false, media: [m('a')] }).media.length, 0);
 });
 test('small helpers', () => {
@@ -62,4 +63,22 @@ test('the photo choice on the form is followed', () => {
     const s = show({ photos: 'stock' }, design); assert.ok(/_a\/stock/.test(s) && !/ data-g[ >]/.test(s) && /data-google/.test(s)); // rating and reviews stay
     assert.match(show({ photos: 'google' }, design), / data-g[ >]/); const both = show({ photos: 'google+own', media: m(2) }, design); assert.ok(/ data-g[ >]/.test(both) && /media\/0/.test(both));
   }
+});
+test('the page looks full without inventing anything', () => {
+  const cities = JSON.parse(readFileSync(new URL('../assets/cities.json', import.meta.url)));
+  for (const trade of Object.keys(TRADES)) for (const design of DESIGN_IDS) {
+    const b = makeBrief({ ...samples[0], trade, tradeOther: '', about: '', city: 'Hialeah, FL', phone: '' }); b.near = nearby(cities, b.city); const h = renderPage(context({ brief: b, spec: normalize({ design }, b) }), 'Home'), main = h.match(/<main>[\s\S]*<\/main>/)[0];
+    for (const id of ['services', 'steps', 'about', 'area', 'tips', 'contact']) assert.ok(new RegExp(`<section class="[^"]*" id="p-${id}">`).test(main), `${trade} ${design} ${id}`);
+    assert.ok(!/\brat(ing|ed)\b|\breviews?\b|out of 5|\$\d|insured|since \d/i.test(main.replace(/<[^>]+>/g, ' ')), trade + ' ' + (main.replace(/<[^>]+>/g, ' ').match(/.{20}(rating|review|out of 5|insured|since).{20}/i) || '')); assert.ok(/id="p-facts" hidden/.test(main));
+    const pics = [...main.matchAll(/ src="[^"]*stock\/([\w-]+)\.webp/g)].map(x => x[1]); assert.ok(pics.length >= 4, `${trade} ${design} has ${pics.length} photos`); if (b.stock.length > 6) assert.equal(new Set(pics).size, pics.length, `${trade} ${design} repeats a photo`);
+    assert.ok(!/undefined|NaN|\[object/.test(h));
+  }
+});
+test('facts strip shows only what passed the checks', () => {
+  const b = makeBrief(samples.find(s => /Ernie/.test(s.business))), s = normalize({ ...samples.find(s => /Ernie/.test(s.business)).sample, facts: ['Two guys and a box truck', 'Licensed and insured', 'Since 2009'] }, b), bad = audit(s, knownText(b)).map(x => x.path);
+  assert.deepEqual(bad, ['facts.1', 'facts.2']); bad.forEach(p => useSafe(s, b, p)); sweep(s, b); assert.deepEqual(s.facts, []);
+});
+test('the map only names real neighbours and only asks about them', () => {
+  const cities = JSON.parse(readFileSync(new URL('../assets/cities.json', import.meta.url))), n = nearby(cities, 'Hialeah, FL'); assert.ok(n.pts.length >= 5 && n.pts.some(p => p.n === 'Miami' && p.y > 0)); assert.equal(nearby(cities, 'Nowhere, ZZ'), null); assert.equal(nearby(cities, ''), null);
+  const b = makeBrief(samples.find(s => s.trade === 'Plumbing')); b.near = n; assert.match(safeSpec(b).area.text, /^Are you near .*\?/);
 });
