@@ -17,37 +17,37 @@ test('ready preview, edits, guests, emails', async () => {
   const s = await up(8801, {}), l = lead('plumber', { addons: [{ key: 'logo', title: 'Logo design', price: '$100' }] }), r = await s.post(l); assert.ok(r.ok);
   assert.equal((await s.post(lead('plumber', { kind: 'request' }))).status, 400, 'extras-only requests never start a preview');
   assert.equal((await s.post(l)).url, r.url, 'same request gives the same preview');
-  const p = await s.open(r.url), first = await p.until(/id="ccg-data"/);
-  const r2 = await s.open((await s.post(lead('plumber'))).url), other = await r2.until(/id="ccg-data"/), sig = h => /<body class="([^"]+)/.exec(h)[1] + /--disp:"[^"]+/.exec(h)[0]; assert.notEqual(sig(first), sig(other), 'two plumbers, two sites');
-  const guest = await (await p.get('/', {})).text(); assert.ok(guest.includes('Marlin Plumbing') && !guest.includes('ccg-data') && guest.includes('Home page preview by ClickCreateGrow') && !guest.includes('data-want-bar>'));
+  const p = await s.open(r.url), first = await p.until(/id="ccg-owner"/);
+  const r2 = await s.open((await s.post(lead('plumber'))).url), other = await r2.until(/id="ccg-owner"/), sig = h => /<body class="([^"]+)/.exec(h)[1] + /--disp:"[^"]+/.exec(h)[0]; assert.notEqual(sig(first), sig(other), 'two plumbers, two sites');
+  const guest = await (await p.get('/', {})).text(); assert.ok(guest.includes('Marlin Plumbing') && !guest.includes('ccg-owner') && guest.includes('Home page preview by ClickCreateGrow') && !guest.includes('data-open="want"'));
   assert.match((await p.get('/', {})).headers.get('x-robots-tag'), /noindex/);
-  assert.equal((await fetch(p.base + '/edit', { method: 'POST', body: '{}' })).status, 403, 'guests cannot edit');
-  assert.equal((await fetch(p.base + '/edit', { method: 'POST', headers: { ...p.h, origin: 'https://evil.example' }, body: '{}' })).status, 403, 'other sites cannot edit');
-  await fetch(p.base + '/edit', { method: 'POST', headers: p.h, body: JSON.stringify({ pick: 1, look: 3, off: [0], added: ['Gas lines <b>'], text: { headline: 'Pipes <script>x</script> fixed', nope: 'x' }, phone: '7865550100', photos: { hero: 'stock:plumb-1', bad: 'x' } }) });
-  const e = await (await p.get('/')).text(); assert.ok(/<body class="d-(\w+)/.exec(e)[1] !== /<body class="d-(\w+)/.exec(first)[1] && !e.includes('data-text="services.items.0.name"') && e.includes('Gas lines') && !/<script>x/.test(e) && e.includes('(786) 555-0100'));
+  const ask = (h, body) => fetch(p.base + '/change', { method: 'POST', headers: h, body: JSON.stringify(body) });
+  assert.equal((await ask({}, { text: 'x' })).status, 403, 'guests cannot ask for changes'); assert.equal((await ask({ ...p.h, origin: 'https://evil.example' }, { text: 'x' })).status, 403, 'other sites cannot either');
+  assert.equal((await ask(p.h, { text: ' ' })).status, 400); assert.ok((await ask(p.h, { text: 'Make it green <b>please</b>' })).ok); assert.equal((await fetch(p.base + '/edit', { method: 'POST', headers: p.h, body: '{}' })).status, 404, 'no editing route');
+  for (let i = 0; i < 9; i++) await ask(p.h, { text: 'again' }); assert.equal((await ask(p.h, { text: 'one too many' })).status, 429);
   assert.equal((await p.get('/about')).status, 404, 'the free preview is one page'); assert.equal((await p.get('/nope')).status, 404); assert.equal((await fetch(s.o + '/p/not-a-real-abc123/')).status, 404);
   assert.ok((await fetch(p.base + '/want', { method: 'POST', headers: p.h })).ok); await wait(500);
-  const m = mails(s.log()) + s.log(); assert.match(m, /Your website preview for Marlin Plumbing/); assert.match(m, /Preview sent: Marlin Plumbing/); assert.match(m, /They want it/); assert.match(m, /on Look 2 of 3/); assert.match(m, /we build the rest of your pages/); assert.match(m, /They also picked: Logo design \(\$100\)/); assert.ok(!guest.includes('Logo design'));
+  const m = mails(s.log()) + s.log(); assert.match(m, /Your website preview for Marlin Plumbing/); assert.match(m, /Preview sent: Marlin Plumbing/); assert.match(m, /They want it/); assert.match(m, /Change asked for: Marlin Plumbing/); assert.match(m, /Make it green/); assert.match(m, /we build the rest of your pages/); assert.match(m, /They also picked: Logo design \(\$100\)/); assert.ok(!guest.includes('Logo design'));
 });
 test('approval first', async () => {
   const s = await up(8802, { APPROVE_FIRST: '1' }), r = await s.post(lead('spa')), p = await s.open(r.url);
   await p.until(/final look/); await wait(500); assert.ok(!(mails(s.log()) + s.log()).includes('Your website preview for'), 'nothing goes to the customer yet');
   const a = /approve\?a=3?D?([a-z0-9]{24})/.exec(mails(s.log()) + s.log())?.[1]; assert.ok(a, 'owner email has the approve link');
   assert.equal((await p.get('/approve?a=wrong', {})).status, 403); assert.match(await (await p.get('/approve?a=' + a, {})).text(), /Send it to the customer/); await p.until(/final look/);
-  await fetch(p.base + '/approve?a=' + a, { method: 'POST' }); await p.until(/id="ccg-data"/); await wait(500); assert.match(mails(s.log()) + s.log(), /Your website preview for Solana/);
-  const r2 = await s.post(lead('bakery')); await (await s.open(r2.url)).until(/id="ccg-data"/); // second one is automatic
+  await fetch(p.base + '/approve?a=' + a, { method: 'POST' }); await p.until(/id="ccg-owner"/); await wait(500); assert.match(mails(s.log()) + s.log(), /Your website preview for Solana/);
+  const r2 = await s.post(lead('bakery')); await (await s.open(r2.url)).until(/id="ccg-owner"/); // second one is automatic
 });
 test('AI failure retries, then waits for a person', async () => {
   const s = await up(8803, {}), l = lead('barber'); delete l.sample; const r = await s.post(l), p = await s.open(r.url);
   await p.until(/ccg-live/); await wait(5000); assert.ok((s.log().match(/build.*no_sample|no_sample/g) || []).length >= 2, 'it tried again'); assert.ok((await p.get('/')).ok);
 });
 test('spending cap and request limits', async () => {
-  const s = await up(8804, { MONTHLY_CAP_USD: '0.55', PER_VISITOR_DAY: '2' }), a = await s.open((await s.post(lead('realtor'))).url); await a.until(/id="ccg-data"/);
+  const s = await up(8804, { MONTHLY_CAP_USD: '0.55', PER_VISITOR_DAY: '2' }), a = await s.open((await s.post(lead('realtor'))).url); await a.until(/id="ccg-owner"/);
   const b = await s.open((await s.post(lead('realtor'))).url); await b.until(/final look/); await wait(500); assert.match(mails(s.log()) + s.log(), /spending cap is reached/);
   assert.equal((await s.post(lead('realtor'))).status, 429); assert.equal((await s.post({ business: 'x' })).status, 400);
 });
 test('expiry', async () => {
-  const s = await up(8805, { KEEP_DAYS: '0.00007', DELETE_DAYS: '0.00016' }), p = await s.open((await s.post(lead('movers'))).url); await p.until(/id="ccg-data"/); await wait(6500);
+  const s = await up(8805, { KEEP_DAYS: '0.00007', DELETE_DAYS: '0.00016' }), p = await s.open((await s.post(lead('movers'))).url); await p.until(/id="ccg-owner"/); await wait(6500);
   const e = await p.get('/'); assert.equal(e.status, 410); assert.match(await e.text(), /I want this one/); await wait(9000); assert.equal((await p.get('/')).status, 404, 'erased');
 });
 test('refuses to run half set up, and hides internal routes', async () => {
@@ -55,7 +55,7 @@ test('refuses to run half set up, and hides internal routes', async () => {
 });
 test('live Google info', async () => {
   const s = await up(8807, { PLACES_BASE: 'http://localhost:8799', GOOGLE_VIEWS_DAY: '3', GOOGLE_PHOTOS_DAY: '4', GOOGLE_SEARCHES_DAY: '1' }); const q = await (await fetch(s.o + '/places?q=marlin&s=abcdefgh1')).json(); assert.deepEqual(q.places[0], { placeId: 'FAKE_place_0001', name: 'Marlin Plumbing', where: 'Hialeah, FL, USA', trade: 'Plumbing' });
-  const p = await s.open((await s.post(lead('plumber', { placeId: q.places[0].placeId }))).url), page = await p.until(/id="ccg-data"/); assert.ok(!page.includes('Test Person') && page.includes('data-google'));
+  const p = await s.open((await s.post(lead('plumber', { placeId: q.places[0].placeId }))).url), page = await p.until(/id="ccg-owner"/); assert.ok(!page.includes('Test Person') && page.includes('data-google'));
   const g = await (await p.get('/google?n=6')).json(); assert.equal(g.photos.length, 3, 'only photos the business posted'); assert.equal(g.rating, 4.6); 
   assert.equal((await fetch(s.o + '/places?q=marlin&s=abcdefgh2')).status, 503, 'search stops at its daily limit');
   assert.equal((await (await p.get('/google?n=6')).json()).photos.length, 1, 'only the photos still free today'); const last = await (await p.get('/google?n=6')).json(); assert.equal(last.photos.length, 0); assert.equal(last.rating, 4.6);
@@ -64,7 +64,7 @@ test('live Google info', async () => {
 test('works fully without a Google key', async () => {
   const s = await up(8808, { GOOGLE_PLACES_KEY: '' }), q = await fetch(s.o + '/places?q=marlin&s=abcdefgh1'); assert.equal(q.status, 503); assert.equal((await q.json()).error, 'not_configured');
   for (const placeId of ['', 'FAKE_place_0001']) { // the second was picked while a key existed
-    const p = await s.open((await s.post(lead('plumber', { placeId }))).url), page = await p.until(/id="ccg-data"/);
+    const p = await s.open((await s.post(lead('plumber', { placeId }))).url), page = await p.until(/id="ccg-owner"/);
     assert.ok(!/ccgGoogle\s*=|Google Maps|data-google/.test(page), 'no trace of Google on the page'); assert.match(page, /_a\/stock\/plumb/); assert.equal((await p.get('/google?n=6')).status, 404);
   }
 });
@@ -74,7 +74,13 @@ test('test mode: password, own address, all email to us', async () => {
   const ask = { password: 'open sesame', business: l.business, industry: 'Beauty or spa', city: 'Doral, FL', colors: 'red and green', sample: l.sample };
   assert.equal((await send({ ...ask, password: 'wrong' })).status, 403); assert.equal((await fetch(s.o + '/start', { method: 'POST', body: JSON.stringify(l) })).status, 404, 'the website route is closed');
   assert.equal((await fetch(s.o + '/')).status, 404);
-  for (let i = 0; i < 4; i++) { const r = await (await send(ask)).json(); assert.ok(r.ok, r.error); assert.ok(r.url.startsWith(s.o + '/p/')); if (!i) { const p = await s.open(r.url), h = await p.until(/id="ccg-data"/); assert.match(h, /src="\/p\/[^"]*_a\/stock|_a\/stock/); } }
+  for (let i = 0; i < 4; i++) { const r = await (await send(ask)).json(); assert.ok(r.ok, r.error); assert.ok(r.url.startsWith(s.o + '/p/')); if (!i) { const p = await s.open(r.url), h = await p.until(/id="ccg-owner"/); assert.match(h, /src="\/p\/[^"]*_a\/stock|_a\/stock/); } }
+  // A logo and photos come along, and its colors lead.
+  const id = 'test-0123456789abcdef', put = (n, h = {}) => fetch(`${s.o}/test/upload?id=${id}&n=${n}`, { method: 'PUT', headers: { 'content-type': 'image/png', 'x-test-password': 'open sesame', ...h }, body: readFileSync(new URL('../assets/made-up/cherry.png', import.meta.url)) });
+  assert.equal((await put('logo', { 'x-test-password': 'no' })).status, 403); assert.equal((await put('../x')).status, 400); assert.equal((await put('logo', { 'content-type': 'text/html' })).status, 400);
+  const logo = await (await put('logo')).json(), pic = await (await put('photo-0')).json(); assert.ok(logo.ok && pic.ok);
+  const w = await s.open((await (await send({ ...ask, id, logo: { key: logo.key, type: 'image/png' }, media: [{ key: pic.key, type: 'image/png' }, { key: 'leads/someone-else/a.png', type: 'image/png' }] })).json()).url), page2 = await w.until(/id="ccg-owner"/);
+  assert.match(page2, /media\/logo/); assert.match(page2, /media\/0/); assert.ok(!/media\/1/.test(page2)); assert.ok((await w.get('/media/logo?w=480')).ok); const acc = /--accent:(#\w+)/.exec(page2)[1]; assert.ok(parseInt(acc.slice(1, 3), 16) > parseInt(acc.slice(3, 5), 16) + 80, 'red leads: ' + acc);
   await wait(500); const m = mails(s.log()) + s.log(); assert.match(m, /Your website preview for Solana/); assert.ok(!m.includes(l.email)); assert.match(m, /clickcreategrow@gmail\.com/);
   const off = await up(8810, { DEV: '0', TEST: '1', ANTHROPIC_API_KEY: 'x', TEST_PASSWORD: '' }); assert.equal((await fetch(off.o + '/test/start', { method: 'POST', body: JSON.stringify(ask) })).status, 503);
 });

@@ -34,12 +34,12 @@ name = "SEARCH_LIMIT"
 namespace_id = "1001"
 simple = { limit = 40, period = 60 }
 
-# Photo uploads. Uncomment once the R2 bucket exists (same bucket as the site's MEDIA binding).
-# [[r2_buckets]]
-# binding = "MEDIA"
-# bucket_name = "clickcreategrow-media"
-# [images]
-# binding = "IMAGES"
+# Logos and photos people upload (the same bucket the site's form uses), and Cloudflare's image resizing: 5,000 sizes a month free.
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "clickcreategrow-media"
+[images]
+binding = "IMAGES"
 
 [observability]
 enabled = true

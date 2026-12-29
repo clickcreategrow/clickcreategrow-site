@@ -1,7 +1,8 @@
-// The AI behind the previews. To use another company, add an object with the same three functions
-// (write, rewrite, readFacts) and pick it with AI_PROVIDER. Nothing else in the project knows which AI it is.
+// The AI behind the previews. To use another company, add an object with the same four functions
+// (write, writeSite, rewrite, readFacts) and pick it with AI_PROVIDER. Nothing else in the project knows which AI it is.
 import Anthropic from '@anthropic-ai/sdk';
 import { systemFor, schemaFor, userPrompt } from './spec.js';
+import { SITE_SYSTEM, siteSchema, sitePrompt } from './site.js';
 
 const obj = props => ({ type: 'object', properties: props, required: Object.keys(props), additionalProperties: false });
 const LINES = obj({ lines: { type: 'array', items: obj({ path: { type: 'string' }, text: { type: 'string' } }) } });
@@ -37,6 +38,11 @@ const claude = env => {
       stream.on('text', (_, all) => onText(all));
       return read(await stream.finalMessage());
     },
+    // The inner pages of a paid site. Written once per customer, so it may think a little longer than a preview.
+    async writeSite({ brief, order, home, site }) {
+      const stream = client.beta.messages.stream({ model, max_tokens: 24000, ...fallback, system: SITE_SYSTEM, output_config: { effort: 'medium', format: { type: 'json_schema', schema: siteSchema(order) } }, messages: [{ role: 'user', content: sitePrompt(brief, order, home, site) }] });
+      return read(await stream.finalMessage());
+    },
     async rewrite({ brief, bad }) {
       const msg = await client.beta.messages.create({ model, max_tokens: 6000, ...fallback, system: [{ type: 'text', text: systemFor(brief), cache_control: { type: 'ephemeral' } }], output_config: { effort: 'low', format: { type: 'json_schema', schema: LINES } },
         messages: [{ role: 'user', content: `${userPrompt(brief, null, [])}\n\nThese lines from your draft failed review. Rewrite each one so the problem is gone and keep the length. Leave out the claim completely; do not soften it.\n${JSON.stringify(bad)}` }] });
@@ -59,6 +65,7 @@ const sample = env => ({
     for (let i = step; i < all.length + step; i += step) { onText(all.slice(0, i)); await new Promise(r => setTimeout(r, +(env.SAMPLE_DELAY ?? 40))); }
     return { data: JSON.parse(all), usd: 0.09 };
   },
+  async writeSite({ brief }) { if (!brief.siteSample) throw new AiStop('no_sample', 0); await new Promise(r => setTimeout(r, +(env.SAMPLE_DELAY ?? 40) * 20)); return { data: brief.siteSample, usd: 0.12 }; },
   async rewrite() { return { lines: [], usd: 0.01 }; },
   async readFacts() { return { build: true, reason: '', unsupported: [], usd: 0 }; },
 });

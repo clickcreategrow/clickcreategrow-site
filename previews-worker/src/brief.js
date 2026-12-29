@@ -1,8 +1,8 @@
 // Cleans the form answers into one "brief" the rest of the pipeline trusts for shape (never for content).
-import { tradeFor } from './trades.js';
+import { tradeFor, TRADES } from './trades.js';
 import { colorsFromText } from './color.js';
 import { PLACE_ID } from './google.js';
-import { guideFor, chooseLooks } from './looks.js';
+import { guideFor, chooseLook } from './looks.js';
 
 const str = (v, max = 200) => String(v ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 export const slugify = s => str(s, 60).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36).replace(/-+$/, '') || 'preview';
@@ -20,7 +20,7 @@ export function makeBrief(d, { full = false } = {}) {
   const lk = str(d.logo?.file?.key, 260);
   const b = {
     id: str(d.id, 64).replace(/[^\w-]/g, ''), business: str(d.business, 80), city: str(d.city, 80), link: str(d.link, 300), placeId: PLACE_ID.test(d.placeId || '') ? d.placeId : '',
-    trade: other || trade, tradeKey: trade, about: str(d.about, 1200), cta: !str(d.phone) && /call/i.test(t.cta) ? 'Get in touch' : t.cta,
+    trade: other ? other[0].toUpperCase() + other.slice(1) : trade, tradeKey: trade, about: str(d.about, 1200), cta: !str(d.phone) && /call/i.test(t.cta) ? 'Get in touch' : t.cta,
     colorChoice: str(d.colors?.choice, 40), colorText: str(d.colors?.text, 200), 
     inspo: (Array.isArray(d.inspo) ? d.inspo : []).slice(0, 5).map(x => ({ site: str(x.site, 120), like: str(x.like, 300) })).filter(x => x.site || x.like),
     // Extras they picked on the pricing page. Only for our emails: never shown on the site or given to the AI.
@@ -29,9 +29,9 @@ export function makeBrief(d, { full = false } = {}) {
     // What they chose for photos: 'stock', 'own', 'google' or 'google+own'. Their own files only count if some arrived.
     ownOnly: d.photos === 'own' && media.length > 0, googlePhotos: PLACE_ID.test(d.placeId || '') && !['stock', 'own'].includes(d.photos),
     logoKey: d.mediaPermission && KEY.test(lk) && /^image\//.test(d.logo?.file?.type || '') ? lk : '',
-    name: str(d.name, 80), email: str(d.email, 160), phone: String(d.phone || '').replace(/\D/g, '').length >= 10 ? str(d.phone, 30) : '', stock: t.photos, items: t.items, pics: t.pics, where: t.where, near: null, logo: null, usedTops: [],
+    name: str(d.name, 80), email: str(d.email, 160), phone: String(d.phone || '').replace(/\D/g, '').length >= 10 ? str(d.phone, 30) : '', stock: t.photos, typed: !TRADES[trade], items: t.items, pics: t.pics, where: t.where, near: null, logo: null, usedTops: [],
   };
-  Object.assign(b, startColors(d, b)); b.askedColors = b.colorsFrom === 'asked' ? { brand: b.startColors.brand, second: b.startColors.second } : null; b.looks = chooseLooks(b);
+  Object.assign(b, startColors(d, b)); b.askedColors = b.colorsFrom === 'asked' ? { brand: b.startColors.brand, second: b.startColors.second } : null; b.look = chooseLook(b);
   return b;
 }
 // Where the colors come from: 'asked' (they named some), 'ai' (their words, logo or website need a look), or 'trade' (our guide). A readable logo replaces this later.

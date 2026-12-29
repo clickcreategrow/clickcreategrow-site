@@ -10,17 +10,17 @@ import { safeSpec, normalize, audit, setPath, useSafe, sweep, written } from './
 import { context, renderPage, findPage } from './render.js';
 import { liveParts } from './live.js';
 import { nearby } from './near.js';
-import { chooseLooks, readLogo, useLogo, guideKey } from './looks.js';
-import { panelData, cleanEdit } from './edit.js';
-import { livePage, ownerPanel, notePage, approvePage, expiredPage } from './pages.js';
+import { chooseLook, readLogo, useLogo, guideKey } from './looks.js';
+import { livePage, ownerBox, notePage, approvePage, expiredPage } from './pages.js';
 import { mailReady, mailOwner } from './email.js';
 import { testPage } from './testpage.js';
 import { TRADES } from './trades.js';
+import { MADE_UP } from './made-up.js';
 import { searchPlaces, liveInfo } from './google.js';
 
 const json = (o, status = 200) => Response.json(o, { status, headers: { 'cache-control': 'no-store' } });
 const html = (s, status = 200, h = {}) => new Response(s, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff',
-  'content-security-policy': "default-src 'self'; img-src 'self' data: blob: https://*.googleusercontent.com https://*.ggpht.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors https://clickcreategrow.com https://*.clickcreategrow.com https://*.clickcreategrow-site.pages.dev; base-uri 'none'; form-action 'self'", ...h } });
+  'content-security-policy': "default-src 'self'; img-src 'self' data: blob: https://*.googleusercontent.com https://*.ggpht.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'self' https://clickcreategrow.com https://*.clickcreategrow.com https://*.clickcreategrow-site.pages.dev; base-uri 'none'; form-action 'self'", ...h } });
 const token = (n = 24) => [...crypto.getRandomValues(new Uint8Array(n))].map(x => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 30]).join('');
 const DAY = 86400_000, SLUG = /^[a-z0-9-]{1,36}-[a-z0-9]{6}$/;
 const ledger = env => env.LEDGER.get(env.LEDGER.idFromName('main'));
@@ -36,6 +36,8 @@ export default {
     // Test mode: a password-protected page on the Worker's own address, with previews at /p/name. Nothing on the website is involved.
     if (test && u.pathname === '/test') return html(testPage());
     if (test && u.pathname === '/test/start') return request.method === 'POST' ? startTest(request, env, u) : json({ ok: false }, 405);
+    if (test && u.pathname === '/test/upload') return request.method === 'PUT' ? uploadTest(request, env, u) : json({ ok: false }, 405);
+    if (test && u.pathname.startsWith('/test/made-up/')) return startMadeUp(env, u);
     let slug = u.hostname.split('.')[0], base = '', path = u.pathname;
     if (dev || test) { const m = /^\/p\/([a-z0-9-]+)(\/.*)?$/.exec(path); if (!m) return json({ ok: false }, 404); slug = m[1]; base = '/p/' + slug; path = m[2] || '/'; }
     if (!SLUG.test(slug)) return dev || test ? json({ ok: false }, 404) : fetch(request); // www and other real subdomains pass straight through
@@ -73,15 +75,33 @@ async function start(request, env, u) {
   }
   return begin(d, env, ip, dev ? u.origin : '');
 }
-async function startTest(request, env, u) {
-  const ip = request.headers.get('cf-connecting-ip') || '', raw = await request.text(); if (raw.length > 64 * 1024) return json({ ok: false, error: 'too_large' }, 413);
+// What every test route needs first: the keys are set, not too many tries, and the right password.
+async function testGate(env, password) {
   if (!env.ANTHROPIC_API_KEY || (env.TEST_PASSWORD || '').length < 8) return json({ ok: false, error: 'not_configured' }, 503);
   if (env.SEARCH_LIMIT && !(await env.SEARCH_LIMIT.limit({ key: 'test' })).success) return json({ ok: false, error: 'slow_down' }, 429);
+  return same(password, env.TEST_PASSWORD) ? null : json({ ok: false, error: 'password' }, 403);
+}
+const TEST_ID = /^test-[a-f0-9]{16}$/;
+async function uploadTest(request, env, u) {
+  const no = await testGate(env, request.headers.get('x-test-password') || ''); if (no) return no;
+  const id = u.searchParams.get('id') || '', n = u.searchParams.get('n') || '', type = request.headers.get('content-type') || '', len = +request.headers.get('content-length') || 0;
+  if (!env.MEDIA || !TEST_ID.test(id) || !/^(logo|photo-\d)$/.test(n) || !/^image\/(jpeg|png|webp|svg\+xml)$/.test(type) || !len || len > 12 * 1048576) return json({ ok: false, error: 'upload' }, 400);
+  const key = `leads/${id}/${n}`; await env.MEDIA.put(key, request.body, { httpMetadata: { contentType: type } }); return json({ ok: true, key });
+}
+async function startTest(request, env, u) {
+  const raw = await request.text(); if (raw.length > 64 * 1024) return json({ ok: false, error: 'too_large' }, 413);
   let d; try { d = JSON.parse(raw); } catch { return json({ ok: false, error: 'bad_json' }, 400); }
-  if (!same(String(d?.password || ''), env.TEST_PASSWORD)) return json({ ok: false, error: 'password' }, 403);
-  const known = Object.hasOwn(TRADES, String(d.industry));
-  const lead = { id: 'test-' + token(12), business: d.business, city: d.city, trade: known ? d.industry : 'Something else', tradeOther: known ? '' : d.industry, about: d.about, colors: d.colors ? { choice: 'I have colors in mind', text: d.colors } : null, photos: 'stock', name: 'Test', email: env.OWNER_EMAIL, ...(env.AI_PROVIDER === 'sample' ? { sample: d.sample } : {}) };
+  const no = await testGate(env, String(d?.password || '')); if (no) return no;
+  const known = Object.hasOwn(TRADES, String(d.industry)), id = TEST_ID.test(d.id) ? d.id : 'test-' + token(16), mine = x => String(x?.key || '').startsWith(`leads/${id}/`), media = (Array.isArray(d.media) ? d.media : []).filter(mine);
+  const lead = { id, business: d.business, city: d.city, trade: known ? d.industry : 'Something else', tradeOther: known ? '' : d.industry, about: d.about, colors: d.colors ? { choice: 'I have colors in mind', text: d.colors } : null, photos: media.length ? 'own' : 'stock', media: media.map(x => ({ key: x.key, type: x.type, name: 'photo' })), logo: mine(d.logo) ? { choice: 'Upload', file: { key: d.logo.key, type: d.logo.type } } : null, mediaPermission: true, name: 'Test', email: env.OWNER_EMAIL, ...(env.AI_PROVIDER === 'sample' ? { sample: d.sample } : {}) };
   return validLead(lead) ? begin(lead, env, '', u.origin) : json({ ok: false, error: 'missing_fields' }, 400);
+}
+// Our own check with the real AI: a short fixed list of made-up businesses, each built once and never again, so nobody can run up a bill with it.
+async function startMadeUp(env, u) {
+  const l = MADE_UP[u.pathname.slice(14)]; if (!l || !env.ANTHROPIC_API_KEY || !env.MEDIA) return json({ ok: false }, 404);
+  const { file, ...rest } = l, lead = { ...rest, photos: 'stock', mediaPermission: true, name: 'Test', email: env.OWNER_EMAIL };
+  if (file) { const key = `leads/${l.id}/logo`, type = 'image/png'; if (!await env.MEDIA.head(key)) { const a = await env.ASSETS.fetch('https://a/made-up/' + file); await env.MEDIA.put(key, await a.arrayBuffer(), { httpMetadata: { contentType: type } }); } lead.logo = { choice: 'Upload', file: { key, type } }; }
+  const r = await (await begin(lead, env, '', u.origin)).json(); return r.ok ? Response.redirect(r.url, 302) : json(r, 429);
 }
 // `at` is set when previews live under /p/name on one address instead of having their own.
 async function begin(d, env, ip, at) {
@@ -143,11 +163,11 @@ export class Ledger extends DurableObject {
     }
     return give;
   }
-  // No repeats: remembers which looks and opening photos each trade has had (nothing about the business), and picks three new ones.
-  looks(trade, brief) {
-    const used = this.sql.exec('SELECT look FROM looks WHERE trade = ? AND look IS NOT NULL ORDER BY n DESC LIMIT 300', trade).toArray().map(x => JSON.parse(x.look)), looks = chooseLooks(brief, used);
-    for (const l of looks) this.sql.exec('INSERT INTO looks(trade, look) VALUES(?, ?)', trade, JSON.stringify({ design: l.design, font: l.font, brand: l.brand }));
-    return { looks, usedTops: this.sql.exec('SELECT top FROM looks WHERE trade = ? AND top IS NOT NULL ORDER BY n DESC LIMIT 3', trade).toArray().map(x => x.top) };
+  // No repeats: remembers which looks and opening photos each trade has had (nothing about the business), and picks a new one.
+  look(trade, brief) {
+    const used = this.sql.exec('SELECT look FROM looks WHERE trade = ? AND look IS NOT NULL ORDER BY n DESC LIMIT 300', trade).toArray().map(x => JSON.parse(x.look)), look = chooseLook(brief, used);
+    const { design, font, brand, hero, flip } = look; this.sql.exec('INSERT INTO looks(trade, look) VALUES(?, ?)', trade, JSON.stringify({ design, font, brand, hero, flip }));
+    return { look, usedLooks: used.slice(0, 40), usedTops: this.sql.exec('SELECT top FROM looks WHERE trade = ? AND top IS NOT NULL ORDER BY n DESC LIMIT 3', trade).toArray().map(x => x.top) };
   }
   opened(trade, top) { this.sql.exec('INSERT INTO looks(trade, top) VALUES(?, ?)', trade, top); }
   needsApproval() { return this.env.TEST !== '1' && this.sql.exec('SELECT count(*) c FROM sent').one().c < +this.env.APPROVE_FIRST; }
@@ -164,7 +184,7 @@ export class Preview extends DurableObject {
     const env = this.env;
     brief.near = await env.ASSETS.fetch('https://a/cities.json').then(r => r.json()).then(c => nearby(c, brief.city)).catch(() => null);
     useLogo(brief, await Promise.race([readLogo(env, brief.logoKey), new Promise(f => setTimeout(f, 4000, null))]));
-    Object.assign(brief, await ledger(env).looks(guideKey(brief), brief));
+    Object.assign(brief, await ledger(env).look(guideKey(brief), brief));
     if (await this.ctx.storage.get('rec')) return; // a double click got here first
     await this.save({ brief, slug, key, origin, admin: token(), status: 'building', tries: 0, edit: {}, at: Date.now(), usd: 0, log: [] });
     await this.ctx.storage.setAlarm(Date.now());
@@ -222,7 +242,7 @@ export class Preview extends DurableObject {
       for (const p of still) useSafe(draft, b, p);
       sweep(draft, b);
     }
-    r.spec = draft; if (!b.media.length) await book.opened(guideKey(b), draft.looks[0].top); delete r.draft; r.ms = Date.now() - t0;
+    r.spec = draft; if (!b.media.length && draft.look.top) await book.opened(guideKey(b), draft.look.top); delete r.draft; r.ms = Date.now() - t0;
     if (await book.needsApproval()) { r.status = 'approve'; await this.save(r); this.say({ t: 'held' }); }
     else { r.status = 'ready'; await this.save(r); this.say({ t: 'done' }); }
   }
@@ -294,7 +314,7 @@ export class Preview extends DurableObject {
     if (!r.spec) return html(notePage('Nothing to show yet', r.why || ''));
     const page = findPage(r.brief, path); if (!page) return html(notePage('That page is not here', 'Go back to the home page of this preview.', base + '/'), 404);
     const c = context({ brief: r.brief, spec: r.spec, edit: r.edit, base, owner: owner && r.status === 'ready', google: this.google() });
-    return html(renderPage(c, page, { extra: c.owner ? ownerPanel(panelData(r, base, { google: this.google(), canUpload: !!this.env.MEDIA, until: this.until(r) })) : '' }));
+    return html(renderPage(c, page, { extra: c.owner ? ownerBox({ base, until: this.until(r), wanted: !!r.wanted }) : '' }), 200, this.env.TEST === '1' && c.owner ? { 'x-build': `${((r.ms || 0) / 1000).toFixed(1)}s $${r.usd.toFixed(4)} fixed ${r.fixed || 0} tries ${r.tries}` } : {});
   }
   google() { return !!this.env.GOOGLE_PLACES_KEY; }
   until(r) { return new Date(r.at + +this.env.KEEP_DAYS * DAY).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/New_York' }); }
@@ -306,16 +326,16 @@ export class Preview extends DurableObject {
     return new Response(readable, { headers: { 'content-type': 'text/event-stream', 'cache-control': 'no-store' } });
   }
   async change(request, r, path) {
-    if (path === '/edit') { const raw = await request.text(); if (raw.length > 20_000) return json({ ok: false }, 413); let e; try { e = JSON.parse(raw); } catch { return json({ ok: false }, 400); } r.edit = cleanEdit(e, r); await this.save(r); return json({ ok: true }); }
-    if (path === '/want') { if (!r.wanted) { r.wanted = Date.now(); await this.save(r); await mailOwner(this.env, `They want it: ${r.brief.business}`, [`${r.brief.name} pressed "I want this one" on Look ${(r.edit.pick || 0) + 1} of 3. Email them at ${r.brief.email}${r.brief.phone ? ` or call ${r.brief.phone}` : ''}.`, ...(r.brief.addons?.length ? [`They also picked: ${r.brief.addons.map(a => a.title + (a.price ? ` (${a.price})` : '')).join(', ')}.`] : [])], [['Their preview', `${r.origin}/?k=${r.key}`]]); }
+    if (path === '/change') {
+      const raw = await request.text(); if (raw.length > 8000) return json({ ok: false }, 413); let text; try { text = String(JSON.parse(raw).text || '').trim().slice(0, 1500); } catch { return json({ ok: false }, 400); } if (!text) return json({ ok: false }, 400);
+      if ((r.asks ||= []).length >= 10) return json({ ok: false, error: 'many' }, 429);
+      r.asks.push({ at: Date.now(), text }); await this.save(r); // kept even if the email fails
+      await mailOwner(this.env, `Change asked for: ${r.brief.business}`, [`${r.brief.name} wrote:`, ...text.split(/\n+/), `Answer them at ${r.brief.email}.`], [['Their preview', `${r.origin}/?k=${r.key}`]]);
+      return json({ ok: true });
+    }
+    if (path === '/want') { if (!r.wanted) { r.wanted = Date.now(); await this.save(r); await mailOwner(this.env, `They want it: ${r.brief.business}`, [`${r.brief.name} pressed "I want this one". Email them at ${r.brief.email}${r.brief.phone ? ` or call ${r.brief.phone}` : ''}.`, ...(r.brief.addons?.length ? [`They also picked: ${r.brief.addons.map(a => a.title + (a.price ? ` (${a.price})` : '')).join(', ')}.`] : [])], [['Their preview', `${r.origin}/?k=${r.key}`]]); }
       // Once there is a Stripe Payment Link, set CHECKOUT_URL and the button goes straight to it.
       return json({ ok: true, ...(this.env.CHECKOUT_URL ? { checkout: `${this.env.CHECKOUT_URL}?client_reference_id=${r.slug}&prefilled_email=${encodeURIComponent(r.brief.email)}` } : {}) }); }
-    if (path === '/upload' && this.env.MEDIA) {
-      const type = request.headers.get('content-type') || '', len = +request.headers.get('content-length') || 0;
-      if (!/^(image\/(jpeg|png|webp|heic|heif|avif)|video\/(mp4|quicktime|webm))$/.test(type) || !len || len > 100 * 1048576 || r.brief.media.length >= 40) return json({ ok: false }, 400);
-      const key = `leads/${r.brief.id}/${Date.now()}-added`; await this.env.MEDIA.put(key, request.body, { httpMetadata: { contentType: type } });
-      r.brief.media.push({ key, type, name: 'added', section: '', note: '' }); await this.save(r); return json({ ok: true, ref: 'own:' + (r.brief.media.length - 1) });
-    }
     return json({ ok: false }, 404);
   }
   async media(r, id, w, request) {

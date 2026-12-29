@@ -36,20 +36,21 @@ function until(hex, bg, min, dir) {
   return h;
 }
 
-export function palette({ brand, second, dark = false, paper = false }) {
+// calm: colors from a logo go on buttons, headings and accents. Big areas stay neutral, so red and green never turn into Christmas.
+export function palette({ brand, second, dark = false, paper = false, calm = false }) {
   if (!isHex(brand)) brand = '#1f4e79';
   if (!isHex(second)) second = brand;
   const [bL, bC, bH] = toOklch(brand), [, sC, sH] = toOklch(second);
-  const tint = Math.min(bC, 0.02);
+  const tint = calm ? 0.004 : Math.min(bC, 0.02);
   // Paper: a warm off-white page, leaning toward the second color when that one is warm.
   const pH = sC > 0.02 && sH > 40 && sH < 130 ? sH : 80;
   const bg = dark ? toHex(0.17, tint * 0.5, bH) : paper ? toHex(0.972, 0.014, pH) : '#ffffff';
-  const soft = dark ? toHex(0.225, tint * 0.6, bH) : paper ? toHex(0.932, 0.026, pH) : toHex(0.965, Math.min(bC * 0.12, 0.014), bH);
+  const soft = dark ? toHex(0.225, tint * 0.6, bH) : paper ? toHex(0.932, 0.026, pH) : calm ? toHex(0.965, 0.003, bH) : toHex(0.965, Math.min(bC * 0.12, 0.014), bH);
   const ink = dark ? toHex(0.965, tint * 0.25, bH) : toHex(0.2, tint, bH);
   const muted = until(toHex(dark ? 0.76 : 0.46, tint * 0.8, bH), soft, 4.6, dark ? 1 : -1);
   // Dark yellow turns to mud, so a yellow brand borrows the second color for its dark sections.
   const mud = bH > 60 && bH < 125, dH = mud ? sH : bH, dC = mud ? (sH > 60 && sH < 125 ? 0.03 : sC) : bC;
-  const deep = dark ? toHex(0.125, tint * 0.5, bH) : toHex(0.235, Math.min(dC * 0.45, 0.06), dH);
+  const deep = dark ? toHex(0.125, tint * 0.5, bH) : toHex(0.235, calm ? 0.012 : Math.min(dC * 0.45, 0.06), dH);
   const onDeep = toHex(0.97, 0.006, bH);
   // Buttons and color blocks: white or near-black text, whichever is stronger, nudged until it passes.
   const night = toHex(0.17, 0.015, bH);
@@ -66,8 +67,12 @@ export function palette({ brand, second, dark = false, paper = false }) {
     if (real) two = until(second, accent, 1.6, toOklch(accent)[0] > 0.45 && !dark ? -1 : 1); else two = toHex(dark ? 0.35 : 0.9, Math.min(sC * 0.5, 0.07), sH);
   }
   const [pop, onPop] = fill(two);
-  return { bg, soft, ink, muted, deep, onDeep, accent, onAccent, pop, onPop,
-    link: until(accent, soft, 4.6, dark ? 1 : -1), deepLink: until(toHex(Math.max(bL, 0.72), bC, bH), deep, 4.6, 1), deepPop: until(toOklch(pop)[1] < 0.03 && bC > 0.03 ? accent : pop, deep, 4.6, 1) };
+  // The one other big colored area on a page. With two strong colors that fight, it goes neutral.
+  const fights = calm && sC > 0.06 && bC > 0.06 && Math.min(Math.abs(bH - sH), 360 - Math.abs(bH - sH)) > 45, [block, onBlock] = fights ? [deep, onDeep] : [pop, onPop];
+  // Icons and small marks carry the second color, darkened until it reads.
+  const link = until(accent, soft, 4.6, dark ? 1 : -1), spark = sC > 0.06 && Math.min(Math.abs(bH - sH), 360 - Math.abs(bH - sH)) > 25 ? until(second, soft, 4.6, dark ? 1 : -1) : link;
+  return { bg, soft, ink, block, onBlock, spark, muted, deep, onDeep, accent, onAccent, pop, onPop,
+    link, deepLink: until(toHex(Math.max(bL, 0.72), bC, bH), deep, 4.6, 1), deepPop: until(toOklch(pop)[1] < 0.03 && bC > 0.03 ? accent : pop, deep, 4.6, 1) };
 }
 
 export const cssVars = p => Object.entries(p).map(([k, v]) => `--${k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}:${v}`).join(';');
@@ -106,7 +111,7 @@ export function logoInfo(px, w, h) {
   const dark = pts.filter(p => p[1] <= 0.065 && p[0] < 0.4).length / pts.length;
   if (dark > 0.15 && colors.length < 2) colors.push('#1b1b1d');
   const light = pts.reduce((s, p) => s + p[0], 0) / pts.length > 0.82;
-  return { colors, plate: back ? hex(back) : light ? '#1b1b1d' : '#ffffff' };
+  return { colors, plate: back ? hex(back) : light ? '#1b1b1d' : '#ffffff', clear: !back, light: back ? backC[0] < 0.35 : light };
 }
 // An SVG logo names its colors, so read them straight from the file.
 export function svgInfo(t) {
@@ -114,5 +119,5 @@ export function svgInfo(t) {
   const all = Object.entries(n).sort((a, b) => b[1] - a[1]).map(x => x[0]), live = all.filter(c => { const [L, C] = toOklch(c); return C > 0.065 && L > 0.2 && L < 0.96; });
   const colors = live.filter((c, i) => !live.slice(0, i).some(o => { const d = Math.abs(toOklch(o)[2] - toOklch(c)[2]); return Math.min(d, 360 - d) < 25; })).slice(0, 3);
   if (colors.length < 2 && all.some(c => toOklch(c)[0] < 0.35)) colors.push('#1b1b1d');
-  return { colors, plate: all.length && all.every(c => toOklch(c)[0] > 0.85) ? '#1b1b1d' : '#ffffff' };
+  const light = !!all.length && all.every(c => toOklch(c)[0] > 0.85); return { colors, plate: light ? '#1b1b1d' : '#ffffff', clear: true, light };
 }

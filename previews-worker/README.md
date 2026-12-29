@@ -14,7 +14,7 @@ Nothing here is deployed yet.
 2. Worker > Settings > Variables and Secrets > Add, type Secret: `ANTHROPIC_API_KEY` (key scoped to one workspace, not the organization) and `TEST_PASSWORD` (8+ characters). Deploy. Secrets stay through later deploys, so the key is pasted once.
 3. Open `https://clickcreategrow-previews.<account>.workers.dev/test`.
 
-The build runs in a Durable Object, which has 30 seconds of computing time on the free plan too. The front Worker has 10 ms there, so keep heavy work out of it. Uploads and logos aren't in the test page (R2 and Images are off).
+The build runs in a Durable Object, which has 30 seconds of computing time on the free plan too. The front Worker has 10 ms there, so keep heavy work out of it. The test page takes a logo and photos (R2 bucket `clickcreategrow-media`, Images binding: 5,000 sizes a month free, then an error, never a charge). `/test/made-up/<name>` builds each business in `src/made-up.js` once with the real AI; delete that route and file before launch.
 
 To launch, set `workers_dev = false`, `TEST = "0"`, `MONTHLY_CAP_USD = "20"`, point the build at `main`, and do the setup below.
 
@@ -65,7 +65,8 @@ Until the AI key and the bot check exist, `/start` answers 503 and the form keep
 - Google info and photos are loaded live, credited, and never stored or given to the AI. Only the place ID is kept.
 - The home page runs: opening, facts the owner gave, services with matching photos, how it works, about, photos, Google info, map, common questions, contact. Each design has its own order and look (`ORDER` in `render.js`). A section with nothing true to say disappears.
 - The AI picks which stock photo shows which service, from the list for that trade, or none. The services, steps and questions are ordinary for the trade; the owner can change every line.
-- Three looks per preview (`src/looks.js`): one set of words, three different designs, letterings and color treatments, picked in code so they add no AI cost.
+- One finished look per preview (`src/looks.js`), picked in code from the trade guide: layout, first screen, section order, lettering, colors. Logo colors win, then typed colors, then the guide. The page has no editing controls: the owner can say "I want this one" or "Change something" (a text box that emails the business inbox).
+- A trade typed by hand: the AI looks through all photo captions and names the ones that fit. None fit = no photos, just icons.
 - Colors: the logo's own colors first, then the colors they typed, then the trade's guide.
 - Trade guides (`src/guides.js`): design order, color sets and a note for the AI, written once per trade. The file says which trades were researched.
 - No repeats: the Ledger's `looks` table remembers design, lettering and color per trade, nothing about the business.

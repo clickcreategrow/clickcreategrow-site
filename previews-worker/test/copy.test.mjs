@@ -7,15 +7,15 @@ import { normalize, audit, finishedKeys, safeSpec, useSafe, sweep, extraPages, s
 import { palette, contrast, colorsFromText, logoInfo, svgInfo, toOklch } from '../src/color.js';
 import { FONTS } from '../src/fonts.js';
 import { GUIDES } from '../src/guides.js';
-import { chooseLooks, useLogo, sameLook } from '../src/looks.js';
+import { chooseLook, useLogo, sameLook } from '../src/looks.js';
 import { TRADES } from '../src/trades.js';
-import { context, renderPage, swatches, esc, placePhotos } from '../src/render.js';
+import { context, renderPage, esc, placePhotos } from '../src/render.js';
 import { siteUrl } from '../src/reader.js';
 import { nearby } from '../src/near.js';
 
 const samples = readdirSync(new URL('./samples/', import.meta.url)).map(f => JSON.parse(readFileSync(new URL('./samples/' + f, import.meta.url))));
 // One look in a given design, and a spec flattened to its first look (what placePhotos gets).
-const only = (s, design, font) => ({ ...s, looks: [{ ...s.looks[0], design, font: font || Object.keys(FONTS[design])[0] }] }), one = s => ({ ...s, ...s.looks[0] });
+const only = (s, design, font) => ({ ...s, look: { ...s.look, order: undefined, design, font: font || Object.keys(FONTS[design])[0] } }), one = s => ({ ...s, ...s.look });
 test('made-up claims are caught', () => {
   for (const s of ['Licensed and insured plumbers', 'Serving Miami since 1998', 'Over 20 years of experience', 'Free estimates', 'Family-owned shop', 'Same-day service', 'Award-winning team', 'Open 24/7', 'Satisfaction guaranteed', 'Our customers love us', 'Trusted by hundreds', 'Haircuts from $25', 'Wood-fired pizza', 'We have three locations', 'Homemade pasta'])
     assert.ok(problems(s, 'joe plumbing miami').length, s);
@@ -26,7 +26,7 @@ test('safe wording passes the checks for every trade', () => { for (const trade 
 test('text is readable in every color set', () => {
   const seeds = ['#ffffff', '#000000', '#ffff00', '#00ff00', '#0000ff', '#ff0000', '#808080', '#f7e7ce', '#1b1b1d', '#ff69b4', '#00ffff', ...Object.values(GUIDES).flatMap(g => g.p.map(p => p[0]))];
   for (const brand of seeds) for (const second of ['#ffffff', '#f2b61b', brand, '#111111']) for (const [dark, paper] of [[true, false], [false, false], [false, true]]) { const p = palette({ brand, second, dark, paper });
-    for (const [a, b] of [['ink', 'bg'], ['ink', 'soft'], ['muted', 'bg'], ['muted', 'soft'], ['onAccent', 'accent'], ['onPop', 'pop'], ['onDeep', 'deep'], ['link', 'soft'], ['link', 'bg'], ['deepLink', 'deep'], ['deepPop', 'deep']]) assert.ok(contrast(p[a], p[b]) >= 4.5, `${a}/${b} ${contrast(p[a], p[b]).toFixed(2)} for ${brand} ${second} ${dark} ${paper}`); }
+    for (const [a, b] of [['ink', 'bg'], ['ink', 'soft'], ['muted', 'bg'], ['muted', 'soft'], ['onAccent', 'accent'], ['onPop', 'pop'], ['onDeep', 'deep'], ['link', 'soft'], ['link', 'bg'], ['deepLink', 'deep'], ['deepPop', 'deep'], ['spark', 'soft'], ['onBlock', 'block']]) assert.ok(contrast(p[a], p[b]) >= 4.5, `${a}/${b} ${contrast(p[a], p[b]).toFixed(2)} for ${brand} ${second} ${dark} ${paper}`); }
 });
 test('partly written JSON only yields finished keys', () => {
   const s = JSON.stringify(samples[0].sample);
@@ -51,7 +51,7 @@ test('small helpers', () => {
   assert.equal(slugify("Bob's Pizza & Café"), 'bobs-pizza-and-cafe'); assert.equal(slugify('日本'), 'preview');
   assert.deepEqual(colorsFromText('navy and gold'), ['#17305c', '#c79a2f']); assert.equal(tidy('Fast — and clean!', 50), 'Fast, and clean.');
   assert.equal(siteUrl('https://maps.google.com/x'), null); assert.equal(siteUrl('https://maps.app.goo.gl/x'), null); assert.equal(siteUrl('http://169.254.169.254/'), null); assert.equal(siteUrl('joesplumbing.com'), 'https://joesplumbing.com/'); assert.equal(siteUrl('Nike'), null);
-  assert.ok(!validLead({ business: 'a', trade: 'b', name: 'c', email: 'x@y', phone: '' })); assert.ok(validLead({ business: 'a', trade: 'b', name: 'c', email: 'x@y.com' })); assert.equal(swatches({}).length, 8);
+  assert.ok(!validLead({ business: 'a', trade: 'b', name: 'c', email: 'x@y', phone: '' })); assert.ok(validLead({ business: 'a', trade: 'b', name: 'c', email: 'x@y.com' }));
 });
 test('a free preview is one home page, whatever pages the form sends', () => {
   for (const pages of [undefined, [], ['Home', 'Services', 'FAQ']]) { const b = makeBrief({ ...samples[0], pages }), h = renderPage(context({ brief: b, spec: normalize(samples[0].sample, b) }), 'Home');
@@ -75,7 +75,7 @@ test('the page looks full without inventing anything', () => {
     const b = makeBrief({ ...samples[0], trade, tradeOther: '', about: '', city: 'Hialeah, FL', phone: '' }); b.near = nearby(cities, b.city); const h = renderPage(context({ brief: b, spec: only(normalize({}, b), design) }), 'Home'), main = h.match(/<main>[\s\S]*<\/main>/)[0];
     for (const id of ['services', 'steps', 'about', 'area', 'tips', 'contact']) assert.ok(new RegExp(`<section class="[^"]*" id="p-${id}">`).test(main), `${trade} ${design} ${id}`);
     assert.ok(!/\brat(ing|ed)\b|\breviews?\b|out of 5|\$\d|insured|since \d/i.test(main.replace(/<[^>]+>/g, ' ')), trade + ' ' + (main.replace(/<[^>]+>/g, ' ').match(/.{20}(rating|review|out of 5|insured|since).{20}/i) || '')); assert.ok(/id="p-facts" hidden/.test(main));
-    const pics = [...main.matchAll(/ src="[^"]*stock\/([\w-]+)\.webp/g)].map(x => x[1]); assert.ok(pics.length >= 4, `${trade} ${design} has ${pics.length} photos`); if (b.stock.length > 6) assert.equal(new Set(pics).size, pics.length, `${trade} ${design} repeats a photo`);
+    const pics = [...main.replace(/<a class="chip svc"[\s\S]*?<\/a>/, '').matchAll(/ src="[^"]*stock\/([\w-]+)\.webp/g)].map(x => x[1]); assert.ok(pics.length >= 4, `${trade} ${design} has ${pics.length} photos`); if (b.stock.length > 6) assert.equal(new Set(pics).size, pics.length, `${trade} ${design} repeats a photo`);
     assert.ok(!/undefined|NaN|\[object/.test(h));
   }
 });
@@ -92,14 +92,16 @@ const hue = h => toOklch(h)[2], png = (w, h, f) => { const p = new Uint8Array(w 
 test('a red and green logo gives a red and green site', () => {
   const logo = png(64, 64, (x, y) => y < 8 || y > 55 ? [0, 0, 0, 0] : x < 38 ? [200, 32, 47, 255] : [31, 122, 61, 255]), info = logoInfo(logo, 64, 64);
   assert.equal(info.colors.length, 2); assert.ok(Math.abs(hue(info.colors[0]) - hue('#c8202f')) < 8 && Math.abs(hue(info.colors[1]) - hue('#1f7a3d')) < 8, info.colors.join()); assert.equal(info.plate, '#ffffff');
-  // the logo wins over colors they typed, and all three looks use only its colors
-  const b = useLogo(makeBrief({ ...samples[0], colors: { choice: 'I have colors in mind', text: 'navy and gold' } }), info); b.looks = chooseLooks(b); assert.equal(b.colorsFrom, 'logo');
-  for (const l of normalize({ design: b.looks[2].design, brand: '#0000ff', second: '#0000ff' }, b).looks) assert.deepEqual([l.brand, l.second].sort(), [...info.colors].sort());
-  assert.ok(!schemaFor(b).properties.brand, 'the AI is not asked for colors that are settled'); assert.ok(swatches(b).some(x => x.name === 'Colors you typed'));
+  // the logo wins over colors they typed, and the site uses only its colors
+  const b = useLogo(makeBrief({ ...samples[0], colors: { choice: 'I have colors in mind', text: 'navy and gold' } }), info); b.look = chooseLook(b); assert.equal(b.colorsFrom, 'logo');
+  const l = normalize({ brand: '#0000ff', second: '#0000ff' }, b).look; assert.ok(l.calm && !l.dark); assert.deepEqual([l.brand, l.second].sort(), [...info.colors].sort());
+  assert.ok(!schemaFor(b).properties.brand, 'the AI is not asked for colors that are settled');
+  const c = palette(l); assert.ok(toOklch(c.block)[1] < 0.03 && toOklch(c.soft)[1] < 0.03, 'big areas stay neutral');
 });
 test('other kinds of logos', () => {
   const ring = (bg, ink) => logoInfo(png(64, 64, (x, y) => Math.hypot(x - 32, y - 32) < 20 ? ink : bg), 64, 64);
-  assert.deepEqual(ring([255, 255, 255, 255], [20, 20, 20, 255]).colors, ['#1b1b1d']); // black on white
+  const black = ring([255, 255, 255, 255], [20, 20, 20, 255]); assert.deepEqual(black.colors, ['#1b1b1d']);
+  const shop = useLogo(makeBrief({ ...samples[0], trade: 'Barber shop', colors: {}, link: '' }), black); assert.equal(shop.colorsFrom, 'trade'); for (let i = 0; i < 30; i++) { const l = chooseLook(shop, [], 'x' + i); assert.ok(!l.dark && !l.paper, 'a black logo in a white box needs a white page'); }
   assert.equal(ring([0, 0, 0, 0], [255, 255, 255, 255]).plate, '#1b1b1d'); // white with no background needs a dark plate
   const blue = ring([20, 60, 160, 255], [255, 255, 255, 255]); assert.equal(blue.colors.length, 1); assert.equal(blue.plate, '#143ca0'); // white on a blue square
   assert.equal(logoInfo(png(64, 64, () => [0, 0, 0, 0]), 64, 64), null);
@@ -108,22 +110,22 @@ test('other kinds of logos', () => {
 test('colors: typed words, then the website through the AI, then the trade', () => {
   const m = o => makeBrief({ ...samples.find(s => s.trade === 'Plumbing'), colors: {}, link: '', ...o });
   assert.equal(m({ colors: { text: 'navy and yellow' } }).colorsFrom, 'asked'); assert.equal(m({}).colorsFrom, 'trade');
-  const w = m({ link: 'joesplumbing.com' }); assert.equal(w.colorsFrom, 'ai'); assert.ok(schemaFor(w).properties.brand); assert.equal(normalize({ brand: '#0f6e73', second: '#f3a738', dark: false }, w).looks[0].brand, '#0f6e73');
-  assert.ok(m({}).looks.every(l => GUIDES.Plumbing.p.some(p => p[0] === l.brand)));
-});
-test('three looks: always three designs, three letterings, three color sets, three opening photos', () => {
-  for (const trade of [...Object.keys(TRADES), 'Something else']) for (let i = 0; i < 6; i++) { const b = makeBrief({ ...samples[0], id: trade + i, trade, tradeOther: '', colors: {}, link: '' }), L = normalize({}, b).looks;
-    for (const k of ['design', 'font', 'brand', 'top']) assert.equal(new Set(L.map(l => l[k])).size, 3, `${trade} ${k}`); for (const l of L) assert.ok(FONTS[l.design][l.font]); }
+  const w = m({ link: 'joesplumbing.com' }); assert.equal(w.colorsFrom, 'ai'); assert.ok(schemaFor(w).properties.brand); assert.equal(normalize({ brand: '#0f6e73', second: '#f3a738', dark: false }, w).look.brand, '#0f6e73');
+  assert.ok(GUIDES.Plumbing.p.some(p => p[0] === m({}).look.brand));
 });
 test('no two customers in a trade get the same look', () => {
-  for (const trade of ['Plumbing', 'Cleaning', 'Restaurant or food', 'Roofing']) { const used = [];
-    for (let i = 0; i < 25; i++) { const L = chooseLooks(makeBrief({ ...samples[0], id: 'c' + i, trade, colors: {}, link: '' }), used); for (const l of L) assert.ok(!used.some(u => sameLook(u, l)), `${trade} customer ${i + 1}`); used.unshift(...L); }
-    for (let i = 1; i < 25; i++) { const a = used[i * 3], z = used[(i - 1) * 3]; assert.ok(a.design !== z.design || a.font !== z.font, 'neighbours open differently'); } }
+  for (const trade of [...Object.keys(TRADES), 'Something else']) { const used = [];
+    for (let i = 0; i < 25; i++) { const l = chooseLook(makeBrief({ ...samples[0], id: 'c' + i, trade, tradeOther: '', colors: {}, link: '' }), used); assert.ok(FONTS[l.design][l.font]); assert.ok(!used.some(u => sameLook(u, l)), `${trade} customer ${i + 1}`); const z = used[0]; assert.ok(!z || l.design !== z.design || l.font !== z.font, `${trade}: neighbours look different`); used.unshift(l); } }
   // Same color request from everyone: layout and lettering still change.
-  const used = [], first = new Set(); for (let i = 0; i < 12; i++) { const L = chooseLooks(makeBrief({ ...samples[0], id: 'n' + i, trade: 'Plumbing', colors: { text: 'navy' } }), used); first.add(L[0].design + L[0].font); used.unshift(...L); } assert.ok(first.size >= 9, String(first.size));
-  const b = makeBrief(samples.find(s => s.trade === 'Plumbing')); b.usedTops = ['plumb-1']; assert.notEqual(normalize({ tops: ['plumb-1', 'plumb-6', 'plumb-13'] }, b).looks[0].top, 'plumb-1');
+  const used = [], first = new Set(); for (let i = 0; i < 12; i++) { const l = chooseLook(makeBrief({ ...samples[0], id: 'n' + i, trade: 'Plumbing', colors: { text: 'navy' } }), used); first.add(l.design + l.font + l.hero + l.flip); used.unshift(l); } assert.ok(first.size >= 9, String(first.size));
+  const b = makeBrief(samples.find(s => s.trade === 'Plumbing')); b.usedTops = ['plumb-1']; assert.notEqual(normalize({ tops: ['plumb-1', 'plumb-6', 'plumb-13'] }, b).look.top, 'plumb-1');
 });
-test('switching looks keeps the words and changes the page', () => {
-  const b = makeBrief(samples[0]), s = normalize(samples[0].sample, b), h = [0, 1, 2].map(pick => renderPage(context({ brief: b, spec: s, edit: { pick, text: { headline: 'My own headline' } } }), 'Home'));
-  for (const x of h) assert.ok(x.includes('My own headline</h1>') && !/undefined|NaN|\[object/.test(x)); assert.equal(new Set(h.map(x => /<body class="(d-\w+)/.exec(x)[1])).size, 3);
+test('the page has two buttons for the owner and no editing controls', () => {
+  const b = makeBrief(samples[0]), h = renderPage(context({ brief: b, spec: normalize(samples[0].sample, b), owner: true }), 'Home'), site = h.slice(h.indexOf('<div id="site">'));
+  assert.equal((h.match(/data-open=/g) || []).filter(Boolean).length, 2); assert.ok(!/data-text|data-photo|contenteditable/i.test(h) && !/data-open/.test(site.split('<script>')[0]));
+});
+test('a trade typed by hand gets fitting photos or none', () => {
+  const b = makeBrief({ ...samples[0], trade: 'Something else', tradeOther: 'pickle maker', colors: {}, link: '' }), html = raw => renderPage(context({ brief: b, spec: normalize(raw, b) }), 'Home').match(/<main>[\s\S]*<\/main>/)[0];
+  assert.deepEqual(b.stock, []); assert.ok(!/_a\/stock/.test(html({})) && /noph/.test(html({}))); assert.match(html({ fitting: ['detail-1', 'nope'], tops: ['detail-1'] }), /stock\/detail-1/); assert.ok(schemaFor(b).properties.fitting);
+  assert.ok(!schemaFor(makeBrief(samples[0])).properties.fitting); assert.match(makeBrief({ ...samples[0], trade: 'Something else', tradeOther: 'car cleaning' }).stock[0], /^detail/);
 });
