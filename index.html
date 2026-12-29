@@ -1656,6 +1656,23 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
 .svweb .sframe .vexl{left:12px;right:auto;bottom:12px}
 @media (prefers-reduced-motion:reduce){.svweb .sin img,.svweb .sphs img{animation:none}}
 @media (max-width:700px){html.lk-new #services #sv0 .svis.svweb{display:flex!important;margin:0 0 20px}html.lk-new #sv0 .svweb .swrap{padding:0 12% 26px 0}html.lk-new #sv0 .svweb .sphone{border-radius:20px;padding:4px}html.lk-new #sv0 .svweb .sphs{border-radius:16px}html.lk-new #sv0 .svweb .pages4{display:none}}
+
+/* pricing cards (2026-12-29) */
+#pricing .plan{display:flex;flex-direction:column}
+#pricing .plan h3{margin:0;font-size:22px}
+#pricing .pfor{margin:4px 0 0;color:#6e6e73;font-size:15px}
+#pricing .plead{margin:6px 0 0;font-weight:600;font-size:15px}
+#pricing .plan ul{margin:18px 0 18px}
+#pricing .ptrade{margin-top:auto;padding:16px 18px;border-radius:14px;background:#f5f5f7}
+#pricing .ptrade b{display:block;font-size:13px;letter-spacing:.02em;margin-bottom:4px}
+#pricing .ptrade p{margin:0;font-size:14px;line-height:1.55;color:#424245}
+#pricing .pgo{display:flex;flex-direction:column;align-items:center;gap:10px;margin:30px 0 8px;text-align:center}
+#pricing .pgo span{font-size:14px;color:#6e6e73}
+@media(max-width:700px){
+  html.lk-new #pricing .ptrade{padding:14px 16px}
+  html.lk-new #pricing .pgo{margin-top:22px}
+  html.lk-new #pricing .pgo .btn{width:100%;max-width:420px}
+}
 </style>
 </head>
 <body>
@@ -2097,20 +2114,20 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
   <p class="mute">The home page preview is always free. Once you start your plan, your site gets up to 4 pages you pick. Extra pages are $30 each, one time.</p>
   <div class="plans">
     <div class="plan hot rv">
-      <h3>Monthly</h3><p class="mute">We build it, host it and keep it fresh.</p>
+      <h3>Monthly</h3><p class="pfor">We build it, host it and keep it fresh.</p>
       <div class="price">$200<small> a month</small></div>
-      <p class="small">No setup fee. No contract. Cancel anytime.</p>
-      <ul><li>Full multi-page site for your business</li><li>Hosting, security and a free web address</li><li>Unlimited changes by text</li><li>Up to 4 pages you pick, extra pages $30 one time</li><li>Monthly report: calls, form requests, visits</li></ul>
-      <a class="btn pri" href="#builder">Start with a free preview</a>
+      <p class="plead">Nothing big up front, and you never touch a thing.</p>
+      <ul><li>Up to 4 pages you pick</li><li>Unlimited small changes by text</li><li>Hosting, security and your domain, covered</li><li>A business email at your domain, sent to your inbox</li><li>Help setting up your Google Business Profile</li><li>If anything breaks, we fix it</li><li>Monthly report: calls, form requests, visits</li></ul>
+      <div class="ptrade"><b>Good to know</b><p>Cancel anytime. The site comes down at the end of your last paid month, and your domain stays yours. Extra pages past 4 are $30 each, one time.</p></div>
     </div>
     <div class="plan rv d2">
-      <h3>What you never pay for</h3><p class="mute">No surprises on your bill.</p>
+      <h3>What you never pay for</h3><p class="pfor">No surprises on your bill.</p>
       <div class="price">$0<small> extra</small></div>
-      <p class="small">The preview is free, and so is leaving.</p>
+      <p class="plead">The preview is free, and so is leaving.</p>
       <ul><li>No setup fee</li><li>No contract or lock-in</li><li>No charge for changes</li><li>No fee to take your domain with you</li><li>No call or card to see your preview</li></ul>
-      <a class="btn sec" href="#builder">See your free preview</a>
     </div>
   </div>
+  <div class="pgo rv"><a class="btn pri" href="#builder">Start with a free preview</a><span>No card, no setup fee, no contract.</span></div>
   <div class="addons rv">
     <h3>Add when you're ready</h3>
     <div><a href="#start" data-ask="mct"><b>Missed-call text back</b><span>$50/month · Coming soon</span></a><a href="#start" data-ask="lead"><b>Lead finder</b><span>$200/month · Coming soon</span></a><a href="#start" data-ask="logo"><b>Logo design</b><span>$100 one time</span></a><a href="#start" data-ask="cards"><b>Business cards</b><span>100 cards $49, shipped</span></a><a href="#start" data-ask="merch"><b>Merch</b><span>Priced by quote</span></a></div>
@@ -2574,7 +2591,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  {k:'web',g:'Monthly',t:'Custom website',n:200,u:'mo',extra:'Extra pages $30 each, one time',
   d:'A site designed for your business, not a template. We build it, host it and keep it up to date, so you never have to touch it.',
   how:['See your home page free','Love it? Start your plan','We build the rest and go live'],
-  get:['Up to 4 pages you pick, like Home, Services, About, Contact','Your own domain, in your name','Hosting and security included','Unlimited changes by text','Monthly report: calls, forms, visits']},
+  get:['Up to 4 pages you pick, like Home, Services, About, Contact','Hosting, security and your domain, covered','Unlimited small changes by text','A business email at your domain','Help setting up your Google Business Profile','Monthly report: calls, forms, visits']},
  {k:'mct',g:'Monthly',t:'Missed-call text back',n:50,u:'mo',soon:1,
   d:'When you can\'t pick up, the caller gets a text from your business within seconds, so they don\'t call the next company on Google.',
   how:['Someone calls and you miss it','They get a text from you right away','They reply or book a time, and you get notified'],
