@@ -1,0 +1,15 @@
+# Worker that emails website preview requests. Deploy once: npx wrangler deploy (from this folder).
+# Then in Cloudflare: Workers & Pages > clickcreategrow-site > Settings > Bindings > Add > Service binding,
+# variable name LEADS, service clickcreategrow-leads. Redeploy the site.
+name = "clickcreategrow-leads"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[[send_email]]
+name = "EMAIL"
+destination_address = "clickcreategrow@gmail.com"
+
+[vars]
+TO = "clickcreategrow@gmail.com"
+FROM = "leads@clickcreategrow.com"
