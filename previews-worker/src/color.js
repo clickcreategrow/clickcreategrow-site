@@ -67,7 +67,7 @@ export function palette({ brand, second, dark = false, paper = false }) {
   }
   const [pop, onPop] = fill(two);
   return { bg, soft, ink, muted, deep, onDeep, accent, onAccent, pop, onPop,
-    link: until(accent, soft, 4.6, dark ? 1 : -1), deepLink: until(toHex(Math.max(bL, 0.72), bC, bH), deep, 4.6, 1), deepPop: until(pop, deep, 4.6, 1) };
+    link: until(accent, soft, 4.6, dark ? 1 : -1), deepLink: until(toHex(Math.max(bL, 0.72), bC, bH), deep, 4.6, 1), deepPop: until(toOklch(pop)[1] < 0.03 && bC > 0.03 ? accent : pop, deep, 4.6, 1) };
 }
 
 export const cssVars = p => Object.entries(p).map(([k, v]) => `--${k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}:${v}`).join(';');
