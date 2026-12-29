@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ClickCreateGrow | Websites that grow your business</title>
 <link rel="canonical" href="https://clickcreategrow.com/">
-<meta name="description" content="Custom websites for local businesses, built, hosted and kept up to date for you. $200 a month, no contract. See your new home page free within 72 hours.">
+<meta name="description" content="Custom websites for local businesses. We run it for $200 a month, or you own it for $2,000 one time. See your new home page free within 72 hours.">
 <meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ClickCreateGrow">
@@ -1616,7 +1616,6 @@ html.is-android .pnt{border-radius:22px;background:#fff}html.is-android .pnt img
 
   /* pricing */
   html.lk-new #pricing .plan{padding:28px 22px!important;text-align:left}
-  html.lk-new #pricing .plan.d2{display:none!important}
   html.lk-new #pricing .plan li{margin-bottom:10px}
 
   /* faq */
@@ -1656,6 +1655,32 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
 .svweb .sframe .vexl{left:12px;right:auto;bottom:12px}
 @media (prefers-reduced-motion:reduce){.svweb .sin img,.svweb .sphs img{animation:none}}
 @media (max-width:700px){html.lk-new #services #sv0 .svis.svweb{display:flex!important;margin:0 0 20px}html.lk-new #sv0 .svweb .swrap{padding:0 12% 26px 0}html.lk-new #sv0 .svweb .sphone{border-radius:20px;padding:4px}html.lk-new #sv0 .svweb .sphs{border-radius:16px}html.lk-new #sv0 .svweb .pages4{display:none}}
+
+/* two plans (2026-12-29) */
+#pricing .plan{display:flex;flex-direction:column}
+#pricing .plan h3{margin:0;font-size:22px}
+#pricing .phd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#pricing .prec{font-size:12px;font-weight:700;letter-spacing:.03em;color:#fff;background:#2563EB;border-radius:999px;padding:5px 10px}
+#pricing .pfor{margin:4px 0 0;color:#6e6e73;font-size:15px}
+#pricing .plead{margin:6px 0 0;font-weight:600;font-size:15px}
+#pricing .plan ul{margin:18px 0 18px}
+#pricing .ptrade{margin-top:auto;padding:16px 18px;border-radius:14px;background:#f5f5f7}
+#pricing .ptrade b{display:block;font-size:13px;letter-spacing:.02em;margin-bottom:4px}
+#pricing .ptrade p{margin:0;font-size:14px;line-height:1.55;color:#424245}
+#pricing .plan.own .price small{white-space:nowrap}
+#pricing .pgo{display:flex;flex-direction:column;align-items:center;gap:10px;margin:30px 0 8px;text-align:center}
+#pricing .pgo span{font-size:14px;color:#6e6e73}
+#pricing .plan:hover{transform:none}
+.payown{margin:10px 0 0;font-size:14px;color:#6e6e73;text-align:center}
+.payown b{color:var(--ink)}
+.ppseg{display:flex;gap:4px;padding:4px;border-radius:999px;background:#f0f0f3;margin-bottom:12px}
+.ppseg button{flex:1;border:0;background:none;border-radius:999px;padding:8px 10px;font:600 13px/1.2 inherit;color:#424245;cursor:pointer;white-space:nowrap}
+.ppseg button[aria-checked="true"]{background:#000;color:#fff}
+@media(max-width:700px){
+  html.lk-new #pricing .plans{gap:16px}
+  html.lk-new #pricing .ptrade{padding:14px 16px}
+  html.lk-new #pricing .pgo .btn{width:100%;max-width:420px}
+}
 </style>
 </head>
 <body>
@@ -1795,7 +1820,7 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
 
     <article class="slide" id="sv0" role="tabpanel" aria-label="Custom website">
       <div class="stxt">
-        <span class="tg2 inc">Our main service · $200/month</span>
+        <span class="tg2 inc">Our main service · $200/month or $2,000 to own</span>
         <h3>A custom website, built for your business</h3>
         <p>Not a template. A site designed around your trade, your area and your customers, hosted and kept up to date for you.</p>
         <div class="cols2">
@@ -2040,7 +2065,7 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
     <li><span class="hwn">Step 2</span><h3 id="hw2t"></h3><p id="hw2p"></p></li>
     <li><span class="hwn">Step 3</span><h3 id="hw3t"></h3><p id="hw3p"></p><p class="hwsoon" id="hwsoon" hidden>Coming soon. Tap Notify me on the pricing page and we'll tell you when it's ready.</p></li>
   </ol>
-  <div class="hwgo rv d2"><a class="btn pri" id="hwbtn" href="#builder">Get website preview</a><span id="hwprice">$200 a month. No contract.</span></div>
+  <div class="hwgo rv d2"><a class="btn pri" id="hwbtn" href="#builder">Get website preview</a><span id="hwprice">$200 a month, or $2,000 to own it.</span></div>
 </div></section>
 
 <section class="band txt" hidden><div class="wrap">
@@ -2078,6 +2103,7 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
       <div class="tot"><dt>Left over</dt><dd id="pl">$300</dd></div>
     </dl>
   </div>
+  <p class="payown rv">Rather own it? $2,000 one time is about <b id="pown">4 jobs</b>.</p>
   <p class="paynote rv">Simple math, not a promise of results.</p>
   <h3 class="cmph rv">Your options, side by side</h3>
   <div class="cmpw rv d1"><table class="cmp">
@@ -2086,31 +2112,33 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
       <tr><th scope="row">Do nothing<small>Customers who search find someone else.</small></th><td data-l="Upfront">$0</td><td data-l="Monthly">$0</td><td data-l="Contract">None</td><td data-l="Who does the work">Nobody</td></tr>
       <tr><th scope="row">Build it yourself<small>Site builders, templates, late nights.</small></th><td data-l="Upfront">$0</td><td data-l="Monthly">Builder fees</td><td data-l="Contract">Varies</td><td data-l="Who does the work">You</td></tr>
       <tr><th scope="row">Hire an agency<small>Good work, on their schedule.</small></th><td data-l="Upfront">Often thousands</td><td data-l="Monthly">Extra for hosting and changes</td><td data-l="Contract">Often</td><td data-l="Who does the work">Them, when they get to it</td></tr>
-      <tr class="us"><th scope="row">ClickCreateGrow<small>Built and run for you.</small></th><td data-l="Upfront">$0</td><td data-l="Monthly">$200</td><td data-l="Contract">None, cancel anytime</td><td data-l="Who does the work">Us. You text the changes.</td></tr>
+      <tr class="us"><th scope="row">ClickCreateGrow, we run it<small>Built and run for you.</small></th><td data-l="Upfront">$0</td><td data-l="Monthly">$200</td><td data-l="Contract">None, cancel anytime</td><td data-l="Who does the work">Us. You text the changes.</td></tr>
+      <tr class="us"><th scope="row">ClickCreateGrow, you own it<small>Built for you, then handed over.</small></th><td data-l="Upfront">$2,000</td><td data-l="Monthly">Your own hosting and domain</td><td data-l="Contract">None</td><td data-l="Who does the work">Us to build it. Then you, or us at $30 a change.</td></tr>
     </tbody>
   </table></div>
 </div></section>
 
 <section class="band" id="pricing"><div class="wrap">
   <span class="kick rv">Pricing</span>
-  <h2 class="rv d1">One simple price. Everything included.</h2>
-  <p class="mute">The home page preview is always free. Once you start your plan, your site gets up to 4 pages you pick. Extra pages are $30 each, one time.</p>
+  <h2 class="rv d1">Two ways to get your site.</h2>
+  <p class="mute">Both start with the same free home page preview. You pick a plan after you've seen it.</p>
   <div class="plans">
     <div class="plan hot rv">
-      <h3>Monthly</h3><p class="mute">We build it, host it and keep it fresh.</p>
+      <div class="phd"><h3>We run it</h3><span class="prec">Recommended</span></div><p class="pfor">For owners who want it handled.</p>
       <div class="price">$200<small> a month</small></div>
-      <p class="small">No setup fee. No contract. Cancel anytime.</p>
-      <ul><li>Full multi-page site for your business</li><li>Hosting, security and a free web address</li><li>Unlimited changes by text</li><li>Up to 4 pages you pick, extra pages $30 one time</li><li>Monthly report: calls, form requests, visits</li></ul>
-      <a class="btn pri" href="#builder">Start with a free preview</a>
+      <p class="plead">Nothing big up front, and you never touch a thing.</p>
+      <ul><li>Up to 4 pages you pick</li><li>Unlimited small changes by text</li><li>Hosting, security and your domain, covered</li><li>A business email at your domain, sent to your inbox</li><li>Help setting up your Google Business Profile</li><li>If anything breaks, we fix it</li></ul>
+      <div class="ptrade"><b>The trade</b><p>The site is part of your plan. Cancel anytime: the site comes down at the end of your last paid month, and your domain stays yours. Extra pages past 4 are $30 each, one time.</p></div>
     </div>
-    <div class="plan rv d2">
-      <h3>What you never pay for</h3><p class="mute">No surprises on your bill.</p>
-      <div class="price">$0<small> extra</small></div>
-      <p class="small">The preview is free, and so is leaving.</p>
-      <ul><li>No setup fee</li><li>No contract or lock-in</li><li>No charge for changes</li><li>No fee to take your domain with you</li><li>No call or card to see your preview</li></ul>
-      <a class="btn sec" href="#builder">See your free preview</a>
+    <div class="plan own rv d2">
+      <h3>You own it</h3><p class="pfor">For owners who'd rather pay once.</p>
+      <div class="price">$2,000<small> one time</small></div>
+      <p class="plead">No monthly payment to us, ever.</p>
+      <ul><li>As many pages as you need</li><li>Custom animations made for your brand</li><li>2 rounds of changes before we hand it over</li><li>The site, its files and the domain, all in your name</li><li>A short video showing how your site works</li><li>Free fixes for the first 30 days</li></ul>
+      <div class="ptrade"><b>The trade</b><p>After handover, changes are $30 each, and you pay for your own hosting and domain (a domain is usually $10 to $20 a year). Sites over about 20 pages start with a quick talk.</p></div>
     </div>
   </div>
+  <div class="pgo rv"><a class="btn pri" href="#builder">Start with a free preview</a><span>No card, no setup fee. Pick your plan after you see it.</span></div>
   <div class="addons rv">
     <h3>Add when you're ready</h3>
     <div><a href="#start" data-ask="mct"><b>Missed-call text back</b><span>$50/month · Coming soon</span></a><a href="#start" data-ask="lead"><b>Lead finder</b><span>$200/month · Coming soon</span></a><a href="#start" data-ask="logo"><b>Logo design</b><span>$100 one time</span></a><a href="#start" data-ask="cards"><b>Business cards</b><span>100 cards $49, shipped</span></a><a href="#start" data-ask="merch"><b>Merch</b><span>Priced by quote</span></a></div>
@@ -2121,15 +2149,17 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
   <div class="fq">
     <div class="fqh"><h2 class="rv">Questions, answered.</h2><p class="rv d1">Something else? Email <a href="mailto:contact@clickcreategrow.com">contact@clickcreategrow.com</a> or message <a href="https://instagram.com/clickcreategrowco" rel="noopener" target="_blank">@clickcreategrowco</a> on Instagram.</p></div>
     <div class="fql">
-    <details><summary>How many pages do I get?</summary><p>Up to 4, and you pick them. Most businesses go with Home, Services, About and Contact, but you can swap in Gallery, Reviews, Where we are or anything else. Smaller things like reviews, hours or a map can sit on your Home page with their own menu link. Need more pages? They are $30 each, one time.</p></details>
-    <details><summary>Is the preview really free?</summary><p>Yes. Tell us about your business and we build your home page and email it to you within 72 hours. It costs nothing and needs no card. If you love it, you start your plan and we build the rest of your pages.</p></details>
-    <details><summary>Who owns the site and the domain?</summary><p>The domain is yours. It is registered in your name from day one. The website is part of your monthly plan: we build it, host it and keep it running for you. It isn't sold separately. If you ever leave, your domain goes with you and we help you move it.</p></details>
+    <details><summary>Which plan should I pick?</summary><p>If you want it handled, pick We run it: $200 a month covers changes, hosting and fixes, and you never touch a thing. If you'd rather pay once and look after it yourself, pick You own it: $2,000 and it's all yours. $200 a month adds up to $2,000 in 10 months, so it comes down to whether you want us running it.</p></details>
+    <details><summary>How many pages do I get?</summary><p>On We run it, up to 4, and you pick them. Most businesses go with Home, Services, About and Contact, but you can swap in Gallery, Reviews, Where we are or anything else. Smaller things like reviews, hours or a map can sit on your Home page with their own menu link. Extra pages are $30 each, one time. On You own it, you get as many pages as you need. Sites over about 20 pages start with a quick talk.</p></details>
+    <details><summary>Is the preview really free?</summary><p>Yes, for both plans. Tell us about your business and we build your home page and email it to you within 72 hours. It costs nothing and needs no card. If you love it, you pick a plan and we build the rest of your pages.</p></details>
+    <details><summary>Who owns the site and the domain?</summary><p>Your domain is registered in your name from day one on both plans. On We run it, the website is part of your monthly plan: we build it, host it and keep it running for you. On You own it, the site and all its files are handed over to you, so they are yours to keep.</p></details>
+    <details><summary>What do I pay after buying the site?</summary><p>On You own it, there is nothing to pay us each month. You pay for your own domain (usually $10 to $20 a year) and hosting, and $30 for each change you want us to make after handover. Fixes are free for the first 30 days, and you get 2 rounds of changes before we hand it over.</p></details>
     <details><summary>I already have a website. Can you still help?</summary><p>Yes. We build you a new one and point your current domain at it, so your web address stays the same.</p></details>
     <details><summary>Do I need to get on a call?</summary><p>No. Everything can happen by text or email. If you would rather talk, we can do that too.</p></details>
-    <details><summary>Can I change things later?</summary><p>As often as you need. Text us what to change, like new photos, prices or hours, and we update it for you.</p></details>
+    <details><summary>Can I change things later?</summary><p>On We run it, as often as you need. Text us what to change, like new photos, prices or hours, and we update it for you. On You own it, you can change it yourself, or we do it for $30 a change.</p></details>
     <details><summary>Will this get me on Google?</summary><p>Every site is built with the basics search engines look for: fast pages, clear titles, and your services and area spelled out. Nobody can honestly promise first place on Google, so we don't.</p></details>
-    <details><summary>How do I know it's working?</summary><p>You get a short report each month with your visits, calls and form requests.</p></details>
-    <details><summary>What happens if I cancel?</summary><p>You can cancel any month, no questions asked. The website comes down when your last paid month ends, and your domain stays yours.</p></details>
+    <details><summary>How do I know it's working?</summary><p>Coming soon on We run it: a short report each month with your visits, calls and form requests.</p></details>
+    <details><summary>What happens if I cancel?</summary><p>On We run it, you can cancel any month, no questions asked. The website comes down when your last paid month ends, and your domain stays yours. You own it has nothing to cancel.</p></details>
     <details><summary>Do I need to know anything about websites?</summary><p>No. If you can answer a few questions about your business, you can get a site. Design, hosting and the technical parts are on us.</p></details>
     <details><summary>How does missed-call text back work?</summary><p>When a call to your business number goes unanswered, the caller gets a text from that same number with a few times to call back. When they pick one, it lands on your calendar with their name and number. It is coming soon.</p></details>
     <details><summary>Is the lead finder spam?</summary><p>No. We pick a short list of businesses that actually fit what you sell, write each one a personal email, send a few a day from a separate address, and include a clear way to opt out, as the law requires. It is coming soon.</p></details>
@@ -2244,7 +2274,7 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
 <div class="pp" id="plans" role="dialog" aria-modal="true" aria-labelledby="ppT" hidden>
   <div class="pptop"><a href="#top" class="pplogo" data-close><img src="/assets/brand/logo-horizontal.svg" alt="ClickCreateGrow" width="170" height="32"></a><button type="button" class="ppx" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to site</button></div>
   <div class="ppw">
-    <header class="pph"><span class="kick">Pricing</span><h1 id="ppT">Pay for what you need. Nothing else.</h1><p>Start with a website and add the rest when you're ready. No contract, and monthly services cancel anytime. Pick what you want below and your total updates.</p></header>
+    <header class="pph"><span class="kick">Pricing</span><h1 id="ppT">Pay for what you need. Nothing else.</h1><p>Start with a website, monthly or yours to own, and add the rest when you're ready. No contract, and monthly services cancel anytime. Pick what you want below and your total updates.</p></header>
     <div id="pprows"></div>
     <p class="ppfine">Nothing is charged until you approve your work. Prices in US dollars.</p>
   </div>
@@ -2459,11 +2489,11 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  const a=samples[5];$('baft').innerHTML=siteHTML(a,design(a,0));}}
 /* roi */
 {const jv=$('jv');if(jv){const f=n=>'$'+Math.round(n).toLocaleString('en-US');
- const upd=()=>{const v=+jv.value;$('jvo').textContent=f(v);$('pj').textContent=f(v);$('pl').textContent=(v<200?'\u2212':'')+f(Math.abs(v-200))};
+ const upd=()=>{const v=+jv.value;$('jvo').textContent=f(v);$('pj').textContent=f(v);$('pl').textContent=(v<200?'\u2212':'')+f(Math.abs(v-200));const n=Math.ceil(2000/v);$('pown').textContent=n+' job'+(n>1?'s':'')};
  jv.addEventListener('input',upd);upd();}}
 /* how it works picker */
 {const box=document.querySelector('.hwpick');if(box){
- const HW={web:['See your home page free','Tell us your business name, what you do and what you like. We build your home page and email you the link within 72 hours.','Love it? We build the rest','Start your plan and we build your other pages, then put it all live on your own domain. After that, changes are just a text away.','Get website preview','#builder','$200 a month. No contract.'],
+ const HW={web:['See your home page free','Tell us your business name, what you do and what you like. We build your home page and email you the link within 72 hours.','Love it? We build the rest','Start your plan and we build your other pages, then put it all live on your own domain. After that, changes are just a text away.','Get website preview','#builder','$200 a month, or $2,000 to own it.'],
  mct:['We set it up on your number','When a call goes unanswered, the caller gets a text from your number with a few times to call back. You write the message.','Keep the job','They pick a time and it lands on your calendar with their name and number.','See pricing','#start','$50 a month, added to your website.',1],
  lead:['Tell us who you sell to','We build a short list of businesses in your area that fit what you sell.','Replies come to you','We write each one a personal email, send a few a day, and forward every reply to you.','See pricing','#start','$200 a month.',1],
  logo:['Pick from a few directions','We design a few options from what you tell us about your business.','Get your files','We refine the one you like, then send every file for print, web and social.','See pricing','#start','$100 one time.'],
@@ -2571,10 +2601,10 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
 }}
 /* pricing page. Edit prices here: n = price, u = 'mo' or 'once', soon = coming soon (not charged), n:null = quote */
 {const SV=[
- {k:'web',g:'Monthly',t:'Custom website',n:200,u:'mo',extra:'Extra pages $30 each, one time',
-  d:'A site designed for your business, not a template. We build it, host it and keep it up to date, so you never have to touch it.',
-  how:['See your home page free','Love it? Start your plan','We build the rest and go live'],
-  get:['Up to 4 pages you pick, like Home, Services, About, Contact','Your own domain, in your name','Hosting and security included','Unlimited changes by text','Monthly report: calls, forms, visits']},
+ {k:'web',g:'Website',t:'Custom website',n:200,u:'mo',extra:'Extra pages $30 each, one time',
+  d:'A site designed for your business, not a template. Pick how you want it: we run it for you every month, or you pay once and own it.',
+  how:['See your home page free','Love it? Pick your plan','We build the rest and go live'],
+  get:[]},
  {k:'mct',g:'Monthly',t:'Missed-call text back',n:50,u:'mo',soon:1,
   d:'When you can\'t pick up, the caller gets a text from your business within seconds, so they don\'t call the next company on Google.',
   how:['Someone calls and you miss it','They get a text from you right away','They reply or book a time, and you get notified'],
@@ -2595,24 +2625,26 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   d:'Shirts, hats and more with your logo, for your team or your customers. The price depends on the item and how many you need.',
   how:['Tell us what you want and how many','We send you a price and a mockup','We order and ship it'],
   get:['Your logo on shirts, hats and more','A mockup before you pay','Bulk pricing']}];
+ const WEB={run:{n:200,u:'mo',extra:'Extra pages $30 each, one time',get:['Up to 4 pages you pick','Unlimited small changes by text','Hosting, security and your domain, covered','A business email at your domain','If anything breaks, we fix it']},own:{n:2000,u:'once',extra:'Changes after handover $30 each',get:['As many pages as you need','Custom animations for your brand','2 rounds of changes, then handover','Site, files and domain in your name','Free fixes for 30 days']}};let wp='run';Object.assign(SV[0],WEB.run);
  const P=$('plans'),R=$('pprows'),sel=new Set(['web']),and=a=>a.join(', ').replace(/, ([^,]*)$/,' and $1');
- const price=o=>o.n==null?'<b>Quote</b><span>by order</span>':`<b>$${o.n}</b><span>${o.u==='mo'?'per month':'one time'}</span>`;
- let html='',grp='';SV.forEach(o=>{if(o.g!==grp){grp=o.g;html+=`<h2 class="ppg">${grp==='Monthly'?'Monthly services':'One-time services'}</h2>`}
+ const usd=n=>'$'+n.toLocaleString('en-US'),price=o=>o.n==null?'<b>Quote</b><span>by order</span>':`<b>${usd(o.n)}</b><span>${o.u==='mo'?'per month':'one time'}</span>`;
+ const build=()=>{let html='',grp='';SV.forEach(o=>{if(o.g!==grp){grp=o.g;html+=`<h2 class="ppg">${grp==='Website'?'Your website':grp==='Monthly'?'Monthly services':'One-time services'}</h2>`}
   html+=`<article class="ppr${o.soon?' soon':''}" data-k="${o.k}"><div class="ppa"><h3>${o.t}${o.soon?' <i class="ppsoon">Coming soon</i>':''}</h3><p>${o.d}</p></div>
   <div class="ppb"><h4>How it works</h4><ol>${o.how.map(x=>`<li>${x}</li>`).join('')}</ol></div>
   <div class="ppc"><h4>What you get</h4><ul>${o.get.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-  <div class="ppd"><div class="ppp">${price(o)}</div>${o.extra?`<small>${o.extra}</small>`:''}<button type="button" class="ppadd" aria-pressed="false" data-k="${o.k}">${o.soon?'Notify me':'Add to plan'}</button></div></article>`});
- R.innerHTML=html;
+  <div class="ppd">${o.k==='web'?`<div class="ppseg" role="radiogroup" aria-label="Website plan"><button type="button" role="radio" aria-checked="${wp==='run'}" data-wp="run">We run it</button><button type="button" role="radio" aria-checked="${wp==='own'}" data-wp="own">You own it</button></div>`:''}<div class="ppp">${price(o)}</div>${o.extra?`<small>${o.extra}</small>`:''}<button type="button" class="ppadd" aria-pressed="false" data-k="${o.k}">${o.soon?'Notify me':'Add to plan'}</button></div></article>`});
+ R.innerHTML=html};build();
  const upd=()=>{R.querySelectorAll('.ppadd').forEach(b=>{const k=b.dataset.k,o=SV.find(x=>x.k===k),on=sel.has(k);b.setAttribute('aria-pressed',on);b.textContent=on?(o.soon?'On the list':'Added'):(o.soon?'Notify me':'Add to plan');b.closest('.ppr').classList.toggle('on',on)});
   const on=SV.filter(o=>sel.has(o.k)),live=on.filter(o=>!o.soon),mo=live.filter(o=>o.u==='mo').reduce((x,o)=>x+o.n,0),once=live.filter(o=>o.u==='once').reduce((x,o)=>x+o.n,0),q=live.filter(o=>o.n==null).map(o=>o.q),soon=on.filter(o=>o.soon).map(o=>o.t.toLowerCase());
-  $('pptot').innerHTML=mo?`$${mo}<span>/month</span>`:once?`$${once}<span>one time</span>`:q.length?'Quote':'Pick a service';
-  const l=[];if(mo&&once)l.push(`+ $${once} one time`);if(q.length)l.push('+ quote for '+and(q));if(soon.length)l.push('Updates on '+and(soon));$('ppq').textContent=l.join(' · ');
+  $('pptot').innerHTML=mo?`${usd(mo)}<span>/month</span>`:once?`${usd(once)}<span>one time</span>`:q.length?'Quote':'Pick a service';
+  const l=[];if(mo&&once)l.push(`+ ${usd(once)} one time`);if(q.length)l.push('+ quote for '+and(q));if(soon.length)l.push('Updates on '+and(soon));$('ppq').textContent=l.join(' · ');
   const web=sel.has('web');$('ppprev').hidden=!web;$('ppsend').hidden=web;$('ppsend').textContent='Continue';$('ppsend').classList.toggle('dis',!on.length);
-  window.ccgAddons=on.filter(o=>o.k!=='web').map(o=>({key:o.k,title:o.t,price:o.soon?'coming soon':o.n==null?'quote':'$'+o.n+(o.u==='mo'?'/month':' one time')}));
+  window.ccgPlan=web?(wp==='own'?'own':'monthly'):'';window.ccgAddons=on.filter(o=>o.k!=='web').map(o=>({key:o.k,title:o.t,price:o.soon?'coming soon':o.n==null?'quote':usd(o.n)+(o.u==='mo'?'/month':' one time')}));
+  if(web&&wp==='own')window.ccgAddons.unshift({key:'own',title:'Website plan: You own it',price:'$2,000 one time'});
   
-  $('ppqlist').innerHTML=on.map(o=>`<li><span>${o.t}</span><em>${o.soon?'Coming soon':o.n==null?'Quote':'$'+o.n+(o.u==='mo'?'/mo':' one time')}</em></li>`).join('');
-  $('ppqtot').textContent='Total: '+(mo?`$${mo} a month`:once?`$${once} one time`:q.length?'quote':'free')+($('ppq').textContent?' · '+$('ppq').textContent:'')};
- R.addEventListener('click',e=>{const b=e.target.closest('.ppadd');if(!b)return;const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);upd()});upd();
+  $('ppqlist').innerHTML=on.map(o=>`<li><span>${o.t}</span><em>${o.soon?'Coming soon':o.n==null?'Quote':usd(o.n)+(o.u==='mo'?'/mo':' one time')}</em></li>`).join('');
+  $('ppqtot').textContent='Total: '+(mo?`${usd(mo)} a month`:once?`${usd(once)} one time`:q.length?'quote':'free')+($('ppq').textContent?' · '+$('ppq').textContent:'')};
+ R.addEventListener('click',e=>{const w=e.target.closest('[data-wp]');if(w){if(w.dataset.wp!==wp){wp=w.dataset.wp;Object.assign(SV[0],WEB[wp]);sel.add('web');build();upd();R.querySelector(`[data-wp="${wp}"]`).focus()}return}const b=e.target.closest('.ppadd');if(!b)return;const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);upd()});upd();
  let last=null;
  const open=(push)=>{last=document.activeElement;P.hidden=false;document.documentElement.classList.add('pp-open');P.scrollTop=0;requestAnimationFrame(()=>P.classList.add('in'));if(push)history.pushState({plans:1},'','#plans');P.querySelector('.ppx').focus({preventScroll:true});document.querySelector('.topbar').classList.remove('open')};
  const close=(fromPop)=>{if(P.hidden)return;P.classList.remove('in');setTimeout(()=>{if(!RQ.hidden)reqView(false)},220);document.documentElement.classList.remove('pp-open');setTimeout(()=>{P.hidden=true},200);if(!fromPop&&history.state&&history.state.plans)history.back();last&&last.focus&&last.focus({preventScroll:true})};
@@ -2721,7 +2753,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   colors:{choice:picked('colors')[0]||'Pick for me',text:val('colorText')},inspo:[...$('gpinspo').children].map(r=>{const i=r.querySelectorAll('input');return{site:i[0].value.trim(),like:i[1].value.trim()}}).filter(x=>x.site||x.like),
   photos:phChoice(),media:useF().map((f,k)=>({name:f.file.name,size:f.file.size,type:f.file.type,section:f.section,note:f.note.trim(),key:up&&up.media[k]||null})),
   pages:['Home'],logo:{choice:picked('logo')[0]||'',file:logoFile?{name:logoFile.name,size:logoFile.size,type:logoFile.type,key:up&&up.logo||null}:null},
-  name:val('name'),email:val('email'),mediaPermission:F.elements.perm.checked,placeId,about:val('about'),addons:window.ccgAddons||[],turnstile:tsToken(),page:location.href});
+  name:val('name'),email:val('email'),mediaPermission:F.elements.perm.checked,placeId,about:val('about'),plan:window.ccgPlan||'',addons:window.ccgAddons||[],turnstile:tsToken(),page:location.href});
  const mail=d=>'mailto:contact@clickcreategrow.com?subject='+encodeURIComponent('Website preview request: '+d.business)+'&body='+encodeURIComponent(['Business: '+d.business,'City: '+(d.city||'-'),'About us: '+(d.about||'-'),'Link: '+(d.link||'-'),'Type: '+d.trade+(d.tradeOther?' ('+d.tradeOther+')':''),'Colors: '+d.colors.choice+(d.colors.text?' ('+d.colors.text+')':''),'Sites I like: '+(d.inspo.map(x=>x.site+(x.like?' ('+x.like+')':'')).join('; ')||'-'),'Photos/videos: '+(d.media.length?d.media.map(m=>m.name+' -> '+m.section+(m.note?' ('+m.note+')':'')).join('; ')+' (attached)':'none'),'Pages: '+d.pages.join(', '),'Logo: '+d.logo.choice,'','Name: '+d.name,'Email: '+d.email].join('\n'));
  /* uploads go to /api/upload; until storage exists it answers 503 and we say so */
  const upload=async()=>{const all=[...useF().map(f=>f.file),...(logoFile?[logoFile]:[])];if(!all.length)return{ok:true,media:[],logo:null};const keys=[];
