@@ -3,7 +3,10 @@ name = "clickcreategrow-previews"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
-workers_dev = false
+# TEST MODE: the Worker only answers on its own workers.dev address, at /test, behind a password. The website is not connected,
+# and every email goes to OWNER_EMAIL. To launch: workers_dev = false, TEST = "0", MONTHLY_CAP_USD = "20", then README step 3 on.
+workers_dev = true
+preview_urls = false
 keep_names = false   # page scripts are written as functions and sent as text; helper names would break them
 # Turn on only after the setup list in README.md is done:
 # routes = [{ pattern = "*.clickcreategrow.com/*", zone_name = "clickcreategrow.com" }]
@@ -38,11 +41,15 @@ simple = { limit = 40, period = 60 }
 # [images]
 # binding = "IMAGES"
 
+[observability]
+enabled = true
+
 [vars]
+TEST = "1"
 ROOT_DOMAIN = "clickcreategrow.com"
 OWNER_EMAIL = "clickcreategrow@gmail.com"
 FROM = "contact@clickcreategrow.com"
-MONTHLY_CAP_USD = "20"   # AI spending stops here; previews then wait for a person
+MONTHLY_CAP_USD = "4"   # AI spending stops here; previews then wait for a person
 APPROVE_FIRST = "10"     # this many previews wait for approval before going out; 0 = fully automatic
 PER_DAY = "40"
 PER_VISITOR_DAY = "3"
@@ -54,4 +61,4 @@ GOOGLE_SEARCHES_DAY = "300"
 GOOGLE_VIEWS_DAY = "30"
 GOOGLE_PHOTOS_DAY = "30"
 GOOGLE_CUSTOMER_PHOTOS = "0"     # "1" also shows photos customers posted, with their names
-# Secrets, set with "npx wrangler secret put NAME": ANTHROPIC_API_KEY, TURNSTILE_SECRET, GOOGLE_PLACES_KEY
+# Secrets, set with "npx wrangler secret put NAME": ANTHROPIC_API_KEY, TEST_PASSWORD (test mode, 8+ characters), TURNSTILE_SECRET, GOOGLE_PLACES_KEY

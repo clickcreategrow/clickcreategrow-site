@@ -2,6 +2,7 @@
 import { tradeFor } from './trades.js';
 import { colorsFromText } from './color.js';
 import { PLACE_ID } from './google.js';
+import { guideFor, chooseLooks } from './looks.js';
 
 const str = (v, max = 200) => String(v ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 export const slugify = s => str(s, 60).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/&/g, ' and ').replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 36).replace(/-+$/, '') || 'preview';
@@ -17,10 +18,10 @@ export function makeBrief(d, { full = false } = {}) {
     .map(m => ({ key: str(m.key, 260), type: str(m.type, 60), name: str(m.name, 120), section: str(m.section, 40), note: str(m.note, 200) }))
     .filter(m => d.mediaPermission && KEY.test(m.key) && /^(image|video)\//.test(m.type));
   const lk = str(d.logo?.file?.key, 260);
-  return {
+  const b = {
     id: str(d.id, 64).replace(/[^\w-]/g, ''), business: str(d.business, 80), city: str(d.city, 80), link: str(d.link, 300), placeId: PLACE_ID.test(d.placeId || '') ? d.placeId : '',
-    trade: other || trade, tradeKey: trade, about: str(d.about, 1200), cta: !str(d.phone) && /call/i.test(t.cta) ? 'Get in touch' : t.cta, startDesign: t.design,
-    colorChoice: str(d.colors?.choice, 40), colorText: str(d.colors?.text, 200), startColors: startColors(d, t),
+    trade: other || trade, tradeKey: trade, about: str(d.about, 1200), cta: !str(d.phone) && /call/i.test(t.cta) ? 'Get in touch' : t.cta,
+    colorChoice: str(d.colors?.choice, 40), colorText: str(d.colors?.text, 200), 
     inspo: (Array.isArray(d.inspo) ? d.inspo : []).slice(0, 5).map(x => ({ site: str(x.site, 120), like: str(x.like, 300) })).filter(x => x.site || x.like),
     // Extras they picked on the pricing page. Only for our emails: never shown on the site or given to the AI.
     addons: (Array.isArray(d.addons) ? d.addons : []).slice(0, 12).map(a => ({ title: str(a?.title, 80), price: str(a?.price, 40) })).filter(a => a.title),
@@ -28,15 +29,18 @@ export function makeBrief(d, { full = false } = {}) {
     // What they chose for photos: 'stock', 'own', 'google' or 'google+own'. Their own files only count if some arrived.
     ownOnly: d.photos === 'own' && media.length > 0, googlePhotos: PLACE_ID.test(d.placeId || '') && !['stock', 'own'].includes(d.photos),
     logoKey: d.mediaPermission && KEY.test(lk) && /^image\//.test(d.logo?.file?.type || '') ? lk : '',
-    name: str(d.name, 80), email: str(d.email, 160), phone: String(d.phone || '').replace(/\D/g, '').length >= 10 ? str(d.phone, 30) : '', stock: t.photos, items: t.items, pics: t.pics, where: t.where, near: null,
+    name: str(d.name, 80), email: str(d.email, 160), phone: String(d.phone || '').replace(/\D/g, '').length >= 10 ? str(d.phone, 30) : '', stock: t.photos, items: t.items, pics: t.pics, where: t.where, near: null, logo: null, usedTops: [],
   };
+  Object.assign(b, startColors(d, b)); b.askedColors = b.colorsFrom === 'asked' ? { brand: b.startColors.brand, second: b.startColors.second } : null; b.looks = chooseLooks(b);
+  return b;
 }
-function startColors(d, t) {
-  const c = colorsFromText(d.colors?.text), dark = /\b(dark|black)\b/i.test(d.colors?.text || '') || (!c.length && !!t.colors[2]);
-  if (!c.length) return { brand: t.colors[0], second: t.colors[1], dark };
+// Where the colors come from: 'asked' (they named some), 'ai' (their words, logo or website need a look), or 'trade' (our guide). A readable logo replaces this later.
+function startColors(d, b) {
+  const text = str(d.colors?.text), c = colorsFromText(text), dark = /\b(dark|black)\b/i.test(text), [brand, second, at] = guideFor(b).p[0];
   // "black and gold": the lively color leads, black becomes the background
-  if (c[0] === '#1b1b1d' && c[1]) return { brand: c[1], second: c[2] || c[0], dark: true };
-  return { brand: c[0], second: c[1] || c[0], dark };
+  if (c[0] === '#1b1b1d' && c[1]) return { startColors: { brand: c[1], second: c[2] || c[0], dark: true }, colorsFrom: 'asked' };
+  if (c.length) return { startColors: { brand: c[0], second: c[1] || c[0], dark: dark && c[0] !== '#1b1b1d' }, colorsFrom: 'asked' };
+  return { startColors: { brand, second, dark: at === 'dark' }, colorsFrom: text || b.link || b.logoKey ? 'ai' : 'trade' };
 }
 export function validLead(d) {
   return !!(d && d.kind !== 'request' && str(d.business) && str(d.trade) && str(d.name) && /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[a-z]{2,}$/i.test(String(d.email || '').trim()) );

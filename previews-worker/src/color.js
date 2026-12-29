@@ -36,16 +36,20 @@ function until(hex, bg, min, dir) {
   return h;
 }
 
-export function palette({ brand, second, dark = false }) {
+export function palette({ brand, second, dark = false, paper = false }) {
   if (!isHex(brand)) brand = '#1f4e79';
   if (!isHex(second)) second = brand;
   const [bL, bC, bH] = toOklch(brand), [, sC, sH] = toOklch(second);
   const tint = Math.min(bC, 0.02);
-  const bg = dark ? toHex(0.17, tint * 0.5, bH) : '#ffffff';
-  const soft = dark ? toHex(0.225, tint * 0.6, bH) : toHex(0.965, Math.min(bC * 0.12, 0.014), bH);
+  // Paper: a warm off-white page, leaning toward the second color when that one is warm.
+  const pH = sC > 0.02 && sH > 40 && sH < 130 ? sH : 80;
+  const bg = dark ? toHex(0.17, tint * 0.5, bH) : paper ? toHex(0.972, 0.014, pH) : '#ffffff';
+  const soft = dark ? toHex(0.225, tint * 0.6, bH) : paper ? toHex(0.932, 0.026, pH) : toHex(0.965, Math.min(bC * 0.12, 0.014), bH);
   const ink = dark ? toHex(0.965, tint * 0.25, bH) : toHex(0.2, tint, bH);
   const muted = until(toHex(dark ? 0.76 : 0.46, tint * 0.8, bH), soft, 4.6, dark ? 1 : -1);
-  const deep = dark ? toHex(0.125, tint * 0.5, bH) : toHex(0.235, Math.min(bC * 0.45, 0.06), bH);
+  // Dark yellow turns to mud, so a yellow brand borrows the second color for its dark sections.
+  const mud = bH > 60 && bH < 125, dH = mud ? sH : bH, dC = mud ? (sH > 60 && sH < 125 ? 0.03 : sC) : bC;
+  const deep = dark ? toHex(0.125, tint * 0.5, bH) : toHex(0.235, Math.min(dC * 0.45, 0.06), dH);
   const onDeep = toHex(0.97, 0.006, bH);
   // Buttons and color blocks: white or near-black text, whichever is stronger, nudged until it passes.
   const night = toHex(0.17, 0.015, bH);
@@ -56,16 +60,20 @@ export function palette({ brand, second, dark = false }) {
   if (!dark && contrast(brand, bg) < 1.35) base = toHex(0.8, bC, bH);
   const [accent, onAccent] = fill(base);
   let two = second === brand ? toHex(dark ? 0.32 : 0.9, Math.min(bC * 0.5, 0.06), bH) : second;
-  if (contrast(two, accent) < 1.15) two = toHex(dark ? 0.35 : 0.9, Math.min(sC * 0.5, 0.07), sH);
+  if (contrast(two, accent) < 1.5) {
+    const aH = toOklch(accent)[2], apart = Math.abs(aH - sH), real = sC > 0.06 && Math.min(apart, 360 - apart) > 50;
+    // Two strong colors of the same weight, like red and green: keep both, one a step darker or lighter.
+    if (real) two = until(second, accent, 1.6, toOklch(accent)[0] > 0.45 && !dark ? -1 : 1); else two = toHex(dark ? 0.35 : 0.9, Math.min(sC * 0.5, 0.07), sH);
+  }
   const [pop, onPop] = fill(two);
   return { bg, soft, ink, muted, deep, onDeep, accent, onAccent, pop, onPop,
-    link: until(accent, soft, 4.6, dark ? 1 : -1), deepLink: until(toHex(Math.max(bL, 0.72), bC, bH), deep, 4.6, 1) };
+    link: until(accent, soft, 4.6, dark ? 1 : -1), deepLink: until(toHex(Math.max(bL, 0.72), bC, bH), deep, 4.6, 1), deepPop: until(pop, deep, 4.6, 1) };
 }
 
 export const cssVars = p => Object.entries(p).map(([k, v]) => `--${k.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}:${v}`).join(';');
 
 // Color words people type in the form, so the very first paint already uses their color.
-const WORDS = { black: '#1b1b1d', white: '#e9ebee', gray: '#5c6470', grey: '#5c6470', silver: '#8b939e', navy: '#17305c', blue: '#1f5fbf', 'light blue': '#5aa7dd', teal: '#0f766e', turquoise: '#12949b', aqua: '#12949b', green: '#2c7a3f', 'dark green': '#1d4d33', olive: '#66702c', lime: '#8fbf26', yellow: '#f2c318', gold: '#c79a2f', orange: '#e0661c', coral: '#e86a55', red: '#c3272b', maroon: '#6f1d2c', burgundy: '#6f1d2c', pink: '#d9588f', rose: '#c9667c', purple: '#6b3fa0', lavender: '#9a86c9', brown: '#6b4327', tan: '#b08d64', beige: '#b8a180', cream: '#c9b48d', copper: '#a85f36' };
+const WORDS = { 'sage green': '#8a9f7b', 'mint green': '#8fcfb4', 'olive green': '#66702c', 'lime green': '#8fbf26', 'navy blue': '#17305c', 'coral pink': '#e86a55', 'dusty rose': '#c9667c', 'forest green': '#1f4d33', 'burnt orange': '#b9501c', 'baby blue': '#8fbfe0', 'royal blue': '#2450b5', 'hot pink': '#e0368c', mustard: '#d9a521', terracotta: '#b5573a', charcoal: '#2f3338', mint: '#8fcfb4', sage: '#8a9f7b', black: '#1b1b1d', white: '#e9ebee', gray: '#5c6470', grey: '#5c6470', silver: '#8b939e', navy: '#17305c', blue: '#1f5fbf', 'light blue': '#5aa7dd', teal: '#0f766e', turquoise: '#12949b', aqua: '#12949b', green: '#2c7a3f', 'dark green': '#1d4d33', olive: '#66702c', lime: '#8fbf26', yellow: '#f2c318', gold: '#c79a2f', orange: '#e0661c', coral: '#e86a55', red: '#c3272b', maroon: '#6f1d2c', burgundy: '#6f1d2c', pink: '#d9588f', rose: '#c9667c', purple: '#6b3fa0', lavender: '#9a86c9', brown: '#6b4327', tan: '#b08d64', beige: '#b8a180', cream: '#c9b48d', copper: '#a85f36' };
 export function colorsFromText(t) {
   const found = [...String(t || '').matchAll(/#[0-9a-f]{6}\b/gi)].map(m => [m.index, m[0].toLowerCase()]);
   let s = String(t || '').toLowerCase();
@@ -74,4 +82,37 @@ export function colorsFromText(t) {
     if (m) { found.push([m.index, WORDS[w]]); s = s.replace(re, x => ' '.repeat(x.length)); }
   }
   return found.sort((a, b) => a[0] - b[0]).map(f => f[1]);
+}
+
+/* ---------- the customer's logo ---------- */
+// Reads a small RGBA copy: up to three real colors by how much of the logo they cover, and the ground the logo needs behind it.
+export function logoInfo(px, w, h) {
+  const at = i => [px[i], px[i + 1], px[i + 2]], hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+  const corners = [0, w - 1, w * (h - 1), w * h - 1].map(i => i * 4), solid = corners.every(i => px[i + 3] > 200), near = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 48;
+  const back = solid && corners.every(i => near(at(i), at(0))) ? at(0) : null, backC = back ? toOklch(hex(back)) : null, pts = [];
+  // A plain white, gray or black background isn't part of the logo. A colored one is.
+  for (let i = 0; i < w * h * 4; i += 4) { if (px[i + 3] < 128) continue; const c = at(i); if (back && backC[1] < 0.04 && near(c, back)) continue; pts.push(toOklch(hex(c))); }
+  if (!pts.length) return null;
+  const colors = [], left = pts.filter(p => p[1] > 0.065 && p[0] > 0.2 && p[0] < 0.96), bright = left.length; let pool = left;
+  const gap = (a, b) => { const d = Math.abs(a - b); return Math.min(d, 360 - d); };
+  while (colors.length < 3 && pool.length) {
+    const bins = Array(24).fill(0); for (const p of pool) bins[Math.floor(p[2] / 15) % 24]++;
+    const sum = i => bins[(i + 23) % 24] + bins[i] * 1.5 + bins[(i + 1) % 24], top = bins.map((_, i) => i).reduce((a, i) => sum(i) > sum(a) ? i : a), mid = top * 15 + 7.5;
+    const group = pool.filter(p => gap(p[2], mid) <= 24); if (group.length < Math.max(6, pts.length * 0.03, bright * 0.08)) break;
+    // The strongest half shows the true color; the rest is soft edges.
+    const best = group.sort((a, b) => b[1] - a[1]).slice(0, Math.ceil(group.length / 2)), m = k => best.map(p => p[k]).sort((a, b) => a - b)[best.length >> 1];
+    colors.push(toHex(m(0), m(1), m(2))); pool = pool.filter(p => gap(p[2], mid) > 32);
+  }
+  const dark = pts.filter(p => p[1] <= 0.065 && p[0] < 0.4).length / pts.length;
+  if (dark > 0.15 && colors.length < 2) colors.push('#1b1b1d');
+  const light = pts.reduce((s, p) => s + p[0], 0) / pts.length > 0.82;
+  return { colors, plate: back ? hex(back) : light ? '#1b1b1d' : '#ffffff' };
+}
+// An SVG logo names its colors, so read them straight from the file.
+export function svgInfo(t) {
+  const n = {}; for (const m of t.matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)) { const c = '#' + (m[1].length === 3 ? [...m[1]].map(x => x + x).join('') : m[1]).toLowerCase(); n[c] = (n[c] || 0) + 1; }
+  const all = Object.entries(n).sort((a, b) => b[1] - a[1]).map(x => x[0]), live = all.filter(c => { const [L, C] = toOklch(c); return C > 0.065 && L > 0.2 && L < 0.96; });
+  const colors = live.filter((c, i) => !live.slice(0, i).some(o => { const d = Math.abs(toOklch(o)[2] - toOklch(c)[2]); return Math.min(d, 360 - d) < 25; })).slice(0, 3);
+  if (colors.length < 2 && all.some(c => toOklch(c)[0] < 0.35)) colors.push('#1b1b1d');
+  return { colors, plate: all.length && all.every(c => toOklch(c)[0] > 0.85) ? '#1b1b1d' : '#ffffff' };
 }

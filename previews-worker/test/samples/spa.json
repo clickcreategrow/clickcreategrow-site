@@ -34,9 +34,11 @@
  "mediaPermission": false,
  "sample": {
   "design": "linen",
-  "brand": "#5e7763",
-  "second": "#e8dfcb",
-  "dark": false,
+  "tops": [
+   "spa-3",
+   "spa-2",
+   "spa-11"
+  ],
   "headline": "Facials and skin care, one person at a time",
   "intro": "Book an hour in Doral for your skin. We start with how it feels today and choose the treatment from there.",
   "cta": "Book a visit",

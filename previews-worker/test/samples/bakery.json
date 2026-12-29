@@ -29,9 +29,11 @@
  "mediaPermission": false,
  "sample": {
   "design": "corner",
-  "brand": "#7d2f3a",
-  "second": "#f4c9b8",
-  "dark": false,
+  "tops": [
+   "cafe-6",
+   "cafe-5",
+   "cafe-9"
+  ],
   "headline": "Bread and pastry for the morning table",
   "intro": "Come in for coffee and something sweet, take a loaf home, or tell us about the cake you have in mind.",
   "cta": "Call to order",

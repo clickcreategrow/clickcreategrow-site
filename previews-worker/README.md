@@ -4,9 +4,21 @@ One Cloudflare Worker that turns a "Get website preview" request into a private,
 
 Form → `/api/preview` → this Worker → AI writes the words → our own designs draw the pages → link emailed.
 
-Nothing here is deployed yet. Do the steps below in order.
+Nothing here is deployed yet.
 
-## Setup
+## First test (free Cloudflare plan, website untouched)
+
+`wrangler.toml` ships in test mode: `TEST = "1"`. The Worker answers only on its own workers.dev address, at `/test`, behind a password. All email goes to `OWNER_EMAIL`, AI spending stops at $4, and nothing connects it to the website.
+
+1. Cloudflare > Workers & Pages > Create application > GitHub > `clickcreategrow-site`. Name `clickcreategrow-previews` (must match `wrangler.toml`), production branch = the pull request's branch, root directory `previews-worker`, deploy command `npx wrangler deploy`. After this every push to that branch redeploys the test Worker.
+2. Worker > Settings > Variables and Secrets > Add, type Secret: `ANTHROPIC_API_KEY` (key scoped to one workspace, not the organization) and `TEST_PASSWORD` (8+ characters). Deploy. Secrets stay through later deploys, so the key is pasted once.
+3. Open `https://clickcreategrow-previews.<account>.workers.dev/test`.
+
+The build runs in a Durable Object, which has 30 seconds of computing time on the free plan too. The front Worker has 10 ms there, so keep heavy work out of it. Uploads and logos aren't in the test page (R2 and Images are off).
+
+To launch, set `workers_dev = false`, `TEST = "0"`, `MONTHLY_CAP_USD = "20"`, point the build at `main`, and do the setup below.
+
+## Setup for launch
 
 1. **Google Places key, set up so it can't cost anything. Optional, can be added any time after launch.** Without it the form is plain typing and previews use uploads and stock photos. Adding the secret turns search and Google info on with no other change.
    - Google may ask for a one-time validation prepayment at signup (we were asked for $30). Google says it isn't a fee: it becomes account credit and the unused part can be refunded. https://docs.cloud.google.com/billing/docs/how-to/payment-methods
@@ -53,6 +65,10 @@ Until the AI key and the bot check exist, `/start` answers 503 and the form keep
 - Google info and photos are loaded live, credited, and never stored or given to the AI. Only the place ID is kept.
 - The home page runs: opening, facts the owner gave, services with matching photos, how it works, about, photos, Google info, map, common questions, contact. Each design has its own order and look (`ORDER` in `render.js`). A section with nothing true to say disappears.
 - The AI picks which stock photo shows which service, from the list for that trade, or none. The services, steps and questions are ordinary for the trade; the owner can change every line.
+- Three looks per preview (`src/looks.js`): one set of words, three different designs, letterings and color treatments, picked in code so they add no AI cost.
+- Colors: the logo's own colors first, then the colors they typed, then the trade's guide.
+- Trade guides (`src/guides.js`): design order, color sets and a note for the AI, written once per trade. The file says which trades were researched.
+- No repeats: the Ledger's `looks` table remembers design, lettering and color per trade, nothing about the business.
 - The map (`src/near.js`, `assets/cities.json`: GeoNames, CC BY 4.0) shows real towns at their real distance. The text asks "Are you near ...?" and never says the business serves them. 
 - The AI may use only facts the owner gave. Claims are checked, rewritten once, then swapped for a safe line.
 - Previews: noindex, private key, forms off, 14 days, then a "bring it back" page. Everything is erased at 30 days.

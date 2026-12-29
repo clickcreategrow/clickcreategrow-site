@@ -3,8 +3,9 @@
 import { PHOTOS } from './stock-photos.js';
 import { palette, cssVars } from './color.js';
 import { BASE_CSS, DESIGNS } from './designs.js';
+import { fontCss } from './fonts.js';
 import { pageSlug } from './brief.js';
-import { getPath, setPath, safeSpec } from './spec.js';
+import { getPath, setPath } from './spec.js';
 import { GOOGLE_CSS, googleScript } from './google.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -19,20 +20,17 @@ const ICON = {
 const icon = n => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 
 /* ---------- the owner's choices on top of the AI's spec ---------- */
-export function looks(spec) {
-  const { brand, second, dark } = spec, L = [{ name: 'Yours', brand, second, dark }, { name: dark ? 'Light' : 'Dark', brand, second, dark: !dark }];
-  const more = [['Evergreen', '#24543f', '#e2c36b'], ['Brick', '#a63a24', '#f0c9a0'], ['Harbor', '#12496b', '#f0a63c'], ['Plum', '#6d2b45', '#efc7b5'], ['Graphite', '#2a2d31', '#d8b26a'], ['Marigold', '#e8a317', '#27302f']];
-  return L.concat(more.map(([name, b, s]) => ({ name, brand: b, second: s, dark })));
+// Color sets in the "Colors" panel. The first keeps each look as designed; the second turns the lights off or on.
+export function swatches(brief) {
+  const a = brief.askedColors, more = [['Evergreen', '#24543f', '#e2c36b'], ['Brick', '#a63a24', '#f0c9a0'], ['Harbor', '#12496b', '#f0a63c'], ['Plum', '#6d2b45', '#efc7b5'], ['Graphite', '#2a2d31', '#d8b26a'], ['Marigold', '#e8a317', '#27302f']];
+  return [{ name: 'As designed' }, { name: 'Dark', flip: true }, ...(a ? [{ name: 'Colors you typed', ...a }] : []), ...more.map(([name, brand, second]) => ({ name, brand, second }))];
 }
-export function applyEdit(spec, edit = {}) {
-  const s = structuredClone(spec);
-  if (DESIGNS[edit.design]) s.design = edit.design;
-  Object.assign(s, (({ brand, second, dark }) => ({ brand, second, dark }))(looks(spec)[edit.look] || looks(spec)[0]));
+export function applyEdit(spec, edit = {}, brief) {
+  const s = structuredClone(spec), look = s.looks[edit.pick] || s.looks[0], w = swatches(brief)[edit.look] || {};
+  Object.assign(s, look, w.flip ? { dark: !look.dark, paper: false } : w.brand ? { brand: w.brand, second: w.second } : {}); delete s.looks;
   for (const [p, v] of Object.entries(edit.text || {})) if (typeof getPath(spec, p) === 'string' && String(v).trim()) setPath(s, p, String(v));
   s.services.items = s.services.items.map((x, k) => ({ ...x, k })).filter(x => !(edit.off || []).includes(x.k)); // k: its place in the AI's list
   for (const n of edit.added || []) s.services.items.push({ name: n, text: '' });
-  // Previews saved before these sections existed still open.
-  s.facts ||= []; s.steps ||= { title: '', items: [] }; s.tips ||= { title: '', items: [] }; s.area ||= { title: '', text: '' };
   return s;
 }
 
@@ -81,9 +79,8 @@ export function placePhotos(brief, spec, edit = {}) {
 
 /* ---------- pages ---------- */
 export function context({ brief, spec, edit = {}, base = '', owner = false, live = false, google = false }) {
-  const s = applyEdit(spec, edit), colors = palette(s);
-  if (brief.near && !spec.area?.title) spec = { ...spec, area: safeSpec(brief).area };
-  return { brief, s, raw: spec, edit, base, owner, live, google: google && !!brief.placeId, colors, photos: placePhotos(brief, spec, edit), phone: edit.phone || brief.phone };
+  const s = applyEdit(spec, edit, brief), colors = palette(s);
+  return { brief, s, raw: spec, edit, base, owner, live, google: google && !!brief.placeId, colors, photos: placePhotos(brief, { ...spec, design: s.design, top: s.top }, edit), phone: edit.phone || brief.phone };
 }
 const href = (c, page) => `${c.base}/${pageSlug(page)}`;
 // Menu links as [label, address]. A one-page preview links to its own sections.
@@ -108,7 +105,8 @@ const contactPage = c => c.brief.pages.find(p => p === 'Booking') || (c.brief.pa
 const ctaBtn = (c, cls = 'btn') => { const to = contactPage(c), dial = !!c.phone && (/\bcall\b/i.test(c.s.cta) || !to); return `<a class="${cls}" href="${dial ? 'tel:' + tel(c.phone) : to ? href(c, to) : '#p-contact'}"${c.owner ? ' data-text="cta"' : ''}>${esc(c.s.cta)}</a>`; };
 
 function brandMark(c) {
-  return `<a class="mark${!c.brief.logoKey && c.brief.business.length > 26 ? ' long' : ''}" href="${c.base}/">${c.brief.logoKey ? `<img src="${c.base}/media/logo?w=480" alt="${esc(c.brief.business)}">` : esc(c.brief.business)}</a>`;
+  const plate = c.brief.logoKey && (c.brief.logo?.plate || '#ffffff');
+  return `<a class="mark${plate ? ' logo' : ''}${!c.brief.logoKey && c.brief.business.length > 26 ? ' long' : ''}" ${plate ? ` style="--plate:${plate}"` : ''} href="${c.base}/">${c.brief.logoKey ? `<img src="${c.base}/media/logo?w=480" alt="${esc(c.brief.business)}">` : esc(c.brief.business)}</a>`;
 }
 export function head(c, page) {
   const links = nav(c).map(([p, to]) => `<a href="${to}"${p === page ? ' aria-current="page"' : ''}>${esc(p)}</a>`).join('');
@@ -199,7 +197,7 @@ export const findPage = (brief, path) => brief.pages.find(p => pageSlug(p) === p
 // Sections whose photo spot is empty (only happens with "only my photos") close the gap.
 const FEW_CSS = `.mosaic.m1 .ph.ph{grid-column:1/-1}.strip .ph:only-child{flex-basis:100%}.wall .ph:only-child{grid-column:1/-1!important}.beside .stick:not(:has(.ph)){position:static}
 @media(min-width:860px){.mosaic.m2 .ph.ph.ph{grid-column:span 6;height:28rem}.wall .ph:nth-child(2):last-child{grid-row:1/-1}.about .split:not(:has(.ph)) .words{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:2rem clamp(2.5rem,6vw,5.5rem);align-items:start}.d-crew .about .split:not(:has(.ph)) .words{padding-inline:max(3rem,calc((100vw - 78rem)/2))}}`;
-export const themeCss = c => `:root{${cssVars(c.colors)};color-scheme:${c.s.dark ? 'dark' : 'light'}}${BASE_CSS}${DESIGNS[c.s.design].css}${c.brief.ownOnly ? FEW_CSS : ''}${c.google ? GOOGLE_CSS : ''}`.replaceAll('/_a/', `${c.base}/_a/`);
+export const themeCss = c => `:root{${cssVars(c.colors)};color-scheme:${c.s.dark ? 'dark' : 'light'}}${BASE_CSS}${DESIGNS[c.s.design].css}${fontCss(c.s)}${c.brief.ownOnly ? FEW_CSS : ''}${c.google ? GOOGLE_CSS : ''}`.replaceAll('/_a/', `${c.base}/_a/`);
 export function renderPage(c, page, { body, extra = '' } = {}) {
   let inner = body ?? (PAGES[page] ? PAGES[page](c) : custom(c, page));
   // One h1 per page: sections that lead an inner page get their h2 promoted.

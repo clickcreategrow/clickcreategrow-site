@@ -34,9 +34,11 @@
  "mediaPermission": false,
  "sample": {
   "design": "studio",
-  "brand": "#d0a145",
-  "second": "#1b1b1d",
-  "dark": true,
+  "tops": [
+   "barber-3",
+   "barber-2",
+   "barber-9"
+  ],
   "headline": "Sharp fades and clean lines in Miami",
   "intro": "Pick a chair, tell your barber what you want, and leave with a cut that still looks right next week.",
   "cta": "Book a chair",

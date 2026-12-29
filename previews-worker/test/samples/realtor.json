@@ -34,9 +34,11 @@
  "mediaPermission": false,
  "sample": {
   "design": "frame",
-  "brand": "#1d4a4f",
-  "second": "#d9b26f",
-  "dark": false,
+  "tops": [
+   "estate-3",
+   "estate-10",
+   "estate-4"
+  ],
   "headline": "Homes by the water in Key Biscayne",
   "intro": "Buying your first condo or selling the house you raised kids in, talk to us before you sign anything.",
   "cta": "Talk to us",

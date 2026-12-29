@@ -29,9 +29,11 @@
  "mediaPermission": false,
  "sample": {
   "design": "sunny",
-  "brand": "#d9541b",
-  "second": "#ffd58a",
-  "dark": false,
+  "tops": [
+   "move-7",
+   "move-6",
+   "move-4"
+  ],
   "headline": "You bought the couch. We bring it home.",
   "intro": "We pick up furniture from stores and marketplace sellers around Homestead and carry it into your house.",
   "cta": "Get a quote",
@@ -139,7 +141,6 @@
    }
   ],
   "photos": [],
-  "description": "Big Ernie's picks up furniture from stores and marketplace sellers around Homestead, Florida and brings it to your house.",
-  "top": "move-7"
+  "description": "Big Ernie's picks up furniture from stores and marketplace sellers around Homestead, Florida and brings it to your house."
  }
 }

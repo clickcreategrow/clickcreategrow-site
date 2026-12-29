@@ -29,9 +29,11 @@
  "mediaPermission": false,
  "sample": {
   "design": "crew",
-  "brand": "#14365f",
-  "second": "#f2b61b",
-  "dark": false,
+  "tops": [
+   "plumb-1",
+   "plumb-6",
+   "plumb-13"
+  ],
   "headline": "Leaks fixed, drains cleared, water back on",
   "intro": "We handle plumbing repairs and installs for homes in Hialeah. Tell us what is leaking, clogged or cold and we will come take a look.",
   "cta": "Call now",

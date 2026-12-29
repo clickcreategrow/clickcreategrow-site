@@ -10,9 +10,12 @@ import { safeSpec, normalize, audit, setPath, useSafe, sweep, written } from './
 import { context, renderPage, findPage } from './render.js';
 import { liveParts } from './live.js';
 import { nearby } from './near.js';
+import { chooseLooks, readLogo, useLogo, guideKey } from './looks.js';
 import { panelData, cleanEdit } from './edit.js';
 import { livePage, ownerPanel, notePage, approvePage, expiredPage } from './pages.js';
 import { mailReady, mailOwner } from './email.js';
+import { testPage } from './testpage.js';
+import { TRADES } from './trades.js';
 import { searchPlaces, liveInfo } from './google.js';
 
 const json = (o, status = 200) => Response.json(o, { status, headers: { 'cache-control': 'no-store' } });
@@ -25,14 +28,17 @@ const same = (a, b) => { if (!a || !b || a.length !== b.length) return false; le
 
 export default {
   async fetch(request, env) {
-    const u = new URL(request.url), dev = env.DEV === '1';
+    const u = new URL(request.url), dev = env.DEV === '1', test = env.TEST === '1' && u.hostname !== 'previews';
     if (u.pathname.startsWith('/_a/')) return asset(u.pathname, env);
     // Only the main site can start a preview: "previews" is the service-binding host, not a public address.
     if (u.pathname === '/start' && (u.hostname === 'previews' || dev)) return request.method === 'POST' ? start(request, env, u) : json({ ok: false }, 405);
     if (u.pathname === '/places' && (u.hostname === 'previews' || dev)) return places(request, env, u);
+    // Test mode: a password-protected page on the Worker's own address, with previews at /p/name. Nothing on the website is involved.
+    if (test && u.pathname === '/test') return html(testPage());
+    if (test && u.pathname === '/test/start') return request.method === 'POST' ? startTest(request, env, u) : json({ ok: false }, 405);
     let slug = u.hostname.split('.')[0], base = '', path = u.pathname;
-    if (dev) { const m = /^\/p\/([a-z0-9-]+)(\/.*)?$/.exec(path); if (!m) return json({ ok: false }, 404); slug = m[1]; base = '/p/' + slug; path = m[2] || '/'; }
-    if (!SLUG.test(slug)) return dev ? json({ ok: false }, 404) : fetch(request); // www and other real subdomains pass straight through
+    if (dev || test) { const m = /^\/p\/([a-z0-9-]+)(\/.*)?$/.exec(path); if (!m) return json({ ok: false }, 404); slug = m[1]; base = '/p/' + slug; path = m[2] || '/'; }
+    if (!SLUG.test(slug)) return dev || test ? json({ ok: false }, 404) : fetch(request); // www and other real subdomains pass straight through
     if (path.startsWith('/_a/')) return asset(path, env);
     const h = new Headers(request.headers); h.set('x-base', base); h.set('x-path', path);
     return env.PREVIEW.get(env.PREVIEW.idFromName(slug)).fetch(new Request(request, { headers: h }));
@@ -65,14 +71,28 @@ async function start(request, env, u) {
     const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: String(d.turnstile || ''), ...(ip ? { remoteip: ip } : {}) }) }).then(x => x.json()).catch(() => ({}));
     if (!r.success) return json({ ok: false, error: 'bot_check' }, 403);
   }
-  const brief = makeBrief(d); if (dev && d.sample) brief.sample = d.sample;
+  return begin(d, env, ip, dev ? u.origin : '');
+}
+async function startTest(request, env, u) {
+  const ip = request.headers.get('cf-connecting-ip') || '', raw = await request.text(); if (raw.length > 64 * 1024) return json({ ok: false, error: 'too_large' }, 413);
+  if (!env.ANTHROPIC_API_KEY || (env.TEST_PASSWORD || '').length < 8) return json({ ok: false, error: 'not_configured' }, 503);
+  if (env.SEARCH_LIMIT && !(await env.SEARCH_LIMIT.limit({ key: 'test' })).success) return json({ ok: false, error: 'slow_down' }, 429);
+  let d; try { d = JSON.parse(raw); } catch { return json({ ok: false, error: 'bad_json' }, 400); }
+  if (!same(String(d?.password || ''), env.TEST_PASSWORD)) return json({ ok: false, error: 'password' }, 403);
+  const known = Object.hasOwn(TRADES, String(d.industry));
+  const lead = { id: 'test-' + token(12), business: d.business, city: d.city, trade: known ? d.industry : 'Something else', tradeOther: known ? '' : d.industry, about: d.about, colors: d.colors ? { choice: 'I have colors in mind', text: d.colors } : null, photos: 'stock', name: 'Test', email: env.OWNER_EMAIL, ...(env.AI_PROVIDER === 'sample' ? { sample: d.sample } : {}) };
+  return validLead(lead) ? begin(lead, env, '', u.origin) : json({ ok: false, error: 'missing_fields' }, 400);
+}
+// `at` is set when previews live under /p/name on one address instead of having their own.
+async function begin(d, env, ip, at) {
+  const brief = makeBrief(d); if (at && d.sample) brief.sample = d.sample;
   if (!brief.id) return json({ ok: false, error: 'missing_fields' }, 400);
-  brief.near = await env.ASSETS.fetch('https://a/cities.json').then(r => r.json()).then(c => nearby(c, brief.city)).catch(() => null);
   const fresh = `${slugify(brief.business)}-${token(6)}`, key = token();
-  const gate = await ledger(env).admit({ id: brief.id, ip, email: brief.email.toLowerCase(), slug: fresh, key });
+  const gate = await ledger(env).admit({ id: brief.id, ip, email: env.TEST === '1' ? brief.id : brief.email.toLowerCase(), slug: fresh, key });
   if (!gate.ok) return json({ ok: false, error: gate.why }, 429);
-  const origin = dev ? `${u.origin}/p/${gate.slug}` : `https://${gate.slug}.${env.ROOT_DOMAIN}`;
-  if (!gate.again) await env.PREVIEW.get(env.PREVIEW.idFromName(gate.slug)).create({ brief, slug: gate.slug, key: gate.key, origin });
+  const origin = at ? `${at}/p/${gate.slug}` : `https://${gate.slug}.${env.ROOT_DOMAIN}`;
+  // Safe to repeat: create() does nothing when the preview is already there.
+  await env.PREVIEW.get(env.PREVIEW.idFromName(gate.slug)).create({ brief, slug: gate.slug, key: gate.key, origin });
   return json({ ok: true, url: `${origin}/?k=${gate.key}` });
 }
 
@@ -80,7 +100,7 @@ async function start(request, env, u) {
 export class Ledger extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.sql = ctx.storage.sql;
-    this.sql.exec('CREATE TABLE IF NOT EXISTS leads(id TEXT PRIMARY KEY, ip TEXT, email TEXT, slug TEXT, key TEXT, at INTEGER); CREATE TABLE IF NOT EXISTS spend(month TEXT PRIMARY KEY, usd REAL, warned INTEGER DEFAULT 0); CREATE TABLE IF NOT EXISTS sent(slug TEXT PRIMARY KEY); CREATE TABLE IF NOT EXISTS building(slug TEXT PRIMARY KEY, at INTEGER)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS leads(id TEXT PRIMARY KEY, ip TEXT, email TEXT, slug TEXT, key TEXT, at INTEGER); CREATE TABLE IF NOT EXISTS spend(month TEXT PRIMARY KEY, usd REAL, warned INTEGER DEFAULT 0); CREATE TABLE IF NOT EXISTS sent(slug TEXT PRIMARY KEY); CREATE TABLE IF NOT EXISTS building(slug TEXT PRIMARY KEY, at INTEGER); CREATE TABLE IF NOT EXISTS looks(n INTEGER PRIMARY KEY, trade TEXT, look TEXT, top TEXT)');
   }
   admit({ id, ip, email, slug, key }) {
     this.sql.exec('DELETE FROM leads WHERE at < ?', Date.now() - 30 * DAY);
@@ -123,7 +143,14 @@ export class Ledger extends DurableObject {
     }
     return give;
   }
-  needsApproval() { return this.sql.exec('SELECT count(*) c FROM sent').one().c < +this.env.APPROVE_FIRST; }
+  // No repeats: remembers which looks and opening photos each trade has had (nothing about the business), and picks three new ones.
+  looks(trade, brief) {
+    const used = this.sql.exec('SELECT look FROM looks WHERE trade = ? AND look IS NOT NULL ORDER BY n DESC LIMIT 300', trade).toArray().map(x => JSON.parse(x.look)), looks = chooseLooks(brief, used);
+    for (const l of looks) this.sql.exec('INSERT INTO looks(trade, look) VALUES(?, ?)', trade, JSON.stringify({ design: l.design, font: l.font, brand: l.brand }));
+    return { looks, usedTops: this.sql.exec('SELECT top FROM looks WHERE trade = ? AND top IS NOT NULL ORDER BY n DESC LIMIT 3', trade).toArray().map(x => x.top) };
+  }
+  opened(trade, top) { this.sql.exec('INSERT INTO looks(trade, top) VALUES(?, ?)', trade, top); }
+  needsApproval() { return this.env.TEST !== '1' && this.sql.exec('SELECT count(*) c FROM sent').one().c < +this.env.APPROVE_FIRST; }
   markSent(slug) { this.sql.exec('INSERT OR IGNORE INTO sent VALUES(?)', slug); }
 }
 
@@ -133,6 +160,12 @@ export class Preview extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.clients = new Set(); this.events = []; }
   async create({ brief, slug, key, origin }) {
     if (await this.ctx.storage.get('rec')) return;
+    // The heavier reading happens here, not in the front Worker, which gets very little computing time on Cloudflare's free plan.
+    const env = this.env;
+    brief.near = await env.ASSETS.fetch('https://a/cities.json').then(r => r.json()).then(c => nearby(c, brief.city)).catch(() => null);
+    useLogo(brief, await Promise.race([readLogo(env, brief.logoKey), new Promise(f => setTimeout(f, 4000, null))]));
+    Object.assign(brief, await ledger(env).looks(guideKey(brief), brief));
+    if (await this.ctx.storage.get('rec')) return; // a double click got here first
     await this.save({ brief, slug, key, origin, admin: token(), status: 'building', tries: 0, edit: {}, at: Date.now(), usd: 0, log: [] });
     await this.ctx.storage.setAlarm(Date.now());
   }
@@ -189,7 +222,7 @@ export class Preview extends DurableObject {
       for (const p of still) useSafe(draft, b, p);
       sweep(draft, b);
     }
-    r.spec = draft; delete r.draft; r.ms = Date.now() - t0;
+    r.spec = draft; if (!b.media.length) await book.opened(guideKey(b), draft.looks[0].top); delete r.draft; r.ms = Date.now() - t0;
     if (await book.needsApproval()) { r.status = 'approve'; await this.save(r); this.say({ t: 'held' }); }
     else { r.status = 'ready'; await this.save(r); this.say({ t: 'done' }); }
   }
@@ -274,7 +307,7 @@ export class Preview extends DurableObject {
   }
   async change(request, r, path) {
     if (path === '/edit') { const raw = await request.text(); if (raw.length > 20_000) return json({ ok: false }, 413); let e; try { e = JSON.parse(raw); } catch { return json({ ok: false }, 400); } r.edit = cleanEdit(e, r); await this.save(r); return json({ ok: true }); }
-    if (path === '/want') { if (!r.wanted) { r.wanted = Date.now(); await this.save(r); await mailOwner(this.env, `They want it: ${r.brief.business}`, [`${r.brief.name} pressed "I want this one". Email them at ${r.brief.email}${r.brief.phone ? ` or call ${r.brief.phone}` : ''}.`, ...(r.brief.addons?.length ? [`They also picked: ${r.brief.addons.map(a => a.title + (a.price ? ` (${a.price})` : '')).join(', ')}.`] : [])], [['Their preview', `${r.origin}/?k=${r.key}`]]); }
+    if (path === '/want') { if (!r.wanted) { r.wanted = Date.now(); await this.save(r); await mailOwner(this.env, `They want it: ${r.brief.business}`, [`${r.brief.name} pressed "I want this one" on Look ${(r.edit.pick || 0) + 1} of 3. Email them at ${r.brief.email}${r.brief.phone ? ` or call ${r.brief.phone}` : ''}.`, ...(r.brief.addons?.length ? [`They also picked: ${r.brief.addons.map(a => a.title + (a.price ? ` (${a.price})` : '')).join(', ')}.`] : [])], [['Their preview', `${r.origin}/?k=${r.key}`]]); }
       // Once there is a Stripe Payment Link, set CHECKOUT_URL and the button goes straight to it.
       return json({ ok: true, ...(this.env.CHECKOUT_URL ? { checkout: `${this.env.CHECKOUT_URL}?client_reference_id=${r.slug}&prefilled_email=${encodeURIComponent(r.brief.email)}` } : {}) }); }
     if (path === '/upload' && this.env.MEDIA) {

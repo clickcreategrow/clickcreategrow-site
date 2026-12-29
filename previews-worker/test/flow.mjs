@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'; import { readFileSync, readdirSync, 
 const lead = (n, o = {}) => ({ ...JSON.parse(readFileSync(new URL(`./samples/${n}.json`, import.meta.url))), id: `${n}-${Math.random().toString(36).slice(2)}`, ...o }), wait = ms => new Promise(r => setTimeout(r, ms));
 const procs = [];
 async function up(port, vars) {
-  const v = { AI_PROVIDER: 'sample', DEV: '1', APPROVE_FIRST: '0', PER_VISITOR_DAY: '100', SAMPLE_DELAY: '1', ...vars };
+  const v = { AI_PROVIDER: 'sample', DEV: '1', TEST: '0', APPROVE_FIRST: '0', PER_VISITOR_DAY: '100', SAMPLE_DELAY: '1', ...vars };
   const p = spawn('npx', ['wrangler', 'dev', '--port', port, '--inspector-port', port + 1000, '--persist-to', mkdtempSync(join(tmpdir(), 'ccg-')), ...Object.entries(v).flatMap(([k, x]) => ['--var', `${k}:${x}`])], { detached: true }); procs.push(p);
   let log = ''; p.stdout.on('data', d => log += d); p.stderr.on('data', d => log += d);
   for (let i = 0; i < 120 && !log.includes('Ready on'); i++) await wait(250); assert.ok(log.includes('Ready on'), log);
@@ -17,16 +17,17 @@ test('ready preview, edits, guests, emails', async () => {
   const s = await up(8801, {}), l = lead('plumber', { addons: [{ key: 'logo', title: 'Logo design', price: '$100' }] }), r = await s.post(l); assert.ok(r.ok);
   assert.equal((await s.post(lead('plumber', { kind: 'request' }))).status, 400, 'extras-only requests never start a preview');
   assert.equal((await s.post(l)).url, r.url, 'same request gives the same preview');
-  const p = await s.open(r.url); await p.until(/id="ccg-data"/);
+  const p = await s.open(r.url), first = await p.until(/id="ccg-data"/);
+  const r2 = await s.open((await s.post(lead('plumber'))).url), other = await r2.until(/id="ccg-data"/), sig = h => /<body class="([^"]+)/.exec(h)[1] + /--disp:"[^"]+/.exec(h)[0]; assert.notEqual(sig(first), sig(other), 'two plumbers, two sites');
   const guest = await (await p.get('/', {})).text(); assert.ok(guest.includes('Marlin Plumbing') && !guest.includes('ccg-data') && guest.includes('Home page preview by ClickCreateGrow') && !guest.includes('data-want-bar>'));
   assert.match((await p.get('/', {})).headers.get('x-robots-tag'), /noindex/);
   assert.equal((await fetch(p.base + '/edit', { method: 'POST', body: '{}' })).status, 403, 'guests cannot edit');
   assert.equal((await fetch(p.base + '/edit', { method: 'POST', headers: { ...p.h, origin: 'https://evil.example' }, body: '{}' })).status, 403, 'other sites cannot edit');
-  await fetch(p.base + '/edit', { method: 'POST', headers: p.h, body: JSON.stringify({ design: 'linen', look: 3, off: [0], added: ['Gas lines <b>'], text: { headline: 'Pipes <script>x</script> fixed', nope: 'x' }, phone: '7865550100', photos: { hero: 'stock:plumb-1', bad: 'x' } }) });
-  const e = await (await p.get('/')).text(); assert.ok(e.includes('d-linen') && !e.includes('data-text="services.items.0.name"') && e.includes('Gas lines') && !/<script>x/.test(e) && e.includes('(786) 555-0100'));
+  await fetch(p.base + '/edit', { method: 'POST', headers: p.h, body: JSON.stringify({ pick: 1, look: 3, off: [0], added: ['Gas lines <b>'], text: { headline: 'Pipes <script>x</script> fixed', nope: 'x' }, phone: '7865550100', photos: { hero: 'stock:plumb-1', bad: 'x' } }) });
+  const e = await (await p.get('/')).text(); assert.ok(/<body class="d-(\w+)/.exec(e)[1] !== /<body class="d-(\w+)/.exec(first)[1] && !e.includes('data-text="services.items.0.name"') && e.includes('Gas lines') && !/<script>x/.test(e) && e.includes('(786) 555-0100'));
   assert.equal((await p.get('/about')).status, 404, 'the free preview is one page'); assert.equal((await p.get('/nope')).status, 404); assert.equal((await fetch(s.o + '/p/not-a-real-abc123/')).status, 404);
   assert.ok((await fetch(p.base + '/want', { method: 'POST', headers: p.h })).ok); await wait(500);
-  const m = mails(s.log()) + s.log(); assert.match(m, /Your website preview for Marlin Plumbing/); assert.match(m, /Preview sent: Marlin Plumbing/); assert.match(m, /They want it/); assert.match(m, /we build the rest of your pages/); assert.match(m, /They also picked: Logo design \(\$100\)/); assert.ok(!guest.includes('Logo design'));
+  const m = mails(s.log()) + s.log(); assert.match(m, /Your website preview for Marlin Plumbing/); assert.match(m, /Preview sent: Marlin Plumbing/); assert.match(m, /They want it/); assert.match(m, /on Look 2 of 3/); assert.match(m, /we build the rest of your pages/); assert.match(m, /They also picked: Logo design \(\$100\)/); assert.ok(!guest.includes('Logo design'));
 });
 test('approval first', async () => {
   const s = await up(8802, { APPROVE_FIRST: '1' }), r = await s.post(lead('spa')), p = await s.open(r.url);
@@ -66,6 +67,16 @@ test('works fully without a Google key', async () => {
     const p = await s.open((await s.post(lead('plumber', { placeId }))).url), page = await p.until(/id="ccg-data"/);
     assert.ok(!/ccgGoogle\s*=|Google Maps|data-google/.test(page), 'no trace of Google on the page'); assert.match(page, /_a\/stock\/plumb/); assert.equal((await p.get('/google?n=6')).status, 404);
   }
+});
+test('test mode: password, own address, all email to us', async () => {
+  const s = await up(8809, { DEV: '0', TEST: '1', APPROVE_FIRST: '10', ANTHROPIC_API_KEY: 'x', TEST_PASSWORD: 'open sesame' }), send = o => fetch(s.o + '/test/start', { method: 'POST', body: JSON.stringify(o) }), l = lead('spa');
+  const page = await (await fetch(s.o + '/test')).text(); assert.match(page, /Test password/);
+  const ask = { password: 'open sesame', business: l.business, industry: 'Beauty or spa', city: 'Doral, FL', colors: 'red and green', sample: l.sample };
+  assert.equal((await send({ ...ask, password: 'wrong' })).status, 403); assert.equal((await fetch(s.o + '/start', { method: 'POST', body: JSON.stringify(l) })).status, 404, 'the website route is closed');
+  assert.equal((await fetch(s.o + '/')).status, 404);
+  for (let i = 0; i < 4; i++) { const r = await (await send(ask)).json(); assert.ok(r.ok, r.error); assert.ok(r.url.startsWith(s.o + '/p/')); if (!i) { const p = await s.open(r.url), h = await p.until(/id="ccg-data"/); assert.match(h, /src="\/p\/[^"]*_a\/stock|_a\/stock/); } }
+  await wait(500); const m = mails(s.log()) + s.log(); assert.match(m, /Your website preview for Solana/); assert.ok(!m.includes(l.email)); assert.match(m, /clickcreategrow@gmail\.com/);
+  const off = await up(8810, { DEV: '0', TEST: '1', ANTHROPIC_API_KEY: 'x', TEST_PASSWORD: '' }); assert.equal((await fetch(off.o + '/test/start', { method: 'POST', body: JSON.stringify(ask) })).status, 503);
 });
 const res = await Promise.all(T.map(async ([n, f]) => { try { await f(); return `ok   ${n}`; } catch (e) { return `FAIL ${n}\n     ${e.message.slice(0, 900)}`; } }));
 console.log(res.join('\n')); for (const p of procs) try { process.kill(-p.pid); } catch {} process.exit(res.some(x => x.startsWith('FAIL')) ? 1 : 0);

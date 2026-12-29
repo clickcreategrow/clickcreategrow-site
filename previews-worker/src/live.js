@@ -11,7 +11,7 @@ export function liveParts(brief, known, opts, say, every = 120) {
     const part = (id, html) => say({ t: 'part', id, html });
     // A piece shows only once it is fully written and has passed the claim checks.
     const step = (id, need, words, next, send) => { if (shown.has(id) || !need.every(n => n in k) || words.some(w => bad.includes(w))) return; shown.add(id); send(); if (next) say({ t: 'status', text: next }); };
-    step('look', ['design', 'brand', 'second', 'dark'], [], 'Writing your headline', () => say({ t: 'look', design: c.s.design, css: themeCss(c), top: head(c, 'Home'), foot: foot(c), order: ORDER[c.s.design] }));
+    step('look', ['design', 'tops', ...(brief.colorsFrom === 'ai' ? ['brand', 'second', 'dark'] : [])], [], 'Writing your headline', () => say({ t: 'look', design: c.s.design, css: themeCss(c), top: head(c, 'Home'), foot: foot(c), order: ORDER[c.s.design] }));
     step('hero', ['headline', 'intro', 'cta'], ['headline', 'intro', 'cta'], 'Writing your services', () => part('hero', hero(c)));
     step('facts', ['facts'], ['facts'], null, () => part('facts', facts(c)));
     step('services', ['services'], ['services'], 'Writing about you', () => part('services', services(c)));
