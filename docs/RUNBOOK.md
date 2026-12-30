@@ -167,7 +167,7 @@ All on the business Gmail. Jordan signs in and enters keys; sessions never handl
 
 ## Before launch: known gaps
 
-- [ ] Two-step form: "What do you do?" is optional, but `/api/lead` needs `trade`, so leaving it empty answers 400 and the visitor sees the failed screen (reproduced 2026-12-30 on `claude/project-thread-dp0nkv`).
+- [x] Two-step form failed when "What do you do?" was left empty (`trade` is required by `/api/lead`). Fixed 2026-12-30 on `claude/project-thread-dp0nkv`: blank now sends "Something else". Retest at release.
 - [ ] Block `previews-worker/` from being served (see Traps).
 - [ ] Bring `leads-worker/` on `main` in line with what is deployed.
 - [ ] Keep a second copy of each lead, so a failed email can't lose one.
