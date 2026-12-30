@@ -6,7 +6,7 @@ Form → `/api/preview` → this Worker → AI writes the words → our own desi
 
 The test version is deployed on its own workers.dev address. The live website is not connected to it.
 
-The site calls `/api/preview` first and sends `/api/lead` only when it gets no preview link back. This Worker then sends our one lead email through the `LEADS` binding (same form fields plus `previewUrl`), so nobody gets two. The form may include an optional `phone`.
+The site calls `/api/preview` first and sends `/api/lead` only when it gets no preview link back. This Worker then sends our one "New preview" email itself (`src/email.js`), so nobody gets two. The form may include an optional `phone`.
 
 `/test/trades` holds what the AI made of 968 kinds of businesses. To check again after changing the page rules, raise `ROUND` in `src/index.js` (about $1.80 for all of them). Before launch, delete `/test/made-up`, `/test/trades`, `src/made-up.js` and `src/trade-list.js`.
 
@@ -81,7 +81,7 @@ Until the AI key and the bot check exist, `/start` answers 503 and the form keep
 
 ## Prices and paying
 
-"Get this website" opens `/p/<slug>/buy`: pages, extras, and a total split into due today and every month. "Go to checkout" makes one Stripe checkout with exactly that total. The Worker works the total out itself, refuses to send anyone to Stripe if Stripe's total differs, and closes the old checkout when they come back and change something. After paying it asks Stripe whether the money arrived and what was on the bill, saves that as the order with the page choices, emails the customer what they bought and what happens next, emails us "Paid: ..." (or "Check this order: ..." when the two differ), and never deletes that preview. Bank payments take days: we get "Bank payment on its way" first and "Paid" only when the money is there. `/test/email` sends a sample of the customer's email to our own inbox.
+"Get this website" opens `/p/<slug>/buy`: pages, extras, and a total split into due today and every month. "Go to checkout" makes one Stripe checkout with exactly that total. The Worker works the total out itself, refuses to send anyone to Stripe if Stripe's total differs, and closes the old checkout when they come back and change something. After paying it asks Stripe whether the money arrived and what was on the bill, saves that as the order with the page choices, emails the customer what they bought and what happens next, emails us "New sale: ..." (or "Check this order: ..." when the two differ), and never deletes that preview. Bank payments take days: we get "Bank payment on its way" first and "New sale" only when the money is there. `/test/email?p=<slug>` sends the whole set of emails for one sample preview to our own inbox, at most every ten minutes. Every email lives in `src/email.js`: one frame with our logo, any mix of things bought, and a booking link once `BOOK_URL` is set.
 
 **Change a price**
 1. Change the number in `src/prices.js` and in the list on the pricing page (`SV` in `index.html`).

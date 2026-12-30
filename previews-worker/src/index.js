@@ -12,11 +12,11 @@ import { liveParts } from './live.js';
 import { nearby } from './near.js';
 import { chooseLook, readLogo, useLogo, guideKey, shufflePhotos } from './looks.js';
 import { livePage, ownerBox, pageList, money, notePage, approvePage, expiredPage } from './pages.js';
-import { mailReady, mailOwner, mailPaid } from './email.js';
+import { mailReady, mailOwner, mailPaid, mailNew, mailSale, mailLive } from './email.js';
 import { testPage } from './testpage.js';
 import { TRADES, sitePages, changePages } from './trades.js';
 import { cartFor, cartJson, buyPage, donePage } from './buy.js';
-import { item, dollars, sellable, cartOf } from './prices.js';
+import { item, dollars, sellable, cartOf, sampleCart } from './prices.js';
 import { compareSite, compareStripe } from './price-check.js';
 import { stripeOn, openCheckout, closeCheckout, readCheckout, compareOrder, publicKey, scriptUrl, policy } from './stripe.js';
 import { TRADE_LIST } from './trade-list.js';
@@ -42,12 +42,11 @@ export default {
     if (test && u.pathname === '/test') return html(testPage());
     if (test && u.pathname === '/test/start') return request.method === 'POST' ? startTest(request, env, u) : json({ ok: false }, 405);
     if (test && u.pathname === '/test/upload') return request.method === 'PUT' ? uploadTest(request, env, u) : json({ ok: false }, 405);
-    // The email a customer gets after paying, sent to our own inbox only and at most every ten minutes.
+    // Every kind of email, made from one of the sample previews and sent to our own inbox only, at most every ten minutes: /test/email?p=slug
     if (test && u.pathname === '/test/email') {
-      if (!await ledger(env).once('email', 600_000)) return html(notePage('Already sent', 'Look in the business inbox. You can send another one in ten minutes.'));
-      const brief = makeBrief({ business: 'Rico\'s Burgers', trade: 'Restaurant or food', city: 'Miami, FL', name: 'Rico Test', email: env.OWNER_EMAIL }), spec = safeSpec(brief);
-      const tabs = ['Prices', 'Gallery'].reduce((t, name) => changePages(brief, spec, t, { op: 'add', name }), undefined);
-      await mailPaid(env, { brief, spec, edit: { tabs } }, cartOf(2, ['logo'])); return html(notePage('Sent', 'It is in the business inbox. This is what a customer gets after paying.'));
+      const slug = /^[a-z0-9-]{3,80}$/.exec(u.searchParams.get('p') || '')?.[0]; if (!slug) return json({ ok: false }, 400);
+      if (!await ledger(env).once('email', 600_000)) return html(notePage('Already sent', 'Look in the business inbox. You can send more in ten minutes.'));
+      const sent = await env.PREVIEW.get(env.PREVIEW.idFromName(slug)).samples(); return sent ? html(notePage('Sent', `They are in the business inbox. ${sent}`)) : json({ ok: false }, 404);
     }
     if (test && u.pathname.startsWith('/test/made-up/')) return startMadeUp(env, u);
     if (test && u.pathname === '/test/prices') return json({ site: compareSite(await (await fetch('https://clickcreategrow.com/')).text()), stripe: await compareStripe(env).then(x => x || 'No Stripe key yet') });
@@ -300,23 +299,37 @@ export class Preview extends DurableObject {
     return out.filter(Boolean);
   }
 
+  // A picture of the top of their home page, for the emails, taken once with Cloudflare's own browser (10 minutes a day are free). No picture is
+  // never a reason to hold an email back.
+  async shot(r, admin) {
+    if (!this.env.BROWSER || this.env.PICTURES !== '1') return null; const had = await this.ctx.storage.get('shot'); if (had) return had;
+    for (let i = 0; i < 3; i++) try {
+      const x = await this.env.BROWSER.quickAction('screenshot', { url: `${r.origin}/${admin ? `?a=${admin}` : ''}`, viewport: { width: 1200, height: 860 }, addStyleTag: [{ content: '.preview,#ccg-owner{display:none!important}' }], gotoOptions: { waitUntil: 'networkidle2', timeout: 20_000 }, screenshotOptions: { type: 'jpeg', quality: 80 } });
+      if (x.ok) { const pic = await x.arrayBuffer(); if (pic.byteLength > 5000 && pic.byteLength < 1_500_000) { await this.ctx.storage.put('shot', pic); return pic; } return null; }
+      const why = (await x.text()).slice(0, 200); console.error('picture', r.slug, x.status, why); if (x.status !== 429 || /today/.test(why)) return null; await new Promise(f => setTimeout(f, 11_000)); // one picture every ten seconds
+    } catch (e) { console.error('picture', r.slug, e?.message); return null; }
+    return null;
+  }
+  // The whole set of emails for one sample preview, to our own inbox.
+  async samples() {
+    const r = await this.load(); if (!r?.spec || this.env.TEST !== '1') return ''; const pic = await this.shot(r), url = `${r.origin}/?k=${r.key}`, all = sampleCart();
+    const plan = cartOf(2, ['logo']), tabs = ['Prices', 'Gallery'].reduce((t, name) => { const n = changePages(r.brief, r.spec, t, { op: 'add', name }); return typeof n === 'string' ? t : n; }, undefined), sold = { ...r, edit: { ...r.edit, tabs } };
+    await mailReady(this.env, r, this.until(r), pic); await mailPaid(this.env, sold, plan); await mailPaid(this.env, sold, all); await mailLive(this.env, r, url, pic);
+    await mailNew(this.env, r, { until: this.until(r), go: ['See their preview', url] }, pic); await mailSale(this.env, sold, all, {});
+    return pic ? 'With the picture of the site.' : 'The picture of the site did not work this time.';
+  }
+
   // Emails are sent once each; the flags survive restarts.
   async deliver(r) {
     const mail = r.mail ??= {}, base = r.origin, b = r.brief, info = [[b.trade, b.city].filter(Boolean).join(', '), [b.name, b.email, b.phone].filter(Boolean).join(', ')];
     const once = async (k, f) => { if (mail[k]) return; await f(); mail[k] = Date.now(); await this.save(r); };
-    // One email to us per request, the same one the site sends for a plain lead, with the preview link when there is one.
-    const tellUs = url => once('copy', async () => {
-      if (!this.env.LEADS) return url && mailOwner(this.env, `Preview sent: ${b.business}`, info, [['See what they got', url]]);
-      const x = await this.env.LEADS.fetch('https://leads/send', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...r.form, ...(url ? { previewUrl: url } : {}) }) });
-      if (!x.ok) throw new Error(`lead email ${x.status}`);
-    });
+    const approve = ['Look at it and approve', `${base}/approve?a=${r.admin}`];
     try {
-      if (r.status === 'approve') await once('ask', () => mailOwner(this.env, `Approve this preview: ${r.brief.business}`, [...info, 'They have not been sent anything yet.'], [['Look at it and approve', `${base}/approve?a=${r.admin}`]]));
-      if (r.status === 'held') await once('held', () => mailOwner(this.env, `Needs you: preview for ${r.brief.business}`, [r.why, ...info, 'They were told they will hear back within 72 hours.'], [['Open it', `${base}/approve?a=${r.admin}`]]));
-      if (r.status === 'held' && this.env.LEADS && this.env.TEST !== '1') await tellUs();
+      if (r.status === 'approve') await once('ask', async () => mailNew(this.env, r, { title: 'Approve this preview', why: 'They have not been sent anything yet.', go: approve }, await this.shot(r, r.admin)));
+      if (r.status === 'held') await once('held', () => mailNew(this.env, r, { title: 'Needs you', why: `${r.why || ''} They were told they will hear back within 72 hours.`.trim(), go: ['Open it', approve[1]] }));
       if (r.status === 'ready') {
-        await once('customer', () => mailReady(this.env, r, this.until(r)));
-        if (this.env.TEST !== '1') await tellUs(`${base}/?k=${r.key}`);
+        const pic = mail.customer && mail.copy ? null : await this.shot(r); await once('customer', () => mailReady(this.env, r, this.until(r), pic));
+        await once('copy', () => mailNew(this.env, r, { until: this.until(r), go: ['See their preview', `${base}/?k=${r.key}`] }, pic));
         await ledger(this.env).markSent(r.slug);
       }
       await this.ctx.storage.setAlarm(this.next(r));
@@ -446,8 +459,8 @@ export class Preview extends DurableObject {
   async tellPaid(r) {
     const { odd, cart } = r.paid, sent = r.paidMail ??= { tries: 0 }; if (sent.customer && sent.us) return;
     const once = async (k, f) => { if (sent[k]) return; try { if (this.env.DEV === '1' && sent.tries < +(this.env.MAIL_FAILS || 0)) throw new Error('pretend failure'); await f(); sent[k] = Date.now(); } catch (e) { console.error('email', r.slug, k, e?.message); } await this.save(r); };
-    await once('us', () => mailOwner(this.env, `${odd ? 'Check this order' : 'Paid'}: ${r.brief.business}`, [...(odd ? [`The payment and the order do not match. ${odd} Look at it in Stripe before building.`] : []), ...this.bought(r, cart)], [['Their preview', `${r.origin}/?k=${r.key}`]]));
-    await once('customer', () => mailPaid(this.env, r, cart));
+    await once('us', () => mailSale(this.env, r, cart, { odd, at: r.paid.at, subscription: r.paid.subscription }));
+    await once('customer', () => mailPaid(this.env, r, cart, r.paid.at));
     if (sent.tries >= 4 && !sent.customer) await once('warned', () => mailOwner(this.env, `Email problem: ${r.brief.business}`, [`They paid, but our email to ${r.brief.email} does not go through. Reach them another way.`, ...this.bought(r, cart)]));
     sent.next = sent.customer && sent.us ? 0 : Date.now() + Math.min(120, 5 ** sent.tries++) * (this.env.DEV === '1' ? 1000 : 60_000); await this.save(r); await this.ctx.storage.setAlarm(this.next(r));
   }
