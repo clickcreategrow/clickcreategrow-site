@@ -4,7 +4,11 @@ One Cloudflare Worker that turns a "Get website preview" request into a private,
 
 Form → `/api/preview` → this Worker → AI writes the words → our own designs draw the pages → link emailed.
 
-Nothing here is deployed yet.
+The test version is deployed on its own workers.dev address. The live website is not connected to it.
+
+The site calls `/api/preview` first and sends `/api/lead` only when it gets no preview link back. This Worker then sends our one lead email through the `LEADS` binding (same form fields plus `previewUrl`), so nobody gets two. The form may include an optional `phone`.
+
+`/test/trades` holds what the AI made of 968 kinds of businesses. To check again after changing the page rules, raise `ROUND` in `src/index.js` (about $1.80 for all of them). Before launch, delete `/test/made-up`, `/test/trades`, `src/made-up.js` and `src/trade-list.js`.
 
 ## First test (free Cloudflare plan, website untouched)
 

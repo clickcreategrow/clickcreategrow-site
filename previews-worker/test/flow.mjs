@@ -44,7 +44,7 @@ test('AI failure retries, then waits for a person', async () => {
   await p.until(/ccg-live/); await wait(5000); assert.ok((s.log().match(/build.*no_sample|no_sample/g) || []).length >= 2, 'it tried again'); assert.ok((await p.get('/')).ok);
 });
 test('spending cap and request limits', async () => {
-  const s = await up(8804, { MONTHLY_CAP_USD: '0.55', PER_VISITOR_DAY: '2' }), a = await s.open((await s.post(lead('realtor'))).url); await a.until(/id="ccg-owner"/);
+  const s = await up(8804, { MONTHLY_CAP_USD: '0.3', PER_VISITOR_DAY: '2' }), a = await s.open((await s.post(lead('realtor'))).url); await a.until(/id="ccg-owner"/);
   const b = await s.open((await s.post(lead('realtor'))).url); await b.until(/final look/); await wait(500); assert.match(mails(s.log()) + s.log(), /spending cap is reached/);
   assert.equal((await s.post(lead('realtor'))).status, 429); assert.equal((await s.post({ business: 'x' })).status, 400);
 });

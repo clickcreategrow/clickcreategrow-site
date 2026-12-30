@@ -131,7 +131,7 @@ async function begin(d, env, ip, at) {
   if (!gate.ok) return json({ ok: false, error: gate.why }, 429);
   const origin = at ? `${at}/p/${gate.slug}` : `https://${gate.slug}.${env.ROOT_DOMAIN}`;
   // Safe to repeat: create() does nothing when the preview is already there.
-  await env.PREVIEW.get(env.PREVIEW.idFromName(gate.slug)).create({ brief, slug: gate.slug, key: gate.key, origin });
+  await env.PREVIEW.get(env.PREVIEW.idFromName(gate.slug)).create({ brief, form: { ...d, turnstile: undefined }, slug: gate.slug, key: gate.key, origin });
   return json({ ok: true, url: `${origin}/?k=${gate.key}` });
 }
 
@@ -200,7 +200,7 @@ export class Ledger extends DurableObject {
 const TRIES = 4, PHOTOS_PER_VIEW = 6;
 export class Preview extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.clients = new Set(); this.events = []; }
-  async create({ brief, slug, key, origin }) {
+  async create({ brief, form, slug, key, origin }) {
     if (await this.ctx.storage.get('rec')) return;
     // The heavier reading happens here, not in the front Worker, which gets very little computing time on Cloudflare's free plan.
     const env = this.env;
@@ -208,7 +208,7 @@ export class Preview extends DurableObject {
     useLogo(brief, await Promise.race([readLogo(env, brief.logoKey), new Promise(f => setTimeout(f, 4000, null))]));
     Object.assign(brief, await ledger(env).look(guideKey(brief), brief)); brief.stock = shufflePhotos(brief.stock, brief.id);
     if (await this.ctx.storage.get('rec')) return; // a double click got here first
-    await this.save({ brief, slug, key, origin, admin: token(), status: 'building', tries: 0, edit: {}, at: Date.now(), usd: 0, log: [] });
+    await this.save({ brief, form, slug, key, origin, admin: token(), status: 'building', tries: 0, edit: {}, at: Date.now(), usd: 0, log: [] });
     await this.ctx.storage.setAlarm(Date.now());
   }
   save(rec) { this.rec = rec; return this.ctx.storage.put('rec', rec); }
@@ -287,19 +287,26 @@ export class Preview extends DurableObject {
   async deliver(r) {
     const mail = r.mail ??= {}, base = r.origin, b = r.brief, info = [[b.trade, b.city].filter(Boolean).join(', '), [b.name, b.email, b.phone].filter(Boolean).join(', ')];
     const once = async (k, f) => { if (mail[k]) return; await f(); mail[k] = Date.now(); await this.save(r); };
+    // One email to us per request, the same one the site sends for a plain lead, with the preview link when there is one.
+    const tellUs = url => once('copy', async () => {
+      if (!this.env.LEADS) return url && mailOwner(this.env, `Preview sent: ${b.business}`, info, [['See what they got', url]]);
+      const x = await this.env.LEADS.fetch('https://leads/send', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...r.form, ...(url ? { previewUrl: url } : {}) }) });
+      if (!x.ok) throw new Error(`lead email ${x.status}`);
+    });
     try {
       if (r.status === 'approve') await once('ask', () => mailOwner(this.env, `Approve this preview: ${r.brief.business}`, [...info, 'They have not been sent anything yet.'], [['Look at it and approve', `${base}/approve?a=${r.admin}`]]));
       if (r.status === 'held') await once('held', () => mailOwner(this.env, `Needs you: preview for ${r.brief.business}`, [r.why, ...info, 'They were told they will hear back within 72 hours.'], [['Open it', `${base}/approve?a=${r.admin}`]]));
+      if (r.status === 'held' && this.env.LEADS && this.env.TEST !== '1') await tellUs();
       if (r.status === 'ready') {
         await once('customer', () => mailReady(this.env, r, this.until(r)));
-        if (this.env.TEST !== '1') await once('copy', () => mailOwner(this.env, `Preview sent: ${r.brief.business}`, info, [['See what they got', `${base}/?k=${r.key}`]]));
+        if (this.env.TEST !== '1') await tellUs(`${base}/?k=${r.key}`);
         await ledger(this.env).markSent(r.slug);
       }
       await this.ctx.storage.setAlarm(r.at + +this.env.DELETE_DAYS * DAY + 1000);
     } catch (e) {
       console.error('email', r.slug, e?.code, e?.message);
       r.mailTries = (r.mailTries || 0) + 1; await this.save(r);
-      if (r.mailTries === 5) await mailOwner(this.env, `Email problem: ${r.brief.business}`, [`We could not email ${r.brief.email}. Their preview is ready, so reach them another way.`, ...info], [['Their preview', `${base}/?k=${r.key}`]]).catch(() => {});
+      if (r.mailTries === 5) await mailOwner(this.env, `Email problem: ${r.brief.business}`, [mail.customer || r.status !== 'ready' ? 'An email to you about this request did not go through. The details are below.' : `We could not email ${r.brief.email}. Their preview is ready, so reach them another way.`, ...info], [['Their preview', `${base}/?k=${r.key}`]]).catch(() => {});
       await this.ctx.storage.setAlarm(r.mailTries >= 5 ? r.at + +this.env.DELETE_DAYS * DAY + 1000 : Date.now() + 60_000 * 3 ** r.mailTries);
     }
   }

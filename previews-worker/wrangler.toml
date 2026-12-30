@@ -41,6 +41,11 @@ bucket_name = "clickcreategrow-media"
 [images]
 binding = "IMAGES"
 
+# At launch: our lead email comes from the site's own email helper, once per request, with the preview link in it.
+# [[services]]
+# binding = "LEADS"
+# service = "clickcreategrow-leads"
+
 [observability]
 enabled = true
 
