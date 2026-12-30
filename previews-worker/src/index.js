@@ -234,6 +234,7 @@ export class Preview extends DurableObject {
   async alarm() {
     const r = await this.load(); if (!r) return;
     if (r.checkout && !r.paid) await this.settle(r).catch(e => console.error('stripe', r.slug, e?.message));
+    else if (r.paid) await this.tellPaid(r);
     if (!r.paid && !r.checkout?.pending && Date.now() - r.at >= +this.env.DELETE_DAYS * DAY) { this.rec = null; await this.ctx.storage.deleteAll(); return; }
     if (r.status === 'building') {
       r.tries++; await this.save(r);
@@ -402,7 +403,7 @@ export class Preview extends DurableObject {
   // Without a Stripe key only the plain plan has a ready-made payment page. Anything else reaches us by email instead of a wrong total.
   link(r) { const c = cartFor(r); return this.env.CHECKOUT_URL && c.lines.length === 1 ? `${this.env.CHECKOUT_URL}?client_reference_id=${r.slug}&prefilled_email=${encodeURIComponent(r.brief.email)}` : ''; }
   cart(r) { return cartJson(cartFor(r), stripeOn(this.env) || !!this.link(r)); }
-  next(r) { if (r.checkout?.pending && !r.paid) return Date.now() + DAY / 2; const checks = r.checkout && !r.paid ? [20, 130].map(m => r.checkout.at + m * 60_000).filter(t => t > Date.now()) : []; return Math.min(...checks, r.paid ? Date.now() + 365 * DAY : r.at + +this.env.DELETE_DAYS * DAY + 1000); }
+  next(r) { if (r.checkout?.pending && !r.paid) return Date.now() + DAY / 2; const checks = r.checkout && !r.paid ? [20, 130].map(m => r.checkout.at + m * 60_000).filter(t => t > Date.now()) : []; return Math.min(...checks, r.paid ? (r.paidMail ? r.paidMail.next || Date.now() + 365 * DAY : Date.now() + 60_000) : r.at + +this.env.DELETE_DAYS * DAY + 1000); }
   bought(r, c) { return [`${r.brief.name}, ${r.brief.email}${r.brief.phone ? `, ${r.brief.phone}` : ''}.`, ...c.lines.map(l => `${l.qty > 1 ? `${l.qty} x ` : ''}${l.name}: ${dollars(l.total)} ${l.every ? 'a month' : 'one time'}`), `Today: ${dollars(c.today)}. Then ${dollars(c.monthly)} a month.`, `Pages: ${sitePages(r.brief, r.spec, r.edit?.tabs).map(p => p.name).join(', ')}.`]; }
   async want(request, r) {
     let seen; try { seen = JSON.parse((await request.text()).slice(0, 200)); } catch { return json({ ok: false }, 400); }
@@ -438,9 +439,17 @@ export class Preview extends DurableObject {
     }
     const odd = await compareOrder(this.env, k.id, k.lines).catch(e => `We could not read the order back from Stripe (${e?.message}).`) || (s.amount_total !== k.cart.today * 100 ? `They paid ${dollars(s.amount_total / 100)}, the order says ${dollars(k.cart.today)}.` : '');
     r.paid = { ...(odd ? { odd } : {}), at: Date.now(), session: s.id, customer: s.customer, subscription: s.subscription, today: s.amount_total / 100, monthly: k.cart.monthly, cart: k.cart }; await this.save(r);
-    await mailPaid(this.env, r, k.cart).catch(e => console.error('email', r.slug, e?.message));
-    await mailOwner(this.env, `${odd ? 'Check this order' : 'Paid'}: ${r.brief.business}`, [...(odd ? [`The payment and the order do not match. ${odd} Look at it in Stripe before building.`] : []), ...this.bought(r, k.cart)], [['Their preview', `${r.origin}/?k=${r.key}`]]).catch(e => console.error('email', r.slug, e?.message));
+    await this.tellPaid(r);
     return true;
+  }
+  // Two emails after a payment, each sent once. One that fails is tried again by the alarm, after 1, 5, 25 minutes and then every 2 hours, until it goes out.
+  async tellPaid(r) {
+    const { odd, cart } = r.paid, sent = r.paidMail ??= { tries: 0 }; if (sent.customer && sent.us) return;
+    const once = async (k, f) => { if (sent[k]) return; try { if (this.env.DEV === '1' && sent.tries < +(this.env.MAIL_FAILS || 0)) throw new Error('pretend failure'); await f(); sent[k] = Date.now(); } catch (e) { console.error('email', r.slug, k, e?.message); } await this.save(r); };
+    await once('us', () => mailOwner(this.env, `${odd ? 'Check this order' : 'Paid'}: ${r.brief.business}`, [...(odd ? [`The payment and the order do not match. ${odd} Look at it in Stripe before building.`] : []), ...this.bought(r, cart)], [['Their preview', `${r.origin}/?k=${r.key}`]]));
+    await once('customer', () => mailPaid(this.env, r, cart));
+    if (sent.tries >= 4 && !sent.customer) await once('warned', () => mailOwner(this.env, `Email problem: ${r.brief.business}`, [`They paid, but our email to ${r.brief.email} does not go through. Reach them another way.`, ...this.bought(r, cart)]));
+    sent.next = sent.customer && sent.us ? 0 : Date.now() + Math.min(120, 5 ** sent.tries++) * (this.env.DEV === '1' ? 1000 : 60_000); await this.save(r); await this.ctx.storage.setAlarm(this.next(r));
   }
   async media(r, id, w, request) {
     const key = id === 'logo' ? r.brief.logoKey : r.brief.media[+id]?.key; if (!key || !this.env.MEDIA) return json({ ok: false }, 404);
