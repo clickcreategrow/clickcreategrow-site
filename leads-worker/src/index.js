@@ -10,55 +10,62 @@ export default {
   async fetch(request, env) {
     if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
     const d = await request.json();
-    const wants = (d.addons || []).map(x => `  - ${x.title} (${x.price})`).join('\r\n');
     const isReq = d.kind === 'request';
-    // Short and readable: only lines that have something in them.
-    const line = (label, v) => (v ? `${label}: ${v}` : null);
-    const trade = d.tradeOther || d.trade;
+    const esc = v => String(v ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const trade = d.tradeOther ? `${d.tradeOther}` : (d.trade || '');
+    const until = new Date(Date.now() + 14 * 864e5).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' });
     const files = (d.media || []).length;
-    const body = (isReq ? [
-      `${hdr(d.name)} asked about a service.`,
-      '',
-      line('Business', d.business),
-      wants ? 'Wants:\r\n' + wants : null,
-      line('Note', d.note),
-      '',
-      line('Name', d.name),
-      line('Email', d.email),
-      '',
-      'Reply to this email to answer them.',
+    const wants = (d.addons || []).map(x => `${x.title} (${x.price})`).join(', ');
+    // [label, text, link]: rows with nothing in them are left out
+    const rows = (isReq ? [
+      ['Business', d.business],
+      ['Wants', wants],
+      ['Note', d.note],
+      ['Name', d.name],
+      ['Email', d.email, 'mailto:' + d.email],
     ] : [
-      `New free preview request from ${hdr(d.business)}.`,
-      '',
-      line('Business', d.business),
-      line('City', d.city),
-      line('What they do', trade),
-      line('Their website', d.link),
-      line('About them', d.about),
-      d.colors && d.colors.choice && d.colors.choice !== 'Pick for me' ? line('Colors', d.colors.choice + (d.colors.text ? ' (' + d.colors.text + ')' : '')) : null,
-      d.logo && d.logo.file ? `Logo: attached in storage (${d.logo.file.name})` : null,
-      files ? `Photos and videos: ${files}${d.filesUploaded ? ', in storage' : ', upload failed'}` : null,
-      wants ? 'Also interested in:\r\n' + wants : null,
-      '',
-      line('Name', d.name),
-      line('Email', d.email),
-      '',
-      'Reply to this email to reach them.',
-    ]).filter(x => x !== null).join('\r\n').replace(/(\r\n){3,}/g, '\r\n\r\n');
+      ['Business', d.business],
+      ['Found by', d.placeId ? 'picked from Google Maps' : 'typed in (not picked on Google)'],
+      ['What they do', trade || 'not given'],
+      ['City', d.city || 'not given'],
+      ['Logo', d.logo && d.logo.file ? 'attached (' + d.logo.file.name + ')' : 'none'],
+      ['Their website', d.link],
+      ['About them', d.about],
+      ['Colors', d.colors && d.colors.choice && d.colors.choice !== 'Pick for me' ? d.colors.choice + (d.colors.text ? ' (' + d.colors.text + ')' : '') : ''],
+      ['Photos', files ? files + (d.filesUploaded ? ' in storage' : ', upload failed') : ''],
+      ['Also wants', wants],
+      ['Name', d.name],
+      ['Email', d.email, 'mailto:' + d.email],
+      ['Phone', d.phone, d.phone ? 'tel:' + String(d.phone).replace(/[^0-9+]/g, '') : ''],
+      ['Preview until', d.previewUrl ? until : ''],
+      ['Preview', d.previewUrl || 'not built yet (we build it by hand within 72 hours)', d.previewUrl],
+    ]).filter(r => r[1]);
+    const title = isReq ? `Service request: ${hdr(d.business)}` : `New preview: ${hdr(d.business)}${d.city ? ' (' + hdr(d.city).split(',')[0] + ')' : ''}`;
+    const text = [title, '', ...rows.map(r => `${r[0]}: ${r[1]}`), '', 'Reply to this email to reach them.'].join('\r\n');
+    const html = `<!DOCTYPE html><html><body style="margin:0;padding:24px 16px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1d1d1f">
+<h1 style="font-size:22px;line-height:1.25;margin:0 0 20px">${esc(title)}</h1>
+<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:15px;line-height:1.4">
+${rows.map(r => `<tr><td style="padding:7px 18px 7px 0;color:#6e6e73;vertical-align:top;white-space:nowrap">${esc(r[0])}</td><td style="padding:7px 0;font-weight:600;vertical-align:top">${r[2] ? `<a href="${esc(r[2])}" style="color:#2563EB">${esc(r[1])}</a>` : esc(r[1])}</td></tr>`).join('\n')}
+</table>
+<p style="font-size:13px;color:#6e6e73;margin:22px 0 0">Reply to this email to reach them.</p>
+</body></html>`;
     const from = env.FROM || 'leads@clickcreategrow.com';
     const to = env.TO || 'clickcreategrow@gmail.com';
+    const B = 'ccg' + crypto.randomUUID().replace(/-/g, '');
+    const part = (type, s) => [`--${B}`, `Content-Type: ${type}; charset=utf-8`, 'Content-Transfer-Encoding: base64', '', b64(s).replace(/.{76}/g, '$&\r\n')].join('\r\n');
     const raw = [
-      `From: ClickCreateGrow Website <${from}>`,
+      `From: ClickCreateGrow <${from}>`,
       `To: ${to}`,
       `Reply-To: ${hdr(d.email)}`,
-      `Subject: ${enc(isReq ? 'Service request: ' + hdr(d.business) : 'Preview request: ' + hdr(d.business) + ' (' + hdr(d.city) + ')')}`,
+      `Subject: ${enc(title)}`,
       `Message-ID: <${crypto.randomUUID()}@clickcreategrow.com>`,
       `Date: ${new Date().toUTCString()}`,
       'MIME-Version: 1.0',
-      'Content-Type: text/plain; charset=utf-8',
-      'Content-Transfer-Encoding: base64',
+      `Content-Type: multipart/alternative; boundary="${B}"`,
       '',
-      b64(body).replace(/.{76}/g, '$&\r\n'),
+      part('text/plain', text),
+      part('text/html', html),
+      `--${B}--`,
     ].join('\r\n');
     try {
       await env.EMAIL.send(new EmailMessage(from, to, raw));

@@ -1826,7 +1826,7 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
         <p>Not a template. A site designed around your trade, your area and your customers, hosted and kept up to date for you.</p>
         <div class="cols2">
           <div><h4>How it works</h4><ol class="mini-steps"><li>Get your free preview</li><li>Tell us what to change</li><li>Go live on your own domain</li></ol></div>
-          <div><h4>What you get</h4><ul class="mini-ticks"><li>Up to 4 pages, like Home, Services, Service area and Contact</li><li>Your domain, in your name</li><li>Hosting and security</li><li>Unlimited changes by text</li><li>Monthly report: calls, forms, visits</li></ul></div>
+          <div><h4>What you get</h4><ul class="mini-ticks"><li>Home plus 3 pages picked for your business</li><li>Your domain, in your name</li><li>Hosting and security</li><li>Unlimited changes by text</li><li>Monthly report: calls, forms, visits</li></ul></div>
         </div>
         <a class="btn pri" href="#builder">Get website preview</a>
       </div>
@@ -2147,7 +2147,7 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
   <div class="fq">
     <div class="fqh"><h2 class="rv">Questions, answered.</h2><p class="rv d1">Something else? Email <a href="mailto:contact@clickcreategrow.com">contact@clickcreategrow.com</a> or message <a href="https://instagram.com/clickcreategrowco" rel="noopener" target="_blank">@clickcreategrowco</a> on Instagram.</p></div>
     <div class="fql">
-    <details><summary>How many pages do I get?</summary><p>Up to 4, and you pick them. Most businesses go with Home, Services, Service area and Contact, but you can swap in About, Gallery, Reviews or anything else. Smaller things like reviews, hours or a map can sit on your Home page with their own menu link. Need more pages? They are $30 each, one time.</p></details>
+    <details><summary>How many pages do I get?</summary><p>Up to 4: your Home page plus 3 pages picked for your kind of business. A plumber might get Services, Service area and Contact. A restaurant might get Menu, Catering and Visit us. You can swap any of them. Smaller things like reviews, hours or a map can sit on your Home page with their own menu link. Need more pages? They are $30 each, one time.</p></details>
     <details><summary>Is the preview really free?</summary><p>Yes. Tell us about your business and we build your home page and email it to you within 72 hours. It costs nothing and needs no card. If you love it, you start your plan and we build the rest of your pages.</p></details>
     <details><summary>Who owns the site and the domain?</summary><p>The domain is yours. It is registered in your name from day one. The website is part of your monthly plan: we build it, host it and keep it running for you. It isn't sold separately. If you ever leave, your domain goes with you and we help you move it.</p></details>
     <details><summary>I already have a website. Can you still help?</summary><p>Yes. We build you a new one and point your current domain at it, so your web address stays the same.</p></details>
@@ -2253,6 +2253,8 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
         <p class="gpl">We'll email you a link to your free home page within 72 hours.</p>
         <label class="gpf"><span>Your name</span><input name="name" autocomplete="name" required></label>
         <label class="gpf"><span>Email</span><input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+        <label class="gpf"><span>Phone <em>optional</em></span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="(305) 555-0100"></label>
+        <p class="gpn gpn0">Only so we can call you about your site. We won't text you or share it.</p>
         <label class="gpk" id="gpperm" hidden><input type="checkbox" name="perm" value="yes"><span>The photos, videos and logo I share are mine, or I have permission to use them.</span></label>
         <div class="gpts" id="gpts" hidden></div>
         <p class="gpn">By sending this you agree to our <a href="/privacy.html" target="_blank" rel="noopener">privacy policy</a>. Nothing to pay unless you love it.</p>
@@ -2609,7 +2611,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  {k:'web',g:'Monthly',t:'Custom website',n:200,u:'mo',extra:'Extra pages $30 each, one time',
   d:'A site designed for your business, not a template. We build it, host it and keep it up to date, so you never have to touch it.',
   how:['See your home page free','Love it? Start your plan','We build the rest and go live'],
-  get:['Up to 4 pages, like Home, Services, Service area and Contact','Hosting, security and your domain, covered','Unlimited small changes by text','A business email at your domain','Help setting up your Google Business Profile','Monthly report: calls, forms, visits']},
+  get:['Home plus 3 pages picked for your business','Hosting, security and your domain, covered','Unlimited small changes by text','A business email at your domain','Help setting up your Google Business Profile','Monthly report: calls, forms, visits']},
  {k:'mct',g:'Monthly',t:'Missed-call text back',n:50,u:'mo',soon:1,
   d:'When you can\'t pick up, the caller gets a text from your business within seconds, so they don\'t call the next company on Google.',
   how:['Someone calls and you miss it','They get a text from you right away','They reply or book a time, and you get notified'],
@@ -2760,7 +2762,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   colors:hasLogo()?{choice:'Match my logo',text:''}:{choice:picked('colors')[0]||'Pick for me',text:val('colorText')},inspo:[...$('gpinspo').children].map(r=>{const i=r.querySelectorAll('input');return{site:i[0].value.trim(),like:i[1].value.trim()}}).filter(x=>x.site||x.like),
   photos:phChoice(),media:useF().map((f,k)=>({name:f.file.name,size:f.file.size,type:f.file.type,section:f.section,note:f.note.trim(),key:up&&up.media[k]||null})),
   pages:['Home'],logo:{choice:logoFile?'Upload':'Not right now',file:logoFile?{name:logoFile.name,size:logoFile.size,type:logoFile.type,key:up&&up.logo||null}:null},
-  name:val('name'),email:val('email'),mediaPermission:F.elements.perm.checked,placeId,about:val('about'),addons:window.ccgAddons||[],turnstile:tsToken(),page:location.href});
+  name:val('name'),email:val('email'),phone:val('phone'),mediaPermission:F.elements.perm.checked,placeId,about:val('about'),addons:window.ccgAddons||[],turnstile:tsToken(),page:location.href});
  const mail=d=>'mailto:contact@clickcreategrow.com?subject='+encodeURIComponent('Website preview request: '+d.business)+'&body='+encodeURIComponent(['Business: '+d.business,'City: '+(d.city||'-'),'About us: '+(d.about||'-'),'Link: '+(d.link||'-'),'Type: '+d.trade+(d.tradeOther?' ('+d.tradeOther+')':''),'Colors: '+d.colors.choice+(d.colors.text?' ('+d.colors.text+')':''),'Sites I like: '+(d.inspo.map(x=>x.site+(x.like?' ('+x.like+')':'')).join('; ')||'-'),'Photos/videos: '+(d.media.length?d.media.map(m=>m.name+' -> '+m.section+(m.note?' ('+m.note+')':'')).join('; ')+' (attached)':'none'),'Pages: '+d.pages.join(', '),'Logo: '+d.logo.choice,'','Name: '+d.name,'Email: '+d.email].join('\n'));
  /* uploads go to /api/upload; until storage exists it answers 503 and we say so */
  const upload=async()=>{const all=[...useF().map(f=>f.file),...(logoFile?[logoFile]:[])];if(!all.length)return{ok:true,media:[],logo:null};const keys=[];
@@ -2768,9 +2770,11 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   return{ok:true,media:keys.slice(0,useF().length),logo:logoFile?keys[keys.length-1]:null}};
  const send=async()=>{if(sending)return;sending=true;const b=$('gpnext');b.disabled=true;const hasF=useF().length||logoFile;let up={ok:true,media:[],logo:null};
   try{if(hasF)up=await upload();b.textContent='Sending...';const d=data(up);d.filesUploaded=!!(hasF&&up.ok);
+   /* instant preview when the automation is set up: the builder then sends the one owner email itself (with the link).
+      In every other case the site sends the lead email, so no request is ever lost. */
+   let url='';try{const pr=await fetch('/api/preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const pj=await pr.json().catch(()=>({}));if(pr.ok&&pj.ok&&typeof pj.url==='string'&&/^https:\/\//.test(pj.url))url=pj.url}catch(e){}
+   if(url){location.href=url;return}
    const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw 0;
-   /* instant preview when the automation is set up; otherwise the 72-hour path */
-   try{const pr=await fetch('/api/preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const pj=await pr.json().catch(()=>({}));if(pr.ok&&pj.ok&&typeof pj.url==='string'&&/^https:\/\//.test(pj.url)){location.href=pj.url;return}}catch(e){}
    $('gpem').textContent=d.email;$('gpfwarn').hidden=!(hasF&&!up.ok);go(7)}
   catch(e){$('gpmail').href=mail(data(null));$('gpfnote').hidden=!hasF;go(8)}finally{sending=false;b.disabled=false}};
  F.addEventListener('submit',e=>{e.preventDefault();if(!check())return;if(s<N)go(6);else send()});
