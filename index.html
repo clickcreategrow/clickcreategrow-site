@@ -1107,6 +1107,8 @@ html.pp-open,html.pp-open body{overflow:hidden}
 @media(max-width:1000px){.ppr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ppa{grid-column:1/-1}.ppd{grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 16px}.ppadd{margin:0 0 0 auto}}
 @media(max-width:600px){.ppr{grid-template-columns:minmax(0,1fr)}.ppw{padding-bottom:190px}.ppbw{padding-block:12px}.ppacts{width:100%}.ppacts .btn{flex:1;padding:0 12px;font-size:15px}.ppd .ppadd{margin-left:0}}
 .ppadd,.ppx,.ppacts .btn{white-space:nowrap}
+.ppsz{display:flex;gap:6px}.ppsz button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:56px;min-height:48px;padding:4px 10px;border-radius:10px;border:1.5px solid #d2d2d7;background:#fff;color:#1d1d1f;font:600 14px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;cursor:pointer}.ppsz button span{font-weight:400;font-size:12.5px;color:#6e6e73}.ppsz button[aria-pressed=true]{border-color:#2563EB;color:#2563EB;background:#f5f8ff}.ppsz button[aria-pressed=true] span{color:#2563EB}
+@media(max-width:1000px){.ppd small,.ppd .ppsz{flex-basis:100%}}
 @media(max-width:600px){.pplogo img{height:24px}.ppx{padding:0 12px 0 8px;font-size:14px}.pptop{height:56px}}
 .lead .w1::after,.lead .w2::after,.lead .w3::after{display:none}
 
@@ -1913,12 +1915,12 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
 
     <article class="slide" id="sv4" role="tabpanel" aria-label="Business cards">
       <div class="stxt">
-        <span class="tg2 add">One time · 100 cards $49</span>
+        <span class="tg2 add">One time · 100 cards $59, 300 $75, 500 $89</span>
         <h3>Business cards</h3>
         <p>Cards that match your logo and your site, so every handshake points people to the same place.</p>
         <div class="cols2">
           <div><h4>How it works</h4><ol class="mini-steps"><li>We design them from your brand</li><li>You approve them on screen</li><li>Printed and shipped to you</li></ol></div>
-          <div><h4>What you get</h4><ul class="mini-ticks"><li>100 cards, front and back</li><li>Your logo, number and website</li><li>Shipping included</li></ul></div>
+          <div><h4>What you get</h4><ul class="mini-ticks"><li>100, 300 or 500 cards, front and back</li><li>Your logo, number and website</li><li>Shipping included</li></ul></div>
         </div>
         <a class="btn hsec" href="#start" data-ask="cards">Ask about cards</a>
       </div>
@@ -2139,7 +2141,7 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
   <div class="pgo rv"><a class="btn pri" href="#builder">Start with a free preview</a><span>No card, no setup fee, no contract.</span></div>
   <div class="addons rv">
     <h3>Add when you're ready</h3>
-    <div><a href="#start" data-ask="mct"><b>Missed-call text back</b><span>$70/month · Coming soon</span></a><a href="#start" data-ask="lead"><b>Lead finder</b><span>$200/month · Coming soon</span></a><a href="#start" data-ask="logo"><b>Logo design</b><span>$100 one time</span></a><a href="#start" data-ask="cards"><b>Business cards</b><span>100 cards $49, shipped</span></a><a href="#start" data-ask="merch"><b>Merch</b><span>Priced by quote</span></a></div>
+    <div><a href="#start" data-ask="mct"><b>Missed-call text back</b><span>$70/month · Coming soon</span></a><a href="#start" data-ask="lead"><b>Lead finder</b><span>$200/month · Coming soon</span></a><a href="#start" data-ask="logo"><b>Logo design</b><span>$100 one time</span></a><a href="#start" data-ask="cards"><b>Business cards</b><span>From $59, shipped</span></a><a href="#start" data-ask="merch"><b>Merch</b><span>Priced by quote</span></a></div>
   </div>
 </div></section>
 
@@ -2504,7 +2506,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  mct:['We set it up on your number','When a call goes unanswered, the caller gets a text from your number with a few times to call back. You write the message.','Keep the job','They pick a time and it lands on your calendar with their name and number.','See pricing','#start','$50 a month, added to your website.',1],
  lead:['Tell us who you sell to','We build a short list of businesses in your area that fit what you sell.','Replies come to you','We write each one a personal email, send a few a day, and forward every reply to you.','See pricing','#start','$200 a month.',1],
  logo:['Pick from a few directions','We design a few options from what you tell us about your business.','Get your files','We refine the one you like, then send every file for print, web and social.','See pricing','#start','$100 one time.'],
- cards:['Approve them on screen','We design your cards to match your logo and site, and you see them before anything prints.','Shipped to your door','We print 100 cards and ship them to you.','See pricing','#start','$49 for 100 cards, shipping included.'],
+ cards:['Approve them on screen','We design your cards to match your logo and site, and you see them before anything prints.','Shipped to your door','We print 100, 300 or 500 cards and ship them to you.','See pricing','#start','100 cards $59, 300 cards $75, 500 cards $89, shipping included.'],
  merch:['See it with your logo','Tell us what you need, like shirts, hats or truck stickers, and we show you a mockup.','Get a price, then gear','We price it for you. Once you say yes, we order it and ship it to you.','See pricing','#start','Priced by quote.']};
  const set=k=>{const d=HW[k];box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
   $('hw2t').textContent=d[0];$('hw2p').textContent=d[1];$('hw3t').textContent=d[2];$('hw3p').textContent=d[3];
@@ -2624,10 +2626,10 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   d:'A clean logo made for your business, ready for your website, cards, signs and social media.',
   how:['Tell us about your business and style','We design your logo','You get every file you need'],
   get:['Files for web, print and social media','Versions for light and dark backgrounds','Matches your website']},
- {k:'cards',g:'One time',t:'Business cards',n:49,u:'once',extra:'100 cards, shipping included',
+ {k:'cards',g:'One time',t:'Business cards',n:59,u:'once',extra:'Shipping included. Pick how many:',sizes:[[100,59],[300,75],[500,89]],cnt:100,
   d:'Printed cards that match your logo and website, so you look the same everywhere.',
   how:['We design them from your brand','You approve the proof','They ship to your door'],
-  get:['Design included','100 printed cards','Shipping included']},
+  get:['Design included','100, 300 or 500 printed cards','Shipping included']},
  {k:'merch',g:'One time',t:'Shirts, hats and merch',n:null,q:'merch',
   d:'Shirts, hats and more with your logo, for your team or your customers. The price depends on the item and how many you need.',
   how:['Tell us what you want and how many','We send you a price and a mockup','We order and ship it'],
@@ -2638,18 +2640,18 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   html+=`<article class="ppr${o.soon?' soon':''}" data-k="${o.k}"><div class="ppa"><h3>${o.t}${o.soon?' <i class="ppsoon">Coming soon</i>':''}</h3><p>${o.d}</p></div>
   <div class="ppb"><h4>How it works</h4><ol>${o.how.map(x=>`<li>${x}</li>`).join('')}</ol></div>
   <div class="ppc"><h4>What you get</h4><ul>${o.get.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-  <div class="ppd"><div class="ppp">${price(o)}</div>${o.extra?`<small>${o.extra}</small>`:''}<button type="button" class="ppadd" aria-pressed="false" data-k="${o.k}">${o.soon?'Notify me':'Add to plan'}</button></div></article>`});
+  <div class="ppd"><div class="ppp">${price(o)}</div>${o.extra?`<small>${o.extra}</small>`:''}${o.sizes?`<div class="ppsz" role="group" aria-label="How many cards">${o.sizes.map(([c,n],i)=>`<button type="button" data-k="${o.k}" data-sz="${i}" aria-pressed="${i?'false':'true'}">${c} <span>$${n}</span></button>`).join('')}</div>`:''}<button type="button" class="ppadd" aria-pressed="false" data-k="${o.k}">${o.soon?'Notify me':'Add to plan'}</button></div></article>`});
  R.innerHTML=html;
  const upd=()=>{R.querySelectorAll('.ppadd').forEach(b=>{const k=b.dataset.k,o=SV.find(x=>x.k===k),on=sel.has(k);b.setAttribute('aria-pressed',on);b.textContent=on?(o.soon?'On the list':'Added'):(o.soon?'Notify me':'Add to plan');b.closest('.ppr').classList.toggle('on',on)});
   const on=SV.filter(o=>sel.has(o.k)),live=on.filter(o=>!o.soon),mo=live.filter(o=>o.u==='mo').reduce((x,o)=>x+o.n,0),once=live.filter(o=>o.u==='once').reduce((x,o)=>x+o.n,0),q=live.filter(o=>o.n==null).map(o=>o.q),soon=on.filter(o=>o.soon).map(o=>o.t.toLowerCase());
   $('pptot').innerHTML=mo&&once?`$${mo+once}<span>due today</span>`:mo?`$${mo}<span>/month</span>`:once?`$${once}<span>one time</span>`:q.length?'Quote':'Pick a service';
   const l=[];if(mo&&once)l.push(`then $${mo} a month`);if(q.length)l.push('+ quote for '+and(q));if(soon.length)l.push('Updates on '+and(soon));$('ppq').textContent=l.join(' · ');
   const web=sel.has('web');$('ppprev').hidden=!web;$('ppsend').hidden=web;$('ppsend').textContent='Continue';$('ppsend').classList.toggle('dis',!on.length);
-  window.ccgAddons=on.filter(o=>o.k!=='web').map(o=>({key:o.k,title:o.t,price:o.soon?'coming soon':o.n==null?'quote':'$'+o.n+(o.u==='mo'?'/month':' one time')}));
+  const nm=o=>o.sizes?`${o.t} (${o.cnt})`:o.t;window.ccgAddons=on.filter(o=>o.k!=='web').map(o=>({key:o.k,title:nm(o),...(o.sizes?{qty:o.cnt}:{}),price:o.soon?'coming soon':o.n==null?'quote':'$'+o.n+(o.u==='mo'?'/month':' one time')}));
   
-  $('ppqlist').innerHTML=on.map(o=>`<li><span>${o.t}</span><em>${o.soon?'Coming soon':o.n==null?'Quote':'$'+o.n+(o.u==='mo'?'/mo':' one time')}</em></li>`).join('');
+  $('ppqlist').innerHTML=on.map(o=>`<li><span>${nm(o)}</span><em>${o.soon?'Coming soon':o.n==null?'Quote':'$'+o.n+(o.u==='mo'?'/mo':' one time')}</em></li>`).join('');
   $('ppqtot').textContent='Total: '+(mo&&once?`$${mo+once} due today`:mo?`$${mo} a month`:once?`$${once} one time`:q.length?'quote':'free')+($('ppq').textContent?' · '+$('ppq').textContent:'')};
- R.addEventListener('click',e=>{const b=e.target.closest('.ppadd');if(!b)return;const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);upd()});upd();
+ R.addEventListener('click',e=>{const z=e.target.closest('.ppsz button');if(z){const o=SV.find(x=>x.k===z.dataset.k),[c,n]=o.sizes[+z.dataset.sz];o.cnt=c;o.n=n;z.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===z));z.closest('.ppd').querySelector('.ppp').innerHTML=price(o);sel.add(o.k);upd();return}const b=e.target.closest('.ppadd');if(!b)return;const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);upd()});upd();
  let last=null;
  const open=(push)=>{last=document.activeElement;P.hidden=false;document.documentElement.classList.add('pp-open');P.scrollTop=0;requestAnimationFrame(()=>P.classList.add('in'));if(push)history.pushState({plans:1},'','#plans');P.querySelector('.ppx').focus({preventScroll:true});document.querySelector('.topbar').classList.remove('open')};
  const close=(fromPop)=>{if(P.hidden)return;P.classList.remove('in');setTimeout(()=>{if(!RQ.hidden)reqView(false)},220);document.documentElement.classList.remove('pp-open');setTimeout(()=>{P.hidden=true},200);if(!fromPop&&history.state&&history.state.plans)history.back();last&&last.focus&&last.focus({preventScroll:true})};
