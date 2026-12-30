@@ -304,7 +304,7 @@ export class Preview extends DurableObject {
   async shot(r, admin) {
     if (!this.env.BROWSER || this.env.PICTURES !== '1') return null; const had = await this.ctx.storage.get('shot'); if (had) return had;
     for (let i = 0; i < 3; i++) try {
-      const x = await this.env.BROWSER.quickAction('screenshot', { url: `${r.origin}/${admin ? `?a=${admin}` : ''}`, viewport: { width: 1200, height: 860 }, addStyleTag: [{ content: '.preview,#ccg-owner{display:none!important}' }], gotoOptions: { waitUntil: 'networkidle2', timeout: 20_000 }, screenshotOptions: { type: 'jpeg', quality: 80 } });
+      const x = await this.env.BROWSER.quickAction('screenshot', { url: `${r.origin}/${admin ? `?a=${admin}` : ''}`, viewport: { width: 1200, height: 740 }, addStyleTag: [{ content: '.preview,#ccg-owner{display:none!important}' }], gotoOptions: { waitUntil: 'networkidle2', timeout: 20_000 }, screenshotOptions: { type: 'jpeg', quality: 80 } });
       if (x.ok) { const pic = await x.arrayBuffer(); if (pic.byteLength > 5000 && pic.byteLength < 1_500_000) { await this.ctx.storage.put('shot', pic); return pic; } return null; }
       const why = (await x.text()).slice(0, 200); console.error('picture', r.slug, x.status, why); if (x.status !== 429 || /today/.test(why)) return null; await new Promise(f => setTimeout(f, 11_000)); // one picture every ten seconds
     } catch (e) { console.error('picture', r.slug, e?.message); return null; }
