@@ -1,6 +1,6 @@
 // The two kinds of email: the customer's "your preview is ready" and short notes to the business inbox.
 import { esc } from './render.js';
-import { dollars } from './prices.js';
+import { dollars, needs } from './prices.js';
 import { sitePages } from './trades.js';
 const FROM = env => ({ email: env.FROM, name: 'ClickCreateGrow' });
 const button = ([label, url]) => `<p style="margin:28px 0"><a href="${esc(url)}" style="display:inline-block;background:#2563EB;color:#ffffff;text-decoration:none;font-weight:700;padding:14px 26px;border-radius:8px">${esc(label)}</a></p>`;
@@ -15,7 +15,7 @@ export function readyMessage(r, until) {
 const S = 'border-top:1px solid #e3e6ea;padding:12px 0;font:16px/1.5 Arial,Helvetica,sans-serif;color:#16161a', row = (a, b, small = '', strong = false) => `<tr><td style="${S}">${strong ? `<b>${esc(a)}</b>` : esc(a)}${small ? `<br><span style="color:#5c6470;font-size:14px">${esc(small)}</span>` : ''}</td><td align="right" valign="top" style="${S}"><b>${esc(b)}</b></td></tr>`;
 export function paidMessage(r, c) {
   const name = r.brief.name.split(' ')[0], hi = [`Hi ${name},`, `Thank you. Your payment went through and we are getting started on the full site for ${r.brief.business}.`], pages = sitePages(r.brief, r.spec, r.edit?.tabs).map(p => p.name).join(', ');
-  const todo = ['Reply to this email with your photos, your hours and anything you want different.', 'If you already have a web address, tell us which one. If not, tell us the one you would like.', 'We build your pages and show you before anything goes online.'], end = ['Want to change something or cancel? Just reply. There is no contract.', 'ClickCreateGrow'];
+  const [send, logo] = needs(r.brief, c), todo = [`Reply to this email with ${send}, and anything you want different.`, ...(logo ? [logo] : []), 'If you already have a web address, tell us which one. If not, tell us the one you would like.', 'We build your pages and show you before anything goes online.'], end = ['Want to change something or cancel? Just reply. There is no contract.', 'ClickCreateGrow'];
   const lines = c.lines.map(l => [l.qty > 1 ? `${l.name}s x ${l.qty}` : l.name, dollars(l.total), l.every ? 'every month' : 'one time']);
   return { subject: `You are all set, ${name}. Here is what happens next`,
     text: [...hi, ['What you got', ...lines.map(l => `${l[0]}: ${l[1]} ${l[2]}`), `Paid today: ${dollars(c.today)}`, `Then every month: ${dollars(c.monthly)}`].join('\n'), `Your pages: ${pages}.`, ['What happens next', ...todo.map((x, i) => `${i + 1}. ${x}`)].join('\n'), ...end].join('\n\n'),

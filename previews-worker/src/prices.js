@@ -24,3 +24,6 @@ export function cartOf(extraPages, picks = []) {
   const add = l => l.reduce((n, x) => n + x.total, 0);
   return { lines, today: add(lines), monthly: add(lines.filter(x => x.every)) };
 }
+
+// What we still need from them. Nobody is asked for a logo we already have, or for the one they are paying us to design.
+export const needs = (b, cart) => { const design = cart?.lines.some(l => l.key === 'logo'); return [`your photos, your hours${design || b.logoKey ? '' : ', your logo if you have one'}`, design ? 'For your new logo, tell us the colors you like and anything you want in it. A picture of a logo you like helps.' : '']; };
