@@ -8,6 +8,7 @@ import { fontCss } from './fonts.js';
 import { pageSlug, slugify } from './brief.js';
 import { getPath, setPath } from './spec.js';
 import { GOOGLE_CSS, googleScript } from './google.js';
+import { sitePages, listName, walkIn } from './trades.js';
 import { icon, iconFor, factIcon, tradeIcon, splitName } from './icons.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -26,7 +27,7 @@ export function applyEdit(spec, edit = {}) {
 
 /* ---------- photos: the owner's first, in the place they asked for; free stock only fills gaps ---------- */
 // Extra photos the first screen shows, and one beside the steps when that layout has a place for it.
-const needsOf = kits => [...({ studio: ['s0', 's1'], frame: ['s0', 's1'], stack: ['s0'] }[kits.hero] || []), ...(kits.steps === 'frame' ? [] : ['how'])];
+const needsOf = (kits, b) => [...({ studio: ['s0', 's1'], frame: ['s0', 's1'], stack: ['s0'] }[kits.hero] || []), ...(kits.steps === 'frame' || walkIn(b) ? [] : ['how'])];
 const PICTURED = { corner: 3, crew: 6, studio: 4, linen: 3, frame: 4, sunny: 6, rows: 6 }; // how many services can show their own photo
 const SLOTS = ['hero', 'about', 's0', 's1', 's2', 'how', 'v0', 'v1', 'v2', 'v3', 'v4', 'v5', 'g0', 'g1', 'g2', 'g3', 'g4', 'g5'];
 export const stockRef = n => 'stock:' + n;
@@ -50,7 +51,7 @@ export function placePhotos(brief, spec, edit = {}) {
   match(x => /^own:/.test(x)); for (const x of items) if (shown() < max && !out['v' + x.k]) put('v' + x.k, free(p => p.slot === 'services')[0]);
   if (!brief.ownOnly) match(x => !/^own:/.test(x));
   if (shown() === 1 && !items.some(x => edit.photos?.['v' + x.k])) { const k = 'v' + items.find(x => out['v' + x.k]).k; if (!out.s2) { out.s2 = out[k]; delete out[k]; } }
-  const needs = ['hero', 'about', ...needsOf(kits), ...(shown() ? [] : ['s2'])];
+  const needs = ['hero', 'about', ...needsOf(kits, brief), ...(shown() ? [] : ['s2'])];
   // "Only my photos": the top and the sections come first, then the gallery. Spots left over go away instead of getting stock.
   if (brief.ownOnly) for (const s of needs) if (!out[s]) put(s, free(p => !p.video)[0] || (s === 'hero' ? free(() => true)[0] : null));
   for (let i = 0; i < 6; i++) put('g' + i, free(() => true)[0]);
@@ -77,7 +78,7 @@ const href = (c, page) => `${c.base}/${pageSlug(page)}${c.final && page !== 'Hom
 // A spot on the home page, from any page of a finished site.
 const home = (c, id) => `${c.final && c.page !== 'Home' ? c.base + '/' : ''}#${id}`;
 // Menu links as [label, address]. A one-page preview links to its own sections.
-const nav = c => c.brief.pages.length > 1 ? c.brief.pages.slice(1).map(p => [p, href(c, p)]) : [[c.brief.menu ? 'Menu' : 'Services', '#p-services'], ['How it works', '#p-steps'], ['About', '#p-about'], ['Contact', '#p-contact']];
+const nav = c => c.brief.pages.length > 1 ? c.brief.pages.slice(1).map(p => [p, href(c, p)]) : [[listName(c.brief), '#p-services'], ...(walkIn(c.brief) ? [] : [['How it works', '#p-steps']]), ['About', '#p-about'], ['Contact', '#p-contact']];
 const src = (c, p, w) => p.key ? `${c.assets}/media/${encodeURIComponent(p.ref.slice(4))}?w=${w}` : `${c.assets}/_a/stock/${p.name}${w <= 720 ? '-s' : ''}.webp`;
 function pic(c, slot, { sizes = '100vw', cls = '', eager = false } = {}) {
   const p = typeof slot === 'object' ? slot.p : c.photos[slot], id = typeof slot === 'object' ? slot.id : slot;
@@ -106,16 +107,19 @@ function brandMark(c) {
   return `<a class="mark drawn${a.length > 22 ? ' long' : ''}" href="${c.base}/"><span class="badge" aria-hidden="true">${n ? icon(n) : esc(a[0].toUpperCase())}</span><span class="nm">${esc(a)}${z ? ` <small>${esc(z)}</small>` : ''}</span></a>`;
 }
 const k = (c, section) => ` k-${c.s.kits[section]}`;
+// More tabs than fit in one row go behind the menu button on every screen.
+export const tooMany = (b, names) => names.length > 6 || names.join('').length + Math.min(26, b.business.length) > 66;
 export function head(c, page) {
-  const links = nav(c).map(([p, to]) => `<a href="${to}"${p === page ? ' aria-current="page"' : ''}>${esc(p)}</a>`).join('');
-  const many = c.brief.pages.length > 6 || c.brief.pages.join('').length + Math.min(26, c.brief.business.length) > 66, main = ctaBtn(c, 'btn small'), dials = /href="tel:/.test(main);
+  // Before they sign up, the owner sees the pages they will get, with a lock. Everyone else gets links to the sections of this page.
+  const locked = !c.final && (c.owner || c.live), links = locked ? sitePages(c.brief, c.s, c.edit?.tabs).map((p, i) => i ? `<button type="button" data-page="${i}">${esc(p.name)}${icon('lock')}</button>` : `<a href="${c.base}/" aria-current="page">${p.name}</a>`).join('') : nav(c).map(([p, to]) => `<a href="${to}"${p === page ? ' aria-current="page"' : ''}>${esc(p)}</a>`).join('');
+  const many = tooMany(c.brief, locked ? sitePages(c.brief, c.s, c.edit?.tabs).map(p => p.name + '  ') : c.brief.pages), main = ctaBtn(c, 'btn small'), dials = /href="tel:/.test(main);
   return `<header class="top${k(c, 'top')}${many ? ' many' : ''}"><div class="wrap">${brandMark(c)}<nav class="links" aria-label="Main">${links}</nav><div class="go">${dials ? call(c, 'btn small') : call(c, 'plain tel') + main}</div>
 ${links ? `<details class="fold"><summary aria-label="Menu">${icon('menu')}</summary><nav aria-label="Main">${links}</nav></details>` : ''}</div></header>`;
 }
 export function foot(c) {
   const b = c.brief, li = (to, x) => `<li><a href="${to}">${esc(x)}</a></li>`, to = nav(c)[0]?.[1] || '#p-contact';
   return `<footer class="foot${k(c, 'foot')}"><div class="wrap"><div class="fmain">${brandMark(c)}<p>${esc(b.trade)}${b.city ? ` in ${esc(b.city)}` : ''}</p>${call(c, 'plain')}</div>
-<nav aria-label="Footer"><b>Pages</b><ul>${[['Home', `${c.base}/`], ...nav(c)].map(([p, to]) => li(to, p)).join('')}</ul></nav><div><b>${b.menu ? 'Menu' : 'Services'}</b><ul>${c.s.services.items.slice(0, 6).map(x => li(listPage(c) ? `${href(c, listPage(c))}#${slugify(x.name)}` : c.final ? home(c, 'p-services') : to, x.name)).join('')}</ul></div>
+<nav aria-label="Footer"><b>Pages</b><ul>${[['Home', `${c.base}/`], ...nav(c)].map(([p, to]) => li(to, p)).join('')}</ul></nav><div><b>${listName(b)}</b><ul>${c.s.services.items.slice(0, 6).map(x => li(listPage(c) ? `${href(c, listPage(c))}#${slugify(x.name)}` : c.final ? home(c, 'p-services') : to, x.name)).join('')}</ul></div>
 <small>© ${new Date().getFullYear()} ${esc(b.business)}</small></div></footer>`;
 }
 
@@ -189,7 +193,7 @@ export const ORDER = {
   frame: ['facts', 'about', 'services', 'gallery', 'steps', 'google', 'area', 'tips'],
   sunny: ['facts', 'services', 'steps', 'about', 'gallery', 'google', 'area', 'tips'],
 };
-export const orderOf = c => c.s.order || ORDER[c.s.design] || ORDER.sunny;
+export const orderOf = c => (c.s.order || ORDER[c.s.design] || ORDER.sunny).filter(p => p !== 'steps' || !walkIn(c.brief));
 const plain = (tag, s) => `<${tag}>${esc(s)}</${tag}>`;
 // Two plain sections in a row share one gap instead of stacking two.
 const snug = (c, parts) => { let was = false; return parts.map(([k, h]) => { if (!h || /^<section[^>]*hidden/.test(h)) return h; const now = k !== 'google' && !ground(k, c.s.kits[k]), out = was && now ? h.replace('<section class="', '<section class="snug ') : h; was = now; return out; }).join(''); };
@@ -232,6 +236,8 @@ const INNER = {
   Services: listing, Menu: listing, Contact: c => reach(c), Booking: c => reach(c, true),
   About: c => { const x = c.final.site.about; return opener(c, x, c.photos.about) + story(c, x.parts, spare(c, 1)) + band(c); },
   Gallery: c => opener(c, { title: 'Gallery', intro: `Photos from ${c.brief.business}.` }) + gallery(c, true) + band(c),
+  'Visit us': c => opener(c, { title: 'Visit us', intro: c.final.order.address || c.brief.city }, spare(c, 2)) + area(c) + band(c),
+  'Service area': c => opener(c, { title: 'Service area', intro: c.s.area.text || c.brief.city }, spare(c, 2)) + area(c) + band(c),
   'Where we are': c => opener(c, { title: 'Where we are', intro: c.final.order.address || c.brief.city }, spare(c, 2)) + area(c) + band(c),
 };
 function innerPage(c, page) {
@@ -262,6 +268,6 @@ export function renderPage(c, page, { body, extra = '' } = {}) {
   if (!/<h1/.test(inner)) inner = inner.replace(/<h2([\s\S]*?)<\/h2>/, '<h1 class="h2"$1</h1>').replace('class="h2" class="', 'class="h2 ');
   const ttl = page === 'Home' ? `${c.brief.business}${c.brief.city ? ` | ${c.brief.trade} in ${c.brief.city}` : ''}` : `${page} | ${c.brief.business}${fin && c.brief.city ? `, ${c.brief.city.split(',')[0]}` : ''}`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(ttl)}</title><meta name="description" content="${esc(fin?.site.descriptions.find(d => d.page === page)?.text || c.s.description)}">${fin?.live && fin.domain && page !== 'Not found' ? `<link rel="canonical" href="${esc(at)}"><meta property="og:title" content="${esc(ttl)}"><meta property="og:url" content="${esc(at)}"><meta property="og:type" content="website">${page === 'Home' ? card(c) : ''}` : '<meta name="robots" content="noindex,nofollow">'}<meta name="theme-color" content="${c.colors.bg}"><link rel="icon" href="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${c.colors.accent}"/><text x="16" y="23" font-size="20" font-family="Arial" font-weight="700" text-anchor="middle" fill="${c.colors.onAccent}">${esc(c.brief.business[0].toUpperCase())}</text></svg>`)}">
-<style id="theme">${themeCss(c)}</style></head><body class="d-${c.s.design}${c.s.flip ? ' flip' : ''}${page === 'Home' ? '' : ' inner'}">${fin ? '' : `<div class="preview"><span>Home page preview by ClickCreateGrow<i>. Your other pages come when you sign up.</i></span>${c.owner ? '<div><button type="button" class="lite" data-open="change">Change something</button><button type="button" data-open="want">Get this website</button></div>' : ''}</div>`}<div id="site">${head(c, page)}<main>${inner}</main>${foot(c)}${fin ? quick(c) : ''}</div>
+<style id="theme">${themeCss(c)}</style></head><body class="d-${c.s.design}${c.s.flip ? ' flip' : ''}${page === 'Home' ? '' : ' inner'}">${fin ? '' : `<div class="preview"><span>Preview made for <b>${esc(c.brief.business)}</b>${c.owner ? '<i>. $200 a month, cancel anytime.</i>' : ' by ClickCreateGrow'}</span>${c.owner ? '<div><a class="lite" href="#ccg-ask">Change something</a><button type="button" data-open="want">Get this website</button></div>' : ''}</div>`}<div id="site">${head(c, page)}<main>${inner}</main>${foot(c)}${fin ? quick(c) : ''}</div>
 <script>${fin ? QUICK : ''}${fin?.live ? SEND : ''}document.addEventListener('submit',function(e){var f=e.target.closest('[data-demo]');if(!f)return;e.preventDefault();var n=f.querySelector('.note');n.hidden=false});document.addEventListener('click',function(e){var a=e.target.closest('[data-for]');if(a)document.querySelectorAll('.contact input[name=for]').forEach(function(i){i.checked=i.value===a.dataset.for});var d=document.querySelector('.fold[open]');if(d&&(!d.contains(e.target)||e.target.closest('a')))d.open=false})</script>${c.google ? googleScript(c.base, c.live && c.brief.googlePhotos ? 6 : 0) : ''}${extra}</body></html>`;
 }

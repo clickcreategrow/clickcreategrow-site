@@ -7,14 +7,15 @@ import { knownText, tidy } from './check.js';
 import { getAi } from './ai.js';
 import { readSite } from './reader.js';
 import { safeSpec, normalize, audit, setPath, useSafe, sweep, written } from './spec.js';
-import { context, renderPage, findPage } from './render.js';
+import { tooMany, context, renderPage, findPage } from './render.js';
 import { liveParts } from './live.js';
 import { nearby } from './near.js';
 import { chooseLook, readLogo, useLogo, guideKey, shufflePhotos } from './looks.js';
-import { livePage, ownerBox, notePage, approvePage, expiredPage } from './pages.js';
+import { livePage, ownerBox, pageList, money, notePage, approvePage, expiredPage } from './pages.js';
 import { mailReady, mailOwner } from './email.js';
 import { testPage } from './testpage.js';
-import { TRADES } from './trades.js';
+import { TRADES, sitePages, changePages, extraCount, PAGE_PRICE } from './trades.js';
+import { ODD_TRADES } from './made-up.js';
 import { MADE_UP } from './made-up.js';
 import { searchPlaces, liveInfo } from './google.js';
 
@@ -38,6 +39,7 @@ export default {
     if (test && u.pathname === '/test/start') return request.method === 'POST' ? startTest(request, env, u) : json({ ok: false }, 405);
     if (test && u.pathname === '/test/upload') return request.method === 'PUT' ? uploadTest(request, env, u) : json({ ok: false }, 405);
     if (test && u.pathname.startsWith('/test/made-up/')) return startMadeUp(env, u);
+    if (test && u.pathname === '/test/pages') return checkPages(env);
     let slug = u.hostname.split('.')[0], base = '', path = u.pathname;
     if (dev || test) { const m = /^\/p\/([a-z0-9-]+)(\/.*)?$/.exec(path); if (!m) return json({ ok: false }, 404); slug = m[1]; base = '/p/' + slug; path = m[2] || '/'; }
     if (!SLUG.test(slug)) return dev || test ? json({ ok: false }, 404) : fetch(request); // www and other real subdomains pass straight through
@@ -96,6 +98,16 @@ async function startTest(request, env, u) {
   const lead = { id, business: d.business, city: d.city, trade: known ? d.industry : 'Something else', tradeOther: known ? '' : d.industry, about: d.about, colors: d.colors ? { choice: 'I have colors in mind', text: d.colors } : null, photos: media.length ? 'own' : 'stock', media: media.map(x => ({ key: x.key, type: x.type, name: 'photo' })), logo: mine(d.logo) ? { choice: 'Upload', file: { key: d.logo.key, type: d.logo.type } } : null, mediaPermission: true, name: 'Test', email: env.OWNER_EMAIL, ...(env.AI_PROVIDER === 'sample' ? { sample: d.sample } : {}) };
   return validLead(lead) ? begin(lead, env, '', u.origin) : json({ ok: false, error: 'missing_fields' }, 400);
 }
+// Which pages the AI picks for trades nobody planned for. The list is fixed and each answer is kept, so it is paid for once.
+async function checkPages(env) {
+  const book = ledger(env), done = await book.answers(), todo = ODD_TRADES.filter(t => !done[t]).slice(0, 20), failed = [];
+  if (todo.length && env.ANTHROPIC_API_KEY) {
+    if (!await book.reserve('pages-check')) return json({ ok: false, error: 'cap' }, 429);
+    await Promise.all(todo.map(async t => { try { const { data, usd } = await getAi(env).pickPages(t); await book.answer(t, { ...data, usd }); done[t] = { ...data, usd }; await book.spent(usd); } catch (e) { failed.push(`${t}: ${e?.message}`); if (e?.usd) await book.spent(e.usd); } }));
+    await book.release('pages-check');
+  }
+  return new Response(ODD_TRADES.map(t => done[t] ? `${t}: ${done[t].pages.map(p => p.name).join(' / ')}  [${done[t].customers}]  more: ${done[t].more.join(', ')}` : `${t}: not asked yet`).concat('', `$${Object.values(done).reduce((a, x) => a + (x.usd || 0), 0).toFixed(3)}`, ...failed).join('\n'), { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
+}
 // Our own check with the real AI: a short fixed list of made-up businesses, each built once and never again, so nobody can run up a bill with it.
 async function startMadeUp(env, u) {
   const l = MADE_UP[u.pathname.slice(14)]; if (!l || !env.ANTHROPIC_API_KEY || !env.MEDIA) return json({ ok: false }, 404);
@@ -142,6 +154,8 @@ export class Ledger extends DurableObject {
     if (this.month()[1].usd + 0.5 * (busy + 1) > +this.env.MONTHLY_CAP_USD) return false;
     this.sql.exec('INSERT INTO building VALUES(?, ?)', slug, Date.now()); return true;
   }
+  async answers() { return Object.fromEntries((await this.ctx.storage.list({ prefix: 'pages:' })).entries().map(([k, v]) => [k.slice(6), v])); }
+  answer(trade, v) { return this.ctx.storage.put('pages:' + trade, v); }
   release(slug) { this.sql.exec('DELETE FROM building WHERE slug = ?', slug); }
   async spent(usd) {
     const [m, row] = this.month(), total = row.usd + usd, cap = +this.env.MONTHLY_CAP_USD;
@@ -316,7 +330,7 @@ export class Preview extends DurableObject {
     if (!r.spec) return html(notePage('Nothing to show yet', r.why || ''));
     const page = findPage(r.brief, path); if (!page) return html(notePage('That page is not here', 'Go back to the home page of this preview.', base + '/'), 404);
     const c = context({ brief: r.brief, spec: r.spec, edit: r.edit, base, owner: owner && r.status === 'ready', google: this.google() });
-    return html(renderPage(c, page, { extra: c.owner ? ownerBox({ base, until: this.until(r), wanted: !!r.wanted }) : '' }), 200, this.env.TEST === '1' && c.owner ? { 'x-build': `${((r.ms || 0) / 1000).toFixed(1)}s $${r.usd.toFixed(4)} fixed ${r.fixed || 0} tries ${r.tries}` } : {});
+    return html(renderPage(c, page, { extra: c.owner ? ownerBox({ base, until: this.until(r), wanted: !!r.wanted, brief: r.brief, spec: c.s, tabs: r.edit?.tabs, checkout: !!this.env.CHECKOUT_URL }) : '' }), 200, this.env.TEST === '1' && c.owner ? { 'x-build': `${((r.ms || 0) / 1000).toFixed(1)}s $${r.usd.toFixed(4)} fixed ${r.fixed || 0} tries ${r.tries}` } : {});
   }
   google() { return !!this.env.GOOGLE_PLACES_KEY; }
   until(r) { return new Date(r.at + +this.env.KEEP_DAYS * DAY).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/New_York' }); }
@@ -335,7 +349,14 @@ export class Preview extends DurableObject {
       await mailOwner(this.env, `Change asked for: ${r.brief.business}`, [`${r.brief.name} wrote:`, ...text.split(/\n+/), `Answer them at ${r.brief.email}.`], [['Their preview', `${r.origin}/?k=${r.key}`]]);
       return json({ ok: true });
     }
-    if (path === '/want') { if (!r.wanted) { r.wanted = Date.now(); await this.save(r); await mailOwner(this.env, `They want it: ${r.brief.business}`, [`${r.brief.name} wants this website. Email them at ${r.brief.email}${r.brief.phone ? ` or call ${r.brief.phone}` : ''}.`, ...(r.brief.addons?.length ? [`They also picked: ${r.brief.addons.map(a => a.title + (a.price ? ` (${a.price})` : '')).join(', ')}.`] : [])], [['Their preview', `${r.origin}/?k=${r.key}`]]); }
+    if (path === '/pages') {
+      const raw = await request.text(); let d; try { d = JSON.parse(raw.slice(0, 500)); } catch { return json({ ok: false }, 400); }
+      if (r.wanted) return json({ ok: false, error: 'done' }, 409);
+      const next = changePages(r.brief, r.spec, r.edit?.tabs, d); if (typeof next === 'string') return json({ ok: false, error: next }, 400);
+      r.edit = { ...r.edit, tabs: next.map(({ name }) => ({ name })) }; await this.save(r);
+      const pages = sitePages(r.brief, r.spec, next); return json({ ok: true, list: pageList({ brief: r.brief, spec: r.spec, tabs: r.edit.tabs }), money: money(r.edit.tabs), pages: pages.map(p => [p.name, p.line]), many: tooMany(r.brief, pages.map(p => p.name + '  ')) });
+    }
+    if (path === '/want') { const extra = extraCount(r.edit?.tabs); if (!r.wanted) { r.wanted = Date.now(); await this.save(r); await mailOwner(this.env, `They want it: ${r.brief.business}`, [`${r.brief.name} wants this website. Email them at ${r.brief.email}${r.brief.phone ? ` or call ${r.brief.phone}` : ''}.`, `Pages: ${sitePages(r.brief, r.spec, r.edit?.tabs).map(p => p.name).join(', ')}.`, ...(extra ? [`${extra} extra page${extra > 1 ? 's' : ''}: $${extra * PAGE_PRICE} one time, on top of the $200 a month.`] : []), ...(r.brief.addons?.length ? [`They also picked: ${r.brief.addons.map(a => a.title + (a.price ? ` (${a.price})` : '')).join(', ')}.`] : [])], [['Their preview', `${r.origin}/?k=${r.key}`]]); }
       // Once there is a Stripe Payment Link, set CHECKOUT_URL and the button goes straight to it.
       return json({ ok: true, ...(this.env.CHECKOUT_URL ? { checkout: `${this.env.CHECKOUT_URL}?client_reference_id=${r.slug}&prefilled_email=${encodeURIComponent(r.brief.email)}` } : {}) }); }
     return json({ ok: false }, 404);

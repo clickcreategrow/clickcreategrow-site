@@ -55,3 +55,52 @@ export function tradeFor(trade, other) {
   // The wording guesses would be wrong for a typed-in trade; only borrow the look and photos.
   return h ? { ...TRADES[h], items: OTHER.items, pics: [], cta: 'Get in touch', where: '' } : OTHER;
 }
+
+// The four pages of a finished site: Home and the three that fit the trade. Companies that drive to the customer get the usual set,
+// places people walk into get theirs. A trade typed by hand gets the three the AI picked for it (spec.site).
+const ANYONE = ['Services', 'About', 'Contact']; // when nobody can tell what kind of business it is
+const GOES = /^(Roofing|Plumbing|AC and HVAC|Electrician|Cleaning|Pressure washing|Landscaping or lawn care|Pool service|Pest control|Moving or junk removal|Boats)$/;
+const GO = ['Services', 'Service area', 'Contact'];
+const PAGES = {
+  'Restaurant or food': ['Menu', 'About', 'Visit us'], 'Food truck': ['Menu', 'Find the truck', 'Catering'], 'Bakery or cafe': ['Menu', 'Custom orders', 'Visit us'],
+  'Barber shop': ['Services', 'Gallery', 'Booking'], 'Hair or nail salon': ['Services', 'Gallery', 'Booking'], 'Beauty or spa': ['Treatments', 'About', 'Booking'],
+  'Contractor or remodeling': ['Services', 'Our work', 'Contact'], 'Auto repair': ['Services', 'About', 'Visit us'], 'Auto detailing': ['Packages', 'Gallery', 'Booking'],
+  Dental: ['Services', 'New patients', 'Visit us'], 'Health or wellness': ['Services', 'About', 'Booking'], 'Fitness or gym': ['Classes', 'Membership', 'Visit us'],
+  'Real estate': ['Buying', 'Selling', 'Contact'], 'Retail shop': ['Products', 'About', 'Visit us'], 'Pet grooming': ['Services', 'Gallery', 'Booking'],
+  Tattoo: ['Our work', 'Artists', 'Booking'], Childcare: ['Programs', 'About', 'Visit us'], Florist: ['Flowers', 'Weddings', 'Visit us'],
+  'Office services': ['Services', 'About', 'Contact'], 'Phone repair': ['Repairs', 'How it works', 'Visit us'], Tutoring: ['Subjects', 'About', 'Contact'],
+  Photography: ['Our work', 'Packages', 'Booking'], 'Events or DJ': ['Services', 'Gallery', 'Booking'],
+};
+export const PAGE_NAMES = [...new Set([...GO, ...Object.values(PAGES).flat()])];
+const LINES = b => { const near = b.city ? ` around ${b.city.split(',')[0]}` : ''; return {
+  Home: 'The page you are looking at, with your real photos and details.', Services: 'Everything you do, with more room for each service.', 'Service area': `The towns you cover${near}, so people know you come to them.`,
+  Contact: 'Every way to reach you, and a form that lands in your email.', Menu: 'Your whole menu, easy to read on a phone.', About: 'Who you are and how you got started.', 'Visit us': 'Your address, hours, parking and a map.',
+  'Find the truck': `Where you park${near} and when.`, Catering: 'How to have you at a party or an event.', 'Custom orders': 'How to order for a birthday or an event, and how far ahead.', Gallery: 'Your best work, in your own photos.', 'Our work': 'Your best work, in your own photos.',
+  Booking: 'A form where people ask for a day and time.', Treatments: 'Each treatment and what to expect.', Packages: 'What comes with each package, side by side.', 'New patients': 'What to bring and what a first visit is like.',
+  Classes: 'Every class and who it is for.', Membership: 'The ways to join and what each one includes.', Buying: 'How you help people find and buy a home.', Selling: 'How you help people sell their home.', Products: 'What you sell, with photos.',
+  Artists: 'Each artist, with their own style and work.', Programs: 'Each program, by age.', Flowers: 'Your arrangements, with photos.', Weddings: 'Wedding work and how to ask for a date.', Repairs: 'What you fix, one by one.', 'How it works': 'What happens from drop-off to pickup.', Subjects: 'What you teach and for which grades.' }; };
+// What else they can pick from, for any trade. Prices and answers come from the owner once they sign up, so nothing here is made up.
+const IDEAS = ['Services', 'About', 'Gallery', 'Booking', 'Contact', 'Prices', 'Questions', 'How it works', 'Events'];
+const MORE_LINES = { Prices: 'What things cost, so people know before they call.', Questions: 'Answers to what people ask you most.', Events: 'What is coming up, with dates.', 'How it works': 'What happens from the first call to the end.' };
+export const PLAN_PAGES = 4, PAGE_PRICE = 30, MAX_EXTRA = 6;
+export const extraCount = tabs => Math.max(0, (tabs?.length || 0) - (PLAN_PAGES - 1));
+export const pageIdeas = (b, spec, tabs) => { const on = new Set(sitePages(b, spec, tabs).map(p => p.name.toLowerCase())), at = b.where || { come_in: 'visit', we_go: 'go' }[spec?.site?.customers];
+  return [...new Set([...sitePages(b, spec).slice(1).map(p => p.name), ...(spec?.site?.more || []), ...(b.menu ? ['Catering'] : []), ...IDEAS.filter(x => !(b.menu && x === 'Services')), ...(at === 'visit' ? ['Visit us'] : ['Service area'])])].filter(x => !on.has(x.toLowerCase())).slice(0, 10); };
+// One change to the pages they picked: swap one, add one, or take an added one off. Returns the new list, or a word for what is wrong.
+export function changePages(b, spec, tabs, { op, i, name } = {}) {
+  const now = sitePages(b, spec, tabs).slice(1), n = Number.isInteger(i) && i >= 0 && i < now.length ? i : -1;
+  if (op === 'drop') return now.length > PLAN_PAGES - 1 && n >= 0 ? now.filter((_, k) => k !== n) : 'bad';
+  const x = String(name ?? '').normalize('NFC').replace(/[^\p{L}\p{N} &'-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 24).trim(); if (x.length < 2 || (op !== 'add' && (op !== 'swap' || n < 0))) return 'bad';
+  if (/^home$/i.test(x) || now.some((p, k) => k !== (op === 'swap' ? n : -1) && p.name.toLowerCase() === x.toLowerCase())) return 'twice';
+  if (op === 'add' && now.length >= PLAN_PAGES - 1 + MAX_EXTRA) return 'full';
+  const page = { name: x[0].toUpperCase() + x.slice(1) }; return op === 'add' ? [...now, page] : now.map((p, k) => k === n ? page : p);
+}
+// [{ name, line }], Home first. tabs: the ones the owner picked, if they changed any.
+export function sitePages(b, spec, tabs) {
+  const key = b.typed ? tradeKey('', b.trade) : b.tradeKey, lines = { ...MORE_LINES, ...LINES(b) }, own = tabs?.length ? tabs.map(t => ({ name: t.name, line: spec?.site?.pages?.find(p => p.name === t.name)?.line || '' })) : b.typed && spec?.site?.pages?.length === 3 ? spec.site.pages : (PAGES[key] || (GOES.test(key) ? GO : ANYONE)).map(name => ({ name, line: '' }));
+  return [{ name: 'Home', line: '' }, ...own].map(p => ({ name: p.name, line: p.line || lines[p.name] || `Everything about ${p.name.toLowerCase()}, in one place.` }));
+}
+// What the list of services is called on their page. Not every trade has "services".
+export const listName = b => b.menu ? 'Menu' : (PAGES[b.typed ? '' : b.tradeKey] || []).find(p => /^(Treatments|Packages|Repairs|Programs|Classes|Products|Flowers|Subjects)$/.test(p)) || 'Services';
+// Nobody needs three steps to walk into a restaurant or a shop.
+export const walkIn = b => b.menu || b.tradeKey === 'Retail shop';

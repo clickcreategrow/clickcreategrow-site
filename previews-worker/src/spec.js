@@ -24,6 +24,7 @@ const PARTS = {
   pages: arr(obj({ name: S, title: S, intro: S, blocks: arr(obj({ title: S, text: S })) })),
   photos: arr(obj({ n: { type: 'integer' }, slot: { type: 'string', enum: ['hero', 'about', 'services', 'gallery'] }, alt: S })),
   description: S,
+  site: null,
 };
 
 // Pages our templates already fill without extra writing.
@@ -33,8 +34,8 @@ export const extraPages = brief => brief.pages.filter(p => !BUILT_IN.includes(p)
 export const wholeLibrary = brief => brief.typed && !brief.ownOnly;
 // Extra pages cost writing time, so they are asked for only when there are some. A free preview never has any.
 export const schemaFor = brief => {
-  const p = { ...PARTS };
-  if (!wholeLibrary(brief)) { delete p.fitting; delete p.icon; } // a trade we know has its own checked set of photos
+  const p = { ...PARTS, site: SITE_SHAPE };
+  if (!wholeLibrary(brief)) { delete p.fitting; delete p.icon; delete p.site; } // a trade we know has its own checked set of photos
   if (!extraPages(brief).length) delete p.pages;
   if (brief.colorsFrom !== 'ai') { delete p.brand; delete p.second; delete p.dark; } // already settled by the logo, their words or the trade
   return obj(p);
@@ -52,6 +53,10 @@ VOICE
 Plain words a customer would say out loud. Short sentences with a subject and a verb. Say what they do, for whom, and where. Speak as "we" to "you". A headline names the work or the result in under 8 words and should not fit a business in a different trade; use the city at most twice across the whole site.
 Avoid: em dashes, exclamation marks, two-part "X. Y." headlines, "not X but Y", lists of three adjectives, rhetorical questions, wordplay on the business name, and marketing words (elevate, seamless, quality, passionate, trusted, experience, transform, solutions, journey).`;
 
+// How the AI picks the pages for a trade typed by hand. Also used alone by the page check in index.js.
+export const SITE_RULE = `site (only when asked for): the pages this business gets. customers says how it meets people: come_in to a place, we_go to them, or either. pages: exactly 3, the tabs beside Home that a real business of exactly this kind would have, most useful first. name 4-16 characters, one to three plain words that a customer would look for in a menu. line 20-80, what the owner will have on that page, said to the owner as "your". more: 4 other page names that would also fit, never one already in pages. Service area belongs only to a business that travels to its customers; one people walk into gets Visit us instead. One of the 3 should be where people act: Contact, Booking or Visit us. Never Home, Reviews, Blog, Shop or Login. Example: a tire shop has Tires, Services, Visit us. If you cannot tell what the business does, or it is several things at once, use Services, About, Contact.`;
+export const SITE_SHAPE = obj({ customers: { type: 'string', enum: ['come_in', 'we_go', 'either'] }, pages: arr(obj({ name: S, line: S })), more: arr(S) });
+
 const SYSTEM = `You write and art-direct small-business websites. A business owner filled out a form; you return one JSON spec that our templates turn into their home page. The owner sees one finished page. They will read it a minute from now, so it should sound like a person in their trade wrote it for them.
 
 ${RULES}
@@ -63,6 +68,7 @@ brand and second are #rrggbb. Take them from the logo if you can see one, then f
 
 LENGTHS (characters)
 headline 18-52. intro 70-160. cta 6-18, an action such as "Call now" or "Book a visit"; when phone_on_site is false, never mention calling and point people to the message form. services.title 8-34. 5 or 6 services, each name 4-26 and text 45-105. Each service has a photo: the name of the one stock_photos entry that plainly shows that service, or "own:n" for an owner photo that does, or "" when none does. Use a photo once and never the first one in tops. Put services with a photo first. A wrong picture is worse than none: a kitchen on a car business, or a car on a cleaning business, ruins the page. about.title 10-44. about.text 180-380. icon (only when asked for): the one name from icons that best stands for this business; it becomes the sign in the simple logo we draw. fitting (only when asked for): every stock_photos name, up to 14 and best first, that someone in exactly this business could have on their own website; read what each photo shows and leave out anything from another trade; an empty array is right when none fit. Take tops and service photos only from it. tops: up to 3 different stock_photos names that would each work large at the top of the page with this headline, best first; prefer ones you did not match to a service. facts: up to 4 things the owner stated about this business, 8-34 each, in their words, shown as a strip under the headline; empty array when they stated fewer than 2. steps: how a customer gets started, title 10-44 and exactly 3 items in the order they happen, name 6-26, text 40-110, starting with getting in touch. tips: title 8-36 and 4 questions a first-time customer of this trade really asks, q 14-58, a 60-170; answer with useful general advice (what to have ready, how to prepare, how to choose), never with a fact about this business. contact.title 10-40, contact.text 40-120. description 90-150, for search results.
+${SITE_RULE}
 photos: one entry per attached or listed owner photo. n is its number. Honor the section and note the owner gave. alt is a plain description. Empty array when there are none.`;
 
 const PAGES_RULE = '\npages: exactly one entry per name in extra_pages, same names, in order; title 6-44, intro 60-180, 3 blocks each with title 4-34 and text 60-170.';
@@ -119,6 +125,7 @@ export function fields(s) {
   add('tips.title', s.tips?.title); s.tips?.items?.forEach((x, i) => { add(`tips.items.${i}.q`, x.q); add(`tips.items.${i}.a`, x.a); }); add('area.title', s.area?.title); add('area.text', s.area?.text);
   add('contact.title', s.contact?.title); add('contact.text', s.contact?.text);
   s.pages?.forEach((p, i) => { add(`pages.${i}.title`, p.title); add(`pages.${i}.intro`, p.intro); p.blocks?.forEach((x, j) => { add(`pages.${i}.blocks.${j}.title`, x.title); add(`pages.${i}.blocks.${j}.text`, x.text); }); });
+  s.site?.pages?.forEach((p, i) => { add(`site.pages.${i}.line`, p.line); });
   add('description', s.description);
   return out;
 }
@@ -138,7 +145,8 @@ export function normalize(raw, brief) {
   const items = (r.services?.items || []).slice(0, 6).map(x => ({ name: tidy(x?.name, MAX.name), text: tidy(x?.text, MAX.text), photo: photoFor(x?.photo) })).filter(x => x.name && x.text);
   const steps = (r.steps?.items || []).slice(0, 3).map(x => ({ name: tidy(x?.name, MAX.step).replace(/\.$/, ''), text: tidy(x?.text, MAX['step.text']) })).filter(x => x.name && x.text);
   const tips = (r.tips?.items || []).slice(0, 4).map(x => ({ q: tidy(x?.q, MAX.q), a: tidy(x?.a, MAX.a) })).filter(x => x.q && x.a);
-  const wanted = extraPages(brief);
+  const wanted = extraPages(brief), tabs = brief.typed && Array.isArray(r.site?.pages) ? r.site.pages.map(p => ({ name: tidy(p?.name, 18).replace(/[^\p{L}\p{N} &']/gu, '').trim(), line: tidy(p?.line, 110) })).filter((p, i, a) => p.name.length > 2 && !/^(home|reviews|testimonials)$/i.test(p.name) && a.findIndex(x => x.name.toLowerCase() === p.name.toLowerCase()) === i).slice(0, 3) : [];
+  const meets = { come_in: 'visit', we_go: 'go' }[brief.typed && r.site?.customers];
   return {
     look: { ...(r.look || dress(brief, r)), top }, stock,
     headline: t(r.headline, 'headline', safe.headline).replace(/\.$/, ''), intro: t(r.intro, 'intro', safe.intro), cta: t(r.cta, 'cta', safe.cta).replace(/\.$/, ''),
@@ -147,7 +155,8 @@ export function normalize(raw, brief) {
     facts: (Array.isArray(r.facts) ? r.facts : []).slice(0, 4).map(x => tidy(x, MAX.fact).replace(/\.$/, '')).filter(Boolean),
     steps: steps.length === 3 ? { title: t(r.steps?.title, 'steps.title', safe.steps.title).replace(/\.$/, ''), items: steps } : safe.steps,
     tips: tips.length >= 2 ? { title: t(r.tips?.title, 'tips.title', safe.tips.title).replace(/\.$/, ''), items: tips } : safe.tips,
-    area: safe.area, contact: { title: t(r.contact?.title, 'contact.title', safe.contact.title).replace(/\.$/, ''), text: t(r.contact?.text, 'contact.text', safe.contact.text) },
+    ...(tabs.length === 3 ? { site: { customers: r.site.customers, pages: tabs, more: (Array.isArray(r.site.more) ? r.site.more : []).map(x => tidy(x, 18)).filter(x => x.length > 2 && !/^(home|reviews|testimonials|blog)$/i.test(x)).slice(0, 5) } } : {}),
+    area: meets ? areaText({ ...brief, where: meets }) : safe.area, contact: { title: t(r.contact?.title, 'contact.title', safe.contact.title).replace(/\.$/, ''), text: t(r.contact?.text, 'contact.text', safe.contact.text) },
     pages: wanted.map((name, i) => {
       const p = (r.pages || []).find(x => x?.name && pageSlug(x.name) === pageSlug(name)), s = safe.pages[i];
       return p ? { name, title: tidy(p.title, 50) || name, intro: tidy(p.intro, 210) || s.intro, blocks: (p.blocks || []).slice(0, 5).map(x => ({ title: tidy(x?.title, 40), text: tidy(x?.text, 200) })).filter(x => x.title && x.text) } : s;

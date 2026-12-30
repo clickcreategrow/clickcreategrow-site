@@ -19,15 +19,17 @@ test('ready preview, edits, guests, emails', async () => {
   assert.equal((await s.post(l)).url, r.url, 'same request gives the same preview');
   const p = await s.open(r.url), first = await p.until(/id="ccg-owner"/);
   const r2 = await s.open((await s.post(lead('plumber'))).url), other = await r2.until(/id="ccg-owner"/), sig = h => /<body class="([^"]+)/.exec(h)[1] + /--disp:"[^"]+/.exec(h)[0]; assert.notEqual(sig(first), sig(other), 'two plumbers, two sites');
-  const guest = await (await p.get('/', {})).text(); assert.ok(guest.includes('Marlin Plumbing') && !guest.includes('ccg-owner') && guest.includes('Home page preview by ClickCreateGrow') && !guest.includes('data-open="want"'));
+  const guest = await (await p.get('/', {})).text(); assert.ok(guest.includes('Marlin Plumbing') && !guest.includes('ccg-owner') && guest.includes('by ClickCreateGrow') && !guest.includes('data-open="want"'));
   assert.match((await p.get('/', {})).headers.get('x-robots-tag'), /noindex/);
   const ask = (h, body) => fetch(p.base + '/change', { method: 'POST', headers: h, body: JSON.stringify(body) });
   assert.equal((await ask({}, { text: 'x' })).status, 403, 'guests cannot ask for changes'); assert.equal((await ask({ ...p.h, origin: 'https://evil.example' }, { text: 'x' })).status, 403, 'other sites cannot either');
   assert.equal((await ask(p.h, { text: ' ' })).status, 400); assert.ok((await ask(p.h, { text: 'Make it green <b>please</b>' })).ok); assert.equal((await fetch(p.base + '/edit', { method: 'POST', headers: p.h, body: '{}' })).status, 404, 'no editing route');
   for (let i = 0; i < 9; i++) await ask(p.h, { text: 'again' }); assert.equal((await ask(p.h, { text: 'one too many' })).status, 429);
   assert.equal((await p.get('/about')).status, 404, 'the free preview is one page'); assert.equal((await p.get('/nope')).status, 404); assert.equal((await fetch(s.o + '/p/not-a-real-abc123/')).status, 404);
+  const pages = (h, d) => fetch(p.base + '/pages', { method: 'POST', headers: h, body: JSON.stringify(d) }); assert.equal((await pages({}, { op: 'add', name: 'Prices' })).status, 403, 'guests cannot pick pages');
+  assert.ok((await pages(p.h, { op: 'add', name: 'Prices' })).ok); const box = await (await p.get('/')).text(); assert.match(box, /data-page="4">Prices/); assert.match(box, /\$30 one time<\/b>/);
   assert.ok((await fetch(p.base + '/want', { method: 'POST', headers: p.h })).ok); await wait(500);
-  const m = mails(s.log()) + s.log(); assert.match(m, /Your website preview for Marlin Plumbing/); assert.match(m, /Preview sent: Marlin Plumbing/); assert.ok(!/AI cost|Built in|max_tokens/.test(m)); assert.match(m, /They want it/); assert.match(m, /Change asked for: Marlin Plumbing/); assert.match(m, /Make it green/); assert.match(m, /It stays up until/); assert.match(m, /They also picked: Logo design \(\$100\)/); assert.ok(!guest.includes('Logo design'));
+  const m = mails(s.log()) + s.log(); assert.match(m, /Your website preview for Marlin Plumbing/); assert.match(m, /Preview sent: Marlin Plumbing/); assert.ok(!/AI cost|Built in|max_tokens/.test(m)); assert.match(m, /They want it/); assert.match(m, /1 extra page: \$30 one time/); assert.equal((await pages(p.h, { op: 'add', name: 'Late' })).status, 409); assert.match(m, /Change asked for: Marlin Plumbing/); assert.match(m, /Make it green/); assert.match(m, /It stays up until/); assert.match(m, /They also picked: Logo design \(\$100\)/); assert.ok(!guest.includes('Logo design'));
 });
 test('approval first', async () => {
   const s = await up(8802, { APPROVE_FIRST: '1' }), r = await s.post(lead('spa')), p = await s.open(r.url);

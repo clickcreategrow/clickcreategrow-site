@@ -30,3 +30,4 @@ unbounded: Copyright 2022 The Unbounded Project Authors (https://github.com/goog
 work-sans: Copyright 2019 The Work Sans Project Authors (https://github.com/weiweihuanghuang/Work-Sans)
 yeseva-one: Copyright 2012 The Yeseva One Project Authors (lemonad@jovanny.ru), with Reserved Font Name "Yeseva".
 young-serif: Copyright 2023 The Young Serif Project Authors (https://github.com/noirblancrouge/YoungSerif)
+schibsted-grotesk: Copyright 2020 The Schibsted Grotesk Project Authors (https://github.com/schibsted/schibsted-grotesk)

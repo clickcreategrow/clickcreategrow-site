@@ -4,6 +4,7 @@
 import { tidy, problems, knownText } from './check.js';
 import { pageSlug, slugify } from './brief.js';
 import { RULES, getPath } from './spec.js';
+import { sitePages, extraCount } from './trades.js';
 import { context, renderPage, applyEdit, photoPool, esc } from './render.js';
 
 const S = { type: 'string' }, arr = items => ({ type: 'array', items }), obj = properties => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
@@ -12,14 +13,14 @@ const line = (v, n) => tidy(String(v ?? '').replace(/[\u0000-\u001f\u007f<>]/g, 
 
 /* ---------- what they told us after paying ---------- */
 // Nothing here is guessed. A page we could only fill with made-up or borrowed things is left out, and `left` says why.
-export function cleanOrder(o, brief) {
-  const own = brief.media.filter(m => m.type.startsWith('image/')).length, left = [], list = brief.menu ? 'Menu' : 'Services';
-  const asked = (Array.isArray(o?.pages) ? o.pages : []).map(p => line(p, 40)).filter(p => p && !/^home$/i.test(p)), extra = Math.max(0, Math.min(8, Math.floor(+o?.extraPages) || 0));
+export function cleanOrder(o, brief, spec, tabs) {
+  const own = brief.media.filter(m => m.type.startsWith('image/')).length, left = [];
+  const asked = (Array.isArray(o?.pages) ? o.pages : []).map(p => line(p, 40)).filter(p => p && !/^home$/i.test(p)), extra = Math.max(0, Math.min(8, Math.floor(+o?.extraPages) || extraCount(tabs)));
   const seen = new Set(['']), pages = [];
-  for (const p of asked.length ? asked : [list, 'About', 'Contact']) {
+  for (const p of asked.length ? asked : sitePages(brief, spec, tabs).slice(1).map(p => p.name)) {
     const at = pageSlug(p); if (seen.has(at)) continue; seen.add(at);
     if (/^(reviews?|testimonials)$/i.test(p)) left.push(`${p}: needs real reviews from the customer first.`);
-    else if (/^(gallery|photos|our work)$/i.test(p) && own < 3) left.push(`${p}: needs at least 3 of their own photos first.`);
+    else if (/^(gallery|photos|our work|portfolio)$/i.test(p) && own < 3) left.push(`${p}: needs at least 3 of their own photos first.`);
     else if (pages.length >= INCLUDED - 1 + extra) left.push(`${p}: over the ${INCLUDED + extra} pages they have.`);
     else pages.push(p);
   }
@@ -34,13 +35,13 @@ export const siteBrief = (brief, order) => ({ ...brief, pages: ['Home', ...order
 export const siteKnown = (brief, order, edit = {}, site) => [knownText(brief, site), ...[...Object.values(edit.text || {}), ...(edit.added || []), order.notes, order.address, ...order.hours].map(x => knownText({ business: x, city: '', trade: '', about: '', pages: [], media: [] }))].join(' | ');
 
 /* ---------- what the AI writes ---------- */
-const FILLED = ['Services', 'Menu', 'About', 'Contact', 'Booking', 'Gallery', 'Where we are']; // pages with a layout of their own
+const FILLED = ['Services', 'Menu', 'About', 'Contact', 'Booking', 'Gallery', 'Where we are', 'Visit us', 'Service area']; // pages with a layout of their own
 const has = (order, ...p) => p.some(x => order.pages.includes(x)), own = order => order.pages.filter(p => !FILLED.includes(p));
 const item = obj({ name: S, short: S, text: S, points: arr(S) }), part = obj({ title: S, text: S });
 export const siteSchema = order => obj({
   ...(has(order, 'Services', 'Menu') ? { services: obj({ title: S, intro: S, items: arr(item) }) } : {}),
   ...(has(order, 'About') ? { about: obj({ title: S, intro: S, parts: arr(part) }) } : {}),
-  ...(has(order, 'Contact', 'Booking', 'Where we are') ? { contact: obj({ title: S, intro: S }) } : {}),
+  ...(has(order, 'Contact', 'Booking', 'Where we are', 'Visit us', 'Service area') ? { contact: obj({ title: S, intro: S }) } : {}),
   ...(own(order).length ? { pages: arr(obj({ name: S, title: S, intro: S, parts: arr(part) })) } : {}),
   descriptions: arr(obj({ page: S, text: S })),
 });

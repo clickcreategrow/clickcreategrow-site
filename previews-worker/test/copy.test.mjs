@@ -8,8 +8,9 @@ import { palette, contrast, colorsFromText, logoInfo, svgInfo, toOklch } from '.
 import { FONTS } from '../src/fonts.js';
 import { GUIDES } from '../src/guides.js';
 import { chooseLook, useLogo, sameLook } from '../src/looks.js';
-import { TRADES } from '../src/trades.js';
 import { context, renderPage, esc, placePhotos } from '../src/render.js';
+import { sitePages, changePages, TRADES, walkIn } from '../src/trades.js';
+import { ownerBox, money } from '../src/pages.js';
 import { siteUrl } from '../src/reader.js';
 import { nearby } from '../src/near.js';
 
@@ -73,7 +74,7 @@ test('the page looks full without inventing anything', () => {
   const cities = JSON.parse(readFileSync(new URL('../assets/cities.json', import.meta.url)));
   for (const trade of Object.keys(TRADES)) for (const design of DESIGN_IDS) {
     const b = makeBrief({ ...samples[0], trade, tradeOther: '', about: '', city: 'Hialeah, FL', phone: '' }); b.near = nearby(cities, b.city); const h = renderPage(context({ brief: b, spec: only(normalize({}, b), design) }), 'Home'), main = h.match(/<main>[\s\S]*<\/main>/)[0];
-    for (const id of ['services', 'steps', 'about', 'area', 'tips', 'contact']) assert.ok(new RegExp(`<section class="[^"]*" id="p-${id}">`).test(main), `${trade} ${design} ${id}`);
+    for (const id of ['services', ...(walkIn(b) ? [] : ['steps']), 'about', 'area', 'tips', 'contact']) assert.ok(new RegExp(`<section class="[^"]*" id="p-${id}">`).test(main), `${trade} ${design} ${id}`);
     assert.ok(!/\brat(ing|ed)\b|\breviews?\b|out of 5|\$\d|insured|since \d/i.test(main.replace(/<[^>]+>/g, ' ')), trade + ' ' + (main.replace(/<[^>]+>/g, ' ').match(/.{20}(rating|review|out of 5|insured|since).{20}/i) || '')); assert.ok(/id="p-facts" hidden/.test(main));
     const pics = [...main.replace(/<a class="chip svc"[\s\S]*?<\/a>/, '').matchAll(/ src="[^"]*stock\/([\w-]+)\.webp/g)].map(x => x[1]); assert.ok(pics.length >= 4, `${trade} ${design} has ${pics.length} photos`); if (b.stock.length > 6) assert.equal(new Set(pics).size, pics.length, `${trade} ${design} repeats a photo`);
     assert.ok(!/undefined|NaN|\[object/.test(h));
@@ -120,12 +121,30 @@ test('no two customers in a trade get the same look', () => {
   const used = [], first = new Set(); for (let i = 0; i < 12; i++) { const l = chooseLook(makeBrief({ ...samples[0], id: 'n' + i, trade: 'Plumbing', colors: { text: 'navy' } }), used); first.add(l.design + l.hero + l.font); used.unshift({ ...l, order: l.order.join() }); } assert.ok(first.size >= 9, String(first.size));
   const b = makeBrief(samples.find(s => s.trade === 'Plumbing')); b.usedTops = ['plumb-1']; assert.notEqual(normalize({ tops: ['plumb-1', 'plumb-6', 'plumb-13'] }, b).look.top, 'plumb-1');
 });
-test('the page has two buttons for the owner and no editing controls', () => {
-  const b = makeBrief(samples[0]), h = renderPage(context({ brief: b, spec: normalize(samples[0].sample, b), owner: true }), 'Home'), site = h.slice(h.indexOf('<div id="site">'));
-  assert.equal((h.match(/data-open=/g) || []).filter(Boolean).length, 2); assert.ok(!/data-text|data-photo|contenteditable/i.test(h) && !/data-open/.test(site.split('<script>')[0]));
+test('the owner sees locked pages, visitors see section links, and nobody gets editing controls', () => {
+  for (const [trade, third] of [['Plumbing', 'Service area'], ['Restaurant or food', 'About'], ['Auto repair', 'About']]) {
+    const b = makeBrief({ ...samples[0], trade, tradeOther: '' }), page = o => renderPage(context({ brief: b, spec: normalize(samples[0].sample, b), ...o }), 'Home'), own = page({ owner: true }), guest = page({});
+    assert.ok(own.includes(`data-page="2">${third}`) && own.includes('data-open="want">Get this website')); assert.ok(!/data-page|data-open/.test(guest) && guest.includes('href="#p-services"')); assert.ok(!/data-text|data-photo|contenteditable/i.test(own));
+    const box = ownerBox({ base: '/p/x', until: 'January 12', wanted: false, brief: b }); assert.ok(box.includes('Send my changes') && box.includes(third) && box.includes('$200') && !/undefined|72 hours|guarantee/i.test(box));
+  }
 });
 test('a trade typed by hand gets fitting photos or none', () => {
   const b = makeBrief({ ...samples[0], trade: 'Something else', tradeOther: 'pickle maker', colors: {}, link: '' }), html = raw => renderPage(context({ brief: b, spec: normalize(raw, b) }), 'Home').match(/<main>[\s\S]*<\/main>/)[0];
   assert.deepEqual(b.stock, []); assert.ok(!/_a\/stock/.test(html({})) && /noph/.test(html({}))); assert.match(html({ fitting: ['detail-1', 'nope'], tops: ['detail-1'] }), /stock\/detail-1/); assert.ok(schemaFor(b).properties.fitting);
   assert.ok(!schemaFor(makeBrief(samples[0])).properties.fitting); assert.match(makeBrief({ ...samples[0], trade: 'Something else', tradeOther: 'car cleaning' }).stock[0], /^detail/);
+});
+
+test('a typed trade gets the three pages the AI chose, and a bad answer falls back', () => {
+  const b = makeBrief({ ...samples[0], trade: '', tradeOther: 'Piano tuner' }), pages = [{ name: 'Tuning', line: 'What a tuning includes.' }, { name: 'Repairs', line: 'What you fix.' }, { name: 'Contact', line: 'How to reach you.' }];
+  const names = site => sitePages(b, normalize({ ...samples[0].sample, site }, b)).map(p => p.name).join();
+  assert.equal(names({ customers: 'we_go', pages }), 'Home,Tuning,Repairs,Contact'); assert.equal(names({ customers: 'we_go', pages: pages.slice(1) }), 'Home,Services,About,Contact');
+  for (const t of Object.keys(TRADES)) { const p = sitePages(makeBrief({ ...samples[0], trade: t, tradeOther: '' })); assert.equal(new Set(p.map(x => x.name)).size, 4, t); assert.ok(p.every(x => !/in one place/.test(x.line)), t); }
+});
+test('owners can swap, add and remove pages, and added ones cost $30 each', () => {
+  const b = makeBrief({ ...samples[0], trade: 'Barber shop', tradeOther: '' }), go = (tabs, d) => changePages(b, null, tabs, d), names = t => t.map(p => p.name).join();
+  const a = go(null, { op: 'swap', i: 1, name: ' our <b>team</b> ' }); assert.equal(names(a), 'Services,Our b team b,Booking'); assert.equal(money(a), '');
+  assert.equal(go(null, { op: 'swap', i: 1, name: 'booking' }), 'twice'); assert.equal(go(null, { op: 'swap', i: 9, name: 'X y' }), 'bad'); assert.equal(go(null, { op: 'drop', i: 0 }), 'bad', 'never fewer than four pages'); assert.equal(go(null, { op: 'add', name: 'Home' }), 'twice');
+  let t = go(null, { op: 'add', name: 'Prices' }); t = go(t, { op: 'add', name: 'Events' }); assert.match(money(t), /\$60 one time.*2 extra pages/); assert.equal(names(go(t, { op: 'drop', i: 3 })), 'Services,Gallery,Booking,Events');
+  for (const n of 'abcd') t = go(t, { op: 'add', name: 'Page ' + n }); assert.equal(go(t, { op: 'add', name: 'One more' }), 'full');
+  assert.equal(sitePages(makeBrief({ ...samples[0], trade: '', tradeOther: 'Zorbing' })).map(p => p.name).join(), 'Home,Services,About,Contact');
 });
