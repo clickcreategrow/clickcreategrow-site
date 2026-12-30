@@ -2,6 +2,7 @@
 // code turns the spec into pages, so the AI can never produce a broken layout.
 import { tidy, problems } from './check.js';
 import { isHex } from './color.js';
+import { usualPages } from './trades.js';
 import { pageSlug, photoChoices } from './brief.js';
 import { PHOTOS } from './stock-photos.js';
 import { DESIGN_IDS } from './fonts.js';
@@ -35,7 +36,7 @@ export const wholeLibrary = brief => brief.typed && !brief.ownOnly;
 // Extra pages cost writing time, so they are asked for only when there are some. A free preview never has any.
 export const schemaFor = brief => {
   const p = { ...PARTS, site: SITE_SHAPE };
-  if (!photoChoices(brief)?.length) delete p.fitting; if (!wholeLibrary(brief)) { delete p.icon; delete p.site; } // a trade we know has its own checked set of photos
+  if (!photoChoices(brief)?.length) delete p.fitting; if (!wholeLibrary(brief)) delete p.icon; // a trade we know has its own checked set of photos
   if (!extraPages(brief).length) delete p.pages;
   if (brief.colorsFrom !== 'ai') { delete p.brand; delete p.second; delete p.dark; } // already settled by the logo, their words or the trade
   return obj(p);
@@ -54,7 +55,7 @@ Plain words a customer would say out loud. Short sentences with a subject and a 
 Avoid: em dashes, exclamation marks, two-part "X. Y." headlines, "not X but Y", lists of three adjectives, rhetorical questions, wordplay on the business name, and marketing words (elevate, seamless, quality, passionate, trusted, experience, transform, solutions, journey).`;
 
 // How the AI picks the pages for a trade typed by hand. Also used alone by the page check in index.js.
-export const SITE_RULE = `site (only when asked for): the pages this business gets. customers says how it meets people: come_in to a place, we_go to them, or either. pages: exactly 3, the tabs beside Home that a real business of exactly this kind would have, most useful first. name 4-16 characters, one to three plain words that a customer would look for in a menu. line 20-80, what the owner will have on that page, said to the owner as "your". more: 4 other page names that would also fit, never one already in pages. Service area belongs only to a business that travels to its customers; one people walk into gets Visit us instead. One of the 3 should be where people act: Contact, Booking or Visit us. Never Home, Reviews, Blog, Shop or Login, nor a page that needs online payments or accounts. Example: a tire shop has Tires, Services, Visit us. If you cannot tell what the business does, or it is several things at once, use Services, About, Contact.`;
+export const SITE_RULE = `site: the pages this business gets. customers says how it meets people: come_in to a place, we_go to them, or either. pages: exactly 3, the tabs beside Home that a real business of exactly this kind would have, most useful first. name 4-18 characters, one to three plain words that a customer would look for in a menu. line 20-80, what the owner will have on that page, said to the owner as "your". more: 4 other page names that would also fit, never one already in pages. The pages come from what this exact business does, not from how it travels: going to the customer is no reason for a Service area page, because the home page already shows where they work. Use Service area only when a customer's first question is whether you reach their town, as with towing or a plumber, and no page about the job itself would serve them better. A business people walk into gets Visit us. When usual_pages is given, it is what the trade mostly has: keep it unless their name or words point to something more exact. One of the 3 should be where people act: Contact, Get a quote, Visit us, or Book a and the thing they book. Never Home, Reviews, Blog, Shop or Login, nor a page that needs online payments or accounts. Examples: a tire shop has Tires, Services, Visit us. Furniture pickup has What we take, How it works, Book a pickup. If you cannot tell what the business does, or it is several things at once, use Services, About, Contact.`;
 export const SITE_SHAPE = obj({ customers: { type: 'string', enum: ['come_in', 'we_go', 'either'] }, pages: arr(obj({ name: S, line: S })), more: arr(S) });
 
 const SYSTEM = `You write and art-direct small-business websites. A business owner filled out a form; you return one JSON spec that our templates turn into their home page. The owner sees one finished page. They will read it a minute from now, so it should sound like a person in their trade wrote it for them.
@@ -78,7 +79,7 @@ export function userPrompt(brief, site, inspo) {
   return JSON.stringify({
     business: b.business, trade: b.trade, city: b.city || null, about_in_their_words: b.about || null, phone_on_site: !!(b.phone || b.placeId),
     ...(extraPages(b).length ? { extra_pages: extraPages(b) } : {}),
-    trade_guide: guideFor(b).say, ...(wholeLibrary(b) ? { icons: Object.keys(ICONS) } : {}),
+    ...(usualPages(b) ? { usual_pages: usualPages(b) } : {}), trade_guide: guideFor(b).say, ...(wholeLibrary(b) ? { icons: Object.keys(ICONS) } : {}),
     stock_photos: b.ownOnly ? {} : Object.fromEntries((photoChoices(b) || b.stock).map(n => [n, PHOTOS[n][0]])),
     colors: { choice: b.colorChoice || 'Pick for me', words: b.colorText || null },
     websites_they_like: inspo.length ? inspo : null,
@@ -145,7 +146,7 @@ export function normalize(raw, brief) {
   const items = (r.services?.items || []).slice(0, 6).map(x => ({ name: tidy(x?.name, MAX.name), text: tidy(x?.text, MAX.text), photo: photoFor(x?.photo) })).filter(x => x.name && x.text);
   const steps = (r.steps?.items || []).slice(0, 3).map(x => ({ name: tidy(x?.name, MAX.step).replace(/\.$/, ''), text: tidy(x?.text, MAX['step.text']) })).filter(x => x.name && x.text);
   const tips = (r.tips?.items || []).slice(0, 4).map(x => ({ q: tidy(x?.q, MAX.q), a: tidy(x?.a, MAX.a) })).filter(x => x.q && x.a);
-  const wanted = extraPages(brief), tabs = brief.typed && Array.isArray(r.site?.pages) ? r.site.pages.map(p => ({ name: tidy(p?.name, 18).replace(/[^\p{L}\p{N} &']/gu, '').trim(), line: tidy(p?.line, 110) })).filter((p, i, a) => p.name.length > 2 && !/^(home|reviews|testimonials)$/i.test(p.name) && a.findIndex(x => x.name.toLowerCase() === p.name.toLowerCase()) === i).slice(0, 3) : [];
+  const wanted = extraPages(brief), tabs = Array.isArray(r.site?.pages) ? r.site.pages.map(p => ({ name: tidy(p?.name, 20).replace(/[^\p{L}\p{N} &']/gu, '').trim(), line: tidy(p?.line, 110) })).filter((p, i, a) => p.name.length > 2 && !/^(home|reviews|testimonials)$/i.test(p.name) && a.findIndex(x => x.name.toLowerCase() === p.name.toLowerCase()) === i).slice(0, 3) : [];
   const meets = { come_in: 'visit', we_go: 'go' }[brief.typed && r.site?.customers];
   return {
     look: { ...(r.look || dress(brief, r)), top }, stock,

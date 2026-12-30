@@ -154,8 +154,8 @@ export class Ledger extends DurableObject {
     if (this.month()[1].usd + 0.5 * (busy + 1) > +this.env.MONTHLY_CAP_USD) return false;
     this.sql.exec('INSERT INTO building VALUES(?, ?)', slug, Date.now()); return true;
   }
-  async answers() { return Object.fromEntries((await this.ctx.storage.list({ prefix: 'pages:' })).entries().map(([k, v]) => [k.slice(6), v])); }
-  answer(trade, v) { return this.ctx.storage.put('pages:' + trade, v); }
+  async answers() { return Object.fromEntries((await this.ctx.storage.list({ prefix: 'pages2:' })).entries().map(([k, v]) => [k.slice(7), v])); }
+  answer(trade, v) { return this.ctx.storage.put('pages2:' + trade, v); }
   release(slug) { this.sql.exec('DELETE FROM building WHERE slug = ?', slug); }
   async spent(usd) {
     const [m, row] = this.month(), total = row.usd + usd, cap = +this.env.MONTHLY_CAP_USD;
