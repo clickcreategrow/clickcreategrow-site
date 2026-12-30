@@ -185,6 +185,6 @@ test('ten pages is the most, on the page and in the bill', () => {
 });
 test('one card size per order, once cards are for sale', () => {
   assert.equal(cartOf(0, ['cards100', 'cards300']).today, 200, 'not for sale yet');
-  const c = ITEMS.filter(x => x.group === 'cards'), was = c.map(x => [x.usd, x.off]); c.forEach((x, i) => { x.usd = 50 + i * 20; x.off = ''; });
-  assert.equal(cartOf(0, ['cards100', 'cards300']).today, 270); assert.equal(cartOf(0, ['cards300', 'cards100']).today, 250); assert.equal(cartOf(0, ['cards500']).monthly, 200); c.forEach((x, i) => { [x.usd, x.off] = was[i]; });
+  const c = ITEMS.filter(x => x.group === 'cards'), was = c.map(x => [x.usd, x.off]); c.forEach(x => { x.off = ''; });
+  assert.equal(cartOf(0, ['cards100', 'cards300']).today, 275); assert.equal(cartOf(0, ['cards300', 'cards100']).today, 259); assert.equal(cartOf(0, ['cards500']).monthly, 200); c.forEach((x, i) => { [x.usd, x.off] = was[i]; });
 });

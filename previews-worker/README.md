@@ -81,16 +81,16 @@ Until the AI key and the bot check exist, `/start` answers 503 and the form keep
 
 ## Prices and paying
 
-"Get this website" opens `/p/<slug>/buy`: pages, extras, and a total split into due today and every month. "Go to checkout" makes one Stripe checkout with exactly that total. The Worker works the total out itself, refuses to send anyone to Stripe if Stripe's total differs, and closes the old checkout when they come back and change something. After paying it asks Stripe whether the money arrived, emails us "Paid: ...", and that preview is never deleted.
+"Get this website" opens `/p/<slug>/buy`: pages, extras, and a total split into due today and every month. "Go to checkout" makes one Stripe checkout with exactly that total. The Worker works the total out itself, refuses to send anyone to Stripe if Stripe's total differs, and closes the old checkout when they come back and change something. After paying it asks Stripe whether the money arrived and what was on the bill, saves that as the order with the page choices, emails the customer what they bought and what happens next, emails us "Paid: ..." (or "Check this order: ..." when the two differ), and never deletes that preview. Bank payments take days: we get "Bank payment on its way" first and "Paid" only when the money is there. `/test/email` sends a sample of the customer's email to our own inbox.
 
 **Change a price**
 1. Change the number in `src/prices.js` and in the list on the pricing page (`SV` in `index.html`).
 2. Run `node test/prices.mjs`. It names anything that does not match. `/test/prices` on the test Worker compares the live site and Stripe too.
 3. Push. Stripe gets the new price by itself at the next checkout. People already paying keep their old price.
 
-**Sell something new**: add it to `ITEMS` in `src/prices.js`. `off` shows it without charging for it. Business cards have three sizes with no price yet: fill in `usd` and remove `off` once the printer's cost is known and sales tax is set up.
+**Sell something new**: add it to `ITEMS` in `src/prices.js`. `off` shows it without charging for it. Business cards stay `off` until the Florida sales tax registration is done.
 
-**Turn on the checkout**: Cloudflare > Workers & Pages > clickcreategrow-previews > Settings > Variables and Secrets > Add, type Secret, name `STRIPE_KEY`. The test copy only accepts a sandbox key and the live copy only a live one. A restricted key needs write access to Checkout Sessions, Products and Prices. Without a key, the plain $200 plan uses `CHECKOUT_URL`, and any other total reaches us by email.
+**Turn on the checkout**: Cloudflare > Workers & Pages > clickcreategrow-previews > Settings > Variables and Secrets > Add, type Secret, two times: `STRIPE_KEY` (the secret key) and `STRIPE_PUBLIC_KEY` (the publishable key). With both, the payment form opens on our own page. With only the first, Stripe's page opens. The test copy only accepts a sandbox key and the live copy only a live one. A restricted key needs write access to Checkout Sessions, Products, Prices and Payment Method Domains (that one is for Apple Pay and Google Pay on our page). Without a key, the plain $200 plan uses `CHECKOUT_URL`, and any other total reaches us by email.
 
 ## Settings (`wrangler.toml`)
 

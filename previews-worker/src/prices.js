@@ -9,8 +9,8 @@ export const ITEMS = [
   { key: 'logo', name: 'Logo design', usd: 100, pick: true, line: 'A clean logo made for your business, with every file you need.' },
   { key: 'mct', name: 'Missed-call text back', usd: 70, every: 'month', pick: true, off: 'Coming soon', line: 'When you can’t pick up, the caller gets a text from you.' },
   { key: 'lead', name: 'Lead finder', usd: 200, every: 'month', pick: true, off: 'Coming soon', line: 'We find businesses that fit what you sell and email them for you.' },
-// One size per order: picking another size replaces it. No price yet (usd 0), so they can't be sold until the printer's cost is known.
-  ...[100, 300, 500].map(n => ({ key: `cards${n}`, group: 'cards', name: `${n} business cards`, usd: 0, pick: true, off: 'Coming soon', line: 'They match your site, shipping included.' })),
+// One size per order: picking another size replaces it. Off until Jordan is registered for Florida sales tax.
+  ...[[100, 59], [300, 75], [500, 89]].map(([n, usd]) => ({ key: `cards${n}`, group: 'cards', name: `${n} business cards`, usd, pick: true, off: 'Coming soon', line: 'They match your site, shipping included.' })),
 ];
 export const item = key => ITEMS.find(x => x.key === key);
 export const usd = key => item(key).usd;
