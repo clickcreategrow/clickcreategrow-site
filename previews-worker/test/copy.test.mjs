@@ -159,3 +159,7 @@ test('a typed trade reads the way it should, and skips sections that make no sen
   const h = page({ label: 'Barber', customers: 'come_in', pages, more: [], steps: true, map: true }); assert.ok(!/i cut hair/i.test(h) && /Barber in Hialeah/.test(h) && /class="[^"]*" id="p-steps"/.test(h) && /Find us in Hialeah/.test(h));
   const w = page({ label: 'Author', customers: 'either', pages, more: [], steps: false, map: false }); assert.ok(!/id="p-steps"/.test(w) && /id="p-area" hidden/.test(w) && !/How it works/.test(w));
 });
+test('a button that says See goes to what they offer, others go to the message form', () => {
+  const b = makeBrief(samples[0]), at = cta => /<a class="btn[^"]*" href="([^"]+)"/.exec(renderPage(context({ brief: b, spec: { ...normalize(samples[0].sample, b), cta } }), 'Home').split('id="p-hero"')[1])[1];
+  assert.match(at('See the menu'), /#p-services$/); assert.doesNotMatch(at('Book a table'), /p-services/);
+});

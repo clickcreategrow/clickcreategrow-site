@@ -99,7 +99,9 @@ const h1 = c => { const w = c.s.headline.split(/\s+/), n = w.length < 4 ? 0 : w.
 // Without a phone number the call spots stay out, or fill in live from Google when the business was picked there.
 const call = (c, cls = 'btn') => c.phone ? `<a class="${cls}" href="tel:${tel(c.phone)}">${icon('phone')}${phoneText(c.phone)}</a>` : c.google ? `<a class="${cls}" data-gphone hidden>${icon('phone')}<span></span></a>` : '';
 const contactPage = c => c.brief.pages.find(p => p === 'Booking') || (c.brief.pages.includes('Contact') ? 'Contact' : null);
-const ctaBtn = (c, cls = 'btn') => { const to = contactPage(c), dial = !!c.phone && (/\bcall\b/i.test(c.s.cta) || !to); return `<a class="${cls}" href="${dial ? 'tel:' + tel(c.phone) : to ? href(c, to) : home(c, 'p-contact')}">${esc(c.s.cta)}</a>`; };
+// A button that says See the menu goes to the list of what they offer, not to the message form.
+const looks = c => /^(see|browse|view|explore)\b/i.test(c.s.cta);
+const ctaBtn = (c, cls = 'btn') => { const to = contactPage(c), dial = !!c.phone && !looks(c) && (/\bcall\b/i.test(c.s.cta) || !to); return `<a class="${cls}" href="${looks(c) ? home(c, 'p-services') : dial ? 'tel:' + tel(c.phone) : to ? href(c, to) : home(c, 'p-contact')}">${esc(c.s.cta)}</a>`; };
 
 // Their logo, or a simple one we draw: a badge with the sign of the trade, and the name with its city or trade small under it.
 function brandMark(c) {
@@ -248,7 +250,7 @@ function innerPage(c, page) {
   const x = c.final.site.pages.find(p => p.name === page), i = c.final.site.pages.indexOf(x); return opener(c, x, spare(c, 2 + i * 2)) + story(c, x.parts, spare(c, 3 + i * 2)) + band(c);
 }
 // Always in reach of a thumb: call and message. It steps aside while the page itself shows those buttons.
-const quick = c => `<div class="quick">${c.phone ? `<a class="btn" href="tel:${tel(c.phone)}">${icon('phone')}Call</a>` : ''}${c.page === contactPage(c) ? '' : `<a class="btn${c.phone ? ' quiet' : ''}" href="${contactPage(c) ? href(c, contactPage(c)) : home(c, 'p-contact')}">${c.phone ? 'Message' : esc(c.s.cta)}</a>`}</div>`;
+const quick = c => `<div class="quick">${c.phone ? `<a class="btn" href="tel:${tel(c.phone)}">${icon('phone')}Call</a>` : ''}${c.page === contactPage(c) ? '' : `<a class="btn${c.phone ? ' quiet' : ''}" href="${!c.phone && looks(c) ? home(c, 'p-services') : contactPage(c) ? href(c, contactPage(c)) : home(c, 'p-contact')}">${c.phone ? 'Message' : esc(c.s.cta)}</a>`}</div>`;
 // What search engines read. Only things the owner gave us.
 const card = c => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'LocalBusiness', name: c.brief.business, description: c.s.description, url: `https://${c.final.domain}/`, ...(c.phone ? { telephone: tel(c.phone) } : {}), ...(c.final.order.address || c.brief.city ? { address: c.final.order.address || c.brief.city } : {}) }).replace(/</g, '\\u003c')}</script>`;
 const QUICK = `(function(){var q=document.querySelector('.quick'),on=new Set();if(!q||!window.IntersectionObserver)return;var o=new IntersectionObserver(function(a){a.forEach(function(e){on[e.isIntersecting?'add':'delete'](e.target)});q.classList.toggle('off',on.size>0)});document.querySelectorAll('.hero .acts,.open .acts,.band .acts,.ask,.contact .big').forEach(function(n){o.observe(n)})})();`;
