@@ -45,6 +45,8 @@ binding = "IMAGES"
 enabled = true
 
 [vars]
+# Stripe SANDBOX link: no real money moves. Replace with the live link only after Jordan approves going live.
+CHECKOUT_URL = "https://buy.stripe.com/test_14A9AUcQz5YN4ljbqR5Vu00"
 TEST = "1"
 ROOT_DOMAIN = "clickcreategrow.com"
 OWNER_EMAIL = "clickcreategrow@gmail.com"
