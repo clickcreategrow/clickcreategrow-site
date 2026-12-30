@@ -15,7 +15,7 @@ import { livePage, ownerBox, pageList, money, notePage, approvePage, expiredPage
 import { mailReady, mailOwner } from './email.js';
 import { testPage } from './testpage.js';
 import { TRADES, sitePages, changePages, extraCount, PAGE_PRICE } from './trades.js';
-import { ODD_TRADES } from './made-up.js';
+import { TRADE_LIST } from './trade-list.js';
 import { MADE_UP } from './made-up.js';
 import { searchPlaces, liveInfo } from './google.js';
 
@@ -39,7 +39,7 @@ export default {
     if (test && u.pathname === '/test/start') return request.method === 'POST' ? startTest(request, env, u) : json({ ok: false }, 405);
     if (test && u.pathname === '/test/upload') return request.method === 'PUT' ? uploadTest(request, env, u) : json({ ok: false }, 405);
     if (test && u.pathname.startsWith('/test/made-up/')) return startMadeUp(env, u);
-    if (test && u.pathname === '/test/pages') return checkPages(env);
+    if (test && u.pathname === '/test/trades') return checkTrades(env, u);
     let slug = u.hostname.split('.')[0], base = '', path = u.pathname;
     if (dev || test) { const m = /^\/p\/([a-z0-9-]+)(\/.*)?$/.exec(path); if (!m) return json({ ok: false }, 404); slug = m[1]; base = '/p/' + slug; path = m[2] || '/'; }
     if (!SLUG.test(slug)) return dev || test ? json({ ok: false }, 404) : fetch(request); // www and other real subdomains pass straight through
@@ -98,15 +98,20 @@ async function startTest(request, env, u) {
   const lead = { id, business: d.business, city: d.city, trade: known ? d.industry : 'Something else', tradeOther: known ? '' : d.industry, about: d.about, colors: d.colors ? { choice: 'I have colors in mind', text: d.colors } : null, photos: media.length ? 'own' : 'stock', media: media.map(x => ({ key: x.key, type: x.type, name: 'photo' })), logo: mine(d.logo) ? { choice: 'Upload', file: { key: d.logo.key, type: d.logo.type } } : null, mediaPermission: true, name: 'Test', email: env.OWNER_EMAIL, ...(env.AI_PROVIDER === 'sample' ? { sample: d.sample } : {}) };
   return validLead(lead) ? begin(lead, env, '', u.origin) : json({ ok: false, error: 'missing_fields' }, 400);
 }
-// Which pages the AI picks for trades nobody planned for. The list is fixed and each answer is kept, so it is paid for once.
-async function checkPages(env) {
-  const book = ledger(env), done = await book.answers(), todo = ODD_TRADES.filter(t => !done[t]).slice(0, 20), failed = [];
+// What the AI makes of about 1,000 businesses, 20 at a time. The list is fixed and each answer is kept, so it is paid for once per round.
+// /test/trades?go=5 asks for up to 5 more groups, /test/trades shows what is there.
+const ROUND = 1;
+async function checkTrades(env, u) {
+  const book = ledger(env), groups = Array.from({ length: Math.ceil(TRADE_LIST.length / 20) }, (_, i) => TRADE_LIST.slice(i * 20, i * 20 + 20)), done = await book.answers(ROUND), failed = [];
+  const todo = groups.map((_, i) => i).filter(i => !done[i]).slice(0, Math.min(8, Math.max(0, Math.floor(+u.searchParams.get('go') || 0))));
   if (todo.length && env.ANTHROPIC_API_KEY) {
-    if (!await book.reserve('pages-check')) return json({ ok: false, error: 'cap' }, 429);
-    await Promise.all(todo.map(async t => { try { const { data, usd } = await getAi(env).pickPages(t); await book.answer(t, { ...data, usd }); done[t] = { ...data, usd }; await book.spent(usd); } catch (e) { failed.push(`${t}: ${e?.message}`); if (e?.usd) await book.spent(e.usd); } }));
-    await book.release('pages-check');
+    if (!await book.reserve('trades-check')) return json({ ok: false, error: 'cap' }, 429);
+    const ask = async i => { try { const { data, usd } = await getAi(env).pickMany(groups[i]); done[i] = { a: data.answers, usd }; await book.answer(ROUND, i, done[i]); await book.spent(usd); } catch (e) { failed.push(`${i}: ${e?.message}`); if (e?.usd) await book.spent(e.usd); } };
+    await ask(todo[0]); await Promise.all(todo.slice(1).map(ask)); // the first one fills the cache the others read from
+    await book.release('trades-check');
   }
-  return new Response(ODD_TRADES.map(t => done[t] ? `${t}: ${done[t].pages.map(p => p.name).join(' / ')}  [${done[t].customers}]  more: ${done[t].more.join(', ')}` : `${t}: not asked yet`).concat('', `$${Object.values(done).reduce((a, x) => a + (x.usd || 0), 0).toFixed(3)}`, ...failed).join('\n'), { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
+  const line = (t, x) => x ? `${t} > ${x.label}: ${x.pages.join('/')} [${x.customers[0]}${x.steps ? 's' : ''}${x.map ? 'm' : ''}] ${x.cta} {${x.photos.join(' ')}}` : `${t} > MISSING`;
+  return json({ groups: groups.length, done: Object.keys(done).length, usd: +Object.values(done).reduce((a, x) => a + x.usd, 0).toFixed(3), month: await book.total(), failed, lines: groups.flatMap((g, i) => done[i] ? g.map((t, n) => line(t, done[i].a.find(x => x.n === n))) : []) });
 }
 // Our own check with the real AI: a short fixed list of made-up businesses, each built once and never again, so nobody can run up a bill with it.
 async function startMadeUp(env, u) {
@@ -154,8 +159,9 @@ export class Ledger extends DurableObject {
     if (this.month()[1].usd + 0.5 * (busy + 1) > +this.env.MONTHLY_CAP_USD) return false;
     this.sql.exec('INSERT INTO building VALUES(?, ?)', slug, Date.now()); return true;
   }
-  async answers() { return Object.fromEntries((await this.ctx.storage.list({ prefix: 'pages2:' })).entries().map(([k, v]) => [k.slice(7), v])); }
-  answer(trade, v) { return this.ctx.storage.put('pages2:' + trade, v); }
+  async answers(round) { const p = `trades${round}:`; return Object.fromEntries([...(await this.ctx.storage.list({ prefix: p }))].map(([k, v]) => [k.slice(p.length), v])); }
+  answer(round, i, v) { return this.ctx.storage.put(`trades${round}:${i}`, v); }
+  total() { return this.month()[1].usd; }
   release(slug) { this.sql.exec('DELETE FROM building WHERE slug = ?', slug); }
   async spent(usd) {
     const [m, row] = this.month(), total = row.usd + usd, cap = +this.env.MONTHLY_CAP_USD;

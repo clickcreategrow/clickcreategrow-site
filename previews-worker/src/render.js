@@ -71,6 +71,7 @@ export function placePhotos(brief, spec, edit = {}) {
 
 /* ---------- pages ---------- */
 export function context({ brief, spec, edit = {}, base = '', owner = false, live = false, google = false }) {
+  if (brief.typed && spec.site?.label) brief = { ...brief, trade: spec.site.label }; // what they typed, spelled the way it should read
   const s = applyEdit(spec, edit), colors = palette({ ...s, plate: brief.logo?.plate }); s.kits = dressed(s).kits; if (s.kits.gallery === 'pair' && brief.media.length) s.kits.gallery = 'frame'; // their own photos are never left out
   return { brief, s, raw: spec, edit, base, assets: base, owner, live, google: google && !!brief.placeId, colors, photos: placePhotos(brief, { ...spec, design: s.design, kits: s.kits, top: s.top }, edit), phone: edit.phone || brief.phone };
 }
@@ -78,7 +79,7 @@ const href = (c, page) => `${c.base}/${pageSlug(page)}${c.final && page !== 'Hom
 // A spot on the home page, from any page of a finished site.
 const home = (c, id) => `${c.final && c.page !== 'Home' ? c.base + '/' : ''}#${id}`;
 // Menu links as [label, address]. A one-page preview links to its own sections.
-const nav = c => c.brief.pages.length > 1 ? c.brief.pages.slice(1).map(p => [p, href(c, p)]) : [[listName(c.brief), '#p-services'], ...(walkIn(c.brief) ? [] : [['How it works', '#p-steps']]), ['About', '#p-about'], ['Contact', '#p-contact']];
+const nav = c => c.brief.pages.length > 1 ? c.brief.pages.slice(1).map(p => [p, href(c, p)]) : [[listName(c.brief), '#p-services'], ...(walkIn(c.brief) || skips(c, 'steps') ? [] : [['How it works', '#p-steps']]), ['About', '#p-about'], ['Contact', '#p-contact']];
 const src = (c, p, w) => p.key ? `${c.assets}/media/${encodeURIComponent(p.ref.slice(4))}?w=${w}` : `${c.assets}/_a/stock/${p.name}${w <= 720 ? '-s' : ''}.webp`;
 function pic(c, slot, { sizes = '100vw', cls = '', eager = false } = {}) {
   const p = typeof slot === 'object' ? slot.p : c.photos[slot], id = typeof slot === 'object' ? slot.id : slot;
@@ -172,7 +173,7 @@ export const facts = c => c.s.facts.length < 2 ? '<section id="p-facts" hidden><
 export const steps = c => !c.s.steps.items.length ? '<section id="p-steps" hidden></section>' : `<section class="steps${k(c, 'steps')}${c.photos.how ? ' photo' : ''}" id="p-steps">${pic(c, 'how', { sizes: '(min-width:860px) 50vw, 100vw' })}<div class="wrap">${t(c, 'steps.title', 'h2')}<ol>${c.s.steps.items.map((_, i) => `<li><b class="num" aria-hidden="true">${i + 1}</b><div>${t(c, `steps.items.${i}.name`, 'h3')}${t(c, `steps.items.${i}.text`, 'p')}</div></li>`).join('')}</ol></div></section>`;
 export const tips = c => !c.s.tips.items.length ? '<section id="p-tips" hidden></section>' : `<section class="tips${k(c, 'tips')}${k(c, 'tips')}" id="p-tips"><div class="wrap">${t(c, 'tips.title', 'h2')}<div class="qa n${c.s.tips.items.length}">${c.s.tips.items.map((_, i) => `<div>${t(c, `tips.items.${i}.q`, 'h3')}${t(c, `tips.items.${i}.a`, 'p')}</div>`).join('')}</div></div></section>`;
 // The map: real towns at their real distance and direction, drawn with their site's own colors. No outside map service.
-export const area = c => { const n = c.brief.near; if (!n || !c.s.area.title || c.s.kits.area === 'none') return '<section id="p-area" hidden></section>';
+export const area = c => { const n = c.brief.near; if (!n || skips(c, 'map') || !c.s.area.title || c.s.kits.area === 'none') return '<section id="p-area" hidden></section>';
   const at = (x, y) => `left:calc(50% + ${(x * 46).toFixed(1)}cqmin);top:calc(50% + ${(y * 46).toFixed(1)}cqmin)`, rings = []; for (let m = n.ring; m <= n.r * 1.7; m += n.ring) rings.push(m);
   return `<section class="area${k(c, 'area')}${k(c, 'area')}" id="p-area"><div class="wrap split"><div class="words">${t(c, 'area.title', 'h2')}${t(c, 'area.text', 'p')}<div class="acts">${c.final && c.page === contactPage(c) ? '' : ctaBtn(c)}${call(c, 'btn quiet')}</div></div><div class="map" role="img" aria-label="Map of the area around ${esc(n.city)}">${rings.map((m, i) => `<i class="ring" style="width:${(m / n.r * 92).toFixed(1)}cqmin">${i < 2 ? `<small>${m} miles</small>` : ''}</i>`).join('')}${n.pts.map(p => `<span class="pt${p.left ? ' l' : ''}" style="${at(p.x, p.y)}">${esc(p.n)}</span>`).join('')}<b class="home">${icon('map-pin')}${esc(n.city)}</b></div></div></section>`; };
 export const about = c => `<section class="about${k(c, 'about')}${k(c, 'about')}" id="p-about"><div class="wrap split">${pic(c, 'about', { sizes: '(min-width:860px) 45vw, 90vw' })}<div class="words">${t(c, 'about.title', 'h2')}${t(c, 'about.text', 'p')}<div class="acts">${call(c) || ctaBtn(c)}</div></div></div></section>`;
@@ -193,7 +194,9 @@ export const ORDER = {
   frame: ['facts', 'about', 'services', 'gallery', 'steps', 'google', 'area', 'tips'],
   sunny: ['facts', 'services', 'steps', 'about', 'gallery', 'google', 'area', 'tips'],
 };
-export const orderOf = c => (c.s.order || ORDER[c.s.design] || ORDER.sunny).filter(p => p !== 'steps' || !walkIn(c.brief));
+// Trades typed by hand: the AI says whether steps and a map make sense for them.
+const skips = (c, k) => c.brief.typed && c.s.site?.[k] === false;
+export const orderOf = c => (c.s.order || ORDER[c.s.design] || ORDER.sunny).filter(p => p !== 'steps' || !(walkIn(c.brief) || skips(c, 'steps')));
 const plain = (tag, s) => `<${tag}>${esc(s)}</${tag}>`;
 // Two plain sections in a row share one gap instead of stacking two.
 const snug = (c, parts) => { let was = false; return parts.map(([k, h]) => { if (!h || /^<section[^>]*hidden/.test(h)) return h; const now = k !== 'google' && !ground(k, c.s.kits[k]), out = was && now ? h.replace('<section class="', '<section class="snug ') : h; was = now; return out; }).join(''); };
@@ -274,7 +277,7 @@ export function renderPage(c, page, { body, extra = '' } = {}) {
   let inner = body ?? (fin && page !== 'Home' ? innerPage(c, page) : PAGES[page] ? PAGES[page](c) : custom(c, page));
   // One h1 per page: sections that lead an inner page get their h2 promoted.
   if (!/<h1/.test(inner)) inner = inner.replace(/<h2([\s\S]*?)<\/h2>/, '<h1 class="h2"$1</h1>').replace('class="h2" class="', 'class="h2 ');
-  const ttl = page === 'Home' ? `${c.brief.business}${c.brief.city ? ` | ${c.brief.trade} in ${c.brief.city}` : ''}` : `${page} | ${c.brief.business}${fin && c.brief.city ? `, ${c.brief.city.split(',')[0]}` : ''}`;
+  const ttl = page === 'Home' ? `${c.brief.business}${c.brief.city ? ` | ${c.brief.typed && !c.s.site ? '' : c.brief.trade + ' in '}${c.brief.city}` : ''}` : `${page} | ${c.brief.business}${fin && c.brief.city ? `, ${c.brief.city.split(',')[0]}` : ''}`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(ttl)}</title><meta name="description" content="${esc(fin?.site.descriptions.find(d => d.page === page)?.text || c.s.description)}">${fin?.live && fin.domain && page !== 'Not found' ? `<link rel="canonical" href="${esc(at)}"><meta property="og:title" content="${esc(ttl)}"><meta property="og:url" content="${esc(at)}"><meta property="og:type" content="website">${page === 'Home' ? card(c) : ''}` : '<meta name="robots" content="noindex,nofollow">'}<meta name="theme-color" content="${c.colors.bg}"><link rel="icon" href="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${c.colors.accent}"/><text x="16" y="23" font-size="20" font-family="Arial" font-weight="700" text-anchor="middle" fill="${c.colors.onAccent}">${esc(c.brief.business[0].toUpperCase())}</text></svg>`)}">
 <style id="theme">${themeCss(c)}</style></head><body class="d-${c.s.design}${c.s.flip ? ' flip' : ''}${page === 'Home' ? '' : ' inner'}">${fin ? '' : `<div class="preview"><span>Preview made for <b>${esc(c.brief.business)}</b>${c.owner ? '<i>. $200 a month, cancel anytime.</i>' : ' by ClickCreateGrow'}</span>${c.owner ? '<div><a class="lite" href="#ccg-ask">Change something</a><button type="button" data-open="want">Get this website</button></div>' : ''}</div>`}<div id="site">${head(c, page)}<main>${inner}</main>${foot(c)}${fin ? quick(c) : ''}</div>
 <script>${fin ? QUICK : ''}${fin?.live ? SEND : ''}document.addEventListener('submit',function(e){var f=e.target.closest('[data-demo]');if(!f)return;e.preventDefault();var n=f.querySelector('.note');n.hidden=false});document.addEventListener('click',function(e){var a=e.target.closest('[data-for]');if(a)document.querySelectorAll('.contact input[name=for]').forEach(function(i){i.checked=i.value===a.dataset.for});var d=document.querySelector('.fold[open]');if(d&&(!d.contains(e.target)||e.target.closest('a')))d.open=false})</script>${c.google ? googleScript(c.base, c.live && c.brief.googlePhotos ? 6 : 0) : ''}${extra}</body></html>`;

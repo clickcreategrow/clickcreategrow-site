@@ -10,5 +10,3 @@ export const MADE_UP = {
   sofas: { id: 'made-up-sofas-1', business: 'Sofa Runners', city: 'Kendall, FL', trade: 'Something else', tradeOther: 'Furniture pickup' },
   tires: { id: 'made-up-tires-1', business: 'Llantas El Rey', city: 'Hialeah, FL', trade: 'Something else', tradeOther: 'Tire shop' },
 };
-// Trades that are on none of our lists, to see which pages the AI gives them (/test/pages).
-export const ODD_TRADES = ['Furniture pickup', 'Sofa pickup and delivery', 'Junk hauling', 'Local movers', 'Courier', 'Mobile notary', 'Dog walker', 'Piano tuner', 'Locksmith', 'Towing', 'Mobile mechanic', 'House cleaning', 'Carpet cleaning', 'Window cleaning', 'Gutter cleaning', 'Handyman', 'House painter', 'Fence installer', 'Appliance repair', 'Garage door repair', 'Pool cleaning', 'Lawn mowing', 'Tree removal', 'Exterminator', 'Mobile dog groomer', 'Private chef', 'Bounce house rentals', 'Home health aide', 'Knife sharpening', 'Mobile IV therapy', 'Dumpster rental', 'Solar installer', 'Christmas light installer', 'Personal trainer', 'Tire shop', 'JR Enterprises'];

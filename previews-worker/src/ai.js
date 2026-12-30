@@ -1,7 +1,7 @@
 // The AI behind the previews. To use another company, add an object with the same four functions
 // (write, writeSite, rewrite, readFacts) and pick it with AI_PROVIDER. Nothing else in the project knows which AI it is.
 import Anthropic from '@anthropic-ai/sdk';
-import { SITE_RULE, SITE_SHAPE, systemFor, schemaFor, userPrompt } from './spec.js';
+import { TRADES_RULE, TRADES_SHAPE, systemFor, schemaFor, userPrompt } from './spec.js';
 import { SITE_SYSTEM, siteSchema, sitePrompt } from './site.js';
 
 const obj = props => ({ type: 'object', properties: props, required: Object.keys(props), additionalProperties: false });
@@ -43,9 +43,9 @@ const claude = env => {
       const stream = client.beta.messages.stream({ model, max_tokens: 24000, ...fallback, system: SITE_SYSTEM, output_config: { effort: 'medium', format: { type: 'json_schema', schema: siteSchema(order) } }, messages: [{ role: 'user', content: sitePrompt(brief, order, home, site) }] });
       return read(await stream.finalMessage());
     },
-    // Only the choice of pages, to check it on many trades for a fraction of a cent each.
-    async pickPages(trade) {
-      const msg = await client.beta.messages.create({ model, max_tokens: 3000, ...fallback, system: SITE_RULE, output_config: { effort: 'low', format: { type: 'json_schema', schema: SITE_SHAPE } }, messages: [{ role: 'user', content: JSON.stringify({ trade }) }] });
+    // Only the choices, no writing, for many trades at once: a check on what the AI understands for a fraction of a cent each.
+    async pickMany(trades) {
+      const msg = await client.beta.messages.create({ model, max_tokens: 12000, ...fallback, system: [{ type: 'text', text: TRADES_RULE, cache_control: { type: 'ephemeral' } }], output_config: { effort: 'low', format: { type: 'json_schema', schema: TRADES_SHAPE } }, messages: [{ role: 'user', content: JSON.stringify(trades.map((typed, n) => ({ n, typed }))) }] });
       return read(msg);
     },
     async rewrite({ brief, bad }) {

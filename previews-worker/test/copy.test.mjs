@@ -153,3 +153,9 @@ test('text stays readable on the big areas in the color of a logo', () => {
     const p = palette({ brand, second, plate, calm: true }); for (const [a, b, min] of [['on1', 'c1', 3.4], ['em1', 'c1', 3], ['onB1', 'b1', 4.5], ['onDeep', 'deep', 4.5], ['deepPop', 'deep', 4.5], ['ink', 'soft', 4.5], ['muted', 'soft', 4.5]]) assert.ok(contrast(p[a], p[b]) >= min, `${a}/${b} ${contrast(p[a], p[b]).toFixed(2)} for ${brand} ${second}`); assert.ok(contrast(p.b1, p.c1) >= 1.7, 'button stands out on ' + brand);
   }
 });
+test('a typed trade reads the way it should, and skips sections that make no sense for it', () => {
+  const b = makeBrief({ ...samples[0], trade: 'Something else', tradeOther: 'i cut hair', city: 'Hialeah, FL' }); b.near = nearby(JSON.parse(readFileSync(new URL('../assets/cities.json', import.meta.url))), b.city);
+  const page = site => renderPage(context({ brief: b, spec: normalize({ ...samples[0].sample, site }, b) }), 'Home'), pages = ['Cuts', 'Prices', 'Visit us'].map(name => ({ name, line: 'x' }));
+  const h = page({ label: 'Barber', customers: 'come_in', pages, more: [], steps: true, map: true }); assert.ok(!/i cut hair/i.test(h) && /Barber in Hialeah/.test(h) && /class="[^"]*" id="p-steps"/.test(h) && /Find us in Hialeah/.test(h));
+  const w = page({ label: 'Author', customers: 'either', pages, more: [], steps: false, map: false }); assert.ok(!/id="p-steps"/.test(w) && /id="p-area" hidden/.test(w) && !/How it works/.test(w));
+});
