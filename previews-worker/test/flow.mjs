@@ -1,6 +1,7 @@
 // Runs the real Worker locally in several setups and checks the whole flow: limits, approval, failures, spending, expiry, emails.
 import { spawn } from 'node:child_process'; import { readFileSync, readdirSync, statSync, mkdtempSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import assert from 'node:assert/strict';
 const lead = (n, o = {}) => ({ ...JSON.parse(readFileSync(new URL(`./samples/${n}.json`, import.meta.url))), id: `${n}-${Math.random().toString(36).slice(2)}`, ...o }), wait = ms => new Promise(r => setTimeout(r, ms));
+import { fakeStripe } from './fake-stripe.mjs';
 const procs = [];
 async function up(port, vars) {
   const v = { AI_PROVIDER: 'sample', DEV: '1', TEST: '0', APPROVE_FIRST: '0', PER_VISITOR_DAY: '100', SAMPLE_DELAY: '1', ...vars };
@@ -28,8 +29,8 @@ test('ready preview, edits, guests, emails', async () => {
   assert.equal((await p.get('/about')).status, 404, 'the free preview is one page'); assert.equal((await p.get('/nope')).status, 404); assert.equal((await fetch(s.o + '/p/not-a-real-abc123/')).status, 404);
   const pages = (h, d) => fetch(p.base + '/pages', { method: 'POST', headers: h, body: JSON.stringify(d) }); assert.equal((await pages({}, { op: 'add', name: 'Prices' })).status, 403, 'guests cannot pick pages');
   assert.ok((await pages(p.h, { op: 'add', name: 'Prices' })).ok); const box = await (await p.get('/')).text(); assert.match(box, /data-page="4">Prices/); assert.match(box, /\$30 one time<\/b>/);
-  assert.ok((await fetch(p.base + '/want', { method: 'POST', headers: p.h })).ok); await wait(500);
-  const m = mails(s.log()) + s.log(); assert.match(m, /Your website preview for Marlin Plumbing/); assert.match(m, /Preview sent: Marlin Plumbing/); assert.ok(!/AI cost|Built in|max_tokens/.test(m)); assert.match(m, /They want it/); assert.match(m, /1 extra page: \$30 one time/); assert.equal((await pages(p.h, { op: 'add', name: 'Late' })).status, 409); assert.match(m, /Change asked for: Marlin Plumbing/); assert.match(m, /Make it green/); assert.match(m, /It stays up until/); assert.match(m, /They also picked: Logo design \(\$100\)/); assert.ok(!guest.includes('Logo design'));
+  assert.ok((await fetch(p.base + '/want', { method: 'POST', headers: p.h, body: '{"today":330,"monthly":200}' })).ok); await wait(500);
+  const m = mails(s.log()) + s.log(); assert.match(m, /Your website preview for Marlin Plumbing/); assert.match(m, /Preview sent: Marlin Plumbing/); assert.ok(!/AI cost|Built in|max_tokens/.test(m)); assert.match(m, /They want it/); assert.match(m, /Extra page: \$30 one time/); assert.equal((await pages(p.h, { op: 'add', name: 'Late' })).status, 409); assert.match(m, /Change asked for: Marlin Plumbing/); assert.match(m, /Make it green/); assert.match(m, /It stays up until/); assert.match(m, /Logo design: \$100 one time/); assert.ok(!guest.includes('Logo design'));
 });
 test('approval first', async () => {
   const s = await up(8802, { APPROVE_FIRST: '1' }), r = await s.post(lead('spa')), p = await s.open(r.url);
@@ -42,6 +43,25 @@ test('approval first', async () => {
 test('AI failure retries, then waits for a person', async () => {
   const s = await up(8803, {}), l = lead('barber'); delete l.sample; const r = await s.post(l), p = await s.open(r.url);
   await p.until(/ccg-live/); await wait(5000); assert.ok((s.log().match(/build.*no_sample|no_sample/g) || []).length >= 2, 'it tried again'); assert.ok((await p.get('/')).ok);
+});
+test('one checkout with the exact total', async () => {
+  const st = fakeStripe(8798), s = await up(8812, { STRIPE_KEY: 'sk_test_x', STRIPE_API: 'http://localhost:8798' }), p = await s.open((await s.post(lead('plumber', { addons: [{ key: 'logo', title: 'Logo design', price: '$100 one time' }, { key: 'lead', title: 'Lead finder', price: 'coming soon' }] }))).url); await p.until(/id="ccg-owner"/);
+  const go = (path, d, h = p.h) => fetch(p.base + path, { method: 'POST', headers: h, body: JSON.stringify(d) }).then(async r => ({ status: r.status, ...(await r.json()) })), buy = async () => (await p.get('/buy')).text();
+  assert.match(await buy(), /value="logo" checked/, 'picked on the pricing page, so already ticked'); assert.match(await buy(), /Due today<\/dt><dd>\$300/); assert.equal((await fetch(p.base + '/buy')).status, 404, 'only the owner sees it');
+  assert.equal((await go('/cart', { key: 'logo', on: false })).cart.sum.today, 200); for (const key of ['mct', 'lead', 'cards', 'web', 'nope']) assert.equal((await go('/cart', { key, on: true })).status, 400, key);
+  await go('/pages', { op: 'add', name: 'Prices' }); assert.deepEqual((await go('/pages', { op: 'add', name: 'Gallery' })).cart.sum, { today: 260, monthly: 200 });
+  const old = await go('/want', { today: 200, monthly: 200 }); assert.equal(old.status, 409); assert.equal(old.cart.sum.today, 260, 'a stale screen never reaches the checkout');
+  const a = await go('/want', { today: 260, monthly: 200 }), one = st.db.sessions.cs_test_1; assert.equal(a.checkout, one.url); assert.equal(one.amount_total, 26000); assert.equal(one.monthly, 20000); assert.equal(one.metadata.cart, 'web:1 page:2'); assert.equal(one.customer_email, lead('plumber').email);
+  assert.match((await p.get('/paid')).headers.get('location'), /\/buy$/, 'coming back without paying changes nothing');
+  await go('/cart', { key: 'logo', on: true }); await go('/want', { today: 360, monthly: 200 }); assert.equal(one.status, 'expired', 'the old total can no longer be paid'); assert.equal(st.db.sessions.cs_test_2.amount_total, 36000); assert.equal(st.db.prices.length, 3, 'each price is made once');
+  st.db.extra = 500; assert.equal((await go('/want', { today: 360, monthly: 200 })).status, 502, 'a total that differs from the screen is refused'); assert.equal(st.db.sessions.cs_test_3.status, 'expired'); st.db.extra = 0;
+  await go('/want', { today: 360, monthly: 200 }); st.pay('cs_test_4'); const done = await (await p.get('/paid')).text(); assert.match(done, /Paid today: \$360\. Then \$200 a month/); await wait(500); assert.match(mails(s.log()) + s.log(), /Paid: Marlin Plumbing/);
+  const again = await go('/want', { today: 360, monthly: 200 }); assert.ok(again.ok && !again.checkout, 'nobody pays twice'); assert.equal((await go('/pages', { op: 'add', name: 'Events' })).status, 409); assert.equal(Object.keys(st.db.sessions).length, 4); st.close();
+});
+test('without a Stripe key nobody sees a wrong total', async () => {
+  const s = await up(8813, { CHECKOUT_URL: 'https://buy.stripe.com/test_x', STRIPE_KEY: 'sk_live_wrong_place' }), p = await s.open((await s.post(lead('plumber'))).url); await p.until(/id="ccg-owner"/); const go = (path, d) => fetch(p.base + path, { method: 'POST', headers: p.h, body: JSON.stringify(d) }).then(r => r.json());
+  assert.match((await go('/want', { today: 200, monthly: 200 })).checkout, /^https:\/\/buy\.stripe\.com\/test_x\?client_reference_id=/); await go('/pages', { op: 'add', name: 'Prices' }); assert.match(await (await p.get('/buy')).text(), /You pay nothing now/);
+  const r = await go('/want', { today: 230, monthly: 200 }); assert.ok(r.ok && !r.checkout); await wait(500); assert.match(mails(s.log()) + s.log(), /Today: \$230\. Then \$200 a month/);
 });
 test('spending cap and request limits', async () => {
   const s = await up(8804, { MONTHLY_CAP_USD: '0.3', PER_VISITOR_DAY: '2' }), a = await s.open((await s.post(lead('realtor'))).url); await a.until(/id="ccg-owner"/);

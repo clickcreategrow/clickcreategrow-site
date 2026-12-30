@@ -79,6 +79,19 @@ Until the AI key and the bot check exist, `/start` answers 503 and the form keep
 - Previews: noindex, private key, forms off, 14 days, then a "bring it back" page. Everything is erased at 30 days.
 - Before a paid customer's 30 days are up, copy their files from `leads/` to `customers/<site slug>/`. This step is manual today.
 
+## Prices and paying
+
+"Get this website" opens `/p/<slug>/buy`: pages, extras, and a total split into due today and every month. "Go to checkout" makes one Stripe checkout with exactly that total. The Worker works the total out itself, refuses to send anyone to Stripe if Stripe's total differs, and closes the old checkout when they come back and change something. After paying it asks Stripe whether the money arrived, emails us "Paid: ...", and that preview is never deleted.
+
+**Change a price**
+1. Change the number in `src/prices.js` and in the list on the pricing page (`SV` in `index.html`).
+2. Run `node test/prices.mjs`. It names anything that does not match. `/test/prices` on the test Worker compares the live site and Stripe too.
+3. Push. Stripe gets the new price by itself at the next checkout. People already paying keep their old price.
+
+**Sell something new**: add it to `ITEMS` in `src/prices.js`. `off` shows it without charging for it. Business cards have three sizes with no price yet: fill in `usd` and remove `off` once the printer's cost is known and sales tax is set up.
+
+**Turn on the checkout**: Cloudflare > Workers & Pages > clickcreategrow-previews > Settings > Variables and Secrets > Add, type Secret, name `STRIPE_KEY`. The test copy only accepts a sandbox key and the live copy only a live one. A restricted key needs write access to Checkout Sessions, Products and Prices. Without a key, the plain $200 plan uses `CHECKOUT_URL`, and any other total reaches us by email.
+
 ## Settings (`wrangler.toml`)
 
 `MONTHLY_CAP_USD`, `APPROVE_FIRST` (0 = fully automatic), `PER_DAY`, `PER_VISITOR_DAY`, `KEEP_DAYS`, `DELETE_DAYS`, `GOOGLE_SEARCHES_DAY`, `GOOGLE_VIEWS_DAY`, `GOOGLE_PHOTOS_DAY`, `GOOGLE_CUSTOMER_PHOTOS`. Optional `CHECKOUT_URL`: a Stripe Payment Link for "Get this website". Without it the button emails the owner.
@@ -97,4 +110,4 @@ Not covered by tests: the real Claude, Google, Turnstile, R2 and email services.
 
 ## Not built
 
-Expiry reminder email (needs a mailing address and opt-out), Stripe checkout, turning a preview into the paid site.
+Expiry reminder email (needs a mailing address and opt-out), turning a preview into the paid site, reacting to cancelled plans and failed monthly payments, tax on cards and merch.

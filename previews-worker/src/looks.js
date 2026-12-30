@@ -33,17 +33,19 @@ function dice(seed) { let h = 2166136261; for (const c of String(seed)) h = Math
 // It draws a few hundred complete looks and keeps the best one. Whatever recent customers in the trade got counts against a look,
 // most of all the first screen, the lettering and the color, because those are what people notice.
 // used: looks already given to others in this trade, newest first.
+// For funeral homes, crime scene cleaning, bail and the like: quiet colors and calm lettering, whatever the trade list says.
+const QUIET = [['#23415a', '#b8c7d3'], ['#2f4a43', '#c9b98f'], ['#37405a', '#c3a974'], ['#4a3f4f', '#cdbfae'], ['#3b4a3f', '#d3c3a8'], ['#4d4038', '#b9c4c0']];
 export function chooseLook(b, used = [], seed = b.id || b.business) {
-  const g = guideFor(b), roll = dice(seed), pick = a => a[Math.floor(roll() * a.length)], own = b.colorsFrom !== 'trade', sets = (own ? treatments(b.startColors) : g.p.map(([brand, second, at]) => ({ brand, second, ...ground(at) }))).filter(c => fits(c, b.logo));
+  const g = guideFor(b), roll = dice(seed), pick = a => a[Math.floor(roll() * a.length)], own = b.colorsFrom !== 'trade', sets = (own ? treatments(b.startColors) : b.serious ? QUIET.flatMap(([brand, second]) => [false, true].map(paper => ({ brand, second, dark: false, paper }))) : g.p.map(([brand, second, at]) => ({ brand, second, ...ground(at) }))).filter(c => fits(c, b.logo));
   if (!sets.length) sets.push({ ...(own ? b.startColors : { brand: g.p[0][0], second: g.p[0][1] }), dark: false, paper: false });
-  const types = [...new Set([...g.d, ...g.d.flatMap(d => NEAR[d])])], rankOf = d => { const i = g.d.indexOf(d); return i < 0 ? 1.2 : i * 0.35; }, rough = g.d[0] === 'crew';
+  const types = b.serious ? ['linen', 'studio', 'frame'] : [...new Set([...g.d, ...g.d.flatMap(d => NEAR[d])])], rankOf = d => { const i = g.d.indexOf(d); return i < 0 ? 1.2 : i * 0.35; }, rough = g.d[0] === 'crew';
   // How recently something was used: 1 for the last customer, fading out over about eight.
   const seen = {}; for (const [i, u] of used.slice(0, 60).entries()) for (const [k, v] of [...TELLS.map(t => [t, u[t]]), ['first', u.design + u.hero], ['order', u.order], ...PARTS.map(p => [p, u.kits?.[p]])]) seen[`${k}:${v}`] ??= 1 / (1 + i / 3) + 0.15;
   const was = (k, v) => seen[`${k}:${v}`] || 0, taken = used.slice(0, 300); let best, low = Infinity;
   const orders = [...(g.o ? [g.o] : []), ...ORDERS];
   for (let n = 0; n < 600; n++) {
     const [design, hero] = pick(HERO_KITS), type = pick(types), font = pick(Object.keys(FONTS[type])), shape = pick(EDGE[type]), c = pick(sets), flip = roll() < 0.5, order = pick(orders);
-    if ((rough && (design === 'linen' || type === 'linen')) || (b.menu && hero === 'quote') || (c.dark && type === 'sunny')) continue;
+    if ((rough && (design === 'linen' || type === 'linen')) || (b.menu && hero === 'quote') || (c.dark && type === 'sunny') || (b.serious && design === 'sunny')) continue;
     const top = ['corner', 'crew', 'poster'].includes(design) ? design : pick(['linen', 'sunny', 'frame']), kits = { top, facts: pick(['corner', 'crew', 'frame']), area: pick(['frame', 'crew', 'wide', 'none']), gallery: pick(['frame', 'reel', 'pair']), foot: pick(['frame', 'mid', 'left']), services: pick(['corner', 'crew', 'studio', 'linen', 'frame', 'sunny', 'rows']), about: pick(['corner', 'crew', 'studio', 'linen', 'frame', 'sunny']), steps: pick(['corner', 'crew', 'studio', 'linen', 'frame', 'sunny']), tips: pick(['corner', 'studio', 'linen', 'sunny', 'crew']), contact: pick(['corner', 'crew', 'sunny', 'mid', 'left']) };
     // Two colored areas in a row look like a mistake, and more than two strong ones are too loud.
     let clash = 0, strong = ['corner', 'poster'].includes(design) ? 1 : 0, last = ''; for (const s of [...order, 'contact']) { if (['facts', 'google', 'gallery'].includes(s)) continue; const now = floor(s, kits[s]); if (now && now === last) clash += 3; if (now && last) clash += 0.6; if (now && now !== 'soft' && s !== 'contact') strong++; last = now; }

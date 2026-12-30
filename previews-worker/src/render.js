@@ -1,5 +1,6 @@
 // Turns a brief + spec + the owner's changes into finished pages. Six designs share this file;
 // each has its own page openings and service layouts here and its own look in designs.js.
+import { item, priceText } from './prices.js';
 import { PHOTOS } from './stock-photos.js';
 import { palette, cssVars } from './color.js';
 import { BASE_CSS, innerCss } from './designs.js';
@@ -70,10 +71,10 @@ export function placePhotos(brief, spec, edit = {}) {
 }
 
 /* ---------- pages ---------- */
-export function context({ brief, spec, edit = {}, base = '', owner = false, live = false, google = false }) {
+export function context({ brief, spec, edit = {}, base = '', owner = false, live = false, google = false, bought = false }) {
   if (brief.typed && spec.site?.label) brief = { ...brief, trade: spec.site.label }; // what they typed, spelled the way it should read
   const s = applyEdit(spec, edit), colors = palette({ ...s, plate: brief.logo?.plate }); s.kits = dressed(s).kits; if (s.kits.gallery === 'pair' && brief.media.length) s.kits.gallery = 'frame'; // their own photos are never left out
-  return { brief, s, raw: spec, edit, base, assets: base, owner, live, google: google && !!brief.placeId, colors, photos: placePhotos(brief, { ...spec, design: s.design, kits: s.kits, top: s.top }, edit), phone: edit.phone || brief.phone };
+  return { brief, s, raw: spec, edit, base, assets: base, owner, bought, live, google: google && !!brief.placeId, colors, photos: placePhotos(brief, { ...spec, design: s.design, kits: s.kits, top: s.top }, edit), phone: edit.phone || brief.phone };
 }
 const href = (c, page) => `${c.base}/${pageSlug(page)}${c.final && page !== 'Home' ? '/' : ''}`;
 // A spot on the home page, from any page of a finished site.
@@ -286,6 +287,6 @@ export function renderPage(c, page, { body, extra = '' } = {}) {
   if (!/<h1/.test(inner)) inner = inner.replace(/<h2([\s\S]*?)<\/h2>/, '<h1 class="h2"$1</h1>').replace('class="h2" class="', 'class="h2 ');
   const ttl = page === 'Home' ? `${c.brief.business}${c.brief.city ? ` | ${c.brief.typed && !c.s.site ? '' : c.brief.trade + ' in '}${c.brief.city}` : ''}` : `${page} | ${c.brief.business}${fin && c.brief.city ? `, ${c.brief.city.split(',')[0]}` : ''}`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(ttl)}</title><meta name="description" content="${esc(fin?.site.descriptions.find(d => d.page === page)?.text || c.s.description)}">${fin?.live && fin.domain && page !== 'Not found' ? `<link rel="canonical" href="${esc(at)}"><meta property="og:title" content="${esc(ttl)}"><meta property="og:url" content="${esc(at)}"><meta property="og:type" content="website">${page === 'Home' ? card(c) : ''}` : '<meta name="robots" content="noindex,nofollow">'}<meta name="theme-color" content="${c.colors.bg}"><link rel="icon" href="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${c.colors.accent}"/><text x="16" y="23" font-size="20" font-family="Arial" font-weight="700" text-anchor="middle" fill="${c.colors.onAccent}">${esc(c.brief.business[0].toUpperCase())}</text></svg>`)}">
-<style id="theme">${themeCss(c)}</style></head><body class="d-${c.s.design}${c.s.flip ? ' flip' : ''}${page === 'Home' ? '' : ' inner'}">${fin ? '' : `<div class="preview"><span>Preview made for <b>${esc(c.brief.business)}</b>${c.owner ? '<i>. $200 a month, cancel anytime.</i>' : ' by ClickCreateGrow'}</span>${c.owner ? '<div><a class="lite" href="#ccg-ask">Change something</a><button type="button" data-open="want">Get this website</button></div>' : ''}</div>`}<div id="site">${head(c, page)}<main>${inner}</main>${foot(c)}${fin ? quick(c) : ''}</div>
+<style id="theme">${themeCss(c)}</style></head><body class="d-${c.s.design}${c.s.flip ? ' flip' : ''}${page === 'Home' ? '' : ' inner'}">${fin ? '' : `<div class="preview"><span>Preview made for <b>${esc(c.brief.business)}</b>${c.bought ? '' : c.owner ? '<i>. ' + priceText(item('web')) + ', cancel anytime.</i>' : ' by ClickCreateGrow'}</span>${c.owner ? '<div><a class="lite" href="#ccg-ask">Change something</a><a class="get" href="' + c.base + (c.bought ? '/paid">What happens next' : '/buy">Get this website') + '</a></div>' : ''}</div>`}<div id="site">${head(c, page)}<main>${inner}</main>${foot(c)}${fin ? quick(c) : ''}</div>
 <script>${fin ? QUICK : ''}${fin?.live ? SEND : ''}document.addEventListener('submit',function(e){var f=e.target.closest('[data-demo]');if(!f)return;e.preventDefault();var n=f.querySelector('.note');n.hidden=false});document.addEventListener('click',function(e){var a=e.target.closest('[data-for]');if(a)document.querySelectorAll('.contact input[name=for]').forEach(function(i){i.checked=i.value===a.dataset.for});var d=document.querySelector('.fold[open]');if(d&&(!d.contains(e.target)||e.target.closest('a')))d.open=false})</script>${c.google ? googleScript(c.base, c.live && c.brief.googlePhotos ? 6 : 0) : ''}${extra}</body></html>`;
 }

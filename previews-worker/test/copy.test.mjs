@@ -1,3 +1,4 @@
+import { cartOf, ITEMS } from '../src/prices.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -10,7 +11,7 @@ import { GUIDES } from '../src/guides.js';
 import { chooseLook, useLogo, sameLook } from '../src/looks.js';
 import { context, renderPage, esc, placePhotos } from '../src/render.js';
 import { sitePages, changePages, TRADES, walkIn } from '../src/trades.js';
-import { ownerBox, money } from '../src/pages.js';
+import { ownerBox, money, pageList } from '../src/pages.js';
 import { siteUrl } from '../src/reader.js';
 import { nearby } from '../src/near.js';
 
@@ -124,7 +125,7 @@ test('no two customers in a trade get the same look', () => {
 test('the owner sees locked pages, visitors see section links, and nobody gets editing controls', () => {
   for (const [trade, third] of [['Plumbing', 'Service area'], ['Restaurant or food', 'About'], ['Auto repair', 'About']]) {
     const b = makeBrief({ ...samples[0], trade, tradeOther: '' }), page = o => renderPage(context({ brief: b, spec: normalize(samples[0].sample, b), ...o }), 'Home'), own = page({ owner: true }), guest = page({});
-    assert.ok(own.includes(`data-page="2">${third}`) && own.includes('data-open="want">Get this website')); assert.ok(!/data-page|data-open/.test(guest) && guest.includes('href="#p-services"')); assert.ok(!/data-text|data-photo|contenteditable/i.test(own));
+    assert.ok(own.includes(`data-page="2">${third}`) && own.includes('/buy">Get this website')); assert.ok(!/data-page|data-open/.test(guest) && guest.includes('href="#p-services"')); assert.ok(!/data-text|data-photo|contenteditable/i.test(own));
     const box = ownerBox({ base: '/p/x', until: 'January 12', wanted: false, brief: b }); assert.ok(box.includes('Send my changes') && box.includes(third) && box.includes('$200') && !/undefined|72 hours|guarantee/i.test(box));
   }
 });
@@ -167,4 +168,23 @@ test('the row of tabs never repeats the button beside it, and headings kept for 
   const b = makeBrief({ ...samples[0], trade: 'Something else', tradeOther: 'goat yoga' }), site = { label: 'Goat Yoga', customers: 'come_in', pages: ['Classes', 'Meet the goats', 'Book a class'].map(name => ({ name, line: 'x' })), more: [], steps: true, map: true }, spec = { ...normalize({ ...samples[0].sample, site }, b), cta: 'Book a class' };
   const h = renderPage(context({ brief: b, spec, owner: true }), 'Home').split('</header>')[0], [row, menu] = [h.split('class="links"')[1].split('</nav>')[0], h.split('class="fold"')[1]]; assert.ok(/Meet the goats/.test(row) && !/Book a class/.test(row) && /Book a class/.test(menu));
   assert.ok(headings({ ...spec, headline: `Welcome to ${b.business}` }, b).every(x => !x.includes(b.business)));
+});
+test('the total is right for every mix, and nothing that is not for sale yet can be charged', () => {
+  const t = (...a) => { const c = cartOf(...a); return [c.today, c.monthly]; };
+  assert.deepEqual(t(0), [200, 200]); assert.deepEqual(t(2), [260, 200]); assert.deepEqual(t(0, ['logo']), [300, 200]); assert.deepEqual(t(3, ['logo']), [390, 200]);
+  assert.deepEqual(t(2, ['mct', 'lead', 'cards', 'cards100', 'merch', 'web', 'page', '__proto__']), [260, 200]); assert.deepEqual(t(-4), [200, 200]);
+});
+test('a hard moment gets quiet colors, unless the owner has their own', () => {
+  const lead = { ...samples[0], trade: 'Something else', tradeOther: 'crime scene cleaning', colors: {} }, site = serious => ({ label: 'Crime Scene Cleaning', customers: 'we_go', serious, steps: true, map: true, pages: ['Services', 'Prices', 'Contact'].map(name => ({ name, line: 'What people need to know first' })), more: [] });
+  for (let i = 0; i < 12; i++) { const b = makeBrief({ ...lead, id: 'quiet' + i }), s = normalize({ ...samples[0].sample, site: site(true) }, b); assert.ok(['linen', 'studio', 'frame'].includes(s.look.type), s.look.type); assert.ok(toOklch(s.look.brand)[1] < 0.07, s.look.brand); assert.ok(!s.look.dark); }
+  const own = makeBrief({ ...lead, colors: { choice: 'I have colors in mind', text: 'red' } }); if (own.colorsFrom !== 'trade') assert.equal(normalize({ ...samples[0].sample, site: site(true) }, own).look.brand, own.look.brand);
+});
+test('ten pages is the most, on the page and in the bill', () => {
+  const b = makeBrief({ ...samples[0] }), spec = normalize(samples[0].sample, b); let tabs; for (const n of ['Prices', 'Gallery', 'Blog', 'Events', 'Team', 'Careers']) { tabs = changePages(b, spec, tabs, { op: 'add', name: n }); assert.ok(Array.isArray(tabs), n + tabs); }
+  assert.equal(sitePages(b, spec, tabs).length, 10); assert.equal(changePages(b, spec, tabs, { op: 'add', name: 'News' }), 'full'); assert.match(pageList({ brief: b, spec, tabs }), /That is 10 pages, the most/); assert.equal(cartOf(6).today, 380); assert.equal(cartOf(9).today, 380);
+});
+test('one card size per order, once cards are for sale', () => {
+  assert.equal(cartOf(0, ['cards100', 'cards300']).today, 200, 'not for sale yet');
+  const c = ITEMS.filter(x => x.group === 'cards'), was = c.map(x => [x.usd, x.off]); c.forEach((x, i) => { x.usd = 50 + i * 20; x.off = ''; });
+  assert.equal(cartOf(0, ['cards100', 'cards300']).today, 270); assert.equal(cartOf(0, ['cards300', 'cards100']).today, 250); assert.equal(cartOf(0, ['cards500']).monthly, 200); c.forEach((x, i) => { [x.usd, x.off] = was[i]; });
 });

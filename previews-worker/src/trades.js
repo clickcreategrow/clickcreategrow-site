@@ -90,7 +90,7 @@ const LINES = b => { const near = b.city ? ` around ${b.city.split(',')[0]}` : '
 const IDEAS = ['Services', 'About', 'Gallery', 'Booking', 'Contact', 'Prices', 'Questions', 'How it works', 'Events'];
 const SAME = { Prices: /pric|rates|fees|cost/, Questions: /faq|question/, Gallery: /photo|portfolio|galler|our work|projects|before/, Events: /schedule|shows/ }; // two names for one page
 const MORE_LINES = { FAQ: 'Answers to what people ask you most.', Pricing: 'What things cost, so people know before they call.', Prices: 'What things cost, so people know before they call.', Questions: 'Answers to what people ask you most.', Events: 'What is coming up, with dates.', 'How it works': 'What happens from the first call to the end.' };
-export const PLAN_PAGES = 4, PAGE_PRICE = 30, MAX_EXTRA = 6;
+export const PLAN_PAGES = 4, MAX_EXTRA = 6;
 export const extraCount = tabs => Math.max(0, (tabs?.length || 0) - (PLAN_PAGES - 1));
 export const pageIdeas = (b, spec, tabs) => { const on = new Set(sitePages(b, spec, tabs).map(p => p.name.toLowerCase())), at = b.where || { come_in: 'visit', we_go: 'go' }[spec?.site?.customers];
   return [...new Set([...sitePages(b, spec).slice(1).map(p => p.name), ...(spec?.site?.more || []), ...(b.menu ? ['Catering'] : []), ...IDEAS.filter(x => !(b.menu && x === 'Services') && ![...on, ...(spec?.site?.more || []).map(m => m.toLowerCase())].some(o => SAME[x]?.test(o))), ...(at === 'visit' ? ['Visit us'] : ['Service area'])])].filter(x => !on.has(x.toLowerCase())).slice(0, 10); };
