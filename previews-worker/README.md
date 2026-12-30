@@ -90,6 +90,8 @@ Until the AI key and the bot check exist, `/start` answers 503 and the form keep
 
 **Sell something new**: add it to `ITEMS` in `src/prices.js`. `off` shows it without charging for it. Business cards stay `off` until the Florida sales tax registration is done.
 
+After paying, the same address shows a short form (`src/setup.js`, `/setup`) with questions only for what they bought, filled in with what we know. It saves while they type, nothing is required, and the order email's one button opens it again. Files go to `customers/<slug>/` in R2; the logo and photos from the first form are copied there too, because `leads/` empties itself after 30 days. "Send my answers" emails us everything as "Ready to build". To add a question, add one line to `Q`.
+
 **Turn on the checkout**: Cloudflare > Workers & Pages > clickcreategrow-previews > Settings > Variables and Secrets > Add, type Secret, two times: `STRIPE_KEY` (the secret key) and `STRIPE_PUBLIC_KEY` (the publishable key). With both, the payment form opens on our own page. With only the first, Stripe's page opens. The test copy only accepts a sandbox key and the live copy only a live one. A restricted key needs write access to Checkout Sessions, Products, Prices and Payment Method Domains (that one is for Apple Pay and Google Pay on our page). Without a key, the plain $200 plan uses `CHECKOUT_URL`, and any other total reaches us by email.
 
 ## Settings (`wrangler.toml`)

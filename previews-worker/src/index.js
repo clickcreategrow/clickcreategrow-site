@@ -12,10 +12,11 @@ import { liveParts } from './live.js';
 import { nearby } from './near.js';
 import { chooseLook, readLogo, useLogo, guideKey, shufflePhotos } from './looks.js';
 import { livePage, ownerBox, pageList, money, notePage, approvePage, expiredPage } from './pages.js';
-import { mailReady, mailOwner, mailPaid, mailNew, mailSale, mailLive } from './email.js';
+import { mailReady, mailOwner, mailPaid, mailNew, mailSale, mailLive, mailSetup } from './email.js';
 import { testPage } from './testpage.js';
 import { TRADES, sitePages, changePages } from './trades.js';
 import { cartFor, cartJson, buyPage, donePage } from './buy.js';
+import { cleanAnswers, canUpload, fileList, FILE_KINDS } from './setup.js';
 import { item, dollars, sellable, cartOf, sampleCart } from './prices.js';
 import { compareSite, compareStripe } from './price-check.js';
 import { stripeOn, openCheckout, closeCheckout, readCheckout, compareOrder, publicKey, scriptUrl, policy } from './stripe.js';
@@ -211,7 +212,7 @@ export class Ledger extends DurableObject {
 
 /* ---------- one preview ---------- */
 const TRIES = 4, PHOTOS_PER_VIEW = 6;
-const taken = r => !!(r.wanted || r.paid || r.checkout?.pending);
+const taken = r => !!(r.wanted || r.paid || r.checkout?.pending), orderOf = r => r.paid?.cart || (r.checkout?.pending && r.checkout.cart) || cartFor(r); // what they bought
 export class Preview extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.clients = new Set(); this.events = []; }
   async create({ brief, form, slug, key, origin }) {
@@ -234,7 +235,7 @@ export class Preview extends DurableObject {
     const r = await this.load(); if (!r) return;
     if (r.checkout && !r.paid) await this.settle(r).catch(e => console.error('stripe', r.slug, e?.message));
     else if (r.paid) await this.tellPaid(r);
-    if (!r.paid && !r.checkout?.pending && Date.now() - r.at >= +this.env.DELETE_DAYS * DAY) { this.rec = null; await this.ctx.storage.deleteAll(); return; }
+    if (!r.paid && !r.checkout?.pending && Date.now() - r.at >= +this.env.DELETE_DAYS * DAY) { if (r.setup?.files?.length) await this.env.MEDIA?.delete(r.setup.files.map(f => f.key)); this.rec = null; await this.ctx.storage.deleteAll(); return; }
     if (r.status === 'building') {
       r.tries++; await this.save(r);
       try { await this.build(r); } catch (e) {
@@ -312,10 +313,11 @@ export class Preview extends DurableObject {
   }
   // The whole set of emails for one sample preview, to our own inbox.
   async samples() {
-    const r = await this.load(); if (!r?.spec || this.env.TEST !== '1') return ''; const pic = await this.shot(r), url = `${r.origin}/?k=${r.key}`, all = sampleCart();
-    const plan = cartOf(2, ['logo']), tabs = ['Prices', 'Gallery'].reduce((t, name) => { const n = changePages(r.brief, r.spec, t, { op: 'add', name }); return typeof n === 'string' ? t : n; }, undefined), sold = { ...r, edit: { ...r.edit, tabs } };
-    await mailReady(this.env, r, this.until(r), pic); await mailPaid(this.env, sold, plan); await mailPaid(this.env, sold, all); await mailLive(this.env, r, url, pic);
-    await mailNew(this.env, r, { until: this.until(r), go: ['See their preview', url] }, pic); await mailSale(this.env, sold, all, {});
+    const r = await this.load(); if (!r?.spec || this.env.TEST !== '1') return ''; const pic = await this.shot(r), url = `${r.origin}/?k=${r.key}`;
+    const sold = { ...r, setup: { v: { domain: 'ricosburgers.com', hours: 'Mon to Fri 11 to 9', notes: 'Take out catering and add our lunch special.', logo_colors: 'Red and yellow', lead_who: 'Offices that order lunch for the team', card_ship: '123 Example St, Miami, FL 33101' }, files: [] } }, all = sampleCart(); let n = 0;
+    const env = { ...this.env, ASSETS: this.env.ASSETS, EMAIL: { send: m => this.env.EMAIL.send({ ...m, subject: `[Sample ${++n} of 6, ${n < 4 ? 'customer' : 'you'}] ${m.subject}` }) } };
+    await mailReady(env, r, this.until(r), pic); await mailPaid(env, sold, all); await mailLive(env, r, url, pic, 'ricosburgers.com');
+    await mailNew(env, r, { until: this.until(r), go: ['See their preview', url] }, pic); await mailSale(env, sold, all, {}); await mailSetup(env, sold, all);
     return pic ? 'With the picture of the site.' : 'The picture of the site did not work this time.';
   }
 
@@ -359,6 +361,7 @@ export class Preview extends DurableObject {
       const n = Math.max(0, Math.min(PHOTOS_PER_VIEW, +u.searchParams.get('n') || 0));
       try { return json(await liveInfo(this.env, r.brief.placeId, n, want => ledger(this.env).google('photos', want))); } catch (e) { console.error('google', e?.message); return json({ ok: false }, 502); }
     }
+    if (path.startsWith('/media/up-') && !owner) return json({ ok: false }, 404);
     if (path.startsWith('/media/')) return this.media(r, decodeURIComponent(path.slice(7)), +u.searchParams.get('w') || 0, request);
     if (path === '/approve') {
       if (!admin) return html(notePage('That link is not right', 'Open the newest email and try again.'), 403);
@@ -371,14 +374,14 @@ export class Preview extends DurableObject {
     if (r.status === 'building') return owner ? html(livePage(context({ brief: r.brief, spec: safeSpec(r.brief), base, live: true, google: this.google() }))) : html(notePage('Almost ready', 'This preview is still being made.'));
     if (r.status !== 'ready' && !admin) return html(notePage('We have everything we need', `Your preview for ${r.brief.business} is getting a final look. We will email the link to you within 72 hours.`));
     if (!r.spec) return html(notePage('Nothing to show yet', r.why || ''));
-    if ((path === '/buy' || path === '/paid') && owner && r.status === 'ready') {
+    if ((path === '/buy' || path === '/paid' || path === '/setup') && owner && r.status === 'ready') {
       if (r.checkout && !r.paid && stripeOn(this.env)) await this.settle(r).catch(e => console.error('stripe', r.slug, e?.message));
-      if (taken(r)) return html(donePage({ base, brief: r.brief, paid: r.paid, waiting: !r.paid && r.checkout?.pending && r.checkout.cart }));
-      return path === '/paid' ? Response.redirect(`${r.origin}/buy`, 302) : html(buyPage({ base, brief: r.brief, spec: r.spec, edit: r.edit, cart: cartFor(r), pay: stripeOn(this.env) || !!this.link(r), pk: publicKey(this.env), script: scriptUrl(this.env) }), 200, policy(this.env));
+      if (taken(r)) return html(donePage({ base, brief: r.brief, cart: orderOf(r), paid: r.paid, waiting: !r.paid && r.checkout?.pending && r.checkout.cart, setup: r.setup }));
+      return path !== '/buy' ? Response.redirect(`${r.origin}/buy`, 302) : html(buyPage({ base, brief: r.brief, spec: r.spec, edit: r.edit, cart: cartFor(r), pay: stripeOn(this.env) || !!this.link(r), pk: publicKey(this.env), script: scriptUrl(this.env) }), 200, policy(this.env));
     }
     const page = findPage(r.brief, path); if (!page) return html(notePage('That page is not here', 'Go back to the home page of this preview.', base + '/'), 404);
     const c = context({ brief: r.brief, spec: r.spec, edit: r.edit, base, owner: owner && r.status === 'ready', bought: owner && taken(r), google: this.google() });
-    return html(renderPage(c, page, { extra: c.owner ? ownerBox({ base, until: this.until(r), wanted: taken(r), brief: r.brief, spec: c.s, tabs: r.edit?.tabs, checkout: stripeOn(this.env) || !!this.env.CHECKOUT_URL }) : '' }), 200, this.env.TEST === '1' && c.owner ? { 'x-build': `${((r.ms || 0) / 1000).toFixed(1)}s $${r.usd.toFixed(4)} fixed ${r.fixed || 0} tries ${r.tries}` } : {});
+    return html(renderPage(c, page, { extra: c.owner ? ownerBox({ base, until: this.until(r), wanted: taken(r), brief: r.brief, spec: c.s, tabs: r.edit?.tabs, setup: r.setup, checkout: stripeOn(this.env) || !!this.env.CHECKOUT_URL }) : '' }), 200, this.env.TEST === '1' && c.owner ? { 'x-build': `${((r.ms || 0) / 1000).toFixed(1)}s $${r.usd.toFixed(4)} fixed ${r.fixed || 0} tries ${r.tries}` } : {});
   }
   google() { return !!this.env.GOOGLE_PLACES_KEY; }
   until(r) { return new Date(r.at + +this.env.KEEP_DAYS * DAY).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/New_York' }); }
@@ -390,6 +393,7 @@ export class Preview extends DurableObject {
     return new Response(readable, { headers: { 'content-type': 'text/event-stream', 'cache-control': 'no-store' } });
   }
   async change(request, r, path) {
+    if (path.startsWith('/setup')) return taken(r) ? this.setup(request, r, path) : json({ ok: false }, 409);
     if (path === '/change') {
       const raw = await request.text(); if (raw.length > 8000) return json({ ok: false }, 413); let text; try { text = String(JSON.parse(raw).text || '').trim().slice(0, 1500); } catch { return json({ ok: false }, 400); } if (!text) return json({ ok: false }, 400);
       if ((r.asks ||= []).length >= 10) return json({ ok: false, error: 'many' }, 429);
@@ -457,15 +461,40 @@ export class Preview extends DurableObject {
   }
   // Two emails after a payment, each sent once. One that fails is tried again by the alarm, after 1, 5, 25 minutes and then every 2 hours, until it goes out.
   async tellPaid(r) {
-    const { odd, cart } = r.paid, sent = r.paidMail ??= { tries: 0 }; if (sent.customer && sent.us) return;
+    const { odd, cart } = r.paid, sent = r.paidMail ??= { tries: 0 }; await this.keepFiles(r); if (sent.customer && sent.us) return;
     const once = async (k, f) => { if (sent[k]) return; try { if (this.env.DEV === '1' && sent.tries < +(this.env.MAIL_FAILS || 0)) throw new Error('pretend failure'); await f(); sent[k] = Date.now(); } catch (e) { console.error('email', r.slug, k, e?.message); } await this.save(r); };
     await once('us', () => mailSale(this.env, r, cart, { odd, at: r.paid.at, subscription: r.paid.subscription }));
     await once('customer', () => mailPaid(this.env, r, cart, r.paid.at));
     if (sent.tries >= 4 && !sent.customer) await once('warned', () => mailOwner(this.env, `Email problem: ${r.brief.business}`, [`They paid, but our email to ${r.brief.email} does not go through. Reach them another way.`, ...this.bought(r, cart)]));
     sent.next = sent.customer && sent.us ? 0 : Date.now() + Math.min(120, 5 ** sent.tries++) * (this.env.DEV === '1' ? 1000 : 60_000); await this.save(r); await this.ctx.storage.setAlarm(this.next(r));
   }
+  // The short form after paying: answers save by themselves, files go to the customer's own folder, and we get one email when they press the button.
+  async setup(request, r, path) {
+    const c = orderOf(r), base = this.base(r), s = r.setup ??= { v: {}, files: [] }, u = new URL(request.url);
+    if (path === '/setup/file' && request.method === 'PUT') {
+      const kind = u.searchParams.get('kind') || '', type = (request.headers.get('content-type') || '').toLowerCase(), len = +request.headers.get('content-length') || 0, name = String(u.searchParams.get('name') || 'file').replace(/[^\w.\- ]/g, '').trim().slice(-80) || 'file';
+      if (!this.env.MEDIA || !canUpload(r.brief, c, kind)) return json({ ok: false }, 400); if (!len || len > 95e6) return json({ ok: false, error: 'size' }, 413);
+      if (!/^image\/(jpeg|png|webp|gif|heic|heif|svg\+xml)$/.test(type) && !(kind === 'photo' && /^video\/(mp4|quicktime)$/.test(type))) return json({ ok: false, error: 'type' }, 415);
+      if (FILE_KINDS[kind] > 1 && s.files.filter(f => f.kind === kind).length >= FILE_KINDS[kind]) return json({ ok: false, error: 'many' }, 429);
+      const id = token(8), key = `customers/${r.slug}/${id}-${name}`; await this.env.MEDIA.put(key, request.body, { httpMetadata: { contentType: type } });
+      const old = FILE_KINDS[kind] === 1 ? s.files.filter(f => f.kind === kind) : []; s.files = [...s.files.filter(f => !old.includes(f)), { id, key, type, name, kind }]; await this.save(r); // a second logo replaces the first
+      if (old.length) await this.env.MEDIA.delete(old.map(f => f.key)); return json({ ok: true, html: fileList(base, s.files, kind) });
+    }
+    const raw = await request.text(); if (raw.length > 20_000) return json({ ok: false }, 413); let d; try { d = JSON.parse(raw); } catch { return json({ ok: false }, 400); }
+    if (path === '/setup/remove') { const f = s.files.find(x => x.id === d?.id); if (!f) return json({ ok: false }, 404); s.files = s.files.filter(x => x !== f); await this.save(r); await this.env.MEDIA?.delete(f.key); return json({ ok: true, html: fileList(base, s.files, f.kind) }); }
+    if (path !== '/setup') return json({ ok: false }, 404);
+    s.v = { ...s.v, ...cleanAnswers(r.brief, c, d) }; s.at = Date.now();
+    if (d.done === true) { if ((s.mails || 0) < 10) { await this.save(r); await mailSetup(this.env, r, c, !!s.sent); s.mails = (s.mails || 0) + 1; } s.sent = Date.now(); }
+    await this.save(r); return json({ ok: true });
+  }
+  // What they sent with the first form sits in a folder that empties itself after 30 days. Once they pay, it moves to the one that never does.
+  async keepFiles(r) {
+    if (r.kept || !this.env.MEDIA) return;
+    const move = async key => { if (!key?.startsWith('leads/')) return key; const to = `customers/${r.slug}/${key.split('/').pop()}`, o = await this.env.MEDIA.get(key); if (!o) return key; await this.env.MEDIA.put(to, o.body, { httpMetadata: o.httpMetadata }); return to; };
+    try { r.brief.logoKey = await move(r.brief.logoKey); for (const m of r.brief.media) m.key = await move(m.key); r.kept = Date.now(); await this.save(r); } catch (e) { console.error('files', r.slug, e?.message); }
+  }
   async media(r, id, w, request) {
-    const key = id === 'logo' ? r.brief.logoKey : r.brief.media[+id]?.key; if (!key || !this.env.MEDIA) return json({ ok: false }, 404);
+    const key = id === 'logo' ? r.brief.logoKey : id.startsWith('up-') ? r.setup?.files?.find(f => f.id === id.slice(3))?.key : r.brief.media[+id]?.key; if (!key || !this.env.MEDIA) return json({ ok: false }, 404);
     const h = { 'cache-control': 'public, max-age=604800', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" };
     const range = w ? null : request.headers.get('range'), o = await this.env.MEDIA.get(key, range ? { range: request.headers } : {}); if (!o) return json({ ok: false }, 404);
     if (w && this.env.IMAGES && !/svg/.test(o.httpMetadata?.contentType || '')) try { const x = (await this.env.IMAGES.input(o.body).transform({ width: Math.min(w, 2000), fit: 'scale-down' }).output({ format: 'image/webp', quality: 82 })).response(); return new Response(x.body, { headers: { ...h, 'content-type': 'image/webp' } }); } catch (e) { console.error('image', e?.message); return this.media(r, id, 0, new Request('https://a')); }

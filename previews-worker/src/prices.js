@@ -25,8 +25,5 @@ export function cartOf(extraPages, picks = []) {
   return { lines, today: add(lines), monthly: add(lines.filter(x => x.every)) };
 }
 
-// What we still need from them. Nobody is asked for a logo we already have, or for the one they are paying us to design.
-export const needs = (b, cart) => { const design = cart?.lines.some(l => l.key === 'logo'); return [`your photos, your hours${design || b.logoKey ? '' : ', your logo if you have one'}`, design ? 'For your new logo, tell us the colors you like and anything you want in it. A picture of a logo you like helps.' : '']; };
-
 // One of everything, for the sample emails only. Nothing here can be charged.
 export const sampleCart = () => { const lines = [['web', 1], ['page', 2], ['logo', 1], ['mct', 1], ['lead', 1], ['cards300', 1]].map(([key, qty]) => { const x = item(key); return { key, qty, name: x.name, usd: x.usd, every: x.every || '', total: x.usd * qty }; }), add = l => l.reduce((n, x) => n + x.total, 0); return { lines, today: add(lines), monthly: add(lines.filter(x => x.every)) }; };
