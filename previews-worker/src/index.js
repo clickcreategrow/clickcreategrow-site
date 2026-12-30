@@ -152,11 +152,11 @@ export class Ledger extends DurableObject {
     return { ok: true, slug, key };
   }
   month() { const m = new Date().toISOString().slice(0, 7); this.sql.exec('INSERT OR IGNORE INTO spend(month, usd) VALUES(?, 0)', m); return [m, this.sql.exec('SELECT usd, warned FROM spend WHERE month = ?', m).one()]; }
-  // Set aside 50 cents for every build in progress, more than one should ever cost, so several at once can't cross the cap.
+  // Set aside 25 cents for every build in progress, twice what the dearest one has cost so far, so several at once can't cross the cap.
   reserve(slug) {
     this.sql.exec('DELETE FROM building WHERE at < ? OR slug = ?', Date.now() - 20 * 60_000, slug);
     const busy = this.sql.exec('SELECT count(*) c FROM building').one().c;
-    if (this.month()[1].usd + 0.5 * (busy + 1) > +this.env.MONTHLY_CAP_USD) return false;
+    if (this.month()[1].usd + 0.25 * (busy + 1) > +this.env.MONTHLY_CAP_USD) return false;
     this.sql.exec('INSERT INTO building VALUES(?, ?)', slug, Date.now()); return true;
   }
   async answers(round) { const p = `trades${round}:`; return Object.fromEntries([...(await this.ctx.storage.list({ prefix: p }))].map(([k, v]) => [k.slice(p.length), v])); }
