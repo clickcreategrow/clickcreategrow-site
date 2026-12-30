@@ -1,8 +1,10 @@
 // Made-up businesses for checking the real AI by hand (see startMadeUp in index.js). Change an id to allow one more build of it.
 const none = { choice: 'Pick for me', text: '' };
+// file: a logo in assets/made-up. photos: stock pictures sent in as if the owner had uploaded them.
 export const MADE_UP = {
-  cars: { id: 'made-up-cars-2', business: 'Car Clean ASAP', city: 'Miami, FL', trade: 'Something else', tradeOther: 'car cleaning', about: 'We come to homes and offices. Inside and outside cleaning.', colors: none },
-  yard: { id: 'made-up-yard-2', business: 'Cherry Lawn & Garden', city: 'Kendall, FL', trade: 'Landscaping or lawn care', about: 'Weekly mowing, hedges and new plants. My brother and I do the work.', colors: { choice: 'Match my logo', text: '' }, file: 'cherry.png' },
-  barber: { id: 'made-up-barber-1', business: 'Ironwood Barbers', city: 'Hialeah, FL', trade: 'Barber shop', about: 'Walk-ins welcome. We speak Spanish.', colors: { choice: 'Match my logo', text: '' }, file: 'ironwood.png' },
-  piano: { id: 'made-up-piano-2', business: 'Gulfside Piano Tuning', city: 'Naples, FL', trade: 'Something else', tradeOther: 'piano tuning', about: 'I tune and repair pianos at people\'s homes, schools and churches.', colors: { choice: 'I have colors in mind', text: 'navy and gold' } },
+  burgers: { id: 'made-up-burgers-1', business: "Rico's Burgers", city: 'Miami, FL', trade: 'Restaurant or food', file: 'ricos.png' },
+  marisol: { id: 'made-up-marisol-1', business: 'Casa Marisol', city: 'Hialeah, FL', trade: 'Restaurant or food' },
+  lawn1: { id: 'made-up-lawn1-1', business: 'Palm & Blade', city: 'Kendall, FL', trade: 'Landscaping or lawn care' },
+  lawn2: { id: 'made-up-lawn2-1', business: 'Green Acre Lawn Care', city: 'Homestead, FL', trade: 'Landscaping or lawn care' },
+  gloss: { id: 'made-up-gloss-1', business: 'Gloss Bros Detailing', city: 'Doral, FL', trade: 'Auto detailing', about: 'Two brothers. We come to your house or office.', file: 'gloss.png', photos: ['detail-4', 'detail-5', 'detail-21'] },
 };

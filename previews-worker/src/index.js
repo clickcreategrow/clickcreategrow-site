@@ -10,7 +10,7 @@ import { safeSpec, normalize, audit, setPath, useSafe, sweep, written } from './
 import { context, renderPage, findPage } from './render.js';
 import { liveParts } from './live.js';
 import { nearby } from './near.js';
-import { chooseLook, readLogo, useLogo, guideKey } from './looks.js';
+import { chooseLook, readLogo, useLogo, guideKey, shufflePhotos } from './looks.js';
 import { livePage, ownerBox, notePage, approvePage, expiredPage } from './pages.js';
 import { mailReady, mailOwner } from './email.js';
 import { testPage } from './testpage.js';
@@ -99,8 +99,10 @@ async function startTest(request, env, u) {
 // Our own check with the real AI: a short fixed list of made-up businesses, each built once and never again, so nobody can run up a bill with it.
 async function startMadeUp(env, u) {
   const l = MADE_UP[u.pathname.slice(14)]; if (!l || !env.ANTHROPIC_API_KEY || !env.MEDIA) return json({ ok: false }, 404);
-  const { file, ...rest } = l, lead = { ...rest, photos: 'stock', mediaPermission: true, name: 'Test', email: env.OWNER_EMAIL };
-  if (file) { const key = `leads/${l.id}/logo`, type = 'image/png'; if (!await env.MEDIA.head(key)) { const a = await env.ASSETS.fetch('https://a/made-up/' + file); await env.MEDIA.put(key, await a.arrayBuffer(), { httpMetadata: { contentType: type } }); } lead.logo = { choice: 'Upload', file: { key, type } }; }
+  const { file, photos = [], ...rest } = l, put = async (n, path, type) => { const key = `leads/${l.id}/${n}`; if (!await env.MEDIA.head(key)) { const a = await env.ASSETS.fetch('https://a/' + path); await env.MEDIA.put(key, await a.arrayBuffer(), { httpMetadata: { contentType: type } }); } return { key, type }; };
+  const lead = { ...rest, photos: photos.length ? 'google+own' : 'stock', mediaPermission: true, name: 'Test', email: env.OWNER_EMAIL };
+  if (file) lead.logo = { choice: 'Upload', file: await put('logo', 'made-up/' + file, 'image/png') };
+  lead.media = await Promise.all(photos.map(async (p, n) => ({ ...await put('photo-' + n, `stock/${p}.webp`, 'image/webp'), name: 'photo' })));
   const r = await (await begin(lead, env, '', u.origin)).json(); return r.ok ? Response.redirect(r.url, 302) : json(r, 429);
 }
 // `at` is set when previews live under /p/name on one address instead of having their own.
@@ -146,7 +148,7 @@ export class Ledger extends DurableObject {
     this.sql.exec('UPDATE spend SET usd = ? WHERE month = ?', total, m);
     if (!row.warned && total >= cap * 0.8) {
       this.sql.exec('UPDATE spend SET warned = 1 WHERE month = ?', m);
-      await mailOwner(this.env, `AI spending is at $${total.toFixed(2)} of your $${cap} monthly cap`, ['When it reaches the cap, new previews wait for you instead of building on their own.', 'To raise it, change MONTHLY_CAP_USD in the previews Worker.']).catch(() => {});
+      await mailOwner(this.env, `AI spending is at $${total.toFixed(2)} of your $${cap} monthly cap`, ['When it reaches the cap, new previews wait for you instead of building on their own.', 'Tell Claude if you want a higher cap.']).catch(() => {});
     }
   }
   // Google is free up to a monthly amount per kind of request. Each kind gets a daily limit that can't add up to that
@@ -166,7 +168,7 @@ export class Ledger extends DurableObject {
   // No repeats: remembers which looks and opening photos each trade has had (nothing about the business), and picks a new one.
   look(trade, brief) {
     const used = this.sql.exec('SELECT look FROM looks WHERE trade = ? AND look IS NOT NULL ORDER BY n DESC LIMIT 300', trade).toArray().map(x => JSON.parse(x.look)), look = chooseLook(brief, used);
-    const { design, font, brand, hero, flip } = look; this.sql.exec('INSERT INTO looks(trade, look) VALUES(?, ?)', trade, JSON.stringify({ design, font, brand, hero, flip }));
+    this.sql.exec('INSERT INTO looks(trade, look) VALUES(?, ?)', trade, JSON.stringify({ ...look, order: look.order.join() }));
     return { look, usedLooks: used.slice(0, 40), usedTops: this.sql.exec('SELECT top FROM looks WHERE trade = ? AND top IS NOT NULL ORDER BY n DESC LIMIT 3', trade).toArray().map(x => x.top) };
   }
   opened(trade, top) { this.sql.exec('INSERT INTO looks(trade, top) VALUES(?, ?)', trade, top); }
@@ -184,7 +186,7 @@ export class Preview extends DurableObject {
     const env = this.env;
     brief.near = await env.ASSETS.fetch('https://a/cities.json').then(r => r.json()).then(c => nearby(c, brief.city)).catch(() => null);
     useLogo(brief, await Promise.race([readLogo(env, brief.logoKey), new Promise(f => setTimeout(f, 4000, null))]));
-    Object.assign(brief, await ledger(env).look(guideKey(brief), brief));
+    Object.assign(brief, await ledger(env).look(guideKey(brief), brief)); brief.stock = shufflePhotos(brief.stock, brief.id);
     if (await this.ctx.storage.get('rec')) return; // a double click got here first
     await this.save({ brief, slug, key, origin, admin: token(), status: 'building', tries: 0, edit: {}, at: Date.now(), usd: 0, log: [] });
     await this.ctx.storage.setAlarm(Date.now());
@@ -204,7 +206,7 @@ export class Preview extends DurableObject {
         if (e?.usd) { r.usd += e.usd; await ledger(this.env).spent(e.usd); }
         r.log.push(`Try ${r.tries}: ${String(e?.message || e).slice(0, 200)}`);
         if (r.tries < TRIES) { this.events = []; this.say({ t: 'status', text: 'That took a wrong turn, trying again' }); await this.save(r); await this.ctx.storage.setAlarm(Date.now() + [3, 30, 300][r.tries - 1] * 1000); return; }
-        await this.hold(r, 'The AI could not finish it after 4 tries.');
+        await this.hold(r, 'It did not finish after 4 tries. Open it to try again.');
       } finally { await ledger(this.env).release(r.slug); }
     }
     await this.deliver(r);
@@ -263,21 +265,21 @@ export class Preview extends DurableObject {
 
   // Emails are sent once each; the flags survive restarts.
   async deliver(r) {
-    const mail = r.mail ??= {}, base = r.origin, info = [`Business: ${r.brief.business} (${r.brief.trade}, ${r.brief.city || 'no city'})`, `Contact: ${[r.brief.name, r.brief.email, r.brief.phone].filter(Boolean).join(', ')}`, `Built in ${r.ms ? Math.round(r.ms / 1000) + ' seconds' : '-'}, AI cost $${r.usd.toFixed(2)}`, ...(r.log.length ? ['Notes: ' + r.log.join(' / ')] : [])];
+    const mail = r.mail ??= {}, base = r.origin, b = r.brief, info = [[b.trade, b.city].filter(Boolean).join(', '), [b.name, b.email, b.phone].filter(Boolean).join(', ')];
     const once = async (k, f) => { if (mail[k]) return; await f(); mail[k] = Date.now(); await this.save(r); };
     try {
-      if (r.status === 'approve') await once('ask', () => mailOwner(this.env, `Approve this preview: ${r.brief.business}`, [...info, 'The customer has not been sent anything yet.'], [['Look at it and approve', `${base}/approve?a=${r.admin}`]]));
-      if (r.status === 'held') await once('held', () => mailOwner(this.env, `Needs you: preview for ${r.brief.business}`, [`Reason: ${r.why}`, ...info, 'The customer was told they will hear back within 72 hours.'], [['Open it', `${base}/approve?a=${r.admin}`]]));
+      if (r.status === 'approve') await once('ask', () => mailOwner(this.env, `Approve this preview: ${r.brief.business}`, [...info, 'They have not been sent anything yet.'], [['Look at it and approve', `${base}/approve?a=${r.admin}`]]));
+      if (r.status === 'held') await once('held', () => mailOwner(this.env, `Needs you: preview for ${r.brief.business}`, [r.why, ...info, 'They were told they will hear back within 72 hours.'], [['Open it', `${base}/approve?a=${r.admin}`]]));
       if (r.status === 'ready') {
-        await once('customer', () => mailReady(this.env, r));
-        await once('copy', () => mailOwner(this.env, `Preview sent: ${r.brief.business}`, info, [['See what they got', `${base}/?k=${r.key}`]]));
+        await once('customer', () => mailReady(this.env, r, this.until(r)));
+        if (this.env.TEST !== '1') await once('copy', () => mailOwner(this.env, `Preview sent: ${r.brief.business}`, info, [['See what they got', `${base}/?k=${r.key}`]]));
         await ledger(this.env).markSent(r.slug);
       }
       await this.ctx.storage.setAlarm(r.at + +this.env.DELETE_DAYS * DAY + 1000);
     } catch (e) {
       console.error('email', r.slug, e?.code, e?.message);
       r.mailTries = (r.mailTries || 0) + 1; await this.save(r);
-      if (r.mailTries === 5) await mailOwner(this.env, `Email problem: ${r.brief.business}`, [`We could not email ${r.brief.email} (${tidy(e?.code || e?.message, 120)}). Their preview is ready, so reach them another way.`, ...info], [['Their preview', `${base}/?k=${r.key}`]]).catch(() => {});
+      if (r.mailTries === 5) await mailOwner(this.env, `Email problem: ${r.brief.business}`, [`We could not email ${r.brief.email}. Their preview is ready, so reach them another way.`, ...info], [['Their preview', `${base}/?k=${r.key}`]]).catch(() => {});
       await this.ctx.storage.setAlarm(r.mailTries >= 5 ? r.at + +this.env.DELETE_DAYS * DAY + 1000 : Date.now() + 60_000 * 3 ** r.mailTries);
     }
   }
@@ -333,7 +335,7 @@ export class Preview extends DurableObject {
       await mailOwner(this.env, `Change asked for: ${r.brief.business}`, [`${r.brief.name} wrote:`, ...text.split(/\n+/), `Answer them at ${r.brief.email}.`], [['Their preview', `${r.origin}/?k=${r.key}`]]);
       return json({ ok: true });
     }
-    if (path === '/want') { if (!r.wanted) { r.wanted = Date.now(); await this.save(r); await mailOwner(this.env, `They want it: ${r.brief.business}`, [`${r.brief.name} pressed "I want this one". Email them at ${r.brief.email}${r.brief.phone ? ` or call ${r.brief.phone}` : ''}.`, ...(r.brief.addons?.length ? [`They also picked: ${r.brief.addons.map(a => a.title + (a.price ? ` (${a.price})` : '')).join(', ')}.`] : [])], [['Their preview', `${r.origin}/?k=${r.key}`]]); }
+    if (path === '/want') { if (!r.wanted) { r.wanted = Date.now(); await this.save(r); await mailOwner(this.env, `They want it: ${r.brief.business}`, [`${r.brief.name} wants this website. Email them at ${r.brief.email}${r.brief.phone ? ` or call ${r.brief.phone}` : ''}.`, ...(r.brief.addons?.length ? [`They also picked: ${r.brief.addons.map(a => a.title + (a.price ? ` (${a.price})` : '')).join(', ')}.`] : [])], [['Their preview', `${r.origin}/?k=${r.key}`]]); }
       // Once there is a Stripe Payment Link, set CHECKOUT_URL and the button goes straight to it.
       return json({ ok: true, ...(this.env.CHECKOUT_URL ? { checkout: `${this.env.CHECKOUT_URL}?client_reference_id=${r.slug}&prefilled_email=${encodeURIComponent(r.brief.email)}` } : {}) }); }
     return json({ ok: false }, 404);

@@ -27,7 +27,7 @@ test('ready preview, edits, guests, emails', async () => {
   for (let i = 0; i < 9; i++) await ask(p.h, { text: 'again' }); assert.equal((await ask(p.h, { text: 'one too many' })).status, 429);
   assert.equal((await p.get('/about')).status, 404, 'the free preview is one page'); assert.equal((await p.get('/nope')).status, 404); assert.equal((await fetch(s.o + '/p/not-a-real-abc123/')).status, 404);
   assert.ok((await fetch(p.base + '/want', { method: 'POST', headers: p.h })).ok); await wait(500);
-  const m = mails(s.log()) + s.log(); assert.match(m, /Your website preview for Marlin Plumbing/); assert.match(m, /Preview sent: Marlin Plumbing/); assert.match(m, /They want it/); assert.match(m, /Change asked for: Marlin Plumbing/); assert.match(m, /Make it green/); assert.match(m, /we build the rest of your pages/); assert.match(m, /They also picked: Logo design \(\$100\)/); assert.ok(!guest.includes('Logo design'));
+  const m = mails(s.log()) + s.log(); assert.match(m, /Your website preview for Marlin Plumbing/); assert.match(m, /Preview sent: Marlin Plumbing/); assert.ok(!/AI cost|Built in|max_tokens/.test(m)); assert.match(m, /They want it/); assert.match(m, /Change asked for: Marlin Plumbing/); assert.match(m, /Make it green/); assert.match(m, /It stays up until/); assert.match(m, /They also picked: Logo design \(\$100\)/); assert.ok(!guest.includes('Logo design'));
 });
 test('approval first', async () => {
   const s = await up(8802, { APPROVE_FIRST: '1' }), r = await s.post(lead('spa')), p = await s.open(r.url);
@@ -48,7 +48,7 @@ test('spending cap and request limits', async () => {
 });
 test('expiry', async () => {
   const s = await up(8805, { KEEP_DAYS: '0.00007', DELETE_DAYS: '0.00016' }), p = await s.open((await s.post(lead('movers'))).url); await p.until(/id="ccg-owner"/); await wait(6500);
-  const e = await p.get('/'); assert.equal(e.status, 410); assert.match(await e.text(), /I want this one/); await wait(9000); assert.equal((await p.get('/')).status, 404, 'erased');
+  const e = await p.get('/'); assert.equal(e.status, 410); assert.match(await e.text(), /Get this website/); await wait(9000); assert.equal((await p.get('/')).status, 404, 'erased');
 });
 test('refuses to run half set up, and hides internal routes', async () => {
   const s = await up(8806, { DEV: '0', TURNSTILE_SECRET: '' }); assert.notEqual((await fetch(s.o + '/start', { method: 'POST', body: JSON.stringify(lead('spa')) })).status, 200);
@@ -76,7 +76,7 @@ test('test mode: password, own address, all email to us', async () => {
   assert.equal((await fetch(s.o + '/')).status, 404);
   for (let i = 0; i < 4; i++) { const r = await (await send(ask)).json(); assert.ok(r.ok, r.error); assert.ok(r.url.startsWith(s.o + '/p/')); if (!i) { const p = await s.open(r.url), h = await p.until(/id="ccg-owner"/); assert.match(h, /src="\/p\/[^"]*_a\/stock|_a\/stock/); } }
   // A logo and photos come along, and its colors lead.
-  const id = 'test-0123456789abcdef', put = (n, h = {}) => fetch(`${s.o}/test/upload?id=${id}&n=${n}`, { method: 'PUT', headers: { 'content-type': 'image/png', 'x-test-password': 'open sesame', ...h }, body: readFileSync(new URL('../assets/made-up/cherry.png', import.meta.url)) });
+  const id = 'test-0123456789abcdef', put = (n, h = {}) => fetch(`${s.o}/test/upload?id=${id}&n=${n}`, { method: 'PUT', headers: { 'content-type': 'image/png', 'x-test-password': 'open sesame', ...h }, body: readFileSync(new URL('../assets/made-up/ricos.png', import.meta.url)) });
   assert.equal((await put('logo', { 'x-test-password': 'no' })).status, 403); assert.equal((await put('../x')).status, 400); assert.equal((await put('logo', { 'content-type': 'text/html' })).status, 400);
   const logo = await (await put('logo')).json(), pic = await (await put('photo-0')).json(); assert.ok(logo.ok && pic.ok);
   const w = await s.open((await (await send({ ...ask, id, logo: { key: logo.key, type: 'image/png' }, media: [{ key: pic.key, type: 'image/png' }, { key: 'leads/someone-else/a.png', type: 'image/png' }] })).json()).url), page2 = await w.until(/id="ccg-owner"/);

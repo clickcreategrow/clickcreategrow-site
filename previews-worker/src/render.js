@@ -2,7 +2,8 @@
 // each has its own page openings and service layouts here and its own look in designs.js.
 import { PHOTOS } from './stock-photos.js';
 import { palette, cssVars } from './color.js';
-import { BASE_CSS, DESIGNS, innerCss } from './designs.js';
+import { BASE_CSS, innerCss } from './designs.js';
+import { kitCss, dressed, ground } from './kits.js';
 import { fontCss } from './fonts.js';
 import { pageSlug, slugify } from './brief.js';
 import { getPath, setPath } from './spec.js';
@@ -24,8 +25,9 @@ export function applyEdit(spec, edit = {}) {
 }
 
 /* ---------- photos: the owner's first, in the place they asked for; free stock only fills gaps ---------- */
-const NEEDS = { corner: ['how'], crew: ['how'], studio: ['s0', 's1', 'how'], linen: ['how'], frame: ['s0', 's1'], sunny: ['how'] };
-const PICTURED = { corner: 3, crew: 6, studio: 4, linen: 3, frame: 4, sunny: 6 }; // how many services can show their own photo
+// Extra photos the first screen shows, and one beside the steps when that layout has a place for it.
+const needsOf = kits => [...({ studio: ['s0', 's1'], frame: ['s0', 's1'], stack: ['s0'] }[kits.hero] || []), ...(kits.steps === 'frame' ? [] : ['how'])];
+const PICTURED = { corner: 3, crew: 6, studio: 4, linen: 3, frame: 4, sunny: 6, rows: 6 }; // how many services can show their own photo
 const SLOTS = ['hero', 'about', 's0', 's1', 's2', 'how', 'v0', 'v1', 'v2', 'v3', 'v4', 'v5', 'g0', 'g1', 'g2', 'g3', 'g4', 'g5'];
 export const stockRef = n => 'stock:' + n;
 export function photoPool(brief, spec) {
@@ -37,18 +39,18 @@ export function photoPool(brief, spec) {
   return { own, stock, google, all: [...own, ...google, ...stock] };
 }
 export function placePhotos(brief, spec, edit = {}) {
-  const { own, stock, google, all } = photoPool(brief, spec), out = {}, used = new Set();
+  const { own, stock, google, all } = photoPool(brief, spec), { kits } = dressed(spec), out = {}, used = new Set();
   const put = (slot, p) => { if (p && !out[slot]) { out[slot] = p; used.add(p.ref); } };
   for (const [slot, ref] of Object.entries(edit.photos || {})) if (SLOTS.includes(slot)) put(slot, all.find(p => p.ref === ref));
   const free = f => own.filter(p => !used.has(p.ref) && f(p)).sort((a, b) => !!b.asked - !!a.asked);
   put('hero', free(p => p.slot === 'hero')[0]); if (!own.some(p => !p.video) && !google.length) put('hero', stock.find(p => p.name === spec.top)); put('about', free(p => p.slot === 'about')[0]);
   // Services: the photo the AI matched to each one, then photos the owner sent for that section. One alone goes beside the list (s2).
-  const items = spec.services.items.map((x, i) => ({ k: x.k ?? i, photo: x.photo })).filter(x => !(edit.off || []).includes(x.k)), max = Math.min(PICTURED[spec.design], own.length + stock.length < 13 ? 4 : 6), shown = () => items.filter(x => out['v' + x.k]).length;
+  const items = spec.services.items.map((x, i) => ({ k: x.k ?? i, photo: x.photo })).filter(x => !(edit.off || []).includes(x.k)), max = Math.min(PICTURED[kits.services], own.length + stock.length < 13 ? 4 : 6), shown = () => items.filter(x => out['v' + x.k]).length;
   const match = f => { for (const x of items) if (x.photo && f(x.photo) && !out['v' + x.k] && shown() < max) { const p = all.find(p => p.ref === (/^own:/.test(x.photo) ? x.photo : stockRef(x.photo))); if (p && !used.has(p.ref) && !(p.asked && p.slot !== 'services') && p.name !== (spec.top || stock[0]?.name)) put('v' + x.k, p); } };
   match(x => /^own:/.test(x)); for (const x of items) if (shown() < max && !out['v' + x.k]) put('v' + x.k, free(p => p.slot === 'services')[0]);
   if (!brief.ownOnly) match(x => !/^own:/.test(x));
   if (shown() === 1 && !items.some(x => edit.photos?.['v' + x.k])) { const k = 'v' + items.find(x => out['v' + x.k]).k; if (!out.s2) { out.s2 = out[k]; delete out[k]; } }
-  const needs = ['hero', 'about', ...NEEDS[spec.design], ...(shown() ? [] : ['s2'])];
+  const needs = ['hero', 'about', ...needsOf(kits), ...(shown() ? [] : ['s2'])];
   // "Only my photos": the top and the sections come first, then the gallery. Spots left over go away instead of getting stock.
   if (brief.ownOnly) for (const s of needs) if (!out[s]) put(s, free(p => !p.video)[0] || (s === 'hero' ? free(() => true)[0] : null));
   for (let i = 0; i < 6; i++) put('g' + i, free(() => true)[0]);
@@ -68,8 +70,8 @@ export function placePhotos(brief, spec, edit = {}) {
 
 /* ---------- pages ---------- */
 export function context({ brief, spec, edit = {}, base = '', owner = false, live = false, google = false }) {
-  const s = applyEdit(spec, edit), colors = palette(s);
-  return { brief, s, raw: spec, edit, base, assets: base, owner, live, google: google && !!brief.placeId, colors, photos: placePhotos(brief, { ...spec, design: s.design, top: s.top }, edit), phone: edit.phone || brief.phone };
+  const s = applyEdit(spec, edit), colors = palette(s); s.kits = dressed(s).kits; if (s.kits.gallery === 'pair' && brief.media.length) s.kits.gallery = 'frame'; // their own photos are never left out
+  return { brief, s, raw: spec, edit, base, assets: base, owner, live, google: google && !!brief.placeId, colors, photos: placePhotos(brief, { ...spec, design: s.design, kits: s.kits, top: s.top }, edit), phone: edit.phone || brief.phone };
 }
 const href = (c, page) => `${c.base}/${pageSlug(page)}${c.final && page !== 'Home' ? '/' : ''}`;
 // A spot on the home page, from any page of a finished site.
@@ -103,15 +105,16 @@ function brandMark(c) {
   const [a, z] = splitName(b.business, b.city), n = sign(c) === 'star' ? '' : sign(c);
   return `<a class="mark drawn${a.length > 22 ? ' long' : ''}" href="${c.base}/"><span class="badge" aria-hidden="true">${n ? icon(n) : esc(a[0].toUpperCase())}</span><span class="nm">${esc(a)}${z ? ` <small>${esc(z)}</small>` : ''}</span></a>`;
 }
+const k = (c, section) => ` k-${c.s.kits[section]}`;
 export function head(c, page) {
   const links = nav(c).map(([p, to]) => `<a href="${to}"${p === page ? ' aria-current="page"' : ''}>${esc(p)}</a>`).join('');
   const many = c.brief.pages.length > 6 || c.brief.pages.join('').length + Math.min(26, c.brief.business.length) > 66, main = ctaBtn(c, 'btn small'), dials = /href="tel:/.test(main);
-  return `<header class="top${many ? ' many' : ''}"><div class="wrap">${brandMark(c)}<nav class="links" aria-label="Main">${links}</nav><div class="go">${dials ? call(c, 'btn small') : call(c, 'plain tel') + main}</div>
+  return `<header class="top${k(c, 'top')}${many ? ' many' : ''}"><div class="wrap">${brandMark(c)}<nav class="links" aria-label="Main">${links}</nav><div class="go">${dials ? call(c, 'btn small') : call(c, 'plain tel') + main}</div>
 ${links ? `<details class="fold"><summary aria-label="Menu">${icon('menu')}</summary><nav aria-label="Main">${links}</nav></details>` : ''}</div></header>`;
 }
 export function foot(c) {
   const b = c.brief, li = (to, x) => `<li><a href="${to}">${esc(x)}</a></li>`, to = nav(c)[0]?.[1] || '#p-contact';
-  return `<footer class="foot"><div class="wrap"><div class="fmain">${brandMark(c)}<p>${esc(b.trade)}${b.city ? ` in ${esc(b.city)}` : ''}</p>${call(c, 'plain')}</div>
+  return `<footer class="foot${k(c, 'foot')}"><div class="wrap"><div class="fmain">${brandMark(c)}<p>${esc(b.trade)}${b.city ? ` in ${esc(b.city)}` : ''}</p>${call(c, 'plain')}</div>
 <nav aria-label="Footer"><b>Pages</b><ul>${[['Home', `${c.base}/`], ...nav(c)].map(([p, to]) => li(to, p)).join('')}</ul></nav><div><b>${b.menu ? 'Menu' : 'Services'}</b><ul>${c.s.services.items.slice(0, 6).map(x => li(listPage(c) ? `${href(c, listPage(c))}#${slugify(x.name)}` : c.final ? home(c, 'p-services') : to, x.name)).join('')}</ul></div>
 <small>© ${new Date().getFullYear()} ${esc(b.business)}</small></div></footer>`;
 }
@@ -130,8 +133,12 @@ const HERO = {
   frame: c => `<div class="wrap"><div class="words">${h1(c)}${t(c, 'intro', 'p', 'lead')}${acts(c)}</div></div><div class="wall">${pic(c, 'hero', { sizes: '66vw', eager: true })}${pic(c, 's0', { sizes: '33vw', eager: true })}${pic(c, 's1', { sizes: '33vw', eager: true })}</div>`,
   sunny: c => `<div class="wrap ${c.s.hero === 'card' && c.photos.hero ? 'onphoto' : 'pair'}"><div class="words">${h1(c)}${t(c, 'intro', 'p', 'lead')}${acts(c)}</div><div class="shotbox">${pic(c, 'hero', { sizes: '(min-width:860px) 50vw, 94vw', eager: true })}${chips(c)}</div></div>`,
 };
+Object.assign(HERO, {
+  poster: c => `<div class="wrap"><div class="words">${h1(c)}${t(c, 'intro', 'p', 'lead')}${acts(c)}</div>${pic(c, 'hero', { sizes: '(min-width:860px) 78rem, 94vw', eager: true })}</div>`,
+  stack: c => `<div class="wrap"><div class="words">${h1(c)}${t(c, 'intro', 'p', 'lead')}${acts(c)}</div><div class="two2">${pic(c, 'hero', { sizes: '(min-width:860px) 40vw, 80vw', eager: true })}${pic(c, 's0', { sizes: '(min-width:860px) 24vw, 44vw', eager: true })}</div></div>`,
+});
 const more = c => { const to = nav(c).find(([p]) => p === 'Menu' || p === 'Services')?.[1]; return to ? `<a class="btn quiet" href="${to}">${c.brief.menu ? 'See the menu' : 'See our services'}</a>` : ''; };
-export const hero = c => `<section class="hero" id="p-hero" style="--lw:${Math.max(6, ...c.s.headline.split(/\s+/).map(w => w.length))};--lc:${c.s.headline.length}">${HERO[c.s.design](c)}</section>`;
+export const hero = c => `<section class="hero${k(c, 'hero')}" id="p-hero" style="--lw:${Math.max(6, ...c.s.headline.split(/\s+/).map(w => w.length))};--lc:${c.s.headline.length}">${HERO[c.s.kits.hero](c)}</section>`;
 
 const word = (c, x, tag, f) => x[f] ? `<${tag}>${esc(x[f])}</${tag}>` : '';
 const askFor = (c, x) => c.brief.menu ? '' : `<a class="askfor" href="${home(c, 'p-contact')}" data-for="${esc(x.name)}" aria-label="Ask about ${esc(x.name)}">Ask about this${icon('arrow-right')}</a>`;
@@ -152,21 +159,23 @@ const SERVICES = {
   frame: (c, a, b) => `<div class="wrap">${bar(c)}<ul class="shots n${a.length}">${a.map(x => shot(c, x, 50)).join('')}</ul>${list(c, b, 'table')}</div>`,
   sunny: (c, a, b) => `<div class="wrap">${bar(c)}<ul class="shots n${a.length}">${a.map(x => shot(c, x, 30)).join('')}</ul>${list(c, b, 'tiles')}</div>`,
 };
-const LIST = { corner: 'menu', crew: 'lines', studio: 'lines', linen: 'airy', frame: 'table', sunny: 'tiles' };
-export const services = c => { const [a, b] = split(c); return `<section class="services${a.length ? ' pictured' : ''}" id="p-services">${a.length ? SERVICES[c.s.design](c, a, b) : c.photos.s2 ? beside(LIST[c.s.design])(c, b) : `<div class="wrap">${bar(c)}${list(c, b, 'cards')}</div>`}</section>`; };
+// One even list: a small square photo beside each service, or its icon.
+SERVICES.rows = (c, a, b) => `<div class="wrap">${bar(c)}<ul class="rows n${a.length + b.length}">${[...a, ...b].map(x => `<li>${pic(c, 'v' + x.k, { sizes: '12rem' }) || icon(iconFor(x.name) || sign(c), 'i sv')}<div>${words(c, x)}</div></li>`).join('')}</ul></div>`;
+const LIST = { rows: 'tiles', corner: 'menu', crew: 'lines', studio: 'lines', linen: 'airy', frame: 'table', sunny: 'tiles' };
+export const services = c => { const [a, b] = split(c); return `<section class="services${k(c, 'services')}${a.length ? ' pictured' : ''}" id="p-services">${a.length ? SERVICES[c.s.kits.services](c, a, b) : c.photos.s2 ? beside(LIST[c.s.kits.services])(c, b) : `<div class="wrap">${bar(c)}${list(c, b, 'cards')}</div>`}</section>`; };
 // Short things the owner told us, in their words. Nothing to show means no strip.
-export const facts = c => c.s.facts.length < 2 ? '<section id="p-facts" hidden></section>' : `<section class="facts" id="p-facts"><ul class="wrap">${c.s.facts.map((_, i) => `<li>${icon(factIcon(c.s.facts[i]))}${t(c, `facts.${i}`)}</li>`).join('')}</ul></section>`;
-export const steps = c => !c.s.steps.items.length ? '<section id="p-steps" hidden></section>' : `<section class="steps${c.photos.how ? ' photo' : ''}" id="p-steps">${pic(c, 'how', { sizes: '(min-width:860px) 50vw, 100vw' })}<div class="wrap">${t(c, 'steps.title', 'h2')}<ol>${c.s.steps.items.map((_, i) => `<li><b class="num" aria-hidden="true">${i + 1}</b><div>${t(c, `steps.items.${i}.name`, 'h3')}${t(c, `steps.items.${i}.text`, 'p')}</div></li>`).join('')}</ol></div></section>`;
-export const tips = c => !c.s.tips.items.length ? '<section id="p-tips" hidden></section>' : `<section class="tips" id="p-tips"><div class="wrap">${t(c, 'tips.title', 'h2')}<div class="qa n${c.s.tips.items.length}">${c.s.tips.items.map((_, i) => `<div>${t(c, `tips.items.${i}.q`, 'h3')}${t(c, `tips.items.${i}.a`, 'p')}</div>`).join('')}</div></div></section>`;
+export const facts = c => c.s.facts.length < 2 ? '<section id="p-facts" hidden></section>' : `<section class="facts${k(c, 'facts')}${k(c, 'facts')}" id="p-facts"><ul class="wrap">${c.s.facts.map((_, i) => `<li>${icon(factIcon(c.s.facts[i]))}${t(c, `facts.${i}`)}</li>`).join('')}</ul></section>`;
+export const steps = c => !c.s.steps.items.length ? '<section id="p-steps" hidden></section>' : `<section class="steps${k(c, 'steps')}${c.photos.how ? ' photo' : ''}" id="p-steps">${pic(c, 'how', { sizes: '(min-width:860px) 50vw, 100vw' })}<div class="wrap">${t(c, 'steps.title', 'h2')}<ol>${c.s.steps.items.map((_, i) => `<li><b class="num" aria-hidden="true">${i + 1}</b><div>${t(c, `steps.items.${i}.name`, 'h3')}${t(c, `steps.items.${i}.text`, 'p')}</div></li>`).join('')}</ol></div></section>`;
+export const tips = c => !c.s.tips.items.length ? '<section id="p-tips" hidden></section>' : `<section class="tips${k(c, 'tips')}${k(c, 'tips')}" id="p-tips"><div class="wrap">${t(c, 'tips.title', 'h2')}<div class="qa n${c.s.tips.items.length}">${c.s.tips.items.map((_, i) => `<div>${t(c, `tips.items.${i}.q`, 'h3')}${t(c, `tips.items.${i}.a`, 'p')}</div>`).join('')}</div></div></section>`;
 // The map: real towns at their real distance and direction, drawn with their site's own colors. No outside map service.
-export const area = c => { const n = c.brief.near; if (!n || !c.s.area.title) return '<section id="p-area" hidden></section>';
+export const area = c => { const n = c.brief.near; if (!n || !c.s.area.title || c.s.kits.area === 'none') return '<section id="p-area" hidden></section>';
   const at = (x, y) => `left:calc(50% + ${(x * 46).toFixed(1)}cqmin);top:calc(50% + ${(y * 46).toFixed(1)}cqmin)`, rings = []; for (let m = n.ring; m <= n.r * 1.7; m += n.ring) rings.push(m);
-  return `<section class="area" id="p-area"><div class="wrap split"><div class="words">${t(c, 'area.title', 'h2')}${t(c, 'area.text', 'p')}<div class="acts">${c.final && c.page === contactPage(c) ? '' : ctaBtn(c)}${call(c, 'btn quiet')}</div></div><div class="map" role="img" aria-label="Map of the area around ${esc(n.city)}">${rings.map((m, i) => `<i class="ring" style="width:${(m / n.r * 92).toFixed(1)}cqmin">${i < 2 ? `<small>${m} miles</small>` : ''}</i>`).join('')}${n.pts.map(p => `<span class="pt${p.left ? ' l' : ''}" style="${at(p.x, p.y)}">${esc(p.n)}</span>`).join('')}<b class="home">${icon('map-pin')}${esc(n.city)}</b></div></div></section>`; };
-export const about = c => `<section class="about" id="p-about"><div class="wrap split">${pic(c, 'about', { sizes: '(min-width:860px) 45vw, 90vw' })}<div class="words">${t(c, 'about.title', 'h2')}${t(c, 'about.text', 'p')}<div class="acts">${call(c) || ctaBtn(c)}</div></div></div></section>`;
-export const gallery = (c, full) => { const g = full ? c.photos.full : c.photos.gallery; return g.length < (c.brief.ownOnly ? 1 : 3) && !full ? '<section id="p-gallery" hidden></section>' : `<section class="gallery" id="p-gallery"><div class="wrap"><div class="mosaic m${g.length}">${g.map((p, i) => pic(c, { p, id: 'g' + i }, { sizes: '(min-width:860px) 40vw, 90vw' })).join('')}</div></div></section>`; };
+  return `<section class="area${k(c, 'area')}${k(c, 'area')}" id="p-area"><div class="wrap split"><div class="words">${t(c, 'area.title', 'h2')}${t(c, 'area.text', 'p')}<div class="acts">${c.final && c.page === contactPage(c) ? '' : ctaBtn(c)}${call(c, 'btn quiet')}</div></div><div class="map" role="img" aria-label="Map of the area around ${esc(n.city)}">${rings.map((m, i) => `<i class="ring" style="width:${(m / n.r * 92).toFixed(1)}cqmin">${i < 2 ? `<small>${m} miles</small>` : ''}</i>`).join('')}${n.pts.map(p => `<span class="pt${p.left ? ' l' : ''}" style="${at(p.x, p.y)}">${esc(p.n)}</span>`).join('')}<b class="home">${icon('map-pin')}${esc(n.city)}</b></div></div></section>`; };
+export const about = c => `<section class="about${k(c, 'about')}${k(c, 'about')}" id="p-about"><div class="wrap split">${pic(c, 'about', { sizes: '(min-width:860px) 45vw, 90vw' })}<div class="words">${t(c, 'about.title', 'h2')}${t(c, 'about.text', 'p')}<div class="acts">${call(c) || ctaBtn(c)}</div></div></div></section>`;
+export const gallery = (c, full) => { const all = full ? c.photos.full : c.photos.gallery, g = c.s.kits.gallery === 'pair' && !full && all.length > 2 ? all.slice(0, 2) : all; return all.length < (c.brief.ownOnly ? 1 : 3) && !full ? '<section id="p-gallery" hidden></section>' : `<section class="gallery${k(c, 'gallery')}${k(c, 'gallery')}" id="p-gallery"><div class="wrap"><div class="mosaic m${g.length}">${g.map((p, i) => pic(c, { p, id: 'g' + i }, { sizes: '(min-width:860px) 40vw, 90vw' })).join('')}</div></div></section>`; };
 // Picking a service is one tap; the message box stays for everything else.
 const form = (c, booking) => `<form class="ask" ${c.final?.live ? 'data-live method="post" action="/message"' : 'data-demo'}><fieldset class="wide"><legend>What can we help with?</legend>${[...c.s.services.items.slice(0, 6).map(x => x.name), 'Something else'].map(n => `<label class="pick"><input type="radio" name="for" value="${esc(n)}"><span>${esc(n)}</span></label>`).join('')}</fieldset><label>Name<input name="name" autocomplete="name" required></label><label>Phone<input name="phone" type="tel" autocomplete="tel" required></label>${booking ? '<label class="wide">Day and time that works for you<input name="when"></label>' : ''}<label class="wide">Tell us more<textarea name="msg" rows="3" required></textarea></label>${c.final ? '<label class="trap" aria-hidden="true">Leave this empty<input name="company" tabindex="-1" autocomplete="off"></label>' : ''}<button class="btn">Send</button><p class="wide note" role="status" hidden>${NOTE(c)}</p></form>`;
-export const contact = (c, { booking = false } = {}) => `<section class="contact" id="p-contact"><div class="wrap split"><div class="words">${t(c, 'contact.title', 'h2')}${t(c, 'contact.text', 'p')}<p class="big">${call(c, 'plain')}</p>${c.brief.city ? `<p class="where">${icon('map-pin')}${esc(c.brief.city)}</p>` : ''}</div>${form(c, booking)}</div></section>`;
+export const contact = (c, { booking = false } = {}) => `<section class="contact${k(c, 'contact')}${k(c, 'contact')}" id="p-contact"><div class="wrap split"><div class="words">${t(c, 'contact.title', 'h2')}${t(c, 'contact.text', 'p')}<p class="big">${call(c, 'plain')}</p>${c.brief.city ? `<p class="where">${icon('map-pin')}${esc(c.brief.city)}</p>` : ''}</div>${form(c, booking)}</div></section>`;
 const google = c => c.google && !c.edit.hideGoogle ? '<section class="google" data-google hidden></section>' : '';
 const title = (c, h, p) => `<section class="ptitle"><div class="wrap">${h}${p || ''}</div></section>`;
 
@@ -180,11 +189,10 @@ export const ORDER = {
   frame: ['facts', 'about', 'services', 'gallery', 'steps', 'google', 'area', 'tips'],
   sunny: ['facts', 'services', 'steps', 'about', 'gallery', 'google', 'area', 'tips'],
 };
-export const orderOf = c => c.s.order || ORDER[c.s.design];
+export const orderOf = c => c.s.order || ORDER[c.s.design] || ORDER.sunny;
 const plain = (tag, s) => `<${tag}>${esc(s)}</${tag}>`;
 // Two plain sections in a row share one gap instead of stacking two.
-const BARE = { corner: 'services gallery area', crew: 'services gallery tips', studio: 'services gallery area tips', linen: 'steps about gallery area', frame: 'facts about services gallery area tips', sunny: 'services about gallery area contact' };
-const snug = (c, parts) => { let was = false; return parts.map(([k, h]) => { if (!h || /^<section[^>]*hidden/.test(h)) return h; const now = BARE[c.s.design].split(' ').includes(k), out = was && now ? h.replace('<section class="', '<section class="snug ') : h; was = now; return out; }).join(''); };
+const snug = (c, parts) => { let was = false; return parts.map(([k, h]) => { if (!h || /^<section[^>]*hidden/.test(h)) return h; const now = k !== 'google' && !ground(k, c.s.kits[k]), out = was && now ? h.replace('<section class="', '<section class="snug ') : h; was = now; return out; }).join(''); };
 const PAGES = {
   Home: c => hero(c) + snug(c, [...orderOf(c), 'contact'].map(k => [k, k === 'contact' ? contact(c) : PARTS[k](c)])),
   Services: c => services(c) + steps(c) + tips(c) + contact(c), Menu: c => services(c) + gallery(c) + contact(c),
@@ -218,7 +226,7 @@ function listing(c) {
 const mapLink = (c, a) => `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}" rel="noopener" target="_blank">${esc(a)}</a>`;
 function reach(c, booking) {
   const o = c.final.order, x = c.final.site.contact, info = [o.address && `<li><b>Address</b>${mapLink(c, o.address)}</li>`, o.hours.length && `<li><b>Hours</b><ul>${o.hours.map(h => `<li>${esc(h)}</li>`).join('')}</ul></li>`, !o.address && c.brief.city && `<li><b>Where we are</b>${esc(c.brief.city)}</li>`].filter(Boolean).join('');
-  return `<section class="contact" id="p-contact"><div class="wrap split"><div class="words"><h1 class="h2">${esc(x.title)}</h1><p>${esc(x.intro)}</p>${c.phone ? `<p class="big">${call(c, 'plain')}</p>` : ''}${info ? `<ul class="info">${info}</ul>` : ''}</div>${form(c, booking)}</div></section>` + area(c);
+  return `<section class="contact${k(c, 'contact')}${k(c, 'contact')}" id="p-contact"><div class="wrap split"><div class="words"><h1 class="h2">${esc(x.title)}</h1><p>${esc(x.intro)}</p>${c.phone ? `<p class="big">${call(c, 'plain')}</p>` : ''}${info ? `<ul class="info">${info}</ul>` : ''}</div>${form(c, booking)}</div></section>` + area(c);
 }
 const INNER = {
   Services: listing, Menu: listing, Contact: c => reach(c), Booking: c => reach(c, true),
@@ -245,8 +253,8 @@ export const findPage = (brief, path) => brief.pages.find(p => pageSlug(p) === p
 
 // Sections whose photo spot is empty (only happens with "only my photos") close the gap.
 const FEW_CSS = `.mosaic.m1 .ph.ph{grid-column:1/-1}.strip .ph:only-child{flex-basis:100%}.wall .ph:only-child{grid-column:1/-1!important}.beside .stick:not(:has(.ph)){position:static}
-@media(min-width:860px){.mosaic.m2 .ph.ph.ph{grid-column:span 6;height:28rem}.wall .ph:nth-child(2):last-child{grid-row:1/-1}.about .split:not(:has(.ph)) .words{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:2rem clamp(2.5rem,6vw,5.5rem);align-items:start}.d-crew .about .split:not(:has(.ph)) .words{padding-inline:max(3rem,calc((100vw - 78rem)/2))}}`;
-export const themeCss = c => `:root{${cssVars(c.colors)};color-scheme:${c.s.dark ? 'dark' : 'light'}}${BASE_CSS}${DESIGNS[c.s.design].css}${c.final ? innerCss(c.s.design) : ''}${fontCss(c.s)}${c.brief.ownOnly || !(c.s.stock || c.brief.stock).length ? FEW_CSS : ''}${c.google ? GOOGLE_CSS : ''}`.replaceAll('/_a/', `${c.assets}/_a/`);
+@media(min-width:860px){.mosaic.m2 .ph.ph.ph{grid-column:span 6;height:28rem}.wall .ph:nth-child(2):last-child{grid-row:1/-1}.about .split:not(:has(.ph)) .words{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:2rem clamp(2.5rem,6vw,5.5rem);align-items:start}.about.k-crew .split:not(:has(.ph)) .words{padding-inline:max(3rem,calc((100vw - 78rem)/2))}}`;
+export const themeCss = c => `:root{${cssVars(c.colors)};color-scheme:${c.s.dark ? 'dark' : 'light'}}${BASE_CSS}${kitCss(c.s)}${c.final ? innerCss(c.s.design) : ''}${fontCss(c.s)}${c.brief.ownOnly || !(c.s.stock || c.brief.stock).length ? FEW_CSS : ''}${c.google ? GOOGLE_CSS : ''}`.replaceAll('/_a/', `${c.assets}/_a/`);
 export function renderPage(c, page, { body, extra = '' } = {}) {
   c.page = page; const fin = c.final, at = fin?.domain ? `https://${fin.domain}/${page === 'Home' ? '' : pageSlug(page) + '/'}` : '';
   let inner = body ?? (fin && page !== 'Home' ? innerPage(c, page) : PAGES[page] ? PAGES[page](c) : custom(c, page));
@@ -254,6 +262,6 @@ export function renderPage(c, page, { body, extra = '' } = {}) {
   if (!/<h1/.test(inner)) inner = inner.replace(/<h2([\s\S]*?)<\/h2>/, '<h1 class="h2"$1</h1>').replace('class="h2" class="', 'class="h2 ');
   const ttl = page === 'Home' ? `${c.brief.business}${c.brief.city ? ` | ${c.brief.trade} in ${c.brief.city}` : ''}` : `${page} | ${c.brief.business}${fin && c.brief.city ? `, ${c.brief.city.split(',')[0]}` : ''}`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(ttl)}</title><meta name="description" content="${esc(fin?.site.descriptions.find(d => d.page === page)?.text || c.s.description)}">${fin?.live && fin.domain && page !== 'Not found' ? `<link rel="canonical" href="${esc(at)}"><meta property="og:title" content="${esc(ttl)}"><meta property="og:url" content="${esc(at)}"><meta property="og:type" content="website">${page === 'Home' ? card(c) : ''}` : '<meta name="robots" content="noindex,nofollow">'}<meta name="theme-color" content="${c.colors.bg}"><link rel="icon" href="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${c.colors.accent}"/><text x="16" y="23" font-size="20" font-family="Arial" font-weight="700" text-anchor="middle" fill="${c.colors.onAccent}">${esc(c.brief.business[0].toUpperCase())}</text></svg>`)}">
-<style id="theme">${themeCss(c)}</style></head><body class="d-${c.s.design}${c.s.flip ? ' flip' : ''}${page === 'Home' ? '' : ' inner'}">${fin ? '' : `<div class="preview"><span>Home page preview by ClickCreateGrow<i>. Your other pages come when you sign up.</i></span>${c.owner ? '<div><button type="button" class="lite" data-open="change">Change something</button><button type="button" data-open="want">I want this one</button></div>' : ''}</div>`}<div id="site">${head(c, page)}<main>${inner}</main>${foot(c)}${fin ? quick(c) : ''}</div>
+<style id="theme">${themeCss(c)}</style></head><body class="d-${c.s.design}${c.s.flip ? ' flip' : ''}${page === 'Home' ? '' : ' inner'}">${fin ? '' : `<div class="preview"><span>Home page preview by ClickCreateGrow<i>. Your other pages come when you sign up.</i></span>${c.owner ? '<div><button type="button" class="lite" data-open="change">Change something</button><button type="button" data-open="want">Get this website</button></div>' : ''}</div>`}<div id="site">${head(c, page)}<main>${inner}</main>${foot(c)}${fin ? quick(c) : ''}</div>
 <script>${fin ? QUICK : ''}${fin?.live ? SEND : ''}document.addEventListener('submit',function(e){var f=e.target.closest('[data-demo]');if(!f)return;e.preventDefault();var n=f.querySelector('.note');n.hidden=false});document.addEventListener('click',function(e){var a=e.target.closest('[data-for]');if(a)document.querySelectorAll('.contact input[name=for]').forEach(function(i){i.checked=i.value===a.dataset.for});var d=document.querySelector('.fold[open]');if(d&&(!d.contains(e.target)||e.target.closest('a')))d.open=false})</script>${c.google ? googleScript(c.base, c.live && c.brief.googlePhotos ? 6 : 0) : ''}${extra}</body></html>`;
 }

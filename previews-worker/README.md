@@ -65,7 +65,7 @@ Until the AI key and the bot check exist, `/start` answers 503 and the form keep
 - Google info and photos are loaded live, credited, and never stored or given to the AI. Only the place ID is kept.
 - The home page runs: opening, facts the owner gave, services with matching photos, how it works, about, photos, Google info, map, common questions, contact. Each design has its own order and look (`ORDER` in `render.js`). A section with nothing true to say disappears.
 - The AI picks which stock photo shows which service, from the list for that trade, or none. The services, steps and questions are ordinary for the trade; the owner can change every line.
-- One finished look per preview (`src/looks.js`), picked in code from the trade guide: layout, first screen, section order, lettering, colors. Logo colors win, then typed colors, then the guide. The page has no editing controls: the owner can say "I want this one" or "Change something" (a text box that emails the business inbox).
+- One finished look per preview (`src/looks.js`), picked in code from the trade guide: layout, first screen, section order, lettering, colors. Logo colors win, then typed colors, then the guide. The page has no editing controls: the owner can say "Get this website" or "Change something" (a text box that emails the business inbox).
 - A trade typed by hand: the AI looks through all photo captions and names the ones that fit. None fit = no photos, just icons.
 - Colors: the logo's own colors first, then the colors they typed, then the trade's guide.
 - Trade guides (`src/guides.js`): design order, color sets and a note for the AI, written once per trade. The file says which trades were researched.
@@ -77,7 +77,7 @@ Until the AI key and the bot check exist, `/start` answers 503 and the form keep
 
 ## Settings (`wrangler.toml`)
 
-`MONTHLY_CAP_USD`, `APPROVE_FIRST` (0 = fully automatic), `PER_DAY`, `PER_VISITOR_DAY`, `KEEP_DAYS`, `DELETE_DAYS`, `GOOGLE_SEARCHES_DAY`, `GOOGLE_VIEWS_DAY`, `GOOGLE_PHOTOS_DAY`, `GOOGLE_CUSTOMER_PHOTOS`. Optional `CHECKOUT_URL`: a Stripe Payment Link for "I want this one". Without it the button emails the owner.
+`MONTHLY_CAP_USD`, `APPROVE_FIRST` (0 = fully automatic), `PER_DAY`, `PER_VISITOR_DAY`, `KEEP_DAYS`, `DELETE_DAYS`, `GOOGLE_SEARCHES_DAY`, `GOOGLE_VIEWS_DAY`, `GOOGLE_PHOTOS_DAY`, `GOOGLE_CUSTOMER_PHOTOS`. Optional `CHECKOUT_URL`: a Stripe Payment Link for "Get this website". Without it the button emails the owner.
 
 ## Tests
 

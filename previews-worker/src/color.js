@@ -36,21 +36,23 @@ function until(hex, bg, min, dir) {
   return h;
 }
 
-// calm: colors from a logo go on buttons, headings and accents. Big areas stay neutral, so red and green never turn into Christmas.
+// calm: the colors come from a logo, so nothing else may appear on the page: every tint, dark area and accent is made from those colors.
 export function palette({ brand, second, dark = false, paper = false, calm = false }) {
   if (!isHex(brand)) brand = '#1f4e79';
   if (!isHex(second)) second = brand;
   const [bL, bC, bH] = toOklch(brand), [, sC, sH] = toOklch(second);
-  const tint = calm ? 0.004 : Math.min(bC, 0.02);
+  // Logo colors that pull apart, like red and green, keep the big areas neutral. Ones that sit together, like red and yellow, color the whole page.
+  const apart0 = Math.min(Math.abs(bH - sH), 360 - Math.abs(bH - sH)), fights = calm && sC > 0.06 && bC > 0.06 && apart0 > 85;
+  const tint = fights ? 0.004 : Math.min(bC, 0.02);
   // Paper: a warm off-white page, leaning toward the second color when that one is warm.
   const pH = sC > 0.02 && sH > 40 && sH < 130 ? sH : 80;
   const bg = dark ? toHex(0.17, tint * 0.5, bH) : paper ? toHex(0.972, 0.014, pH) : '#ffffff';
-  const soft = dark ? toHex(0.225, tint * 0.6, bH) : paper ? toHex(0.932, 0.026, pH) : calm ? toHex(0.965, 0.003, bH) : toHex(0.965, Math.min(bC * 0.12, 0.014), bH);
+  const soft = dark ? toHex(0.225, tint * 0.6, bH) : paper ? toHex(0.932, 0.026, pH) : fights ? toHex(0.965, 0.003, bH) : calm && sC > 0.06 ? toHex(0.965, 0.02, sH) : toHex(0.965, Math.min(bC * 0.12, 0.014), bH);
   const ink = dark ? toHex(0.965, tint * 0.25, bH) : toHex(0.2, tint, bH);
   const muted = until(toHex(dark ? 0.76 : 0.46, tint * 0.8, bH), soft, 4.6, dark ? 1 : -1);
   // Dark yellow turns to mud, so a yellow brand borrows the second color for its dark sections.
   const mud = bH > 60 && bH < 125, dH = mud ? sH : bH, dC = mud ? (sH > 60 && sH < 125 ? 0.03 : sC) : bC;
-  const deep = dark ? toHex(0.125, tint * 0.5, bH) : toHex(0.235, calm ? 0.012 : Math.min(dC * 0.45, 0.06), dH);
+  const deep = dark ? toHex(0.125, tint * 0.5, bH) : toHex(0.235, fights ? 0.012 : Math.min(dC * 0.45, 0.06), dH);
   const onDeep = toHex(0.97, 0.006, bH);
   // Buttons and color blocks: white or near-black text, whichever is stronger, nudged until it passes.
   const night = toHex(0.17, 0.015, bH);
@@ -68,7 +70,7 @@ export function palette({ brand, second, dark = false, paper = false, calm = fal
   }
   const [pop, onPop] = fill(two);
   // The one other big colored area on a page. With two strong colors that fight, it goes neutral.
-  const fights = calm && sC > 0.06 && bC > 0.06 && Math.min(Math.abs(bH - sH), 360 - Math.abs(bH - sH)) > 45, [block, onBlock] = fights ? [deep, onDeep] : [pop, onPop];
+  const [block, onBlock] = fights ? [deep, onDeep] : [pop, onPop];
   // Icons and small marks carry the second color, darkened until it reads.
   const link = until(accent, soft, 4.6, dark ? 1 : -1), spark = sC > 0.06 && Math.min(Math.abs(bH - sH), 360 - Math.abs(bH - sH)) > 25 ? until(second, soft, 4.6, dark ? 1 : -1) : link;
   // On a dark photo: the brighter of their two colors, so a navy or forest green button never sinks into the picture.

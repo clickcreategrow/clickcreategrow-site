@@ -16,10 +16,10 @@ export const FONTS = {
   sunny: { gabarito: P('Gabarito', 'gabarito', '400 900', 700, 'onest'), rubik: P('Rubik', 'rubik', '300 900', 700, 'rubik', 89, '', 97), fredoka: P('Fredoka', 'fredoka', '300 700', 600, 'nunito', 98), nunito: P('Nunito', 'nunito', '200 1000', 900, 'nunito', 91) },
 };
 export const DESIGN_IDS = Object.keys(FONTS);
-export const fontOf = l => FONTS[l.design][l.font] || Object.values(FONTS[l.design])[0];
+export const fontOf = l => { const set = FONTS[l.type || l.design] || FONTS.sunny; return set[l.font] || Object.values(set)[0]; };
 const face = (family, file, weight, size, more = '') => `@font-face{font-family:"${family}";src:url(/_a/fonts/${file}.woff2) format("woff2");font-weight:${weight};font-display:swap;${size === 100 ? '' : `size-adjust:${size}%;`}${more}}`;
 // The scaled copy gets its own name, so two looks can use one file at two sizes.
-export const headFace = l => { const f = fontOf(l), id = `${f.name} ${l.design}`; return { id, css: face(id, f.file, f.weights, f.size, f.name === 'Archivo' ? 'font-stretch:62% 125%;' : ''), dw: f.dw }; };
+export const headFace = l => { const f = fontOf(l), id = `${f.name} ${l.type || l.design}`; return { id, css: face(id, f.file, f.weights, f.size, f.name === 'Archivo' ? 'font-stretch:62% 125%;' : ''), dw: f.dw }; };
 export function fontCss(l) {
   const f = fontOf(l), h = headFace(l), [name, files] = B[f.body], body = `${name} text`;
   return h.css + files.map(([file, w, more]) => face(body, file, w, f.bodySize, more)).join('') + `:root{--disp:"${h.id}",sans-serif;--dw:${f.dw};--body:"${body}",sans-serif}${f.css}`;

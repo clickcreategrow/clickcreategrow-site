@@ -4,12 +4,20 @@ import { FONTS } from './fonts.js';
 import { GUIDES, OTHER_GUIDE } from './guides.js';
 import { tradeKey } from './trades.js';
 import { toOklch, logoInfo, svgInfo } from './color.js';
+import { ground as floor } from './kits.js';
 
 export const guideKey = b => tradeKey(b.tradeKey, b.trade) || 'other';
 export const guideFor = b => GUIDES[guideKey(b)] || OTHER_GUIDE;
 const ground = g => ({ dark: g === 'dark', paper: g === 'paper' });
-export const HEROES = { crew: ['quote', 'bar'], sunny: ['split', 'card'] }; // first screens a layout can have; the others have one
-export const sameLook = (a, b) => ['design', 'font', 'brand', 'hero', 'flip'].every(k => (a[k] || '') === (b[k] || ''));
+const PARTS = ['services', 'about', 'steps', 'tips', 'contact', 'gallery', 'area', 'foot'];
+const HERO_KITS = [['crew', 'quote'], ['crew', 'bar'], ['sunny', 'split'], ['sunny', 'card'], ['corner', ''], ['studio', ''], ['linen', ''], ['frame', ''], ['poster', ''], ['stack', '']];
+// Lettering that sits well with each kind of business, starting from the styles its trade guide names, and the corners that go with it.
+const NEAR = { crew: ['studio', 'frame'], sunny: ['frame', 'corner'], linen: ['frame', 'corner'], studio: ['crew', 'frame'], corner: ['linen', 'sunny'], frame: ['sunny', 'studio'] };
+const EDGE = { crew: ['sharp', 'soft'], studio: ['sharp', 'soft'], linen: ['soft', 'round'], corner: ['round', 'soft'], frame: ['soft', 'sharp', 'round'], sunny: ['round', 'soft'] };
+// Section orders that read well. The trade guide's own order is one of them.
+const ORDERS = ['facts services steps about gallery google area tips', 'facts services about steps gallery google area tips', 'facts about services gallery steps google area tips', 'facts services gallery about google steps area tips', 'facts gallery services steps google about tips area'].map(x => x.split(' '));
+const TELLS = ['dark', 'type', 'font', 'shape', 'brand', 'hero', 'flip', 'design'];
+export const sameLook = (a, b) => TELLS.every(k => (a[k] || '') === (b[k] || '')) && PARTS.every(k => a.kits?.[k] === b.kits?.[k]);
 
 // The customer's own colors on a clean page. Only "black" or "dark" in their own words makes the page dark.
 export function treatments({ brand, second, dark }) {
@@ -21,19 +29,33 @@ export function treatments({ brand, second, dark }) {
 const fits = (c, logo) => !logo || (logo.light ? true : !c.dark && !(c.paper && !logo.clear));
 function dice(seed) { let h = 2166136261; for (const c of String(seed)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507) + 0x6d2b79f5 | 0; return ((h ^ (h >>> 13)) >>> 0) / 4294967296; }; }
 
-// One look for one business: a layout leading companies in the trade use, with lettering, colors and first screen that customers before them did not get.
-// used: looks already given to others in this trade, newest first. A look is never given twice while an unused one is left.
+// One look for one business: parts, lettering, corners and colors that suit the trade, in a combination nobody else in it has.
+// It draws a few hundred complete looks and keeps the best one. Whatever recent customers in the trade got counts against a look,
+// most of all the first screen, the lettering and the color, because those are what people notice.
+// used: looks already given to others in this trade, newest first.
 export function chooseLook(b, used = [], seed = b.id || b.business) {
-  const g = guideFor(b), roll = dice(seed), own = b.colorsFrom !== 'trade', sets = (own ? treatments(b.startColors) : g.p.map(([brand, second, at]) => ({ brand, second, ...ground(at) }))).filter(c => fits(c, b.logo));
+  const g = guideFor(b), roll = dice(seed), pick = a => a[Math.floor(roll() * a.length)], own = b.colorsFrom !== 'trade', sets = (own ? treatments(b.startColors) : g.p.map(([brand, second, at]) => ({ brand, second, ...ground(at) }))).filter(c => fits(c, b.logo));
   if (!sets.length) sets.push({ ...(own ? b.startColors : { brand: g.p[0][0], second: g.p[0][1] }), dark: false, paper: false });
-  const seen = f => { const i = used.findIndex(f); return i < 0 ? 0 : 0.3 + 1 / (1 + i / 3); }; let best, low = Infinity;
-  g.d.forEach((design, rank) => { for (const font of Object.keys(FONTS[design])) for (const c of sets) for (const hero of HEROES[design] || ['']) for (const flip of [false, true]) {
-    const l = { design, font, ...c, hero, flip }; if (c.dark && design === 'sunny') continue; // rounded and friendly needs daylight
-    const s = roll() * 2 + rank * 0.7 + (used.some(u => sameLook(u, l)) ? 60 : 0) + seen(u => u.design === design && u.font === font) * 8 + seen(u => u.design === design) * 1.5 + (hero && g.h && hero !== g.h && g.h !== 'x' ? 0.8 : 0) + seen(u => u.design === design && u.hero === hero) + (own ? 0 : seen(u => u.brand === c.brand) * 4);
-    if (s < low) { low = s; best = l; }
-  } });
-  return { ...best, ...(b.colorsFrom === 'logo' ? { calm: true } : {}), ...(g.o ? { order: g.o } : {}) };
+  const types = [...new Set([...g.d, ...g.d.flatMap(d => NEAR[d])])], rankOf = d => { const i = g.d.indexOf(d); return i < 0 ? 1.2 : i * 0.35; }, rough = g.d[0] === 'crew';
+  // How recently something was used: 1 for the last customer, fading out over about eight.
+  const seen = {}; for (const [i, u] of used.slice(0, 60).entries()) for (const [k, v] of [...TELLS.map(t => [t, u[t]]), ['first', u.design + u.hero], ['order', u.order], ...PARTS.map(p => [p, u.kits?.[p]])]) seen[`${k}:${v}`] ??= 1 / (1 + i / 3) + 0.15;
+  const was = (k, v) => seen[`${k}:${v}`] || 0, taken = used.slice(0, 300); let best, low = Infinity;
+  const orders = [...(g.o ? [g.o] : []), ...ORDERS];
+  for (let n = 0; n < 600; n++) {
+    const [design, hero] = pick(HERO_KITS), type = pick(types), font = pick(Object.keys(FONTS[type])), shape = pick(EDGE[type]), c = pick(sets), flip = roll() < 0.5, order = pick(orders);
+    if ((rough && (design === 'linen' || type === 'linen')) || (b.menu && hero === 'quote') || (c.dark && type === 'sunny')) continue;
+    const top = ['corner', 'crew', 'poster'].includes(design) ? design : pick(['linen', 'sunny', 'frame']), kits = { top, facts: pick(['corner', 'crew', 'frame']), area: pick(['frame', 'crew', 'wide', 'none']), gallery: pick(['frame', 'reel', 'pair']), foot: pick(['frame', 'mid', 'left']), services: pick(['corner', 'crew', 'studio', 'linen', 'frame', 'sunny', 'rows']), about: pick(['corner', 'crew', 'studio', 'linen', 'frame', 'sunny']), steps: pick(['corner', 'crew', 'studio', 'linen', 'frame', 'sunny']), tips: pick(['corner', 'studio', 'linen', 'sunny', 'crew']), contact: pick(['corner', 'crew', 'sunny', 'mid', 'left']) };
+    // Two colored areas in a row look like a mistake, and more than two strong ones are too loud.
+    let clash = 0, strong = ['corner', 'poster'].includes(design) ? 1 : 0, last = ''; for (const s of [...order, 'contact']) { if (['facts', 'google', 'gallery'].includes(s)) continue; const now = floor(s, kits[s]); if (now && now === last) clash += 3; if (now && last) clash += 0.6; if (now && now !== 'soft' && s !== 'contact') strong++; last = now; }
+    const l = { design, hero, type, font, shape, ...c, flip, kits, order };
+    let s = roll() * 1.6 + clash + Math.max(0, strong - 2) * 2 + rankOf(type) + (g.d.includes(design) ? 0 : 0.6) + (hero && g.h === hero ? -0.5 : 0) + (order === g.o ? -0.4 : 0)
+      + was('first', design + hero) * 5 + was('design', design) * 1.5 + was('type', type) * 2.5 + was('font', font) * 5 + was('shape', shape) * 0.6 + was('dark', c.dark) * (c.dark ? 1.5 : 0) + was('order', order.join()) * 0.8 + (own ? 0 : was('brand', c.brand) * 5) + was('services', kits.services) * 4 + was('about', kits.about) + was('steps', kits.steps) + was('contact', kits.contact) + (was('gallery', kits.gallery) + was('area', kits.area) + was('foot', kits.foot)) * 0.6 + was('tips', kits.tips) * 0.5;
+    if (s < low && !taken.some(u => sameLook(u, l))) { low = s; best = l; }
+  }
+  return { ...best, ...(b.colorsFrom === 'logo' ? { calm: true } : {}) };
 }
+// The same trade shares one set of photos, so each customer gets them in their own order. The first one stays: it suits the top best.
+export function shufflePhotos(stock, seed) { const roll = dice('photos' + seed), a = stock.slice(1); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(roll() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return [...stock.slice(0, 1), ...a]; }
 // Colors found in the logo win over everything else. A black, white or gray logo has none to give: it goes with any color,
 // so the ones they typed or the trade's own colors stay, on a ground the logo can stand on.
 export function useLogo(b, info) {

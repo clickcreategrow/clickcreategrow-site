@@ -15,7 +15,7 @@ import { nearby } from '../src/near.js';
 
 const samples = readdirSync(new URL('./samples/', import.meta.url)).map(f => JSON.parse(readFileSync(new URL('./samples/' + f, import.meta.url))));
 // One look in a given design, and a spec flattened to its first look (what placePhotos gets).
-const only = (s, design, font) => ({ ...s, look: { ...s.look, order: undefined, design, font: font || Object.keys(FONTS[design])[0] } }), one = s => ({ ...s, ...s.look });
+const only = (s, design, font) => ({ ...s, look: { ...s.look, order: undefined, kits: undefined, type: undefined, shape: undefined, hero: 'split', design, font: font || Object.keys(FONTS[design])[0] } }), one = s => ({ ...s, ...s.look });
 test('made-up claims are caught', () => {
   for (const s of ['Licensed and insured plumbers', 'Serving Miami since 1998', 'Over 20 years of experience', 'Free estimates', 'Family-owned shop', 'Same-day service', 'Award-winning team', 'Open 24/7', 'Satisfaction guaranteed', 'Our customers love us', 'Trusted by hundreds', 'Haircuts from $25', 'Wood-fired pizza', 'We have three locations', 'Homemade pasta'])
     assert.ok(problems(s, 'joe plumbing miami').length, s);
@@ -115,9 +115,9 @@ test('colors: typed words, then the website through the AI, then the trade', () 
 });
 test('no two customers in a trade get the same look', () => {
   for (const trade of [...Object.keys(TRADES), 'Something else']) { const used = [];
-    for (let i = 0; i < 25; i++) { const l = chooseLook(makeBrief({ ...samples[0], id: 'c' + i, trade, tradeOther: '', colors: {}, link: '' }), used); assert.ok(FONTS[l.design][l.font]); assert.ok(!used.some(u => sameLook(u, l)), `${trade} customer ${i + 1}`); const z = used[0]; assert.ok(!z || l.design !== z.design || l.font !== z.font, `${trade}: neighbours look different`); used.unshift(l); } }
+    for (let i = 0; i < 25; i++) { const l = chooseLook(makeBrief({ ...samples[0], id: 'c' + i, trade, tradeOther: '', colors: {}, link: '' }), used); assert.ok(FONTS[l.type][l.font]); assert.ok(!used.some(u => sameLook(u, l)), `${trade} customer ${i + 1}`); const z = used[0]; assert.ok(!z || l.font !== z.font && l.design + l.hero !== z.design + z.hero && l.kits.services !== z.kits.services, `${trade}: neighbours look different`); used.unshift({ ...l, order: l.order.join() }); } }
   // Same color request from everyone: layout and lettering still change.
-  const used = [], first = new Set(); for (let i = 0; i < 12; i++) { const l = chooseLook(makeBrief({ ...samples[0], id: 'n' + i, trade: 'Plumbing', colors: { text: 'navy' } }), used); first.add(l.design + l.font + l.hero + l.flip); used.unshift(l); } assert.ok(first.size >= 9, String(first.size));
+  const used = [], first = new Set(); for (let i = 0; i < 12; i++) { const l = chooseLook(makeBrief({ ...samples[0], id: 'n' + i, trade: 'Plumbing', colors: { text: 'navy' } }), used); first.add(l.design + l.hero + l.font); used.unshift({ ...l, order: l.order.join() }); } assert.ok(first.size >= 9, String(first.size));
   const b = makeBrief(samples.find(s => s.trade === 'Plumbing')); b.usedTops = ['plumb-1']; assert.notEqual(normalize({ tops: ['plumb-1', 'plumb-6', 'plumb-13'] }, b).look.top, 'plumb-1');
 });
 test('the page has two buttons for the owner and no editing controls', () => {
