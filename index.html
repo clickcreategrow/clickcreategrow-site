@@ -2642,13 +2642,13 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  R.innerHTML=html;
  const upd=()=>{R.querySelectorAll('.ppadd').forEach(b=>{const k=b.dataset.k,o=SV.find(x=>x.k===k),on=sel.has(k);b.setAttribute('aria-pressed',on);b.textContent=on?(o.soon?'On the list':'Added'):(o.soon?'Notify me':'Add to plan');b.closest('.ppr').classList.toggle('on',on)});
   const on=SV.filter(o=>sel.has(o.k)),live=on.filter(o=>!o.soon),mo=live.filter(o=>o.u==='mo').reduce((x,o)=>x+o.n,0),once=live.filter(o=>o.u==='once').reduce((x,o)=>x+o.n,0),q=live.filter(o=>o.n==null).map(o=>o.q),soon=on.filter(o=>o.soon).map(o=>o.t.toLowerCase());
-  $('pptot').innerHTML=mo?`$${mo}<span>/month</span>`:once?`$${once}<span>one time</span>`:q.length?'Quote':'Pick a service';
-  const l=[];if(mo&&once)l.push(`+ $${once} one time`);if(q.length)l.push('+ quote for '+and(q));if(soon.length)l.push('Updates on '+and(soon));$('ppq').textContent=l.join(' · ');
+  $('pptot').innerHTML=mo&&once?`$${mo+once}<span>due today</span>`:mo?`$${mo}<span>/month</span>`:once?`$${once}<span>one time</span>`:q.length?'Quote':'Pick a service';
+  const l=[];if(mo&&once)l.push(`then $${mo} a month`);if(q.length)l.push('+ quote for '+and(q));if(soon.length)l.push('Updates on '+and(soon));$('ppq').textContent=l.join(' · ');
   const web=sel.has('web');$('ppprev').hidden=!web;$('ppsend').hidden=web;$('ppsend').textContent='Continue';$('ppsend').classList.toggle('dis',!on.length);
   window.ccgAddons=on.filter(o=>o.k!=='web').map(o=>({key:o.k,title:o.t,price:o.soon?'coming soon':o.n==null?'quote':'$'+o.n+(o.u==='mo'?'/month':' one time')}));
   
   $('ppqlist').innerHTML=on.map(o=>`<li><span>${o.t}</span><em>${o.soon?'Coming soon':o.n==null?'Quote':'$'+o.n+(o.u==='mo'?'/mo':' one time')}</em></li>`).join('');
-  $('ppqtot').textContent='Total: '+(mo?`$${mo} a month`:once?`$${once} one time`:q.length?'quote':'free')+($('ppq').textContent?' · '+$('ppq').textContent:'')};
+  $('ppqtot').textContent='Total: '+(mo&&once?`$${mo+once} due today`:mo?`$${mo} a month`:once?`$${once} one time`:q.length?'quote':'free')+($('ppq').textContent?' · '+$('ppq').textContent:'')};
  R.addEventListener('click',e=>{const b=e.target.closest('.ppadd');if(!b)return;const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);upd()});upd();
  let last=null;
  const open=(push)=>{last=document.activeElement;P.hidden=false;document.documentElement.classList.add('pp-open');P.scrollTop=0;requestAnimationFrame(()=>P.classList.add('in'));if(push)history.pushState({plans:1},'','#plans');P.querySelector('.ppx').focus({preventScroll:true});document.querySelector('.topbar').classList.remove('open')};
