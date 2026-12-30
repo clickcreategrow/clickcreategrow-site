@@ -140,7 +140,7 @@ Nobody can pay for real yet: the live catalog is empty and the checkout is on th
 3. **Stripe's own page opens instead of our form.** `STRIPE_PUBLIC_KEY` missing or wrong mode. Payment still works.
 4. **"Your total changed"** (409 `changed`): they had an old page open. Trying again is enough.
 5. **Card refused.** Stripe > Payments > the attempt > decline reason. Usually the customer's bank. "Blocked" means Radar, Stripe's fraud check. A real card fails on a test checkout, and 4242 fails on a live one.
-6. **Paid in Stripe, but no "Paid: ..." email.** We ask Stripe when they return to our page, then about 20 and 130 minutes after the checkout opened. The payment is saved before the emails go out, and those emails are NOT retried: look for `email` in the logs, then send the information by hand. A payment through the plain `CHECKOUT_URL` link is never picked up: match `client_reference_id` or the email in Stripe.
+6. **Paid in Stripe, but no "Paid: ..." email.** We ask Stripe when they return to our page, then about 20 and 130 minutes after the checkout opened. The payment is saved before the emails go out. Failed emails are retried after 1, 5 and 25 minutes, then every 2 hours; look for `email` in the logs. If the customer's fails 5 times, we get "Email problem: ..." with the order. A payment through the plain `CHECKOUT_URL` link is never picked up: match `client_reference_id` or the email in Stripe.
 7. **"Check this order: ..."** The bill in Stripe and our saved order differ. Compare them in Stripe before building anything.
 8. **"Bank payment on its way: ..."** Not an error. Don't build until "Paid" arrives (days). "Needs you: bank payment never arrived" comes after 10 days: look it up in Stripe, contact the customer.
 9. **Wrong price shown or charged.** Run `node test/prices.mjs`, then open `/test/prices`, which compares `src/prices.js`, the live site's list (`SV` in `index.html`) and Stripe. People already paying keep their old price, on purpose.
@@ -182,5 +182,4 @@ All on the business Gmail. Jordan signs in and enters keys; sessions never handl
 - [ ] Keep a second copy of each lead, so a failed email can't lose one.
 - [ ] No alert when the site or lead email breaks. We find out when someone notices.
 - [ ] Terms live; live Stripe keys; failed-card emails on; paid order starts the full-site build (today a person does).
-- [ ] Retry the "Paid" emails when sending fails (see payments, 6).
 - [ ] Remove `/test/made-up` and `/test/trades`.
