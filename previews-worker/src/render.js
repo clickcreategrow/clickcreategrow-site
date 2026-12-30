@@ -115,10 +115,11 @@ const k = (c, section) => ` k-${c.s.kits[section]}`;
 // More tabs than fit in one row (half a row when the logo sits in the middle) go behind the menu button on every screen.
 export const tooMany = (b, names, half) => (half && names.join('').length > 40) || names.length > 6 || names.join('').length + Math.min(26, b.business.length) > 66;
 export function head(c, page) {
+  // A tab with the same words as the button beside it is left out of the row; the menu and the page list still have it.
   // Before they sign up, the owner sees the pages they will get, with a lock. Everyone else gets links to the sections of this page.
-  const locked = !c.final && (c.owner || c.live), links = locked ? sitePages(c.brief, c.s, c.edit?.tabs).map((p, i) => i ? `<button type="button" data-page="${i}">${esc(p.name)}${icon('lock')}</button>` : `<a href="${c.base}/" aria-current="page">${p.name}</a>`).join('') : nav(c).map(([p, to]) => `<a href="${to}"${p === page ? ' aria-current="page"' : ''}>${esc(p)}</a>`).join('');
+  const locked = !c.final && (c.owner || c.live), tabs = locked ? sitePages(c.brief, c.s, c.edit?.tabs).map((p, i) => i ? `<button type="button" data-page="${i}">${esc(p.name)}${icon('lock')}</button>` : `<a href="${c.base}/" aria-current="page">${p.name}</a>`) : nav(c).map(([p, to]) => `<a href="${to}"${p === page ? ' aria-current="page"' : ''}>${esc(p)}</a>`), links = tabs.join('');
   const many = tooMany(c.brief, locked ? sitePages(c.brief, c.s, c.edit?.tabs).map(p => p.name + '  ') : c.brief.pages, c.s.kits.top === 'linen'), main = ctaBtn(c, 'btn small'), dials = /href="tel:/.test(main);
-  return `<header class="top${k(c, 'top')}${many ? ' many' : ''}"><div class="wrap">${brandMark(c)}<nav class="links" aria-label="Main">${links}</nav><div class="go">${dials ? call(c, 'btn small') : call(c, 'plain tel') + main}</div>
+  return `<header class="top${k(c, 'top')}${many ? ' many' : ''}"><div class="wrap">${brandMark(c)}<nav class="links" aria-label="Main">${tabs.filter(x => !x.toLowerCase().includes(`>${esc(c.s.cta).toLowerCase()}<`)).join('')}</nav><div class="go">${dials ? call(c, 'btn small') : call(c, 'plain tel') + main}</div>
 ${links ? `<details class="fold"><summary aria-label="Menu">${icon('menu')}</summary><nav aria-label="Main">${links}</nav></details>` : ''}</div></header>`;
 }
 export function foot(c) {

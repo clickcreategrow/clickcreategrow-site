@@ -6,7 +6,7 @@ import { makeBrief, validLead, slugify } from './brief.js';
 import { knownText, tidy } from './check.js';
 import { getAi } from './ai.js';
 import { readSite } from './reader.js';
-import { safeSpec, normalize, audit, setPath, useSafe, sweep, written } from './spec.js';
+import { safeSpec, normalize, audit, setPath, useSafe, sweep, written, headings } from './spec.js';
 import { tooMany, context, renderPage, findPage } from './render.js';
 import { liveParts } from './live.js';
 import { nearby } from './near.js';
@@ -139,7 +139,7 @@ async function begin(d, env, ip, at) {
 export class Ledger extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env); this.sql = ctx.storage.sql;
-    this.sql.exec('CREATE TABLE IF NOT EXISTS leads(id TEXT PRIMARY KEY, ip TEXT, email TEXT, slug TEXT, key TEXT, at INTEGER); CREATE TABLE IF NOT EXISTS spend(month TEXT PRIMARY KEY, usd REAL, warned INTEGER DEFAULT 0); CREATE TABLE IF NOT EXISTS sent(slug TEXT PRIMARY KEY); CREATE TABLE IF NOT EXISTS building(slug TEXT PRIMARY KEY, at INTEGER); CREATE TABLE IF NOT EXISTS looks(n INTEGER PRIMARY KEY, trade TEXT, look TEXT, top TEXT)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS leads(id TEXT PRIMARY KEY, ip TEXT, email TEXT, slug TEXT, key TEXT, at INTEGER); CREATE TABLE IF NOT EXISTS spend(month TEXT PRIMARY KEY, usd REAL, warned INTEGER DEFAULT 0); CREATE TABLE IF NOT EXISTS sent(slug TEXT PRIMARY KEY); CREATE TABLE IF NOT EXISTS building(slug TEXT PRIMARY KEY, at INTEGER); CREATE TABLE IF NOT EXISTS said(n INTEGER PRIMARY KEY, trade TEXT, words TEXT); CREATE TABLE IF NOT EXISTS looks(n INTEGER PRIMARY KEY, trade TEXT, look TEXT, top TEXT)');
   }
   admit({ id, ip, email, slug, key }) {
     this.sql.exec('DELETE FROM leads WHERE at < ?', Date.now() - 30 * DAY);
@@ -189,9 +189,10 @@ export class Ledger extends DurableObject {
   look(trade, brief) {
     const used = this.sql.exec('SELECT look FROM looks WHERE trade = ? AND look IS NOT NULL ORDER BY n DESC LIMIT 300', trade).toArray().map(x => JSON.parse(x.look)), look = chooseLook(brief, used);
     this.sql.exec('INSERT INTO looks(trade, look) VALUES(?, ?)', trade, JSON.stringify({ ...look, order: look.order.join() }));
-    return { look, usedLooks: used.slice(0, 40), usedTops: this.sql.exec('SELECT top FROM looks WHERE trade = ? AND top IS NOT NULL ORDER BY n DESC LIMIT 3', trade).toArray().map(x => x.top) };
+    return { look, usedLooks: used.slice(0, 40), usedTops: this.sql.exec('SELECT top FROM looks WHERE trade = ? AND top IS NOT NULL ORDER BY n DESC LIMIT 3', trade).toArray().map(x => x.top), usedHeads: this.sql.exec('SELECT words FROM said WHERE trade = ? ORDER BY n DESC LIMIT 4', trade).toArray().flatMap(x => JSON.parse(x.words)) };
   }
   opened(trade, top) { this.sql.exec('INSERT INTO looks(trade, top) VALUES(?, ?)', trade, top); }
+  said(trade, words) { this.sql.exec('INSERT INTO said(trade, words) VALUES(?, ?)', trade, JSON.stringify(words)); }
   needsApproval() { return this.env.TEST !== '1' && this.sql.exec('SELECT count(*) c FROM sent').one().c < +this.env.APPROVE_FIRST; }
   markSent(slug) { this.sql.exec('INSERT OR IGNORE INTO sent VALUES(?)', slug); }
 }
@@ -264,7 +265,7 @@ export class Preview extends DurableObject {
       for (const p of still) useSafe(draft, b, p);
       sweep(draft, b);
     }
-    r.spec = draft; if (!b.media.length && draft.look.top) await book.opened(guideKey(b), draft.look.top); delete r.draft; r.ms = Date.now() - t0;
+    r.spec = draft; if (!b.media.length && draft.look.top) await book.opened(guideKey(b), draft.look.top); await book.said(guideKey(b), headings(draft, b)); delete r.draft; r.ms = Date.now() - t0;
     if (await book.needsApproval()) { r.status = 'approve'; await this.save(r); this.say({ t: 'held' }); }
     else { r.status = 'ready'; await this.save(r); this.say({ t: 'done' }); }
   }

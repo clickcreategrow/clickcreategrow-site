@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { makeBrief, slugify, validLead } from '../src/brief.js';
 import { problems, knownText, tidy } from '../src/check.js';
-import { normalize, audit, finishedKeys, safeSpec, useSafe, sweep, extraPages, schemaFor, systemFor, DESIGN_IDS } from '../src/spec.js';
+import { normalize, audit, finishedKeys, safeSpec, useSafe, sweep, extraPages, schemaFor, systemFor, DESIGN_IDS, headings } from '../src/spec.js';
 import { palette, contrast, colorsFromText, logoInfo, svgInfo, toOklch } from '../src/color.js';
 import { FONTS } from '../src/fonts.js';
 import { GUIDES } from '../src/guides.js';
@@ -162,4 +162,9 @@ test('a typed trade reads the way it should, and skips sections that make no sen
 test('a button that says See goes to what they offer, others go to the message form', () => {
   const b = makeBrief(samples[0]), at = cta => /<a class="btn[^"]*" href="([^"]+)"/.exec(renderPage(context({ brief: b, spec: { ...normalize(samples[0].sample, b), cta } }), 'Home').split('id="p-hero"')[1])[1];
   assert.match(at('See the menu'), /#p-services$/); assert.equal(renderPage(context({ brief: b, spec: { ...normalize(samples[0].sample, b), cta: 'See the menu' } }), 'Home').split('id="p-hero"')[1].split('</section>')[0].match(/See the menu/g).length, 1); assert.doesNotMatch(at('Book a table'), /p-services/);
+});
+test('the row of tabs never repeats the button beside it, and headings kept for next time name nobody', () => {
+  const b = makeBrief({ ...samples[0], trade: 'Something else', tradeOther: 'goat yoga' }), site = { label: 'Goat Yoga', customers: 'come_in', pages: ['Classes', 'Meet the goats', 'Book a class'].map(name => ({ name, line: 'x' })), more: [], steps: true, map: true }, spec = { ...normalize({ ...samples[0].sample, site }, b), cta: 'Book a class' };
+  const h = renderPage(context({ brief: b, spec, owner: true }), 'Home').split('</header>')[0], [row, menu] = [h.split('class="links"')[1].split('</nav>')[0], h.split('class="fold"')[1]]; assert.ok(/Meet the goats/.test(row) && !/Book a class/.test(row) && /Book a class/.test(menu));
+  assert.ok(headings({ ...spec, headline: `Welcome to ${b.business}` }, b).every(x => !x.includes(b.business)));
 });
