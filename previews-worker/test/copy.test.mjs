@@ -126,7 +126,7 @@ test('the owner sees locked pages, visitors see section links, and nobody gets e
   for (const [trade, third] of [['Plumbing', 'Service area'], ['Restaurant or food', 'About'], ['Auto repair', 'About']]) {
     const b = makeBrief({ ...samples[0], trade, tradeOther: '' }), page = o => renderPage(context({ brief: b, spec: normalize(samples[0].sample, b), ...o }), 'Home'), own = page({ owner: true }), guest = page({});
     assert.ok(own.includes(`data-page="2">${third}`) && own.includes('/buy">Get this website')); assert.ok(!/data-page|data-open/.test(guest) && guest.includes('href="#p-services"')); assert.ok(!/data-text|data-photo|contenteditable/i.test(own));
-    const box = ownerBox({ base: '/p/x', until: 'January 12', wanted: false, brief: b }); assert.ok(box.includes('Send my changes') && box.includes(third) && box.includes('$200') && !/undefined|72 hours|guarantee/i.test(box));
+    const box = ownerBox({ base: '/p/x', until: 'January 12', wanted: false, brief: b }); assert.ok(box.includes('Save my changes') && box.includes(third) && box.includes('$200') && !/undefined|72 hours|guarantee/i.test(box));
   }
 });
 test('a trade typed by hand gets fitting photos or none', () => {

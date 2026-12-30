@@ -90,7 +90,9 @@ Until the AI key and the bot check exist, `/start` answers 503 and the form keep
 
 **Sell something new**: add it to `ITEMS` in `src/prices.js`. `off` shows it without charging for it. Business cards stay `off` until the Florida sales tax registration is done.
 
-After paying, the same address shows a short form (`src/setup.js`, `/setup`) with questions only for what they bought, filled in with what we know. It saves while they type, nothing is required, and the order email's one button opens it again. Files go to `customers/<slug>/` in R2; the logo and photos from the first form are copied there too, because `leads/` empties itself after 30 days. "Send my answers" emails us everything as "Ready to build". To add a question, add one line to `Q`.
+After paying, the same address shows a short form (`src/setup.js`, `/setup`) with questions only for what they bought, filled in with what we know. It saves while they type, nothing is required, and the order email's one button opens it again. Files go to `customers/<slug>/` in R2; the logo and photos from the first form are copied there too, because `leads/` empties itself after 30 days. Nothing they already told us is asked again: `start` fills an answer in, `skip` leaves the question out. When Google is on, its hours and phone should go in through `start` too. There is no extra email to us: the "New sale" email links to `/order?a=...` (`src/order.js`), our private page with the newest answers, files and the due date (72 hours after they finish the form or the money arrives, whichever is later).
+
+**Emails** (`src/email.js`). Customers: the preview, one reminder 24 hours before it comes down (never after buying or unsubscribing), one email per purchase, and "Your website is live" (only sent if a website was paid for; nothing triggers it yet). Us: new preview, new sale. The reminder is advertising by law, so outside test mode it is not sent until `MAIL_ADDRESS` is filled in. Changes people type on the preview are saved, not emailed, and show up in their form and on the order page.
 
 **Turn on the checkout**: Cloudflare > Workers & Pages > clickcreategrow-previews > Settings > Variables and Secrets > Add, type Secret, two times: `STRIPE_KEY` (the secret key) and `STRIPE_PUBLIC_KEY` (the publishable key). With both, the payment form opens on our own page. With only the first, Stripe's page opens. The test copy only accepts a sandbox key and the live copy only a live one. A restricted key needs write access to Checkout Sessions, Products, Prices and Payment Method Domains (that one is for Apple Pay and Google Pay on our page). Without a key, the plain $200 plan uses `CHECKOUT_URL`, and any other total reaches us by email.
 
@@ -112,4 +114,4 @@ Not covered by tests: the real Claude, Google, Turnstile, R2 and email services.
 
 ## Not built
 
-Expiry reminder email (needs a mailing address and opt-out), turning a preview into the paid site, reacting to cancelled plans and failed monthly payments, tax on cards and merch.
+Turning a preview into the paid site, reacting to cancelled plans and failed monthly payments, tax on cards and merch.

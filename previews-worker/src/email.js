@@ -1,8 +1,9 @@
 // Every email we send, all in one frame: our logo on top, one card, one main button. No person's name in the sender or the sign-off.
-// Customers get: their preview, one email per purchase, their finished site. The business inbox gets: new preview, new sale, their setup answers, and short notes.
+// Customers get: their preview, one reminder on its last day (never after buying), one email per purchase, their finished site (only if they bought one).
+// The business inbox gets two kinds: a new preview and a new sale. Anything else that reaches it is a problem that needs a person.
 import { esc } from './render.js';
 import { dollars, usd } from './prices.js';
-import { setupRows } from './setup.js';
+import { HOURS } from './setup.js';
 import { sitePages } from './trades.js';
 
 const INK = '#16161a', GREY = '#5c6470', LINE = '#e3e6ea', BLUE = '#2563EB', FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif", HOME = 'https://clickcreategrow.com';
@@ -17,11 +18,11 @@ const cell = `border-top:1px solid ${LINE};padding:13px 0;font:16px/1.45 ${FONT}
 const bill = (c, next) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">${c.lines.map(l => line(named(l), dollars(l.total), l.every ? 'every month' : 'one time')).join('')}${line('Paid today', dollars(c.today), '', true)}${c.monthly ? line('Then every month', dollars(c.monthly), next ? `starting ${next}` : '') : ''}</table>`;
 const named = l => l.qty > 1 ? `${l.name}s x ${l.qty}` : l.name;
 const tel = x => `tel:${String(x || '').replace(/[^\d+]/g, '')}`;
-const frame = (title, inner, foot, call = '') => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(title)}</title><style>@media(max-width:520px){.out{padding:0!important}.card{border-radius:0!important;border-left:0!important;border-right:0!important}.in{padding:26px 20px 14px!important}.top{padding:20px 20px 0!important}.btn,.btn td{width:100%!important}}</style></head>
+const frame = (title, inner, foot, call = '', legal = '') => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${esc(title)}</title><style>@media(max-width:520px){.out{padding:0!important}.card{border-radius:0!important;border-left:0!important;border-right:0!important}.in{padding:26px 20px 14px!important}.top{padding:20px 20px 0!important}.btn,.btn td{width:100%!important}}</style></head>
 <body style="margin:0;background:#f4f5f7"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#f4f5f7"><tr><td align="center" class="out" style="padding:32px 16px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" class="card" bgcolor="#ffffff" style="max-width:600px;background:#ffffff;border:1px solid ${LINE};border-radius:14px">
 <tr><td class="top" style="padding:26px 32px 0"><a href="${HOME}"><img src="cid:logo" width="196" height="24" alt="ClickCreateGrow" style="display:block;width:196px;height:auto;border:0;font:700 20px/1.2 ${FONT};color:${INK}"></a></td></tr>
 <tr><td class="in" style="padding:28px 32px 18px;font:16px/1.6 ${FONT};color:${INK}"><h1 style="margin:0 0 16px;font:700 26px/1.25 ${FONT};color:${INK}">${esc(title)}${call && ` &middot; <a href="${tel(call)}" style="color:${BLUE};white-space:nowrap">${esc(call)}</a>`}</h1>${inner}</td></tr></table>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px"><tr><td align="center" style="padding:20px 20px 28px;font:13px/1.6 ${FONT};color:${GREY}">${foot ? esc(foot) + '<br>' : ''}<a href="${HOME}" style="color:${GREY}">ClickCreateGrow</a></td></tr></table></td></tr></table></body></html>`;
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px"><tr><td align="center" style="padding:20px 20px 28px;font:13px/1.6 ${FONT};color:${GREY}">${foot ? esc(foot) + '<br>' : ''}<a href="${HOME}" style="color:${GREY}">ClickCreateGrow</a>${legal}</td></tr></table></td></tr></table></body></html>`;
 const plain = l => l.filter(Boolean).join('\n\n'), first = b => (b.name || '').trim().split(/\s+/)[0], city = b => (b.city || '').split(',')[0];
 const talk = env => env.BOOK_URL ? ['Book 15 minutes with Jordan', env.BOOK_URL] : null; // shows up once there is a real booking link
 const day = at => new Date(at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/New_York' });
@@ -30,22 +31,30 @@ export const nextBill = at => { const d = new Date(at), n = new Date(at); n.setU
 
 export function readyMessage(env, r, until, pic) {
   const b = r.brief, url = `${r.origin}/?k=${r.key}`, book = talk(env), rest = sitePages(b, r.spec, r.edit?.tabs).map(x => x.name).filter(n => n !== 'Home').join(', ');
-  const hi = `Hi ${first(b)}, here is the home page we made for ${b.business}. Open it on your phone and tap around.`, stay = `It is private, and it stays up until ${until}.`, like = `Press “Get this website” at the top of the page. It is ${dollars(usd('web'))} a month, with no setup fee and no contract.${rest ? ` Then we build your other pages: ${rest}.` : ''}`, change = 'Tell us in the “What would you change?” box at the bottom of your preview, or reply to this email. We make the change for you.';
+  const hi = `Hi ${first(b)}, here is the home page we made for ${b.business}. Open it on your phone and tap around.`, stay = `It is private, and it stays up until ${until}.`, like = `Press “Get this website” at the top of the page. It is ${dollars(usd('web'))} a month, with no setup fee and no contract.${rest ? ` Then we build your other pages: ${rest}.` : ''}`, change = 'Tell us in the box at the bottom of your preview, or reply to this email. We save it, and make all your changes right after you sign up, before your site goes online.';
   return { subject: `Your website preview for ${b.business}`, text: plain([hi, url, stay, `Like it? ${like}`, `Want something changed? ${change}`, book && `${book[0]}: ${book[1]}`, 'ClickCreateGrow']),
     html: frame('Your website preview is ready', p(esc(hi)) + picture(r, url, pic) + button(['See my website', url]) + (book ? quiet(book) : '') + p(esc(stay)) + h2('Like it?') + p(esc(like)) + h2('Want something changed?') + p(esc(change))) };
+}
+
+// Their free preview is about to come down. This one counts as advertising, so it carries our mailing address and a way to stop it.
+export function lastDayMessage(env, r, ends, pic, stop) {
+  const b = r.brief, name = first(b), url = `${r.origin}/buy?k=${r.key}`, at = new Date(ends).toLocaleString('en-US', { month: 'long', day: 'numeric', hour: 'numeric', timeZone: 'America/New_York' }).replace(' at ', ' at about '), book = talk(env);
+  const hi = `${name ? `Hi ${name}, the` : 'The'} free home page we made for ${b.business} comes down on ${at} Eastern time.`, keep = `To keep it, get your website before then. It is ${dollars(usd('web'))} a month, with no setup fee and no contract. We make any changes you want, build your other pages and put it online at your own web address.`, no = 'Not for you? You do not have to do anything. You owe nothing.', where = env.MAIL_ADDRESS || '[Mailing address goes here]';
+  return { subject: `Last day of your free preview for ${b.business}`, text: plain([hi, keep, `Get this website: ${url}`, book && `${book[0]}: ${book[1]}`, no, `ClickCreateGrow, ${where}`, `Stop these reminders: ${stop}`]), ...(stop.startsWith('https:') ? { headers: { 'List-Unsubscribe': `<${stop}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } } : {}),
+    html: frame('Last day of your free preview', p(esc(hi)) + picture(r, `${r.origin}/?k=${r.key}`, pic) + p(esc(keep), 'margin-top:24px') + button(['Get this website', url]) + (book ? quiet(book) : '') + p(esc(no), `color:${GREY}`), '', '', `<br>${esc(where)}<br><a href="${esc(stop)}" style="color:${GREY}">Unsubscribe</a>`) };
 }
 
 // One email per purchase, whatever they bought. It never asks them to send anything back: the one button opens the short form.
 export function paidMessage(env, r, c, at = Date.now()) {
   const b = r.brief, name = first(b), web = c.lines.some(l => l.key === 'web'), book = talk(env), next = nextBill(at), url = `${r.origin}/setup?k=${r.key}`, sent = !!r.setup?.sent;
   const hi = `Thank you${name ? `, ${name}` : ''}. Your payment went through${web ? `, and we are getting started on the full site for ${b.business}` : ' and we are getting started'}.`, pages = web ? `Your pages: ${sitePages(b, r.spec, r.edit?.tabs).map(x => x.name).join(', ')}.` : '';
-  const ask = sent ? 'You already sent us everything we need. If something changed, you can edit your answers.' : 'We have a few quick questions about what you bought. It takes about 3 minutes, and what we already know is filled in. If you did it right after paying, you are done.', go = [sent ? 'See my answers' : 'Finish setting up', url];
-  const after = web ? 'We build your other pages and show you the full site before it goes online.' : 'You see it before anything is final.', end = c.monthly ? 'There is no contract. To cancel, just reply to this email.' : '';
+  const ask = sent ? `We have your answers${web ? `, and your site will be ready within ${HOURS} hours. We email you the link` : ''}. If something changed, you can edit them.` : `Answer a few quick questions about what you bought. It takes about 3 minutes, and we only ask what we do not know yet.${web ? ` Your site will be ready within ${HOURS} hours after you finish them.` : ''} If you already did it, you are done.`, go = [sent ? 'See my answers' : 'Finish setting up', url];
+  const after = web ? 'We make your changes, build your other pages and set up your web address. When your site is online, you get one more email with the link.' : 'You see it before anything is final.', end = c.monthly ? 'There is no contract. To cancel, just reply to this email.' : '';
   return { subject: `You are all set${name ? `, ${name}` : ''}`,
     text: plain([hi, ask, `${go[0]}: ${url}`, ['What you got', ...c.lines.map(l => `${named(l)}: ${dollars(l.total)} ${l.every ? 'every month' : 'one time'}`), `Paid today: ${dollars(c.today)}`, ...(c.monthly ? [`Then every month: ${dollars(c.monthly)}, starting ${next}`] : [])].join('\n'), pages, `What happens next\n${after}`, book && `${book[0]}: ${book[1]}`, end, 'ClickCreateGrow']),
     html: frame('You are all set', p(esc(hi)) + p(esc(ask)) + button(go) + (book ? quiet(book) : '') + h2('What you got') + bill(c, next) + (pages ? p(esc(pages), 'margin-top:16px') : '') + h2('What happens next') + p(esc(after)) + (end ? p(esc(end), `color:${GREY}`) : '')) };
 }
-// Their own address, the real site, and nothing to do.
+// Only for someone who paid for a website and whose site is finished. Their own address, the real site, and nothing to do.
 export function liveMessage(env, r, url, pic, domain) {
   const b = r.brief, name = first(b), at = domain || url.replace(/^https?:\/\/|\/.*$/g, ''), hi = `${name ? `Hi ${name}, your` : 'Your'} website is finished and online at ${at}.`;
   return { subject: `Your website is live, ${name || b.business}`, text: plain([hi, url, 'ClickCreateGrow']), html: frame('Your website is live', p(`${esc(hi.slice(0, -at.length - 1))}<b>${esc(at)}</b>.`) + picture(r, url, pic) + button(['Visit my website', url])) };
@@ -56,24 +65,17 @@ export function liveMessage(env, r, url, pic, domain) {
 const reach = b => [['Name', b.name], ['Email', b.email, `mailto:${b.email}`], ['Phone', b.phone || 'not given', b.phone && tel(b.phone)]], flat = rows => rows.filter(x => x[1]).map(x => `${x[0]}: ${x[1]}`).join('\n');
 const headline = (what, b) => `${what}: ${b.business}${city(b) ? ` (${city(b)})` : ''}`, REPLY = 'Reply to this email to reach them.';
 export function newPreviewMessage(r, { until, title, why, go, pic }) {
-  const b = r.brief, f = r.form || {}, head = headline(title || 'New preview', b);
-  const rows = [['Business', b.business], ['What they do', b.trade], ['City', b.city], ...reach(b), ['Logo', b.logoKey ? 'sent' : 'none'], ['Photos', b.media?.length ? `${b.media.length} sent` : 'none'], ['Website now', b.link || 'none'], ['Colors', f.colors?.text], ['About them', f.about], ['Also wants', (f.addons || []).map(x => `${x.title} (${x.price})`).join(', ')], ['Preview until', until]];
-  return { subject: head + (b.phone ? ` · ${b.phone}` : ''), text: plain([why, flat(rows), `${go[0]}: ${go[1]}`, REPLY]), html: frame(head, (why ? p(esc(why)) : '') + facts(rows) + button(go) + picture(r, go[1], pic), REPLY, b.phone) };
+  const b = r.brief, f = r.form || {}, head = headline(title || 'New preview', b), open = !!title; // a title means a person has to do something, so it gets a button
+  const rows = [['Business', b.business], ['Google', b.placeId ? 'picked from Google' : 'typed in'], ['What they do', b.trade], ['City', b.city], ...reach(b), ['Logo', b.logoKey ? 'sent' : 'none'], ['Photos', b.media?.length ? `${b.media.length} sent` : 'none'], ['Website now', b.link || 'none'], ['Colors', f.colors?.text], ['About them', f.about], ['Also wants', (f.addons || []).map(x => `${x.title} (${x.price})`).join(', ')], ['Google Maps', b.placeId ? 'Open it' : '', `https://www.google.com/maps/place/?q=place_id:${b.placeId}`], ['Preview until', until], ['Preview', open ? '' : 'Open their website', go[1]]];
+  return { subject: head + (b.phone ? ` · ${b.phone}` : ''), text: plain([why, flat(rows), `${go[0]}: ${go[1]}`, REPLY]), html: frame(head, (why ? p(esc(why)) : '') + facts(rows) + (open ? button(go) : '') + picture(r, go[1], pic), REPLY, b.phone) };
 }
-export function saleMessage(env, r, c, { odd, at = Date.now(), subscription } = {}) {
-  const b = r.brief, head = headline(odd ? 'Check this order' : 'New sale', b), web = c.lines.some(l => l.key === 'web'), url = `${r.origin}/?k=${r.key}`, stripe = subscription && `https://dashboard.stripe.com/${env.TEST === '1' ? 'test/' : ''}subscriptions/${subscription}`;
+export function saleMessage(env, r, c, { odd, at = Date.now() } = {}) {
+  const b = r.brief, head = headline(odd ? 'Check this order' : 'New sale', b), web = c.lines.some(l => l.key === 'web'), url = `${r.origin}/order?a=${r.admin}`;
   const warn = odd ? `The payment and the order do not match. ${odd} Look at it in Stripe before building.` : '', rows = [['Business', b.business], ['What they do', b.trade], ['City', b.city], ...reach(b), ['Pages', web ? sitePages(b, r.spec, r.edit?.tabs).map(x => x.name).join(', ') : '']];
-  const next = r.setup?.sent ? 'They already answered the setup questions. The answers are in their own email.' : 'They have a short form for their details. You get one email with every answer when they send it. Nothing to do until then.';
-  return { subject: `${head}, ${dollars(c.today)}`, text: plain([warn, flat(rows), [...c.lines.map(l => `${named(l)}: ${dollars(l.total)} ${l.every ? 'a month' : 'one time'}`), `Paid today: ${dollars(c.today)}`, ...(c.monthly ? [`Then every month: ${dollars(c.monthly)}, starting ${nextBill(at)}`] : [])].join('\n'), next, `Their preview: ${url}`, stripe && `In Stripe: ${stripe}`]),
-    html: frame(head, (warn ? p(`<b>${esc(warn)}</b>`, 'color:#b42318') : '') + facts(rows) + h2('What they bought') + bill({ ...c, lines: c.lines.map(l => ({ ...l, name: l.name.replace(/^Your w/, 'W') })) }, nextBill(at)) + h2('What happens next') + p(esc(next)) + button(['Open their preview', url]) + (stripe ? quiet(['See the payment in Stripe', stripe]) : ''), REPLY, b.phone) };
+  const next = r.setup?.sent ? `They already finished their form.${web ? ` Their site is due within ${HOURS} hours.` : ''} All their answers are on the order page.` : `They have a short form to fill in.${web ? ` The ${HOURS} hours start when they finish it.` : ''} Their answers and photos show up on the order page.`;
+  return { subject: `${head}, ${dollars(c.today)}`, text: plain([warn, flat(rows), [...c.lines.map(l => `${named(l)}: ${dollars(l.total)} ${l.every ? 'a month' : 'one time'}`), `Paid today: ${dollars(c.today)}`, ...(c.monthly ? [`Then every month: ${dollars(c.monthly)}, starting ${nextBill(at)}`] : [])].join('\n'), next, `The order: ${url}`]),
+    html: frame(head, (warn ? p(`<b>${esc(warn)}</b>`, 'color:#b42318') : '') + facts(rows) + h2('What they bought') + bill({ ...c, lines: c.lines.map(l => ({ ...l, name: l.name.replace(/^Your w/, 'W') })) }, nextBill(at)) + h2('What happens next') + p(esc(next)) + button(['Open the order', url]), REPLY, b.phone) };
 }
-// Everything they answered in the short form, one group per thing they bought, with a link to each file.
-export function setupMessage(r, c, again) {
-  const b = r.brief, head = headline(again ? 'Changed answers' : 'Ready to build', b), groups = setupRows(b, c, r.setup), url = `${r.origin}/setup?k=${r.key}`, files = (r.setup?.files || []).map(f => [f.kind === 'photo' ? 'Photo or video' : f.kind === 'logo' ? 'Logo' : 'Logo they like', f.name, `${r.origin}/media/up-${f.id}?k=${r.key}`]);
-  return { subject: head, text: plain([...groups.map(([t, rows]) => `${t}\n${flat(rows)}`), files.length && `Files\n${files.map(f => `${f[1]}: ${f[2]}`).join('\n')}`, `Their answers: ${url}`, REPLY]),
-    html: frame(head, p(again ? 'They changed their answers. This is the full list as it is now.' : 'They sent their details. Here is everything.') + groups.map(([t, rows]) => h2(t) + facts(rows)).join('') + (files.length ? h2('Files') + facts(files) : '') + button(['Open their answers', url]), REPLY, b.phone) };
-}
-
 /* ---------- sending ---------- */
 let logo; // the same small file every time
 async function send(env, to, reply, m, pic) {
@@ -84,8 +86,8 @@ async function send(env, to, reply, m, pic) {
 const theirs = (env, r) => env.TEST === '1' ? env.OWNER_EMAIL : r.brief.email; // in test mode nobody but us gets email
 export const mailReady = (env, r, until, pic) => send(env, theirs(env, r), env.FROM, readyMessage(env, r, until, !!pic), pic);
 export const mailPaid = (env, r, c, at) => send(env, theirs(env, r), env.OWNER_EMAIL, paidMessage(env, r, c, at));
-export const mailLive = (env, r, url, pic, domain) => send(env, theirs(env, r), env.OWNER_EMAIL, liveMessage(env, r, url, !!pic, domain), pic);
+export const mailLive = (env, r, url, pic, domain) => !r.paid?.cart.lines.some(l => l.key === 'web') ? Promise.reject(new Error('no website was paid for')) : send(env, theirs(env, r), env.OWNER_EMAIL, liveMessage(env, r, url, !!pic, domain), pic);
 export const mailNew = (env, r, o, pic) => send(env, env.OWNER_EMAIL, theirs(env, r), newPreviewMessage(r, { ...o, pic: !!pic }), pic);
 export const mailSale = (env, r, c, o) => send(env, env.OWNER_EMAIL, theirs(env, r), saleMessage(env, r, c, o));
-export const mailSetup = (env, r, c, again) => send(env, env.OWNER_EMAIL, theirs(env, r), setupMessage(r, c, again));
+export const mailLastDay = (env, r, ends, pic, stop) => send(env, theirs(env, r), env.FROM, lastDayMessage(env, r, ends, !!pic, stop), pic);
 export const mailOwner = (env, subject, lines, links = []) => send(env, env.OWNER_EMAIL, '', { subject, text: [...lines, ...links.map(l => `${l[0]}: ${l[1]}`)].join('\n\n'), html: frame(subject, lines.filter(Boolean).map(x => p(esc(x))).join('') + links.map(button).join('')) });

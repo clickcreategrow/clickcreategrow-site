@@ -1,4 +1,5 @@
-// The short form right after paying. It asks only about what they bought, starts with what we already know, saves by itself and can be finished
+// The short form right after paying. It asks only about what they bought, never asks twice for something they already told us (the preview form, the
+// change box, the checkout), saves by itself and can be finished
 // any time from the email. Nothing in it is required, so nobody is ever stuck, and nobody has to email us their details.
 import { esc } from './render.js';
 import { dollars } from './prices.js';
@@ -6,43 +7,45 @@ import { dollars } from './prices.js';
 const kinds = c => new Set((c?.lines || []).map(l => l.key.replace(/\d+$/, '')));
 const line = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').trim().slice(0, n), text = (v, n) => String(v ?? '').replace(/[\u0000-\u0009\u000b-\u001f\u007f<>]/g, ' ').trim().slice(0, n);
 
-// Every question, in the order it is asked. `for`: the thing they bought. `start`: what we already know. `us`: its name in our own email.
+// A site they already have, unless the link is only a social or maps page.
+const site = b => { try { const h = new URL(/^https?:/.test(b.link) ? b.link : 'https://' + b.link).hostname.replace(/^www\./, ''); return b.link && /\./.test(h) && !/(facebook|instagram|tiktok|yelp|linktr|google|goo\.gl|youtube|linkedin)/.test(h) ? h : ''; } catch { return ''; } };
+// Every question, in the order it is asked. `for`: what they bought (the first one they have shows it, so a phone number is asked once).
+// `start(brief, setup)`: what we already know. `skip`: not asked at all. `us`: its name on our own order page.
 const Q = [
-  { for: 'web', key: 'address_kind', us: 'Web address', pick: [['new', 'I need one'], ['have', 'I already have one']], start: () => 'new', label: 'Your web address' },
-  { for: 'web', key: 'domain', us: 'Address they want', label: 'Which one?', hint: 'Like yourbusiness.com. If you need one, we get it for you, in your name. If that one is taken, we show you what is free.', place: 'yourbusiness.com', n: 120, type: 'url' },
-  { for: 'web', key: 'phone', us: 'Phone on the site', label: 'Phone number for your site', start: b => b.phone, n: 30, type: 'tel' },
-  { for: 'web', key: 'address', us: 'Street address', label: 'Street address', hint: 'Leave it empty if you go to your customers.', n: 160, auto: 'street-address' },
-  { for: 'web', key: 'hours', us: 'Hours', label: 'Hours', place: 'Mon to Fri 9 to 6\nSat 10 to 2', n: 400, rows: 3 },
-  { for: 'web', key: 'photos', files: 'photo', us: 'Photos', label: 'Photos or videos', hint: 'Your work, your place, your team. If you skip this, we keep the ones in your preview.', many: true },
-  { for: 'web', key: 'logofile', files: 'logo', us: 'Logo', label: 'Your logo', hint: 'If you skip this, we keep the one in your preview.', skip: (b, k) => b.logoKey || k.has('logo') },
-  { for: 'web', key: 'notes', us: 'Wants changed', label: 'Anything you want different?', place: 'Example: take out catering and add our lunch special', n: 1500, rows: 4 },
-  { for: 'logo', key: 'logo_colors', us: 'Colors', label: 'Colors you like', place: 'Example: dark green and gold', n: 200 },
-  { for: 'logo', key: 'logo_idea', us: 'Idea', label: 'Anything you want in it?', place: 'Example: a palm tree, or just our name', n: 600, rows: 3 },
-  { for: 'logo', key: 'logopics', files: 'idea', us: 'Logos they like', label: 'Logos you like', hint: 'A picture of any logo whose style you like.', many: true },
-  { for: 'mct', key: 'mct_phone', us: 'Number customers call', label: 'The number your customers call', start: b => b.phone, n: 30, type: 'tel' },
-  { for: 'mct', key: 'mct_text', us: 'The text', label: 'The text they get when you miss a call', start: b => `Hi, this is ${b.business}. Sorry we missed your call. How can we help?`, n: 300, rows: 3 },
-  { for: 'lead', key: 'lead_who', us: 'Best customers', label: 'Who are your best customers?', place: 'Example: offices with 20 or more people', n: 600, rows: 3 },
-  { for: 'lead', key: 'lead_where', us: 'Area', label: 'Where should we look?', start: b => b.city, n: 200 },
-  { for: 'cards', key: 'card_name', us: 'Name on the card', label: 'Name on the card', start: b => b.name, n: 80, auto: 'name' },
-  { for: 'cards', key: 'card_title', us: 'Title', label: 'Title', place: 'Example: Owner', n: 80 },
-  { for: 'cards', key: 'card_phone', us: 'Phone', label: 'Phone', start: b => b.phone, n: 30, type: 'tel' },
-  { for: 'cards', key: 'card_email', us: 'Email', label: 'Email', start: b => b.email, n: 160, type: 'email' },
-  { for: 'cards', key: 'card_ship', us: 'Ship to', label: 'Where do we ship them?', place: 'Street, city, state and ZIP', n: 240, rows: 2, auto: 'shipping street-address' },
+  { for: ['web'], key: 'address_kind', us: 'Web address', pick: [['new', 'I need one'], ['have', 'I already have one']], start: b => site(b) ? 'have' : 'new', label: 'Your web address' },
+  { for: ['web'], key: 'domain', us: 'Address they want', start: site, label: 'Which one?', hint: 'Like yourbusiness.com. If you need one, we get it for you, in your name. If that one is taken, we show you what is free.', place: 'yourbusiness.com', n: 120, type: 'url' },
+  { for: ['web', 'mct', 'cards'], key: 'phone', us: 'Business phone', label: 'The phone number your customers call', start: b => b.phone, n: 30, type: 'tel' },
+  { for: ['web'], key: 'address', us: 'Street address', label: 'Street address', hint: 'Leave it empty if you go to your customers.', n: 160, auto: 'street-address' },
+  { for: ['web'], key: 'hours', us: 'Hours', label: 'Hours', place: 'Mon to Fri 9 to 6\nSat 10 to 2', n: 400, rows: 3 },
+  { for: ['web'], key: 'photos', files: 'photo', us: 'Photos', label: b => b.media.length ? 'More photos or videos' : 'Photos or videos', hint: b => b.media.length ? 'We have the ones you already sent. Add more only if you want.' : 'Your work, your place, your team. If you skip this, we keep the ones in your preview.', many: true },
+  { for: ['web'], key: 'logofile', files: 'logo', us: 'Logo', label: 'Your logo', hint: 'If you skip this, we keep the one in your preview.', skip: (b, k) => b.logoKey || k.has('logo') },
+  { for: ['web'], key: 'notes', us: 'Wants changed', label: 'Anything you want different?', start: (b, s) => s?.asked, hint: (b, s) => s?.asked ? 'This is what you told us on your preview. Add to it if you want.' : '', place: 'Example: take out catering and add our lunch special', n: 6000, rows: 4 },
+  { for: ['logo'], key: 'logo_colors', us: 'Colors', label: 'Colors you like', start: b => b.colorText, place: 'Example: dark green and gold', n: 200 },
+  { for: ['logo'], key: 'logo_idea', us: 'Idea', label: 'Anything you want in it?', place: 'Example: a palm tree, or just our name', n: 600, rows: 3 },
+  { for: ['logo'], key: 'logopics', files: 'idea', us: 'Logos they like', label: 'Logos you like', hint: 'A picture of any logo whose style you like.', many: true },
+  { for: ['mct'], key: 'mct_text', us: 'The text', label: 'The text people get when you miss their call', start: b => `Hi, this is ${b.business}. Sorry we missed your call. How can we help?`, n: 300, rows: 3 },
+  { for: ['lead'], key: 'lead_who', us: 'Best customers', label: 'Who are your best customers?', place: 'Example: offices with 20 or more people', n: 600, rows: 3 },
+  { for: ['lead'], key: 'lead_where', us: 'Area', label: 'Where should we look?', start: b => b.city, n: 200 },
+  { for: ['cards'], key: 'card_lines', us: 'On the card', label: 'What goes on your cards', hint: 'We add your business name, logo, phone number and web address.', start: b => [b.name, b.email].filter(Boolean).join('\n'), n: 400, rows: 3 },
+  { for: ['cards'], key: 'card_ship', us: 'Ship to', label: 'Where do we ship them?', hint: (b, s, k) => k.has('web') ? 'Leave it empty if it is the street address above.' : '', place: 'Street, city, state and ZIP', n: 240, rows: 2, auto: 'shipping street-address' },
 ];
 const PARTS = { web: ['Your website', 'We already have your home page. This is for the rest.'], logo: ['Your logo', 'You see it before we use it.'], mct: ['Missed-call text back', 'We wrote the text for you. Change it if you want.'], lead: ['Lead finder', 'So we look for the right people.'], cards: ['Your business cards', 'You see the design before we print.'] };
 
-const asked = (b, c) => { const k = kinds(c); return Q.filter(q => k.has(q.for) && !q.skip?.(b, k)); };
-export const answers = (b, c, setup) => Object.fromEntries(asked(b, c).filter(q => !q.files).map(q => [q.key, setup?.v?.[q.key] ?? q.start?.(b) ?? '']));
+const asked = (b, c, s) => { const k = kinds(c), say = x => typeof x === 'function' ? x(b, s, k) : x; return Q.filter(q => q.for.some(x => k.has(x)) && !q.skip?.(b, k)).map(q => ({ ...q, for: q.for.find(x => k.has(x)), label: say(q.label), hint: say(q.hint) })); };
+export const answers = (b, c, setup) => Object.fromEntries(asked(b, c).filter(q => !q.files).map(q => [q.key, setup?.v?.[q.key] ?? q.start?.(b, setup) ?? '']));
 // Only the questions they were asked, cut to size. Anything else a browser sends is dropped.
 export const cleanAnswers = (b, c, d) => Object.fromEntries(asked(b, c).filter(q => !q.files && typeof d?.[q.key] === 'string').map(q => [q.key, q.pick ? (q.pick.some(x => x[0] === d[q.key]) ? d[q.key] : q.pick[0][0]) : q.rows ? text(d[q.key], q.n) : line(d[q.key], q.n)]));
+// 72 hours, counted from the later of the two: the money arrived, or they finished the form. Only websites have a promise.
+export const HOURS = 72;
+export const doneBy = r => r.paid && r.setup?.sent && r.paid.cart.lines.some(l => l.key === 'web') ? Math.max(r.paid.at, r.setup.sent) + HOURS * 3600_000 : 0;
 export const FILE_KINDS = { photo: 24, logo: 1, idea: 6 };
 export const canUpload = (b, c, kind) => asked(b, c).some(q => q.files === kind);
-// The answers, grouped by what they bought, for our own email.
+// The answers, grouped by what they bought, for our own page.
 export function setupRows(b, c, setup) {
   const v = answers(b, c, setup), files = setup?.files || [];
   return Object.keys(PARTS).filter(k => kinds(c).has(k)).map(k => [PARTS[k][0].replace('Your w', 'W').replace('Your l', 'L').replace('Your b', 'B'), asked(b, c).filter(q => q.for === k).map(q => {
-    if (!q.files) return [q.us, q.pick ? (v[q.key] === 'have' ? 'already has one' : 'needs a new one') : v[q.key] || (['domain', 'card_ship', 'lead_who'].includes(q.key) ? 'not given yet' : '')];
-    const n = files.filter(f => f.kind === q.files).length; return [q.us, n ? `${n} sent` : q.files === 'photo' ? 'keep the ones in the preview' : ''];
+    if (!q.files) return [q.us, q.pick ? (v[q.key] === 'have' ? 'already has one' : 'needs a new one') : v[q.key] || (q.key === 'card_ship' && v.address ? 'same as the street address' : 'not given')];
+    const n = files.filter(f => f.kind === q.files).length; return [q.us, n ? `${n} sent` : q.files === 'idea' ? 'none' : b.media.length && q.files === 'photo' ? `${b.media.length} sent with the first form` : 'keep the preview\'s'];
   })]);
 }
 
@@ -72,15 +75,17 @@ F.addEventListener('change',function(e){if(e.target.type!=='file')return;var x=e
 (function next(){var f=list[n++];if(!f){drop.classList.remove('busy');label.textContent=was;x.value='';return}label.textContent='Sending '+n+' of '+list.length;if(f.size>95e6){err.textContent=f.name+' is too big. The limit is 95 MB.';return next()}
 fetch(B+'/setup/file?kind='+box.dataset.kind+'&name='+encodeURIComponent(f.name),{method:'PUT',headers:{'content-type':f.type||'application/octet-stream'},body:f}).then(function(r){return r.json().then(function(j){if(!r.ok)throw j;box.querySelector('.files').innerHTML=j.html})}).catch(function(j){err.textContent=j&&j.error==='many'?'That is as many as we can take here.':j&&j.error==='type'?f.name+' is not a picture or video we can open.':f.name+' did not go through. Please try it again.'}).then(next)})()});
 F.addEventListener('click',function(e){var b=e.target.closest('[data-remove]');if(!b)return;b.disabled=true;var box=b.closest('[data-kind]');post('/setup/remove',{id:b.closest('li').dataset.id}).then(function(j){box.querySelector('.files').innerHTML=j.html}).catch(function(){b.disabled=false})});
-F.addEventListener('submit',function(e){e.preventDefault();clearTimeout(t);dirty=false;var b=F.querySelector('[data-send]'),d=data();d.done=true;b.disabled=true;F.querySelector('.send .err').textContent='';post('/setup',d).then(function(){var g=document.getElementById('got');g.hidden=false;F.hidden=true;document.getElementById('ask').hidden=true;scrollTo(0,0);g.focus({preventScroll:true})}).catch(function(){F.querySelector('.send .err').textContent='That did not go through. Please try again.'}).then(function(){b.disabled=false})});
+F.addEventListener('submit',function(e){e.preventDefault();clearTimeout(t);dirty=false;var b=F.querySelector('[data-send]'),d=data();d.done=true;b.disabled=true;F.querySelector('.send .err').textContent='';post('/setup',d).then(function(j){var y=document.querySelector('[data-due]');if(y&&j.due)y.textContent=j.due;var g=document.getElementById('got');g.hidden=false;F.hidden=true;document.getElementById('ask').hidden=true;scrollTo(0,0);g.focus({preventScroll:true})}).catch(function(){F.querySelector('.send .err').textContent='That did not go through. Please try again.'}).then(function(){b.disabled=false})});
 document.querySelector('[data-edit]').addEventListener('click',function(){F.hidden=false;document.getElementById('got').hidden=true;F.scrollIntoView()})})();`;
 
-export function setupPage({ base, brief: b, cart, paid, waiting, setup }) {
+const day = at => new Date(at).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' });
+export function setupPage({ base, brief: b, cart, paid, waiting, setup, due }) {
   const v = answers(b, cart, setup), files = setup?.files || [], k = kinds(cart), sent = !!setup?.sent;
+  const promise = !k.has('web') ? 'We take it from here.' : waiting ? `Your site will be ready within ${HOURS} hours after your bank payment arrives.` : `Your site will be ready within ${HOURS} hours<span data-due>${due ? `, by ${day(due)}` : ''}</span>. We email you the link.`;
   const status = waiting ? `<p class="paid">Your bank payment of ${dollars(waiting.today)} is on its way. Banks take a few days, and we start as soon as it arrives.</p>` : paid ? `<p class="paid">Paid today: ${dollars(paid.today)}.${paid.monthly ? ` Then ${dollars(paid.monthly)} a month.` : ''}</p>` : '';
   return { title: 'You are all set', js: JS.replace('BASE', JSON.stringify(base)), html: `<main class="setup"><h1>You are all set</h1>${status}
-<div id="got" class="got" tabindex="-1"${sent ? '' : ' hidden'}><h2>We got your answers</h2><p>Nothing else to do. ${k.has('web') ? 'We build your other pages, and you see the full site before it goes online.' : 'We take it from here.'}</p><p><button type="button" class="lnk" style="padding-left:0" data-edit>Change my answers</button></p></div>
-<p class="lead" id="ask"${sent ? ' hidden' : ''}>Last thing: a few quick questions. It takes about 3 minutes. Skip anything you want, and come back any time from the link in your email.</p>
-<form id="setup"${sent ? ' hidden' : ''}>${Object.keys(PARTS).filter(x => k.has(x)).map(x => `<section><h2>${PARTS[x][0]}</h2><p>${PARTS[x][1]}</p>${asked(b, cart).filter(q => q.for === x).map(q => field(q, v, base, files)).join('')}</section>`).join('')}
+<div id="got" class="got" tabindex="-1"${sent ? '' : ' hidden'}><h2>We got your answers</h2><p>Nothing else to do. ${promise}</p><p><button type="button" class="lnk" style="padding-left:0" data-edit>Change my answers</button></p></div>
+<p class="lead" id="ask"${sent ? ' hidden' : ''}>A few quick questions, about 3 minutes.${k.has('web') ? ` Your site is ready within ${HOURS} hours after you send them${waiting ? ' and your payment arrives' : ''}.` : ''} We only ask what you have not told us yet. Skip anything you want, or finish later from the link in your email.</p>
+<form id="setup"${sent ? ' hidden' : ''}>${Object.keys(PARTS).filter(x => k.has(x)).map(x => `<section><h2>${PARTS[x][0]}</h2><p>${PARTS[x][1]}</p>${asked(b, cart, setup).filter(q => q.for === x).map(q => field(q, v, base, files)).join('')}</section>`).join('')}
 <div class="send"><button data-send>Send my answers</button><p data-state role="status">It saves as you go.</p><p class="err" role="alert"></p></div></form></main>` };
 }

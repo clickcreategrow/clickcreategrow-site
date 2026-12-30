@@ -11,12 +11,13 @@ import { tooMany, context, renderPage, findPage } from './render.js';
 import { liveParts } from './live.js';
 import { nearby } from './near.js';
 import { chooseLook, readLogo, useLogo, guideKey, shufflePhotos } from './looks.js';
-import { livePage, ownerBox, pageList, money, notePage, approvePage, expiredPage } from './pages.js';
-import { mailReady, mailOwner, mailPaid, mailNew, mailSale, mailLive, mailSetup } from './email.js';
+import { livePage, ownerBox, pageList, money, notePage, approvePage, expiredPage, askList, stopPage } from './pages.js';
+import { orderPage } from './order.js';
+import { mailReady, mailOwner, mailPaid, mailNew, mailSale, mailLive, mailLastDay } from './email.js';
 import { testPage } from './testpage.js';
 import { TRADES, sitePages, changePages } from './trades.js';
 import { cartFor, cartJson, buyPage, donePage } from './buy.js';
-import { cleanAnswers, canUpload, fileList, FILE_KINDS } from './setup.js';
+import { cleanAnswers, canUpload, fileList, doneBy, FILE_KINDS } from './setup.js';
 import { item, dollars, sellable, cartOf, sampleCart } from './prices.js';
 import { compareSite, compareStripe } from './price-check.js';
 import { stripeOn, openCheckout, closeCheckout, readCheckout, compareOrder, publicKey, scriptUrl, policy } from './stripe.js';
@@ -36,6 +37,8 @@ export default {
   async fetch(request, env) {
     const u = new URL(request.url), dev = env.DEV === '1', test = env.TEST === '1' && u.hostname !== 'previews';
     if (u.pathname.startsWith('/_a/')) return asset(u.pathname, env);
+    // "Unsubscribe" in the reminder. Opening it changes nothing, because email apps open links by themselves; the button does, and so does the one in Gmail.
+    const stop = /^\/stop\/([a-z0-9]{24})$/.exec(u.pathname)?.[1]; if (stop) { if (request.method === 'POST') await ledger(env).stop(stop); return html(stopPage(request.method === 'POST')); }
     // Only the main site can start a preview: "previews" is the service-binding host, not a public address.
     if (u.pathname === '/start' && (u.hostname === 'previews' || dev)) return request.method === 'POST' ? start(request, env, u) : json({ ok: false }, 405);
     if (u.pathname === '/places' && (u.hostname === 'previews' || dev)) return places(request, env, u);
@@ -152,8 +155,11 @@ export class Ledger extends DurableObject {
   async once(k, ms) { const t = await this.ctx.storage.get('once:' + k); if (t && Date.now() - t < ms) return false; await this.ctx.storage.put('once:' + k, Date.now()); return true; }
   constructor(ctx, env) {
     super(ctx, env); this.sql = ctx.storage.sql;
-    this.sql.exec('CREATE TABLE IF NOT EXISTS leads(id TEXT PRIMARY KEY, ip TEXT, email TEXT, slug TEXT, key TEXT, at INTEGER); CREATE TABLE IF NOT EXISTS spend(month TEXT PRIMARY KEY, usd REAL, warned INTEGER DEFAULT 0); CREATE TABLE IF NOT EXISTS sent(slug TEXT PRIMARY KEY); CREATE TABLE IF NOT EXISTS building(slug TEXT PRIMARY KEY, at INTEGER); CREATE TABLE IF NOT EXISTS said(n INTEGER PRIMARY KEY, trade TEXT, words TEXT); CREATE TABLE IF NOT EXISTS looks(n INTEGER PRIMARY KEY, trade TEXT, look TEXT, top TEXT)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS leads(id TEXT PRIMARY KEY, ip TEXT, email TEXT, slug TEXT, key TEXT, at INTEGER); CREATE TABLE IF NOT EXISTS spend(month TEXT PRIMARY KEY, usd REAL, warned INTEGER DEFAULT 0); CREATE TABLE IF NOT EXISTS sent(slug TEXT PRIMARY KEY); CREATE TABLE IF NOT EXISTS building(slug TEXT PRIMARY KEY, at INTEGER); CREATE TABLE IF NOT EXISTS said(n INTEGER PRIMARY KEY, trade TEXT, words TEXT); CREATE TABLE IF NOT EXISTS looks(n INTEGER PRIMARY KEY, trade TEXT, look TEXT, top TEXT); CREATE TABLE IF NOT EXISTS quiet(who TEXT PRIMARY KEY, token TEXT, off INTEGER DEFAULT 0)');
   }
+  // Who gets no reminders: people who unsubscribed and people who bought. Kept as a fingerprint of the address, never the address itself.
+  quiet(who, off = 0) { this.sql.exec('INSERT OR IGNORE INTO quiet(who, token) VALUES(?, ?)', who, token()); if (off) this.sql.exec('UPDATE quiet SET off = 1 WHERE who = ?', who); return this.sql.exec('SELECT token, off FROM quiet WHERE who = ?', who).one(); }
+  stop(t) { this.sql.exec('UPDATE quiet SET off = 1 WHERE token = ?', t); }
   admit({ id, ip, email, slug, key }) {
     this.sql.exec('DELETE FROM leads WHERE at < ?', Date.now() - 30 * DAY);
     const old = this.sql.exec('SELECT slug, key FROM leads WHERE id = ?', id).toArray()[0];
@@ -246,6 +252,7 @@ export class Preview extends DurableObject {
         await this.hold(r, 'It did not finish after 4 tries. Open it to try again.');
       } finally { await ledger(this.env).release(r.slug); }
     }
+    await this.remind(r);
     await this.deliver(r);
   }
   async hold(r, why) { r.status = 'held'; r.why = why; await this.save(r); this.say({ t: 'held' }); }
@@ -314,11 +321,22 @@ export class Preview extends DurableObject {
   // The whole set of emails for one sample preview, to our own inbox.
   async samples() {
     const r = await this.load(); if (!r?.spec || this.env.TEST !== '1') return ''; const pic = await this.shot(r), url = `${r.origin}/?k=${r.key}`;
-    const sold = { ...r, setup: { v: { domain: 'ricosburgers.com', hours: 'Mon to Fri 11 to 9', notes: 'Take out catering and add our lunch special.', logo_colors: 'Red and yellow', lead_who: 'Offices that order lunch for the team', card_ship: '123 Example St, Miami, FL 33101' }, files: [] } }, all = sampleCart(); let n = 0;
-    const env = { ...this.env, ASSETS: this.env.ASSETS, EMAIL: { send: m => this.env.EMAIL.send({ ...m, subject: `[Sample ${++n} of 6, ${n < 4 ? 'customer' : 'you'}] ${m.subject}` }) } };
-    await mailReady(env, r, this.until(r), pic); await mailPaid(env, sold, all); await mailLive(env, r, url, pic, 'ricosburgers.com');
-    await mailNew(env, r, { until: this.until(r), go: ['See their preview', url] }, pic); await mailSale(env, sold, all, {}); await mailSetup(env, sold, all);
+    const all = sampleCart(), sold = { ...r, paid: r.paid || { cart: all }, setup: null }; let n = 0;
+    const env = { ...this.env, ASSETS: this.env.ASSETS, EMAIL: { send: m => this.env.EMAIL.send({ ...m, subject: `[Sample ${++n} of 6, ${n < 5 ? 'customer' : 'you'}] ${m.subject}` }) } };
+    await mailReady(env, r, this.until(r), pic); await mailLastDay(env, r, r.at + +this.env.KEEP_DAYS * DAY, pic, `${new URL(r.origin).origin}/stop/${(await ledger(this.env).quiet('sample')).token}`);
+    await mailPaid(env, sold, all); await mailLive(env, sold, url, pic, 'ricosburgers.com'); await mailNew(env, r, { until: this.until(r), go: ['See their preview', url] }, pic); await mailSale(env, sold, all, {});
     return pic ? 'With the picture of the site.' : 'The picture of the site did not work this time.';
+  }
+
+  // One reminder, 24 hours before the preview comes down. Never to someone who bought or unsubscribed, and never without our mailing address on it.
+  remindAt(r) { return r.at + (+this.env.KEEP_DAYS - 1) * DAY; }
+  async who(r) { return this.env.TEST === '1' ? r.slug : [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(r.brief.email.toLowerCase())))].map(x => x.toString(16).padStart(2, '0')).join(''); }
+  async remind(r) {
+    const ends = r.at + +this.env.KEEP_DAYS * DAY; if (r.reminded || r.status !== 'ready' || !r.mail?.customer || taken(r) || Date.now() < this.remindAt(r) || Date.now() > ends) return;
+    if (this.env.TEST !== '1' && this.env.DEV !== '1' && !this.env.MAIL_ADDRESS) { r.reminded = 'no mailing address'; return this.save(r); }
+    try { const q = await ledger(this.env).quiet(await this.who(r)); if (!q.off) await mailLastDay(this.env, r, ends, await this.shot(r), `${new URL(r.origin).origin}/stop/${q.token}`); r.reminded = Date.now(); }
+    catch (e) { console.error('email', r.slug, 'last day', e?.message); r.remindTries = (r.remindTries || 0) + 1; if (r.remindTries >= 5) r.reminded = 'failed'; }
+    await this.save(r);
   }
 
   // Emails are sent once each; the flags survive restarts.
@@ -330,8 +348,8 @@ export class Preview extends DurableObject {
       if (r.status === 'approve') await once('ask', async () => mailNew(this.env, r, { title: 'Approve this preview', why: 'They have not been sent anything yet.', go: approve }, await this.shot(r, r.admin)));
       if (r.status === 'held') await once('held', () => mailNew(this.env, r, { title: 'Needs you', why: `${r.why || ''} They were told they will hear back within 72 hours.`.trim(), go: ['Open it', approve[1]] }));
       if (r.status === 'ready') {
-        const pic = mail.customer && mail.copy ? null : await this.shot(r); await once('customer', () => mailReady(this.env, r, this.until(r), pic));
-        await once('copy', () => mailNew(this.env, r, { until: this.until(r), go: ['See their preview', `${base}/?k=${r.key}`] }, pic));
+        const pic = mail.customer && (mail.copy || mail.ask) ? null : await this.shot(r); await once('customer', () => mailReady(this.env, r, this.until(r), pic));
+        if (!mail.ask) await once('copy', () => mailNew(this.env, r, { until: this.until(r), go: ['See their preview', `${base}/?k=${r.key}`] }, pic));
         await ledger(this.env).markSent(r.slug);
       }
       await this.ctx.storage.setAlarm(this.next(r));
@@ -361,8 +379,12 @@ export class Preview extends DurableObject {
       const n = Math.max(0, Math.min(PHOTOS_PER_VIEW, +u.searchParams.get('n') || 0));
       try { return json(await liveInfo(this.env, r.brief.placeId, n, want => ledger(this.env).google('photos', want))); } catch (e) { console.error('google', e?.message); return json({ ok: false }, 502); }
     }
-    if (path.startsWith('/media/up-') && !owner) return json({ ok: false }, 404);
+    if (path.startsWith('/media/up-') && !owner && !admin) return json({ ok: false }, 404);
     if (path.startsWith('/media/')) return this.media(r, decodeURIComponent(path.slice(7)), +u.searchParams.get('w') || 0, request);
+    if (path === '/order') { // our own page for this order, from the sale email
+      if (!admin || !taken(r)) return html(notePage('That link is not right', 'Open the newest email and try again.'), 403);
+      return html(orderPage({ base, r, cart: orderOf(r), setup: this.answers(r), stripe: r.paid?.subscription && `https://dashboard.stripe.com/${this.env.TEST === '1' ? 'test/' : ''}subscriptions/${r.paid.subscription}` }));
+    }
     if (path === '/approve') {
       if (!admin) return html(notePage('That link is not right', 'Open the newest email and try again.'), 403);
       if (request.method === 'POST' && r.spec && ['approve', 'held'].includes(r.status)) { r.status = 'ready'; await this.save(r); await this.ctx.storage.setAlarm(Date.now()); }
@@ -376,13 +398,14 @@ export class Preview extends DurableObject {
     if (!r.spec) return html(notePage('Nothing to show yet', r.why || ''));
     if ((path === '/buy' || path === '/paid' || path === '/setup') && owner && r.status === 'ready') {
       if (r.checkout && !r.paid && stripeOn(this.env)) await this.settle(r).catch(e => console.error('stripe', r.slug, e?.message));
-      if (taken(r)) return html(donePage({ base, brief: r.brief, cart: orderOf(r), paid: r.paid, waiting: !r.paid && r.checkout?.pending && r.checkout.cart, setup: r.setup }));
+      if (taken(r)) return html(donePage({ base, brief: r.brief, cart: orderOf(r), paid: r.paid, waiting: !r.paid && r.checkout?.pending && r.checkout.cart, setup: this.answers(r), due: doneBy(r) }));
       return path !== '/buy' ? Response.redirect(`${r.origin}/buy`, 302) : html(buyPage({ base, brief: r.brief, spec: r.spec, edit: r.edit, cart: cartFor(r), pay: stripeOn(this.env) || !!this.link(r), pk: publicKey(this.env), script: scriptUrl(this.env) }), 200, policy(this.env));
     }
     const page = findPage(r.brief, path); if (!page) return html(notePage('That page is not here', 'Go back to the home page of this preview.', base + '/'), 404);
     const c = context({ brief: r.brief, spec: r.spec, edit: r.edit, base, owner: owner && r.status === 'ready', bought: owner && taken(r), google: this.google() });
-    return html(renderPage(c, page, { extra: c.owner ? ownerBox({ base, until: this.until(r), wanted: taken(r), brief: r.brief, spec: c.s, tabs: r.edit?.tabs, setup: r.setup, checkout: stripeOn(this.env) || !!this.env.CHECKOUT_URL }) : '' }), 200, this.env.TEST === '1' && c.owner ? { 'x-build': `${((r.ms || 0) / 1000).toFixed(1)}s $${r.usd.toFixed(4)} fixed ${r.fixed || 0} tries ${r.tries}` } : {});
+    return html(renderPage(c, page, { extra: c.owner ? ownerBox({ base, until: this.until(r), wanted: taken(r), brief: r.brief, spec: c.s, tabs: r.edit?.tabs, setup: r.setup, asks: r.asks, checkout: stripeOn(this.env) || !!this.env.CHECKOUT_URL }) : '' }), 200, this.env.TEST === '1' && c.owner ? { 'x-build': `${((r.ms || 0) / 1000).toFixed(1)}s $${r.usd.toFixed(4)} fixed ${r.fixed || 0} tries ${r.tries}` } : {});
   }
+  answers(r) { return { v: {}, files: [], ...r.setup, asked: (r.asks || []).map(a => a.text).join('\n').slice(0, 6000) }; } // what they typed on the preview counts as answered
   google() { return !!this.env.GOOGLE_PLACES_KEY; }
   until(r) { return new Date(r.at + +this.env.KEEP_DAYS * DAY).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/New_York' }); }
   stream(r) {
@@ -395,11 +418,11 @@ export class Preview extends DurableObject {
   async change(request, r, path) {
     if (path.startsWith('/setup')) return taken(r) ? this.setup(request, r, path) : json({ ok: false }, 409);
     if (path === '/change') {
-      const raw = await request.text(); if (raw.length > 8000) return json({ ok: false }, 413); let text; try { text = String(JSON.parse(raw).text || '').trim().slice(0, 1500); } catch { return json({ ok: false }, 400); } if (!text) return json({ ok: false }, 400);
-      if ((r.asks ||= []).length >= 10) return json({ ok: false, error: 'many' }, 429);
-      r.asks.push({ at: Date.now(), text }); await this.save(r); // kept even if the email fails
-      await mailOwner(this.env, `Change asked for: ${r.brief.business}`, [`${r.brief.name} wrote:`, ...text.split(/\n+/), `Answer them at ${r.brief.email}.`], [['Their preview', `${r.origin}/?k=${r.key}`]]);
-      return json({ ok: true });
+      if (taken(r)) return json({ ok: false, error: 'done' }, 409); // from here on it goes in their answers
+      const raw = await request.text(); if (raw.length > 8000) return json({ ok: false }, 413); let d; try { d = JSON.parse(raw); } catch { return json({ ok: false }, 400); }
+      const all = r.asks ||= [], text = String(d?.text || '').trim().slice(0, 1500); if (d?.undo) r.asks = all.filter(a => a.at !== d.undo);
+      else { if (!text) return json({ ok: false }, 400); if (all.length >= 10 || all.reduce((n, a) => n + a.text.length + 1, text.length) > 6000) return json({ ok: false, error: 'many' }, 429); all.push({ at: Math.max(Date.now(), (all.at(-1)?.at || 0) + 1), text }); }
+      await this.save(r); return json({ ok: true, html: askList(r.asks) }); // no email: it shows up with their answers if they buy
     }
     if (path === '/pages') {
       const raw = await request.text(); let d; try { d = JSON.parse(raw.slice(0, 500)); } catch { return json({ ok: false }, 400); }
@@ -420,7 +443,7 @@ export class Preview extends DurableObject {
   // Without a Stripe key only the plain plan has a ready-made payment page. Anything else reaches us by email instead of a wrong total.
   link(r) { const c = cartFor(r); return this.env.CHECKOUT_URL && c.lines.length === 1 ? `${this.env.CHECKOUT_URL}?client_reference_id=${r.slug}&prefilled_email=${encodeURIComponent(r.brief.email)}` : ''; }
   cart(r) { return cartJson(cartFor(r), stripeOn(this.env) || !!this.link(r)); }
-  next(r) { if (r.checkout?.pending && !r.paid) return Date.now() + DAY / 2; const checks = r.checkout && !r.paid ? [20, 130].map(m => r.checkout.at + m * 60_000).filter(t => t > Date.now()) : []; return Math.min(...checks, r.paid ? (r.paidMail ? r.paidMail.next || Date.now() + 365 * DAY : Date.now() + 60_000) : r.at + +this.env.DELETE_DAYS * DAY + 1000); }
+  next(r) { if (r.checkout?.pending && !r.paid) return Date.now() + DAY / 2; const checks = r.checkout && !r.paid ? [20, 130].map(m => r.checkout.at + m * 60_000).filter(t => t > Date.now()) : []; const nudge = r.status === 'ready' && r.mail?.customer && !r.reminded && !taken(r) && Date.now() < r.at + +this.env.KEEP_DAYS * DAY ? [Math.max(this.remindAt(r), Date.now() + (r.remindTries ? 3600_000 : 1000))] : []; return Math.min(...checks, ...nudge, r.paid ? (r.paidMail ? r.paidMail.next || Date.now() + 365 * DAY : Date.now() + 60_000) : r.at + +this.env.DELETE_DAYS * DAY + 1000); }
   bought(r, c) { return [`${r.brief.name}, ${r.brief.email}${r.brief.phone ? `, ${r.brief.phone}` : ''}.`, ...c.lines.map(l => `${l.qty > 1 ? `${l.qty} x ` : ''}${l.name}: ${dollars(l.total)} ${l.every ? 'a month' : 'one time'}`), `Today: ${dollars(c.today)}. Then ${dollars(c.monthly)} a month.`, `Pages: ${sitePages(r.brief, r.spec, r.edit?.tabs).map(p => p.name).join(', ')}.`]; }
   async want(request, r) {
     let seen; try { seen = JSON.parse((await request.text()).slice(0, 200)); } catch { return json({ ok: false }, 400); }
@@ -450,12 +473,13 @@ export class Preview extends DurableObject {
     r.edit = { ...r.edit, tabs: k.tabs, picks: k.cart.lines.map(l => l.key).filter(x => item(x)?.pick) }; if (!k.tabs) delete r.edit.tabs;
     if (s.payment_status !== 'paid') { // a bank payment takes days: we wait for it, and nobody can pay a second time meanwhile
       const tell = (t, l) => mailOwner(this.env, `${t}: ${r.brief.business}`, [l, ...this.bought(r, k.cart)], [['Their preview', `${r.origin}/?k=${r.key}`]]).catch(e => console.error('email', r.slug, e?.message));
-      if (!k.pending) { k.pending = Date.now(); await this.save(r); await this.ctx.storage.setAlarm(this.next(r)); await tell('Bank payment on its way', 'Do not start building yet. We will email you when the money arrives.'); }
+      if (!k.pending) { k.pending = Date.now(); await this.save(r); await this.ctx.storage.setAlarm(this.next(r)); } // no email yet: the sale email goes out when the money arrives
       else if (!k.told && Date.now() - k.pending > 10 * DAY) { k.told = true; await this.save(r); await tell('Needs you: bank payment never arrived', 'Look it up in Stripe and write to the customer.'); }
       return false;
     }
     const odd = await compareOrder(this.env, k.id, k.lines).catch(e => `We could not read the order back from Stripe (${e?.message}).`) || (s.amount_total !== k.cart.today * 100 ? `They paid ${dollars(s.amount_total / 100)}, the order says ${dollars(k.cart.today)}.` : '');
     r.paid = { ...(odd ? { odd } : {}), at: Date.now(), session: s.id, customer: s.customer, subscription: s.subscription, today: s.amount_total / 100, monthly: k.cart.monthly, cart: k.cart }; await this.save(r);
+    await this.who(r).then(w => ledger(this.env).quiet(w, 1)).catch(e => console.error('quiet', r.slug, e?.message));
     await this.tellPaid(r);
     return true;
   }
@@ -463,12 +487,12 @@ export class Preview extends DurableObject {
   async tellPaid(r) {
     const { odd, cart } = r.paid, sent = r.paidMail ??= { tries: 0 }; await this.keepFiles(r); if (sent.customer && sent.us) return;
     const once = async (k, f) => { if (sent[k]) return; try { if (this.env.DEV === '1' && sent.tries < +(this.env.MAIL_FAILS || 0)) throw new Error('pretend failure'); await f(); sent[k] = Date.now(); } catch (e) { console.error('email', r.slug, k, e?.message); } await this.save(r); };
-    await once('us', () => mailSale(this.env, r, cart, { odd, at: r.paid.at, subscription: r.paid.subscription }));
+    await once('us', () => mailSale(this.env, r, cart, { odd, at: r.paid.at }));
     await once('customer', () => mailPaid(this.env, r, cart, r.paid.at));
     if (sent.tries >= 4 && !sent.customer) await once('warned', () => mailOwner(this.env, `Email problem: ${r.brief.business}`, [`They paid, but our email to ${r.brief.email} does not go through. Reach them another way.`, ...this.bought(r, cart)]));
     sent.next = sent.customer && sent.us ? 0 : Date.now() + Math.min(120, 5 ** sent.tries++) * (this.env.DEV === '1' ? 1000 : 60_000); await this.save(r); await this.ctx.storage.setAlarm(this.next(r));
   }
-  // The short form after paying: answers save by themselves, files go to the customer's own folder, and we get one email when they press the button.
+  // The short form after paying: answers save by themselves and show on our order page, files go to the customer's own folder. No email: a purchase is one email.
   async setup(request, r, path) {
     const c = orderOf(r), base = this.base(r), s = r.setup ??= { v: {}, files: [] }, u = new URL(request.url);
     if (path === '/setup/file' && request.method === 'PUT') {
@@ -484,8 +508,8 @@ export class Preview extends DurableObject {
     if (path === '/setup/remove') { const f = s.files.find(x => x.id === d?.id); if (!f) return json({ ok: false }, 404); s.files = s.files.filter(x => x !== f); await this.save(r); await this.env.MEDIA?.delete(f.key); return json({ ok: true, html: fileList(base, s.files, f.kind) }); }
     if (path !== '/setup') return json({ ok: false }, 404);
     s.v = { ...s.v, ...cleanAnswers(r.brief, c, d) }; s.at = Date.now();
-    if (d.done === true) { if ((s.mails || 0) < 10) { await this.save(r); await mailSetup(this.env, r, c, !!s.sent); s.mails = (s.mails || 0) + 1; } s.sent = Date.now(); }
-    await this.save(r); return json({ ok: true });
+    if (d.done === true) s.sent ||= Date.now(); // the 72 hours count from the first time
+    await this.save(r); const due = doneBy(r); return json({ ok: true, ...(due ? { due: `, by ${new Date(due).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' })}` } : {}) });
   }
   // What they sent with the first form sits in a folder that empties itself after 30 days. Once they pay, it moves to the one that never does.
   async keepFiles(r) {

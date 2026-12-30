@@ -56,6 +56,7 @@ ROOT_DOMAIN = "clickcreategrow.com"
 OWNER_EMAIL = "clickcreategrow@gmail.com"
 FROM = "contact@clickcreategrow.com"
 BOOK_URL = ""            # the link to book a 15-minute call; empty = no link in the emails
+MAIL_ADDRESS = ""        # OUR MAILING ADDRESS GOES HERE (a P.O. box works). Required by law on the last-day reminder: outside test mode it is not sent while this is empty
 PICTURES = "1"           # put a picture of their site in the emails; "0" = leave it out
 MONTHLY_CAP_USD = "4"   # AI spending stops here; previews then wait for a person
 APPROVE_FIRST = "10"     # this many previews wait for approval before going out; 0 = fully automatic
