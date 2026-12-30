@@ -6,6 +6,9 @@ Newer entries: project memory `/channel_private/change-log.md`. When that file n
 Format: `date | part | what changed | why | how to undo`
 
 ## 2026-12-30
+- Stripe live | support email contact@ and privacy page link added, both were empty (reported) | professional receipts | clear them in Business details
+- Stripe live and sandbox | logo, icon, white and #2563EB, were empty or default (reported) | match the site | Settings > Branding
+- Stripe sandbox | same payment methods as live, WeChat Pay off; 4 products and one all-in-one test link (reported) | one checkout for everything | archive them; test only
 - Stripe | live payouts set to automatic daily, was manual (reported) | money would sit in Stripe | set back to manual
 - Stripe | live account submitted, bank linked, payments active; catalog empty (reported) | getting ready to charge | none needed
 - Stripe sandbox | $200 a month plan, $30 extra page, customer portal | test checkout | turn the links off
