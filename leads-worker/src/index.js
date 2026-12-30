@@ -10,52 +10,41 @@ export default {
   async fetch(request, env) {
     if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
     const d = await request.json();
-    const list = (a, f) => (a || []).map(f).join('\r\n') || '  -';
-    const wants = (d.addons || []).map(x => `  ${x.title} (${x.price})`).join('\r\n');
+    const wants = (d.addons || []).map(x => `  - ${x.title} (${x.price})`).join('\r\n');
     const isReq = d.kind === 'request';
-    const body = isReq ? [
-      'New service request (from the pricing page)',
+    // Short and readable: only lines that have something in them.
+    const line = (label, v) => (v ? `${label}: ${v}` : null);
+    const trade = d.tradeOther || d.trade;
+    const files = (d.media || []).length;
+    const body = (isReq ? [
+      `${hdr(d.name)} asked about a service.`,
       '',
-      `Business: ${d.business}`,
-      'They want:', wants || '  -',
-      `Note: ${d.note || '-'}`,
+      line('Business', d.business),
+      wants ? 'Wants:\r\n' + wants : null,
+      line('Note', d.note),
       '',
-      `Name: ${d.name}`,
-      `Email: ${d.email}`,
+      line('Name', d.name),
+      line('Email', d.email),
       '',
-      `Request id: ${d.id}`,
-      `Sent from: ${d.page}`,
-      `Time: ${new Date().toISOString()}`,
+      'Reply to this email to answer them.',
+    ] : [
+      `New free preview request from ${hdr(d.business)}.`,
       '',
-      'Full answers:',
-      JSON.stringify(d, null, 2),
-    ].join('\r\n') : [
-      'New website preview request',
+      line('Business', d.business),
+      line('City', d.city),
+      line('What they do', trade),
+      line('Their website', d.link),
+      line('About them', d.about),
+      d.colors && d.colors.choice && d.colors.choice !== 'Pick for me' ? line('Colors', d.colors.choice + (d.colors.text ? ' (' + d.colors.text + ')' : '')) : null,
+      d.logo && d.logo.file ? `Logo: attached in storage (${d.logo.file.name})` : null,
+      files ? `Photos and videos: ${files}${d.filesUploaded ? ', in storage' : ', upload failed'}` : null,
+      wants ? 'Also interested in:\r\n' + wants : null,
       '',
-      `Business: ${d.business}`,
-      `City: ${d.city || '-'}`,
-      `Google or website link: ${d.link || '-'}`,
-      `Type of business: ${d.trade}${d.tradeOther ? ' (' + d.tradeOther + ')' : ''}`,
-      `About them: ${d.about || '-'}`,
-      `Picked on Google Maps: ${d.placeId ? 'yes (' + d.placeId + ')' : 'no'}`,
-      `Colors: ${d.colors?.choice || '-'}${d.colors?.text ? ' (' + d.colors.text + ')' : ''}`,
-      'Websites they like:', list(d.inspo, x => `  ${x.site}${x.like ? ' - ' + x.like : ''}`),
-      `Photos and videos (${(d.media || []).length}, ${d.filesUploaded ? 'uploaded' : 'NOT uploaded'}):`, list(d.media, m => `  ${m.name} -> ${m.section}${m.note ? ' (' + m.note + ')' : ''}${m.key ? ' [' + m.key + ']' : ''}`),
-      `Pages: ${(d.pages || []).join(', ')}`,
-      `Also wants (from pricing page): ${wants ? '\r\n' + wants : '-'}`,
-      `Logo: ${d.logo?.choice || '-'}${d.logo?.file ? ' (' + d.logo.file.name + (d.logo.file.key ? ' [' + d.logo.file.key + ']' : '') + ')' : ''}`,
+      line('Name', d.name),
+      line('Email', d.email),
       '',
-      `Name: ${d.name}`,
-      `Email: ${d.email}`,
-      `Has permission for media: ${d.mediaPermission ? 'yes' : 'no'}`,
-      '',
-      `Request id: ${d.id}`,
-      `Sent from: ${d.page}`,
-      `Time: ${new Date().toISOString()}`,
-      '',
-      'Full answers (for the automation):',
-      JSON.stringify(d, null, 2),
-    ].join('\r\n');
+      'Reply to this email to reach them.',
+    ]).filter(x => x !== null).join('\r\n').replace(/(\r\n){3,}/g, '\r\n\r\n');
     const from = env.FROM || 'leads@clickcreategrow.com';
     const to = env.TO || 'clickcreategrow@gmail.com';
     const raw = [
