@@ -97,7 +97,7 @@ test('a red and green logo gives a red and green site', () => {
   const b = useLogo(makeBrief({ ...samples[0], colors: { choice: 'I have colors in mind', text: 'navy and gold' } }), info); b.look = chooseLook(b); assert.equal(b.colorsFrom, 'logo');
   const l = normalize({ brand: '#0000ff', second: '#0000ff' }, b).look; assert.ok(l.calm && !l.dark); assert.deepEqual([l.brand, l.second].sort(), [...info.colors].sort());
   assert.ok(!schemaFor(b).properties.brand, 'the AI is not asked for colors that are settled');
-  const c = palette(l); assert.ok(toOklch(c.block)[1] < 0.03 && toOklch(c.soft)[1] < 0.03, 'big areas stay neutral');
+  const c = palette(l); assert.ok(info.colors.some(x => Math.abs(hue(c.deep) - hue(x)) < 12) && info.colors.some(x => Math.abs(hue(c.c1) - hue(x)) < 12) && toOklch(c.soft)[1] < 0.03, 'every colored area is one of their two colors');
 });
 test('other kinds of logos', () => {
   const ring = (bg, ink) => logoInfo(png(64, 64, (x, y) => Math.hypot(x - 32, y - 32) < 20 ? ink : bg), 64, 64);
@@ -131,7 +131,7 @@ test('the owner sees locked pages, visitors see section links, and nobody gets e
 test('a trade typed by hand gets fitting photos or none', () => {
   const b = makeBrief({ ...samples[0], trade: 'Something else', tradeOther: 'pickle maker', colors: {}, link: '' }), html = raw => renderPage(context({ brief: b, spec: normalize(raw, b) }), 'Home').match(/<main>[\s\S]*<\/main>/)[0];
   assert.deepEqual(b.stock, []); assert.ok(!/_a\/stock/.test(html({})) && /noph/.test(html({}))); assert.match(html({ fitting: ['detail-1', 'nope'], tops: ['detail-1'] }), /stock\/detail-1/); assert.ok(schemaFor(b).properties.fitting);
-  assert.ok(!schemaFor(makeBrief(samples[0])).properties.fitting); assert.match(makeBrief({ ...samples[0], trade: 'Something else', tradeOther: 'car cleaning' }).stock[0], /^detail/);
+  assert.ok(!schemaFor(makeBrief({ ...samples[0], trade: 'Plumbing' })).properties.fitting); assert.ok(schemaFor(makeBrief({ ...samples[0], trade: 'Restaurant or food' })).properties.fitting); assert.match(makeBrief({ ...samples[0], business: 'Taco Loco', trade: 'Restaurant or food' }).stock[0], /food-2|truck/); assert.match(makeBrief({ ...samples[0], trade: 'Something else', tradeOther: 'car cleaning' }).stock[0], /^detail/);
 });
 
 test('a typed trade gets the three pages the AI chose, and a bad answer falls back', () => {
@@ -147,4 +147,9 @@ test('owners can swap, add and remove pages, and added ones cost $30 each', () =
   let t = go(null, { op: 'add', name: 'Prices' }); t = go(t, { op: 'add', name: 'Events' }); assert.match(money(t), /\$60 one time.*2 extra pages/); assert.equal(names(go(t, { op: 'drop', i: 3 })), 'Services,Gallery,Booking,Events');
   for (const n of 'abcd') t = go(t, { op: 'add', name: 'Page ' + n }); assert.equal(go(t, { op: 'add', name: 'One more' }), 'full');
   assert.equal(sitePages(makeBrief({ ...samples[0], trade: '', tradeOther: 'Zorbing' })).map(p => p.name).join(), 'Home,Services,About,Contact');
+});
+test('text stays readable on the big areas in the color of a logo', () => {
+  for (const [brand, second, plate] of [['#d4202c', '#ffc21a', '#d4202c'], ['#0f8a86', '#f08a24', '#ffffff'], ['#c62828', '#2e7d32', '#ffffff'], ['#ffd21f', '#1b1b1d', '#ffd21f'], ['#17335c', '#17335c', '#17335c'], ['#8fbf26', '#17305c', '#8fbf26'], ['#e0368c', '#8fd0dd', '#e0368c'], ['#7a57b5', '#ffd66b', '#7a57b5']]) {
+    const p = palette({ brand, second, plate, calm: true }); for (const [a, b, min] of [['on1', 'c1', 3.4], ['em1', 'c1', 3], ['onB1', 'b1', 4.5], ['onDeep', 'deep', 4.5], ['deepPop', 'deep', 4.5], ['ink', 'soft', 4.5], ['muted', 'soft', 4.5]]) assert.ok(contrast(p[a], p[b]) >= min, `${a}/${b} ${contrast(p[a], p[b]).toFixed(2)} for ${brand} ${second}`); assert.ok(contrast(p.b1, p.c1) >= 1.7, 'button stands out on ' + brand);
+  }
 });

@@ -2,7 +2,7 @@
 // code turns the spec into pages, so the AI can never produce a broken layout.
 import { tidy, problems } from './check.js';
 import { isHex } from './color.js';
-import { pageSlug } from './brief.js';
+import { pageSlug, photoChoices } from './brief.js';
 import { PHOTOS } from './stock-photos.js';
 import { DESIGN_IDS } from './fonts.js';
 import { ICONS } from './icon-set.js';
@@ -35,7 +35,7 @@ export const wholeLibrary = brief => brief.typed && !brief.ownOnly;
 // Extra pages cost writing time, so they are asked for only when there are some. A free preview never has any.
 export const schemaFor = brief => {
   const p = { ...PARTS, site: SITE_SHAPE };
-  if (!wholeLibrary(brief)) { delete p.fitting; delete p.icon; delete p.site; } // a trade we know has its own checked set of photos
+  if (!photoChoices(brief)?.length) delete p.fitting; if (!wholeLibrary(brief)) { delete p.icon; delete p.site; } // a trade we know has its own checked set of photos
   if (!extraPages(brief).length) delete p.pages;
   if (brief.colorsFrom !== 'ai') { delete p.brand; delete p.second; delete p.dark; } // already settled by the logo, their words or the trade
   return obj(p);
@@ -54,7 +54,7 @@ Plain words a customer would say out loud. Short sentences with a subject and a 
 Avoid: em dashes, exclamation marks, two-part "X. Y." headlines, "not X but Y", lists of three adjectives, rhetorical questions, wordplay on the business name, and marketing words (elevate, seamless, quality, passionate, trusted, experience, transform, solutions, journey).`;
 
 // How the AI picks the pages for a trade typed by hand. Also used alone by the page check in index.js.
-export const SITE_RULE = `site (only when asked for): the pages this business gets. customers says how it meets people: come_in to a place, we_go to them, or either. pages: exactly 3, the tabs beside Home that a real business of exactly this kind would have, most useful first. name 4-16 characters, one to three plain words that a customer would look for in a menu. line 20-80, what the owner will have on that page, said to the owner as "your". more: 4 other page names that would also fit, never one already in pages. Service area belongs only to a business that travels to its customers; one people walk into gets Visit us instead. One of the 3 should be where people act: Contact, Booking or Visit us. Never Home, Reviews, Blog, Shop or Login. Example: a tire shop has Tires, Services, Visit us. If you cannot tell what the business does, or it is several things at once, use Services, About, Contact.`;
+export const SITE_RULE = `site (only when asked for): the pages this business gets. customers says how it meets people: come_in to a place, we_go to them, or either. pages: exactly 3, the tabs beside Home that a real business of exactly this kind would have, most useful first. name 4-16 characters, one to three plain words that a customer would look for in a menu. line 20-80, what the owner will have on that page, said to the owner as "your". more: 4 other page names that would also fit, never one already in pages. Service area belongs only to a business that travels to its customers; one people walk into gets Visit us instead. One of the 3 should be where people act: Contact, Booking or Visit us. Never Home, Reviews, Blog, Shop or Login, nor a page that needs online payments or accounts. Example: a tire shop has Tires, Services, Visit us. If you cannot tell what the business does, or it is several things at once, use Services, About, Contact.`;
 export const SITE_SHAPE = obj({ customers: { type: 'string', enum: ['come_in', 'we_go', 'either'] }, pages: arr(obj({ name: S, line: S })), more: arr(S) });
 
 const SYSTEM = `You write and art-direct small-business websites. A business owner filled out a form; you return one JSON spec that our templates turn into their home page. The owner sees one finished page. They will read it a minute from now, so it should sound like a person in their trade wrote it for them.
@@ -67,7 +67,7 @@ COLOR (only when brand, second and dark are asked for; otherwise the colors are 
 brand and second are #rrggbb. Take them from the logo if you can see one, then from the colors the owner described, then from their current website. If none of those help, choose a pair that belongs to this trade and city and that a designer would defend: one confident color and one that supports it. Avoid purple-blue gradients-and-glow looks and default bright blue. dark is true only when the site should have a dark background. Our code handles text contrast.
 
 LENGTHS (characters)
-headline 18-52. intro 70-160. cta 6-18, an action such as "Call now" or "Book a visit"; when phone_on_site is false, never mention calling and point people to the message form. services.title 8-34. 5 or 6 services, each name 4-26 and text 45-105. Each service has a photo: the name of the one stock_photos entry that plainly shows that service, or "own:n" for an owner photo that does, or "" when none does. Use a photo once and never the first one in tops. Put services with a photo first. A wrong picture is worse than none: a kitchen on a car business, or a car on a cleaning business, ruins the page. about.title 10-44. about.text 180-380. icon (only when asked for): the one name from icons that best stands for this business; it becomes the sign in the simple logo we draw. fitting (only when asked for): every stock_photos name, up to 14 and best first, that someone in exactly this business could have on their own website; read what each photo shows and leave out anything from another trade; an empty array is right when none fit. Take tops and service photos only from it. tops: up to 3 different stock_photos names that would each work large at the top of the page with this headline, best first; prefer ones you did not match to a service. facts: up to 4 things the owner stated about this business, 8-34 each, in their words, shown as a strip under the headline; empty array when they stated fewer than 2. steps: how a customer gets started, title 10-44 and exactly 3 items in the order they happen, name 6-26, text 40-110, starting with getting in touch. tips: title 8-36 and 4 questions a first-time customer of this trade really asks, q 14-58, a 60-170; answer with useful general advice (what to have ready, how to prepare, how to choose), never with a fact about this business. contact.title 10-40, contact.text 40-120. description 90-150, for search results.
+headline 18-52. intro 70-160. cta 6-18, an action such as "Call now" or "Book a visit"; when phone_on_site is false, never mention calling and point people to the message form. services.title 8-34. 5 or 6 services, each name 4-26 and text 45-105. Each service has a photo: the name of the one stock_photos entry that plainly shows that service, or "own:n" for an owner photo that does, or "" when none does. Use a photo once and never the first one in tops. Put services with a photo first. A wrong picture is worse than none: a kitchen on a car business, or a car on a cleaning business, ruins the page. about.title 10-44. about.text 180-380. icon (only when asked for): the one name from icons that best stands for this business; it becomes the sign in the simple logo we draw. fitting (only when asked for): every stock_photos name, up to 14 and best first, that someone in exactly this business could have on their own website; read what each photo shows and leave out anything from another trade, and any dish this kitchen would not serve; an empty array is right when none fit. Take tops and service photos only from it. tops: up to 3 different stock_photos names that would each work large at the top of the page with this headline, best first; prefer ones you did not match to a service. facts: up to 4 things the owner stated about this business, 8-34 each, in their words, shown as a strip under the headline; empty array when they stated fewer than 2. steps: how a customer gets started, title 10-44 and exactly 3 items in the order they happen, name 6-26, text 40-110, starting with getting in touch. tips: title 8-36 and 4 questions a first-time customer of this trade really asks, q 14-58, a 60-170; answer with useful general advice (what to have ready, how to prepare, how to choose), never with a fact about this business. contact.title 10-40, contact.text 40-120. description 90-150, for search results.
 ${SITE_RULE}
 photos: one entry per attached or listed owner photo. n is its number. Honor the section and note the owner gave. alt is a plain description. Empty array when there are none.`;
 
@@ -79,7 +79,7 @@ export function userPrompt(brief, site, inspo) {
     business: b.business, trade: b.trade, city: b.city || null, about_in_their_words: b.about || null, phone_on_site: !!(b.phone || b.placeId),
     ...(extraPages(b).length ? { extra_pages: extraPages(b) } : {}),
     trade_guide: guideFor(b).say, ...(wholeLibrary(b) ? { icons: Object.keys(ICONS) } : {}),
-    stock_photos: b.ownOnly ? {} : Object.fromEntries((wholeLibrary(b) ? Object.keys(PHOTOS) : b.stock).map(n => [n, PHOTOS[n][0]])),
+    stock_photos: b.ownOnly ? {} : Object.fromEntries((photoChoices(b) || b.stock).map(n => [n, PHOTOS[n][0]])),
     colors: { choice: b.colorChoice || 'Pick for me', words: b.colorText || null },
     websites_they_like: inspo.length ? inspo : null,
     their_current_website: site ? { title: site.title, description: site.desc, colors: site.colors, text: site.text } : null,
@@ -137,7 +137,7 @@ const dress = (b, r) => b.colorsFrom === 'ai' && isHex(r.brand) ? chooseLook({ .
 
 // Trim, clamp and complete whatever the AI returned so every template slot is safe to fill.
 export function normalize(raw, brief) {
-  const stock = wholeLibrary(brief) && Array.isArray(raw?.fitting) ? [...new Set(raw.fitting.filter(n => Object.hasOwn(PHOTOS, n)))].slice(0, 16) : raw?.stock || brief.stock;
+  const stock = photoChoices(brief)?.length && Array.isArray(raw?.fitting) ? [...new Set(raw.fitting.filter(n => Object.hasOwn(PHOTOS, n)))].slice(0, 16) : raw?.stock || brief.stock;
   // An opening photo that recently opened another site in this trade waits its turn.
   const asked = [...new Set((Array.isArray(raw?.tops) ? raw.tops : [raw?.look?.top]).filter(n => stock.includes(n)))].slice(0, 3), fresh = asked.filter(n => !brief.usedTops.includes(n));
   const tops = [...new Set([...fresh, ...asked, ...stock])], top = tops[0] || '', taken = new Set(), photoFor = p => { const ok = typeof p === 'string' && !taken.has(p) && (/^own:\d+$/.test(p) ? !!brief.media[+p.slice(4)] : (stock.includes(p) && p !== top)); if (ok) taken.add(p); return ok ? p : ''; };

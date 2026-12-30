@@ -2,7 +2,7 @@
 const none = { choice: 'Pick for me', text: '' };
 // file: a logo in assets/made-up. photos: stock pictures sent in as if the owner had uploaded them.
 export const MADE_UP = {
-  burgers: { id: 'made-up-burgers-1', business: "Rico's Burgers", city: 'Miami, FL', trade: 'Restaurant or food', file: 'ricos.png' },
+  burgers: { id: 'made-up-burgers-2', business: "Rico's Burgers", city: 'Miami, FL', trade: 'Restaurant or food', file: 'ricos.png' },
   marisol: { id: 'made-up-marisol-1', business: 'Casa Marisol', city: 'Hialeah, FL', trade: 'Restaurant or food' },
   lawn1: { id: 'made-up-lawn1-1', business: 'Palm & Blade', city: 'Kendall, FL', trade: 'Landscaping or lawn care' },
   lawn2: { id: 'made-up-lawn2-1', business: 'Green Acre Lawn Care', city: 'Homestead, FL', trade: 'Landscaping or lawn care' },

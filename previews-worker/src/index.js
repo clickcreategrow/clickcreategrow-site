@@ -249,7 +249,7 @@ export class Preview extends DurableObject {
     const merge = () => { const m = new Map(audit(draft, known).map(x => [x.path, x.why])); for (const x of seen.unsupported) if (lines[x.path]) m.set(x.path, [...(m.get(x.path) || []), tidy(x.why, 160)]); return m; };
     const bad = merge(); r.fixed = bad.size;
     if (bad.size) {
-      this.say({ t: 'status', text: `Rewriting ${bad.size} ${bad.size === 1 ? 'line' : 'lines'} to stick to the facts` });
+      this.say({ t: 'status', text: 'Checking every line' });
       const fix = await ai.rewrite({ brief: b, bad: [...bad].map(([path, why]) => ({ path, text: lines[path], problems: why })) }); await pay(fix.usd);
       const done = new Set();
       for (const l of fix.lines) if (bad.has(l.path) && l.text.trim()) { setPath(draft, l.path, l.text); done.add(l.path); }

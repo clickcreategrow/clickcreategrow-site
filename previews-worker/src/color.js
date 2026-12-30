@@ -37,7 +37,7 @@ function until(hex, bg, min, dir) {
 }
 
 // calm: the colors come from a logo, so nothing else may appear on the page: every tint, dark area and accent is made from those colors.
-export function palette({ brand, second, dark = false, paper = false, calm = false }) {
+export function palette({ brand, second, dark = false, paper = false, calm = false, plate = '' }) {
   if (!isHex(brand)) brand = '#1f4e79';
   if (!isHex(second)) second = brand;
   const [bL, bC, bH] = toOklch(brand), [, sC, sH] = toOklch(second);
@@ -47,12 +47,13 @@ export function palette({ brand, second, dark = false, paper = false, calm = fal
   // Paper: a warm off-white page, leaning toward the second color when that one is warm.
   const pH = sC > 0.02 && sH > 40 && sH < 130 ? sH : 80;
   const bg = dark ? toHex(0.17, tint * 0.5, bH) : paper ? toHex(0.972, 0.014, pH) : '#ffffff';
-  const soft = dark ? toHex(0.225, tint * 0.6, bH) : paper ? toHex(0.932, 0.026, pH) : fights ? toHex(0.965, 0.003, bH) : calm && sC > 0.06 ? toHex(0.965, 0.02, sH) : toHex(0.965, Math.min(bC * 0.12, 0.014), bH);
+  const soft = dark ? toHex(0.225, tint * 0.6, bH) : paper ? toHex(0.932, 0.026, pH) : fights ? toHex(0.965, 0.003, bH) : calm && sC > 0.06 ? toHex(0.95, 0.042, sH) : calm ? toHex(0.955, Math.min(bC * 0.25, 0.03), bH) : toHex(0.965, Math.min(bC * 0.12, 0.014), bH);
   const ink = dark ? toHex(0.965, tint * 0.25, bH) : toHex(0.2, tint, bH);
   const muted = until(toHex(dark ? 0.76 : 0.46, tint * 0.8, bH), soft, 4.6, dark ? 1 : -1);
   // Dark yellow turns to mud, so a yellow brand borrows the second color for its dark sections.
   const mud = bH > 60 && bH < 125, dH = mud ? sH : bH, dC = mud ? (sH > 60 && sH < 125 ? 0.03 : sC) : bC;
-  const deep = dark ? toHex(0.125, tint * 0.5, bH) : toHex(0.235, fights ? 0.012 : Math.min(dC * 0.45, 0.06), dH);
+  // Logo colors far apart, like red and green: the dark areas take whichever one stays itself when dark.
+  const other = sH > 40 && sH < 120 ? bH : sH, deep = fights && !dark ? toHex(0.3, 0.075, other) : calm && !dark ? toHex(mud && sC < 0.06 ? 0.24 : 0.33, Math.min(dC, 0.14), dH) : dark ? toHex(0.125, tint * 0.5, bH) : toHex(0.235, fights ? 0.012 : Math.min(dC * 0.45, 0.06), dH);
   const onDeep = toHex(0.97, 0.006, bH);
   // Buttons and color blocks: white or near-black text, whichever is stronger, nudged until it passes.
   const night = toHex(0.17, 0.015, bH);
@@ -72,10 +73,15 @@ export function palette({ brand, second, dark = false, paper = false, calm = fal
   // The one other big colored area on a page. With two strong colors that fight, it goes neutral.
   const [block, onBlock] = fights ? [deep, onDeep] : [pop, onPop];
   // Icons and small marks carry the second color, darkened until it reads.
-  const link = until(accent, soft, 4.6, dark ? 1 : -1), spark = sC > 0.06 && Math.min(Math.abs(bH - sH), 360 - Math.abs(bH - sH)) > 25 ? until(second, soft, 4.6, dark ? 1 : -1) : link;
+  const link = until(accent, soft, 4.6, dark ? 1 : -1), spark = sC > 0.06 && !(calm && sH > 60 && sH < 120) /* yellow only reads as brown */ && Math.min(Math.abs(bH - sH), 360 - Math.abs(bH - sH)) > 25 ? until(second, soft, 4.6, dark ? 1 : -1) : link;
   // On a dark photo: the brighter of their two colors, so a navy or forest green button never sinks into the picture.
   const night1 = '#1a1a1a', hot = contrast(accent, night1) >= 2.6 && toOklch(accent)[1] > 0.09 ? accent : pop, onHot = hot === accent ? onAccent : onPop;
-  return { hot, onHot, bg, soft, ink, block, onBlock, spark, muted, deep, onDeep, accent, onAccent, pop, onPop,
+  // Pages made from a logo: big areas in the logo's own color, the other color on the buttons that sit on it.
+  // A logo on its own colored plate gets exactly that color behind it, so it melts into the header.
+  const p = isHex(plate) && toOklch(plate)[1] > 0.06 ? plate : '', [c1, on1] = p && contrast(p, on(p)) >= 3.4 ? [p, on(p)] : [accent, onAccent];
+  const b1 = !fights && contrast(pop, c1) >= 1.7 ? [pop, onPop] : [on1, until(c1, on1, 4.6, on1 === '#ffffff' ? -1 : 1)];
+  const own = calm ? { c1, on1, b1: b1[0], onB1: b1[1], em1: contrast(pop, c1) >= 3 && !fights ? pop : on1 } : {};
+  return { ...own, hot, onHot, bg, soft, ink, block, onBlock, spark, muted, deep, onDeep, accent, onAccent, pop, onPop,
     link, deepLink: until(toHex(Math.max(bL, 0.72), bC, bH), deep, 4.6, 1), deepPop: until(toOklch(pop)[1] < 0.03 && bC > 0.03 ? accent : pop, deep, 4.6, 1) };
 }
 

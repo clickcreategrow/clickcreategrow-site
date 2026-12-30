@@ -71,7 +71,7 @@ export function placePhotos(brief, spec, edit = {}) {
 
 /* ---------- pages ---------- */
 export function context({ brief, spec, edit = {}, base = '', owner = false, live = false, google = false }) {
-  const s = applyEdit(spec, edit), colors = palette(s); s.kits = dressed(s).kits; if (s.kits.gallery === 'pair' && brief.media.length) s.kits.gallery = 'frame'; // their own photos are never left out
+  const s = applyEdit(spec, edit), colors = palette({ ...s, plate: brief.logo?.plate }); s.kits = dressed(s).kits; if (s.kits.gallery === 'pair' && brief.media.length) s.kits.gallery = 'frame'; // their own photos are never left out
   return { brief, s, raw: spec, edit, base, assets: base, owner, live, google: google && !!brief.placeId, colors, photos: placePhotos(brief, { ...spec, design: s.design, kits: s.kits, top: s.top }, edit), phone: edit.phone || brief.phone };
 }
 const href = (c, page) => `${c.base}/${pageSlug(page)}${c.final && page !== 'Home' ? '/' : ''}`;
@@ -260,7 +260,15 @@ export const findPage = (brief, path) => brief.pages.find(p => pageSlug(p) === p
 // Sections whose photo spot is empty (only happens with "only my photos") close the gap.
 const FEW_CSS = `.mosaic.m1 .ph.ph{grid-column:1/-1}.strip .ph:only-child{flex-basis:100%}.wall .ph:only-child{grid-column:1/-1!important}.beside .stick:not(:has(.ph)){position:static}
 @media(min-width:860px){.mosaic.m2 .ph.ph.ph{grid-column:span 6;height:28rem}.wall .ph:nth-child(2):last-child{grid-row:1/-1}.about .split:not(:has(.ph)) .words{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:2rem clamp(2.5rem,6vw,5.5rem);align-items:start}.about.k-crew .split:not(:has(.ph)) .words{padding-inline:max(3rem,calc((100vw - 78rem)/2))}}`;
-export const themeCss = c => `:root{${cssVars(c.colors)};color-scheme:${c.s.dark ? 'dark' : 'light'}}${BASE_CSS}${kitCss(c.s)}${c.final ? innerCss(c.s.design) : ''}${fontCss(c.s)}${c.brief.ownOnly || !(c.s.stock || c.brief.stock).length ? FEW_CSS : ''}${c.google ? GOOGLE_CSS : ''}`.replaceAll('/_a/', `${c.assets}/_a/`);
+// A page made from a logo wears its color in big areas, not only on buttons. Which areas depends on the customer, so two of them differ.
+// bar: header. front: first screen. A logo that needs a white plate keeps a plain header and colors the first screen instead.
+const FLAT = ['linen', 'sunny', 'stack', 'studio', 'frame'];
+export const ownCss = c => {
+  if (!c.colors.c1) return ''; const k = c.s.kits, flat = FLAT.includes(k.hero), plate = c.brief.logo?.plate || '#ffffff', sits = plate === c.colors.c1, n = [...c.brief.business].reduce((a, x) => a + x.charCodeAt(0), 0) % 3;
+  const vars = '--ink:var(--on1);--muted:var(--on1);--link:var(--em1);--spark:var(--em1);--accent:var(--b1);--on-accent:var(--on-b1);background:var(--c1);color:var(--on1)', bar = (sits || c.s.dark) && k.hero !== 'poster' && (n < 2 || !flat), front = flat && (!bar || n === 0);
+  return (bar ? `.top.top{${vars};border:0}.top.top .btn{background:var(--b1);color:var(--on-b1)}.top .fold nav{--ink:initial;background:#fff;color:#1a1a1a}.top .tel .i{color:inherit}` : '') + (front ? `.hero.hero{${vars}}.hero .onphoto .words{background:var(--c1)}.hero .btn.btn:not(.quiet){background:var(--b1);color:var(--on-b1)}.hero .chip{--ink:#1a1a1a;--muted:#444;--spark:#1a1a1a;color:#1a1a1a;background:#fff}` : '');
+};
+export const themeCss = c => `:root{${cssVars(c.colors)};color-scheme:${c.s.dark ? 'dark' : 'light'}}${BASE_CSS}${kitCss(c.s)}${c.final ? innerCss(c.s.design) : ''}${fontCss(c.s)}${ownCss(c)}${c.brief.ownOnly || !(c.s.stock || c.brief.stock).length ? FEW_CSS : ''}${c.google ? GOOGLE_CSS : ''}`.replaceAll('/_a/', `${c.assets}/_a/`);
 export function renderPage(c, page, { body, extra = '' } = {}) {
   c.page = page; const fin = c.final, at = fin?.domain ? `https://${fin.domain}/${page === 'Home' ? '' : pageSlug(page) + '/'}` : '';
   let inner = body ?? (fin && page !== 'Home' ? innerPage(c, page) : PAGES[page] ? PAGES[page](c) : custom(c, page));
