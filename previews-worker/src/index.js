@@ -54,7 +54,7 @@ export default {
       const sent = await env.PREVIEW.get(env.PREVIEW.idFromName(slug)).samples(); return sent ? html(notePage('Sent', `They are in the business inbox. ${sent}`)) : json({ ok: false }, 404);
     }
     if ((test || dev) && u.pathname.startsWith('/test/look/')) {
-      const m = /^\/test\/look\/([a-z]+)(\/.*)?$/.exec(u.pathname), base = `/test/look/${m?.[1]}`; if (!SAMPLE_NAMES.includes(m?.[1])) return json({ names: SAMPLE_NAMES }, 404);
+      const m = /^\/test\/look\/([a-z-]+)(\/.*)?$/.exec(u.pathname), base = `/test/look/${m?.[1]}`; if (!SAMPLE_NAMES.includes(m?.[1])) return json({ names: SAMPLE_NAMES }, 404);
       if (m[2]?.startsWith('/_a/')) return asset(m[2], env); if (m[2] && m[2] !== '/') return Response.redirect(u.origin + base, 302);
       return html(samplePage(m[1], await (await env.ASSETS.fetch('https://a/cities.json')).json(), base, /^\d{1,3}$/.exec(u.searchParams.get('n') || '')?.[0]));
     }

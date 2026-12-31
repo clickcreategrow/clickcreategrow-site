@@ -1,165 +1,136 @@
 {
- "id": "sample-pool",
- "business": "Saltline Pool Co.",
- "city": "Miami, FL",
- "link": "",
- "trade": "Pool service",
- "tradeOther": "",
- "about": "",
- "colors": {
-  "choice": "Pick for me",
-  "text": ""
- },
- "inspo": [],
- "media": [],
- "pages": [
-  "Home",
-  "Services",
-  "Service area",
-  "Contact"
- ],
- "logo": {
-  "choice": "Not right now",
-  "file": null
- },
- "name": "Alex Rivera",
- "email": "pool@example.com",
- "phone": "3055550142",
- "sms": false,
- "mediaPermission": false,
- "sample": {
-  "tops": [
-   "pool-1",
-   "pool-4",
-   "estate-10"
+  "id": "sample-pool",
+  "business": "Saltline Pool Co.",
+  "city": "Miami, FL",
+  "link": "",
+  "trade": "Pool service",
+  "tradeOther": "",
+  "about": "",
+  "colors": {
+    "choice": "Pick for me",
+    "text": ""
+  },
+  "inspo": [],
+  "media": [],
+  "pages": [
+    "Home",
+    "Services",
+    "Service area",
+    "Contact"
   ],
-  "headline": "Clear blue water, ready when you want to swim",
-  "accent": "ready when you want to swim",
-  "intro": "We clean, balance and look after backyard pools around Miami. Tell us about yours and we will tell you what it needs.",
-  "cta": "Get a pool quote",
-  "facts": [],
-  "services": {
-   "title": "What we do for your pool",
-   "items": [
-    {
-     "name": "Pool cleaning",
-     "text": "Leaves out, walls brushed and baskets emptied, so the water looks right.",
-     "points": [
-      "Skimming",
-      "Brushing",
-      "Vacuuming",
-      "Baskets emptied"
-     ],
-     "photo": "pool-11"
-    },
-    {
-     "name": "Water balance",
-     "text": "We test the water and adjust it, so it stays clear and easy on your eyes.",
-     "points": [
-      "Water test",
-      "Chlorine",
-      "pH",
-      "Salt level"
-     ],
-     "photo": "pool-7"
-    },
-    {
-     "name": "Green pool cleanup",
-     "text": "Cloudy or green water brought back to blue, one step at a time.",
-     "points": [
-      "Algae removal",
-      "Deep brush",
-      "Filter rinse",
-      "Follow-up test"
-     ],
-     "photo": "pool-8"
-    },
-    {
-     "name": "Pumps and filters",
-     "text": "Noisy pump, weak flow or a dirty filter. We look at it and explain what is wrong.",
-     "points": [
-      "Pumps",
-      "Filters",
-      "Timers",
-      "Leaks at the pad"
-     ],
-     "photo": ""
-    },
-    {
-     "name": "Opening a new pool",
-     "text": "Just moved in? We walk the equipment with you and show you how it works.",
-     "points": [
-      "Equipment check",
-      "First clean",
-      "Water test",
-      "Walkthrough"
-     ],
-     "photo": "pool-5"
-    }
-   ]
+  "logo": {
+    "choice": "Not right now",
+    "file": null
   },
-  "about": {
-   "title": "A pool should be the easy part of the house",
-   "text": "You bought the house for the backyard, not for the chores. We take care of the water, the walls and the equipment, and tell you in plain words what we did and what to watch for.",
-   "points": [
-    {
-     "name": "We test before we treat",
-     "text": "Every visit starts with the water, so nothing goes in without a reason."
+  "name": "Alex Rivera",
+  "email": "pool@example.com",
+  "phone": "3055550142",
+  "sms": false,
+  "mediaPermission": false,
+  "sample": {
+    "tops": [
+      "pool-1",
+      "pool-4",
+      "estate-10"
+    ],
+    "headline": "Pool cleaning and repair in Miami",
+    "accent": "",
+    "intro": "Weekly cleaning, water treatment, and pump and filter repair for backyard pools.",
+    "cta": "Request a quote",
+    "facts": [],
+    "services": {
+      "title": "Pool services",
+      "items": [
+        {
+          "name": "Weekly pool cleaning",
+          "text": "We skim, brush and vacuum the pool, empty the baskets and check the water.",
+          "points": [],
+          "photo": "pool-11"
+        },
+        {
+          "name": "Water testing and chemicals",
+          "text": "We test chlorine, pH and salt, then add what the water needs. We test first, every time.",
+          "points": [],
+          "photo": ""
+        },
+        {
+          "name": "Green pool cleanup",
+          "text": "For pools that have turned green or cloudy. We treat the algae, clean the filter and come back to test the water again.",
+          "points": [],
+          "photo": ""
+        },
+        {
+          "name": "Pump and filter repair",
+          "text": "Call us if the pump is loud, the flow is weak or there is a leak at the equipment. We find the problem and explain it before any work starts.",
+          "points": [],
+          "photo": ""
+        },
+        {
+          "name": "New to owning a pool",
+          "text": "If you just moved into a house with a pool, we check the equipment, clean it once and show you how everything works.",
+          "points": [],
+          "photo": ""
+        }
+      ]
     },
-    {
-     "name": "You know what we did",
-     "text": "A short note after the visit: what was done and what we saw."
+    "about": {
+      "title": "Who we are",
+      "text": "We look after backyard pools in Miami. After each visit you get a short note with what we did and anything we noticed, like a worn part or low salt.",
+      "points": [
+        {
+          "name": "Pets and kids",
+          "text": "We close the gate behind us and put the furniture back where it was."
+        },
+        {
+          "name": "Your water",
+          "text": "We tell you the test results, so you know why we added something."
+        }
+      ]
     },
-    {
-     "name": "Gates closed behind us",
-     "text": "Pets and kids are part of the yard, so we leave it the way we found it."
-    }
-   ]
-  },
-  "steps": {
-   "title": "From green to swim ready",
-   "items": [
-    {
-     "name": "Tell us about the pool",
-     "text": "The size, the type and how the water looks today. A photo helps."
+    "steps": {
+      "title": "How to get started",
+      "items": [
+        {
+          "name": "Call or send the form",
+          "text": "Tell us the size of the pool and how the water looks today."
+        },
+        {
+          "name": "We come see it",
+          "text": "We test the water, look at the equipment and give you a price."
+        },
+        {
+          "name": "We start cleaning",
+          "text": "You pick the day that works for you."
+        }
+      ]
     },
-    {
-     "name": "We come take a look",
-     "text": "We test the water, check the equipment and tell you what it needs."
+    "tips": {
+      "title": "Common questions",
+      "items": [
+        {
+          "q": "How often should a pool be cleaned?",
+          "a": "In Miami, once a week for most pools. Leaves, heat and rain change the water quickly."
+        },
+        {
+          "q": "Why did my pool turn green?",
+          "a": "It is usually algae. It grows when the chlorine runs low or the pump stops. Stay out of the water until it has been treated."
+        },
+        {
+          "q": "Do I need to be home?",
+          "a": "No, as long as we can get to the backyard. Tell us if there is a dog."
+        },
+        {
+          "q": "Do you work on saltwater pools?",
+          "a": "Yes. They still need weekly testing and brushing, and the salt cell has to be cleaned."
+        }
+      ]
     },
-    {
-     "name": "You get in",
-     "text": "We clean, balance and let you know when it is good to swim."
-    }
-   ]
-  },
-  "tips": {
-   "title": "Pool questions we hear a lot",
-   "items": [
-    {
-     "q": "How often should a pool be cleaned?",
-     "a": "In warm places most pools need attention every week, because leaves, heat and rain change the water fast."
+    "contact": {
+      "title": "Need someone to look at your pool?",
+      "text": "Call us, or send the form and we will call you back."
     },
-    {
-     "q": "Why did my water turn green?",
-     "a": "Usually algae, after the chlorine drops or the pump stops running. Keep people out and send us a photo."
-    },
-    {
-     "q": "Do I need to be home?",
-     "a": "Tell us how to get to the backyard and if there is a dog, and we work out the rest with you."
-    },
-    {
-     "q": "Do you look after salt pools?",
-     "a": "Ask us about your system. Salt pools still need testing, brushing and a clean cell."
-    }
-   ]
-  },
-  "contact": {
-   "title": "Ready for clear water?",
-   "text": "Send us a photo of your pool and tell us what bothers you about it."
-  },
-  "pages": [],
-  "photos": [],
-  "description": "Pool cleaning, water balance and equipment care for backyard pools in Miami, Florida."
- }
+    "pages": [],
+    "photos": [],
+    "description": "Pool cleaning, water treatment and equipment repair in Miami, Florida."
+  }
 }

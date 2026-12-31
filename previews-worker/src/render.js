@@ -13,6 +13,7 @@ import { GOOGLE_CSS, googleScript } from './google.js';
 import { sitePages, listName, walkIn } from './trades.js';
 import { icon, iconFor, factIcon, tradeIcon, splitName } from './icons.js';
 import * as show from './show.js';
+import * as real from './real.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const digits = s => String(s || '').replace(/\D/g, '');
@@ -197,7 +198,7 @@ export const map = n => {
 export const area = c => { if (c.s.show) return show.area(c); const n = c.brief.near; if (!n || skips(c, 'map') || !c.s.area.title || c.s.kits.area === 'none') return '<section id="p-area" hidden></section>';
   return `<section class="area${k(c, 'area')}${k(c, 'area')}" id="p-area"><div class="wrap split"><div class="words">${t(c, 'area.title', 'h2')}${t(c, 'area.text', 'p')}<div class="acts">${c.final && c.page === contactPage(c) ? '' : askBtn(c)}${/href="tel:/.test(askBtn(c)) ? '' : call(c, 'btn quiet')}</div></div>${map(n)}</div></section>`; };
 export const about = c => c.s.show ? show.about(c) : `<section class="about${k(c, 'about')}${k(c, 'about')}" id="p-about"><div class="wrap split">${pic(c, 'about', { sizes: '(min-width:860px) 45vw, 90vw' })}<div class="words">${t(c, 'about.title', 'h2')}${t(c, 'about.text', 'p')}<div class="acts">${call(c) || askBtn(c)}</div></div></div></section>`;
-export const gallery = (c, full) => { const all = full ? c.photos.full : c.photos.gallery, g = c.s.kits.gallery === 'pair' && !full && all.length > 2 ? all.slice(0, 2) : all; return all.length < (c.brief.ownOnly ? 1 : 3) && !full ? '<section id="p-gallery" hidden></section>' : `<section class="gallery${k(c, 'gallery')}${k(c, 'gallery')}" id="p-gallery"><div class="wrap"><div class="mosaic m${g.length}">${g.map((p, i) => pic(c, { p, id: 'g' + i }, { sizes: '(min-width:860px) 40vw, 90vw' })).join('')}</div></div></section>`; };
+export const gallery = (c, full) => { if (c.s.real && !full) return real.gallery(c); const all = full ? c.photos.full : c.photos.gallery, g = c.s.kits.gallery === 'pair' && !full && all.length > 2 ? all.slice(0, 2) : all; return all.length < (c.brief.ownOnly ? 1 : 3) && !full ? '<section id="p-gallery" hidden></section>' : `<section class="gallery${k(c, 'gallery')}${k(c, 'gallery')}" id="p-gallery"><div class="wrap"><div class="mosaic m${g.length}">${g.map((p, i) => pic(c, { p, id: 'g' + i }, { sizes: '(min-width:860px) 40vw, 90vw' })).join('')}</div></div></section>`; };
 // Picking a service is one tap; the message box stays for everything else.
 // What people pick on the form. Nobody writes to a restaurant about one dish.
 const topics = c => c.brief.menu || (c.brief.typed && c.s.site?.pages?.some(p => p.name === 'Menu')) ? ['A table or a group', 'An order', 'Catering or a party', 'The menu or allergies'] : c.brief.tradeKey === 'Retail shop' ? ['A product', 'Sizes or stock', 'Hours and directions'] : c.s.services.items.slice(0, 6).map(x => x.name);
