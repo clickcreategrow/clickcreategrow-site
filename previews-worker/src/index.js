@@ -514,7 +514,7 @@ export class Preview extends DurableObject {
   async startFull(r, again = false) {
     if (!r.paid || r.paid.odd || (!r.setup?.sent && !again) || !r.paid.cart.lines.some(l => l.key === 'web') || r.full?.status === 'building') return;
     const n = r.full?.n || 0; if (!again && (r.full?.key === this.wantKey(r) || n >= 4)) return; if (n >= 12) return;
-    r.full = { ...r.full, status: 'building', n: n + 1, tries: 0, wait: 0, sent: again ? r.full?.sent : 0 }; await this.save(r); await this.ctx.storage.setAlarm(Date.now() + 500);
+    r.full = { ...r.full, memo: again ? null : r.full?.memo, status: 'building', n: n + 1, tries: 0, wait: 0, sent: again ? r.full?.sent : 0 }; await this.save(r); await this.ctx.storage.setAlarm(Date.now() + 500);
   }
   async fullSite(r) {
     const f = r.full; if (f.wait > Date.now()) return; f.tries++; f.wait = 0; await this.save(r);
@@ -531,6 +531,7 @@ export class Preview extends DurableObject {
   async sendLive(r) { if (r.full.sent) return; try { await mailLive(this.env, r, `${r.origin}/site/`, null); r.full.sent = Date.now(); await this.save(r); } catch (e) { console.error('email', r.slug, 'live', e?.message); } }
   async buildFull(r) {
     const env = this.env, ai = getAi(env), t0 = Date.now(), book = ledger(env), key = this.wantKey(r), mine = this.answers(r), v = answers(r.brief, orderOf(r), mine); let usd = 0;
+    const memo = r.full.memo?.key === key ? r.full.memo : r.full.memo = { key }, step = async (k, f) => { if (!memo[k]) { const x = await f(); await pay(x.usd); memo[k] = x.data; await this.save(r); } return memo[k]; }; // a second try never pays twice for the parts that worked
     const pay = async x => { usd += x; r.usd += x; if (x) await book.spent(x); };
     // Their new photos join the ones they sent before. A new logo replaces the one we drew.
     const files = mine.files, from = r.brief.media.length, brief = { ...r.brief, media: [...r.brief.media, ...files.filter(x => x.kind === 'photo').map(x => ({ key: x.key, type: x.type, name: x.name, section: '', note: '' }))] }, logo = files.find(x => x.kind === 'logo');
@@ -540,11 +541,10 @@ export class Preview extends DurableObject {
     const before = context({ brief, spec: r.spec, edit: r.edit || {} }), was = Object.fromEntries(['hero', 'about', 'end'].map(k => [k, before.photos[k]?.alt || '']));
     let plan = null, out = { spec: r.spec, brief, tabs: r.edit?.tabs, photos: {}, wishes: [], phone: '' };
     if (v.notes || list || brief.media.length > from) {
-      const p = await ai.plan({ prompt: planPrompt({ brief, spec: r.spec, tabs: r.edit?.tabs, uploads: brief.media.map((m, n) => ({ ...m, n })), order: first, was, asks: v.notes, list }), images: brief.media.length ? await this.aiImages({ media: brief.media }, brief.media.length > from ? from : 0) : [] });
-      await pay(p.usd); plan = p.data; out = carryOut(plan, { brief, spec: r.spec, tabs: r.edit?.tabs, known, said });
+      plan = await step('plan', async () => ai.plan({ prompt: planPrompt({ brief, spec: r.spec, tabs: r.edit?.tabs, uploads: brief.media.map((m, n) => ({ ...m, n })), order: first, was, asks: v.notes, list }), images: brief.media.length ? await this.aiImages({ media: brief.media }, brief.media.length > from ? from : 0) : [] })); out = carryOut(plan, { brief, spec: r.spec, tabs: r.edit?.tabs, known, said });
     }
     const edit = { ...r.edit, tabs: out.tabs, photos: { ...r.edit?.photos, ...out.photos } }, order = cleanOrder({ ...given, phone: out.phone || given.phone, wishes: out.wishes, noPhone: out.noPhone }, out.brief, out.spec, out.tabs), x = { brief: out.brief, spec: out.spec, edit }, sb = siteBrief(out.brief, order), home = homeOf(x);
-    const w = await ai.writeSite({ brief: sb, order, home, site: r.site }); await pay(w.usd); const site = normalizeSite(w.data, sb, order, home), safe = safeSite(sb, order, home), lines = Object.fromEntries(siteLines(site));
+    const w = await step('site', () => ai.writeSite({ brief: sb, order, home, site: r.site })), site = normalizeSite(structuredClone(w), sb, order, home), safe = safeSite(sb, order, home), lines = Object.fromEntries(siteLines(site));
     const seen = await ai.readFacts({ brief: { ...sb, about: [sb.about, v.notes, list, v.hours, v.address].filter(Boolean).join('\n') }, site: r.site, lines }); await pay(seen.usd);
     const bad = new Map(auditSite(site, known).map(l => [l.path, l.why])); for (const q of seen.unsupported) if (lines[q.path]) bad.set(q.path, [...(bad.get(q.path) || []), tidy(q.why, 160)]);
     if (bad.size) { const fix = await ai.rewrite({ brief: sb, bad: [...bad].map(([path, why]) => ({ path, text: lines[path], problems: why })) }); await pay(fix.usd); const done = new Set(); for (const l of fix.lines) if (bad.has(l.path) && l.text.trim()) { setLine(site, l.path, tidy(l.text, 480)); done.add(l.path); }
@@ -556,7 +556,7 @@ export class Preview extends DurableObject {
       await pay(chk.usd); requests = score(plan, out, chk.data.results); missing = chk.data.missing.slice(0, 8).map(t => `Not in our list of requests: ${tidy(t, 240)}`); broken = chk.data.broken.slice(0, 8).map(t => `Look at this: ${tidy(t, 240)}`);
       if (list && out.missed.has('services')) requests.push({ asked: 'The list of services on the form', state: 'partly', note: out.missed.get('services') });
     }
-    return { ...r.full, status: 'ready', key, at: Date.now(), ms: Date.now() - t0, usd, ...x, order, site, requests, missing, broken: [...broken, ...look.broken], open: look.open, why: '' };
+    return { ...r.full, memo: null, status: 'ready', key, at: Date.now(), ms: Date.now() - t0, usd, ...x, order, site, requests, missing, broken: [...broken, ...look.broken], open: look.open, why: '' };
   }
   // Two emails after a payment, each sent once. One that fails is tried again by the alarm, after 1, 5, 25 minutes and then every 2 hours, until it goes out.
   async tellPaid(r) {
