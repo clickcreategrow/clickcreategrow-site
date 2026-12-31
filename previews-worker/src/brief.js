@@ -2,6 +2,7 @@
 import { PHOTOS } from './stock-photos.js';
 import { tradeFor, TRADES, SAY } from './trades.js';
 import { colorsFromText } from './color.js';
+import { kindOf } from './kinds.js';
 import { PLACE_ID } from './google.js';
 import { guideFor, chooseLook } from './looks.js';
 
@@ -31,7 +32,7 @@ export function makeBrief(d, { full = false } = {}) {
     inspo: (Array.isArray(d.inspo) ? d.inspo : []).slice(0, 5).map(x => ({ site: str(x.site, 120), like: str(x.like, 300) })).filter(x => x.site || x.like),
     // Extras they picked on the pricing page. Only for our emails: never shown on the site or given to the AI.
     addons: (Array.isArray(d.addons) ? d.addons : []).slice(0, 12).map(a => ({ key: str(a?.key, 20) === 'cards' && a.qty > 0 ? `cards${+a.qty}` : str(a?.key, 20), title: str(a?.title, 80), price: str(a?.price, 40) })).filter(a => a.title),
-    media, pages: uniq, menu: uniq.includes('Menu') ? !uniq.includes('Services') : /^(Bakery|Restaurant)/.test(trade), logoChoice: str(d.logo?.choice, 40),
+    media, pages: uniq, menu: uniq.includes('Menu') ? !uniq.includes('Services') : /^(Bakery|Restaurant)/.test(trade) || (!TRADES[trade] && !!kindOf(other)?.food && kindOf(other).pages[0] === 'Menu' && kindOf(other).where === 'visit'), logoChoice: str(d.logo?.choice, 40),
     // What they chose for photos: 'stock', 'own', 'google' or 'google+own'. Their own files only count if some arrived.
     ownOnly: d.photos === 'own' && media.length > 0, googlePhotos: PLACE_ID.test(d.placeId || '') && !['stock', 'own'].includes(d.photos),
     logoKey: d.mediaPermission && KEY.test(lk) && /^image\//.test(d.logo?.file?.type || '') ? lk : '',

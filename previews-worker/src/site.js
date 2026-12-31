@@ -35,13 +35,13 @@ export const siteBrief = (brief, order) => ({ ...brief, pages: ['Home', ...order
 export const siteKnown = (brief, order, edit = {}, site) => [knownText(brief, site), ...[...Object.values(edit.text || {}), ...(edit.added || []), order.notes, order.address, ...order.hours].map(x => knownText({ business: x, city: '', trade: '', about: '', pages: [], media: [] }))].join(' | ');
 
 /* ---------- what the AI writes ---------- */
-const FILLED = ['Services', 'Menu', 'About', 'Contact', 'Booking', 'Gallery', 'Where we are', 'Visit us', 'Service area']; // pages with a layout of their own
+const FILLED = ['Services', 'Services & prices', 'Tires & services', 'Location & hours', 'Menu', 'About', 'Contact', 'Booking', 'Gallery', 'Where we are', 'Visit us', 'Service area']; // pages with a layout of their own
 const has = (order, ...p) => p.some(x => order.pages.includes(x)), own = order => order.pages.filter(p => !FILLED.includes(p));
 const item = obj({ name: S, short: S, text: S, points: arr(S) }), part = obj({ title: S, text: S });
 export const siteSchema = order => obj({
-  ...(has(order, 'Services', 'Menu') ? { services: obj({ title: S, intro: S, items: arr(item) }) } : {}),
+  ...(has(order, 'Services', 'Services & prices', 'Tires & services', 'Menu') ? { services: obj({ title: S, intro: S, items: arr(item) }) } : {}),
   ...(has(order, 'About') ? { about: obj({ title: S, intro: S, parts: arr(part) }) } : {}),
-  ...(has(order, 'Contact', 'Booking', 'Where we are', 'Visit us', 'Service area') ? { contact: obj({ title: S, intro: S }) } : {}),
+  ...(has(order, 'Contact', 'Booking', 'Where we are', 'Visit us', 'Location & hours', 'Service area') ? { contact: obj({ title: S, intro: S }) } : {}),
   ...(own(order).length ? { pages: arr(obj({ name: S, title: S, intro: S, parts: arr(part) })) } : {}),
   descriptions: arr(obj({ page: S, text: S })),
 });

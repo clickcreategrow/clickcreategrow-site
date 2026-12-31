@@ -20,7 +20,7 @@ function swap(sel,h){var old=document.querySelector(sel),n=node(h);if(old&&n)old
 function smooth(f){document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches?document.startViewTransition(f):f()}
 function stop(t){es&&es.close();bar.querySelector('i').remove();msg.textContent=t}
 function finish(){fetch(location.pathname).then(function(r){return r.text()}).then(function(h){var d=new DOMParser().parseFromString(h,'text/html');if(!d.getElementById('site'))return location.reload();
-smooth(function(){document.title=d.title;document.getElementById('theme').textContent=d.getElementById('theme').textContent;document.body.className=d.body.className;document.getElementById('site').replaceWith(d.getElementById('site'));document.querySelector('.preview').replaceWith(d.querySelector('.preview'));bar.remove();live=false;window.ccgGoogle&&ccgGoogle.paint();
+smooth(function(){document.title=d.title;document.getElementById('theme').textContent=d.getElementById('theme').textContent;document.body.className=d.body.className;document.getElementById('site').replaceWith(d.getElementById('site'));document.querySelector('.preview').replaceWith(d.querySelector('.preview'));var g=d.querySelector('.ongoogle');g&&document.querySelector('.preview').after(g);bar.remove();live=false;window.ccgGoogle&&ccgGoogle.paint();
 var p=d.getElementById('ccg-owner');if(p){var x=p.querySelector('script'),s=document.createElement('script');s.textContent=x.textContent;x.remove();document.body.append(p,s)}})}).catch(function(){location.reload()})}
 function open(){es=new EventSource(B+'/events');es.onmessage=function(e){var d=JSON.parse(e.data);
 if(d.t==='status')msg.textContent=d.text;

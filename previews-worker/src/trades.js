@@ -1,3 +1,4 @@
+import { fitPages, kindOf } from './kinds.js';
 // What each trade starts from: stock photos and wording used before the AI answers (layouts and colors are in guides.js),
 // plus services that trade usually offers. Everything here is a starting guess the owner can change.
 // photos: the first two open the page, the rest are for services and other sections. pics: the photo for each usual service, where one fits.
@@ -61,26 +62,27 @@ export function tradeFor(trade, other) {
 // The four pages of a finished site: Home and the three that fit the trade. Companies that drive to the customer get the usual set,
 // places people walk into get theirs. A trade typed by hand gets the three the AI picks. For the trades here it starts from this list and changes a page when their own words point elsewhere (spec.site).
 const ANYONE = ['Services', 'About', 'Contact']; // when nobody can tell what kind of business it is
-const GOES = /^(Plumbing|AC and HVAC|Electrician|Pool service|Pest control)$/;
 const GO = ['Services', 'Service area', 'Contact'];
 // Going to the customer is not a reason for a Service area page: the home page already says where they work. It stays only where
 // people look for a town first, like a plumber or a pool company. For the rest, a page about the job itself is worth more.
 const PAGES = {
   Cleaning: ['Services', 'What is included', 'Get a quote'], 'Moving or junk removal': ['What we take', 'How it works', 'Get a quote'], Roofing: ['Services', 'Our work', 'Get a quote'],
-  'Landscaping or lawn care': ['Services', 'Our work', 'Get a quote'], 'Pressure washing': ['What we wash', 'Our work', 'Get a quote'], Boats: ['Services', 'How it works', 'Get a quote'],
-  'Restaurant or food': ['Menu', 'About', 'Visit us'], 'Food truck': ['Menu', 'Find the truck', 'Catering'], 'Bakery or cafe': ['Menu', 'Custom orders', 'Visit us'],
-  'Barber shop': ['Services', 'Gallery', 'Booking'], 'Hair or nail salon': ['Services', 'Gallery', 'Booking'], 'Beauty or spa': ['Treatments', 'About', 'Booking'],
-  'Contractor or remodeling': ['Services', 'Our work', 'Get a quote'], 'Auto repair': ['Services', 'About', 'Visit us'], 'Auto detailing': ['Packages', 'Gallery', 'Booking'],
-  Dental: ['Services', 'New patients', 'Visit us'], 'Health or wellness': ['Services', 'About', 'Booking'], 'Fitness or gym': ['Classes', 'Membership', 'Visit us'],
-  'Real estate': ['Buying', 'Selling', 'Contact'], 'Retail shop': ['Products', 'About', 'Visit us'], 'Pet grooming': ['Services', 'Gallery', 'Booking'],
-  Tattoo: ['Our work', 'Artists', 'Booking'], Childcare: ['Programs', 'About', 'Visit us'], Florist: ['Flowers', 'Weddings', 'Visit us'],
-  'Office services': ['Services', 'About', 'Contact'], 'Phone repair': ['Repairs', 'How it works', 'Visit us'], Tutoring: ['Subjects', 'About', 'Contact'],
+  'Landscaping or lawn care': ['Services', 'Service area', 'Contact'], 'Pressure washing': ['What we wash', 'Our work', 'Get a quote'], Boats: ['Services', 'How it works', 'Get a quote'],
+  'Restaurant or food': ['Menu', 'Catering', 'Location & hours'], 'Food truck': ['Menu', 'Find the truck', 'Catering'], 'Bakery or cafe': ['Menu', 'Custom orders', 'Location & hours'],
+  'Barber shop': ['Services & prices', 'Gallery', 'Booking'], 'Hair or nail salon': ['Services & prices', 'Gallery', 'Booking'], 'Beauty or spa': ['Treatments', 'About', 'Booking'],
+  'Contractor or remodeling': ['Services', 'Our work', 'Get a quote'], 'Auto repair': ['Services', 'About', 'Location & hours'], 'Auto detailing': ['Packages', 'Gallery', 'Booking'],
+  Dental: ['Services', 'New patients', 'Location & hours'], 'Health or wellness': ['Services', 'About', 'Booking'], 'Fitness or gym': ['Classes', 'Membership', 'Location & hours'],
+  'Real estate': ['Buying', 'Selling', 'Contact'], 'Retail shop': ['Products', 'About', 'Location & hours'], 'Pet grooming': ['Services', 'Gallery', 'Booking'],
+  Tattoo: ['Our work', 'Artists', 'Booking'], Childcare: ['Programs', 'About', 'Location & hours'], Florist: ['Flowers', 'Weddings', 'Location & hours'],
+  'Office services': ['Services', 'About', 'Contact'], 'Phone repair': ['Repairs', 'How it works', 'Location & hours'], Tutoring: ['Subjects', 'About', 'Contact'],
   Photography: ['Our work', 'Packages', 'Booking'], 'Events or DJ': ['Services', 'Gallery', 'Booking'],
 };
 export const PAGE_NAMES = [...new Set([...GO, ...Object.values(PAGES).flat()])];
 const LINES = b => { const near = b.city ? ` around ${b.city.split(',')[0]}` : ''; return {
   Home: 'The page you are looking at, with your real photos and details.', Services: 'Everything you do, with more room for each service.', 'Service area': `The towns you cover${near}, so people know you come to them.`,
-  Contact: 'Every way to reach you, and a form that lands in your email.', Menu: 'Your whole menu, easy to read on a phone.', About: 'Who you are and how you got started.', 'Visit us': 'Your address, hours, parking and a map.',
+  Contact: 'Every way to reach you, and a form that lands in your email.', Menu: 'Your whole menu, easy to read on a phone.', About: 'Who you are and how you got started.', 'Visit us': 'Your address, hours, parking and a map.', 'Location & hours': 'Where you are, when you are open, and a map.', 'Services & prices': 'What you do and what it costs, with the prices you give us.', 'Tires & services': 'The tires you carry and the work you do.',
+  'Drinks & food': 'What you pour and what you serve.', Menus: 'Sample menus people can choose from.', Schedule: 'What is on each day, and when.', Rentals: 'Everything you rent, with photos.', 'Check a date': 'A form where people ask if their day is open.', Rooms: 'Each room, with photos.', Sites: 'Your sites and what each one has.', Rules: 'What guests should know before they come.',
+  'Service times': 'When you meet each week.', Planning: 'The choices a family has, one step at a time.', 'Practice areas': 'The kinds of cases you take.', Coverage: 'What you insure, one by one.', 'What to bring': 'The papers people need, so nobody comes twice.', 'What we buy': 'What you take, and what you do not.',
   'Find the truck': `Where you park${near} and when.`, Catering: 'How to have you at a party or an event.', 'Custom orders': 'How to order for a birthday or an event, and how far ahead.', Gallery: 'Your best work, in your own photos.', 'Our work': 'Your best work, in your own photos.',
   Booking: 'A form where people ask for a day and time.', Treatments: 'Each treatment and what to expect.', Packages: 'What comes with each package, side by side.', 'New patients': 'What to bring and what a first visit is like.',
   Classes: 'Every class and who it is for.', Membership: 'The ways to join and what each one includes.', Buying: 'How you help people find and buy a home.', Selling: 'How you help people sell their home.', Products: 'What you sell, with photos.',
@@ -93,7 +95,7 @@ const MORE_LINES = { FAQ: 'Answers to what people ask you most.', Pricing: 'What
 export const PLAN_PAGES = 4, MAX_EXTRA = 6;
 export const extraCount = tabs => Math.max(0, (tabs?.length || 0) - (PLAN_PAGES - 1));
 export const pageIdeas = (b, spec, tabs) => { const on = new Set(sitePages(b, spec, tabs).map(p => p.name.toLowerCase())), at = b.where || { come_in: 'visit', we_go: 'go' }[spec?.site?.customers];
-  return [...new Set([...sitePages(b, spec).slice(1).map(p => p.name), ...(spec?.site?.more || []), ...(b.menu ? ['Catering'] : []), ...IDEAS.filter(x => !(b.menu && x === 'Services') && ![...on, ...(spec?.site?.more || []).map(m => m.toLowerCase())].some(o => SAME[x]?.test(o))), ...(at === 'visit' ? ['Visit us'] : ['Service area'])])].filter(x => !on.has(x.toLowerCase())).slice(0, 10); };
+  return [...new Set([...sitePages(b, spec).slice(1).map(p => p.name), ...(spec?.site?.more || []), ...(b.menu ? ['Catering'] : []), ...IDEAS.filter(x => !(b.menu && /^(Services|Booking|How it works)$/.test(x)) && ![...on, ...(spec?.site?.more || []).map(m => m.toLowerCase())].some(o => SAME[x]?.test(o))), ...(at === 'visit' ? ['Location & hours'] : b.menu ? [] : ['Service area'])])].filter(x => !on.has(x.toLowerCase())).slice(0, 10); };
 // One change to the pages they picked: swap one, add one, or take an added one off. Returns the new list, or a word for what is wrong.
 export function changePages(b, spec, tabs, { op, i, name } = {}) {
   const now = sitePages(b, spec, tabs).slice(1), n = Number.isInteger(i) && i >= 0 && i < now.length ? i : -1;
@@ -103,10 +105,14 @@ export function changePages(b, spec, tabs, { op, i, name } = {}) {
   if (op === 'add' && now.length >= PLAN_PAGES - 1 + MAX_EXTRA) return 'full';
   const page = { name: x[0].toUpperCase() + x.slice(1) }; return op === 'add' ? [...now, page] : now.map((p, k) => k === n ? page : p);
 }
-export const usualPages = b => { const key = b.typed ? tradeKey('', b.trade) : b.tradeKey; return b.typed ? null : PAGES[key] || GO; };
+// The checked set for this kind of business, or null when what they typed is not one we know.
+export const usualPages = b => b.typed ? kindOf(b.trade)?.pages || null : PAGES[b.tradeKey] || GO;
+// Every answer from the AI goes through here before anyone sees it.
+export const goodPages = (b, pages, customers) => { const k = b.typed ? kindOf(b.trade) : null, food = b.menu || !!k?.food || /^(Food truck)$/.test(b.tradeKey);
+  return fitPages(pages, { usual: usualPages(b), food, where: b.typed ? k?.where || { come_in: 'visit', we_go: 'go' }[customers] || '' : b.where, said: `${b.business} ${b.about} ${b.typed ? b.trade : ''}` }); };
 // [{ name, line }], Home first. tabs: the ones the owner picked, if they changed any.
 export function sitePages(b, spec, tabs) {
-  const key = b.typed ? tradeKey('', b.trade) : b.tradeKey, lines = { ...MORE_LINES, ...LINES(b) }, own = tabs?.length ? tabs.map(t => ({ name: t.name, line: spec?.site?.pages?.find(p => p.name === t.name)?.line || '' })) : spec?.site?.pages?.length === 3 ? spec.site.pages : (PAGES[key] || (GOES.test(key) ? GO : ANYONE)).map(name => ({ name, line: '' }));
+  const lines = { ...MORE_LINES, ...LINES(b) }, own = tabs?.length ? tabs.map(t => ({ name: t.name, line: spec?.site?.pages?.find(p => p.name === t.name)?.line || '' })) : spec?.site?.pages?.length === 3 ? spec.site.pages : (usualPages(b) || ANYONE).map(name => ({ name, line: '' }));
   return [{ name: 'Home', line: '' }, ...own].map(p => ({ name: p.name, line: p.line || lines[p.name] || `Everything about ${p.name.toLowerCase()}, in one place.` }));
 }
 // What the list of services is called on their page. Not every trade has "services".
@@ -117,12 +123,17 @@ export const walkIn = b => b.menu || b.tradeKey === 'Retail shop';
 // What is on a locked page, line by line, for the box that opens when they press it. Only things the page will really have.
 export function pageParts(b, spec, name, tabs) {
   const n = name.toLowerCase(), items = spec?.services?.items || [], line = sitePages(b, spec, tabs).find(p => p.name === name)?.line || '';
-  if (/^(services|menu|treatments|packages|repairs|programs|classes|products|flowers|subjects|what we (take|wash|clean|fix)|tires)$/.test(n)) return items.slice(0, 5).map(x => x.name + (x.points?.length ? `: ${x.points.slice(0, 3).map(p => /^.[a-z ]/.test(p) && !/^[a-z]/.test(p) ? p[0].toLowerCase() + p.slice(1) : p).join(', ')}` : ''));
+  if (/^(services|menu|treatments|packages|repairs|programs|classes|products|flowers|subjects|drinks & food|menus|rentals|what we (take|wash|clean|fix)|tires|(tires|services) & (services|prices))$/.test(n)) return items.slice(0, 5).map(x => x.name + (x.points?.length ? `: ${x.points.slice(0, 3).map(p => /^.[a-z ]/.test(p) && !/^[a-z]/.test(p) ? p[0].toLowerCase() + p.slice(1) : p).join(', ')}` : ''));
   if (/service area|where we/.test(n)) return [...(b.near?.close?.length ? [`Your towns by name, such as ${[b.near.city, ...b.near.close.slice(0, 2)].join(', ')}`] : ['Your towns by name']), 'A map of where you work', 'A button to ask if you come to them'];
-  if (/^(contact|get a quote|booking|book )/.test(n)) return [/book/.test(n) ? 'A form to ask for a day and time' : 'A form that lands in your email', ...(b.phone ? ['Your phone number, one tap to call'] : []), 'Your hours'];
-  if (/visit us|find/.test(n)) return ['Your address and a map', 'Your hours', 'Parking and how to get there'];
+  if (/^(contact|get a quote|booking|book |check a date)/.test(n)) return [/book|date/.test(n) ? 'A form to ask for a day and time' : 'A form that lands in your email', ...(b.phone ? ['Your phone number, one tap to call'] : []), 'Your hours'];
+  if (/visit us|location|find/.test(n)) return ['Your address and a map', 'Your hours', 'Parking and how to get there'];
   if (/^(gallery|our work|projects|portfolio)/.test(n)) return ['Your own photos, as many as you like', 'A short line under each one'];
   if (/^about/.test(n)) return ['Your story, in your words', 'A photo of you or your team'];
+  if (/^catering/.test(n)) return ['The dishes you cater', 'How many people you can feed', 'A form to ask about a date'];
+  if (/^(custom orders)/.test(n)) return ['What people can order', 'How far ahead to order', 'A form to tell you what they want'];
+  if (/^(prices|pricing)/.test(n)) return ['Your prices, the way you give them to us', 'What each price includes'];
+  if (/^(questions|faq)/.test(n)) return (spec?.tips?.items || []).slice(0, 4).map(x => x.q);
+  if (/^(events|schedule)/.test(n)) return ['Dates and times', 'What each one is', 'How to join or ask'];
   if (/^how it works/.test(n)) return (spec?.steps?.items || []).map(x => x.name);
   return [line];
 }

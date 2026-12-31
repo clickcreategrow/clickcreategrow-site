@@ -11,6 +11,7 @@ import { FONTS } from '../src/fonts.js';
 import { GUIDES } from '../src/guides.js';
 import { chooseLook, useLogo, sameLook } from '../src/looks.js';
 import { context, renderPage, esc, placePhotos } from '../src/render.js';
+import { TRADE_LIST } from '../src/trade-list.js';
 import { sitePages, changePages, TRADES, walkIn } from '../src/trades.js';
 import { ownerBox, money, pageList } from '../src/pages.js';
 import { siteUrl } from '../src/reader.js';
@@ -126,7 +127,7 @@ test('no two customers in a trade get the same look', () => {
   const b = makeBrief(samples.find(s => s.trade === 'Plumbing')); b.usedTops = ['plumb-1']; assert.notEqual(normalize({ tops: ['plumb-1', 'plumb-6', 'plumb-13'] }, b).look.top, 'plumb-1');
 });
 test('the owner sees locked pages, visitors see section links, and nobody gets editing controls', () => {
-  for (const [trade, third] of [['Plumbing', 'Service area'], ['Restaurant or food', 'About'], ['Auto repair', 'About']]) {
+  for (const [trade, third] of [['Plumbing', 'Service area'], ['Restaurant or food', 'Catering'], ['Auto repair', 'About']]) {
     const b = makeBrief({ ...samples[0], trade, tradeOther: '' }), page = o => renderPage(context({ brief: b, spec: normalize(samples[0].sample, b), ...o }), 'Home'), own = page({ owner: true }), guest = page({});
     assert.ok(own.includes(`data-page="2">${third}`) && own.includes('/buy">Get this website')); assert.ok(!/data-page|data-open/.test(guest) && guest.includes('href="#p-services"')); assert.ok(!/data-text|data-photo|contenteditable/i.test(own));
     const box = ownerBox({ base: '/p/x', until: 'January 12', wanted: false, brief: b }); assert.ok(box.includes('Save my changes') && box.includes(third) && box.includes('$200') && !/undefined|72 hours|guarantee/i.test(box));
@@ -144,11 +145,23 @@ test('a typed trade gets the three pages the AI chose, and a bad answer falls ba
   assert.equal(names({ customers: 'we_go', pages }), 'Home,Tuning,Repairs,Contact'); assert.equal(names({ customers: 'we_go', pages: pages.slice(1) }), 'Home,Services,About,Contact');
   for (const t of Object.keys(TRADES)) { const p = sitePages(makeBrief({ ...samples[0], trade: t, tradeOther: '' })); assert.equal(new Set(p.map(x => x.name)).size, 4, t); assert.ok(p.every(x => !/in one place/.test(x.line)), t); }
 });
+test('locked pages always fit the kind of business, whatever the AI answers', () => {
+  const names = (lead, chosen, customers) => { const b = makeBrief({ ...samples[0], about: '', business: 'Rosa', trade: 'Something else', tradeOther: '', ...lead }); return sitePages(b, normalize({ ...samples[0].sample, site: { label: 'X', customers, pages: chosen.map(name => ({ name, line: 'x' })) } }, b)).slice(1).map(p => p.name); };
+  const eq = (lead, chosen, customers, want) => assert.equal(names(lead, chosen, customers).join(), want), bad = ['Services', 'Service area', 'Get a quote'];
+  eq({ trade: 'Restaurant or food' }, bad, 'we_go', 'Menu,Catering,Location & hours'); eq({ tradeOther: 'arepas' }, bad, 'either', 'Menu,Catering,Location & hours');
+  eq({ tradeOther: 'tire shop' }, ['Menu', 'Service area', 'Blog'], 'come_in', 'Tires & services,Get a quote,Location & hours'); eq({ trade: 'Barber shop' }, ['Services & prices', 'Service area', 'Book a chair'], 'we_go', 'Services & prices,Book a chair,Gallery');
+  eq({ tradeOther: 'piano tuner' }, ['Tuning', 'Location & hours', 'Contact'], 'we_go', 'Tuning,Contact,Services'); eq({ tradeOther: 'bowling alley' }, ['Lanes', 'Parties', 'Service area'], 'come_in', 'Lanes,Parties,Location & hours');
+  eq({ tradeOther: 'restaurant and car wash' }, ['Menu', 'Car wash', 'Location & hours'], 'come_in', 'Menu,Car wash,Location & hours'); eq({ trade: 'Plumbing' }, ['Contact', 'Get a quote', 'Location & hours'], 'come_in', 'Contact,Services,Service area');
+  // Every trade in the form and every typed kind, against every silly answer: always three different pages, one of them a way to act.
+  const silly = ['Menu', 'Services', 'Service area', 'Location & hours', 'Get a quote', 'Contact', 'Shop', 'Blog', 'Gallery', 'Our work', 'Where we go', 'Rooms'], kinds = [...Object.keys(TRADES).map(trade => ({ trade })), ...TRADE_LIST.map(tradeOther => ({ tradeOther }))];
+  kinds.forEach((lead, i) => { for (const customers of ['come_in', 'we_go', 'either']) { const chosen = [0, 1, 2].map(k => silly[(i * 5 + k * (1 + i % 4)) % silly.length]), n = names(lead, chosen, customers), at = JSON.stringify([lead, customers, chosen, n]);
+    assert.equal(new Set(n).size, 3, at); assert.ok(n.some(x => /^(Contact|Get a quote|Book|Check a date|Location|Visit|Find the truck|Catering)/.test(x)), at); assert.ok(!n.some(x => /^(Shop|Blog)$/.test(x)), at); if (n.includes('Menu') && lead.trade) assert.ok(/food|Food|Bakery/.test(lead.trade), at); if (n.includes('Location & hours')) assert.ok(!n.some(x => /Service area|Where we go/.test(x)), at); } });
+});
 test('owners can swap, add and remove pages, and added ones cost $30 each', () => {
   const b = makeBrief({ ...samples[0], trade: 'Barber shop', tradeOther: '' }), go = (tabs, d) => changePages(b, null, tabs, d), names = t => t.map(p => p.name).join();
-  const a = go(null, { op: 'swap', i: 1, name: ' our <b>team</b> ' }); assert.equal(names(a), 'Services,Our b team b,Booking'); assert.equal(money(a), '');
+  const a = go(null, { op: 'swap', i: 1, name: ' our <b>team</b> ' }); assert.equal(names(a), 'Services & prices,Our b team b,Booking'); assert.equal(money(a), '');
   assert.equal(go(null, { op: 'swap', i: 1, name: 'booking' }), 'twice'); assert.equal(go(null, { op: 'swap', i: 9, name: 'X y' }), 'bad'); assert.equal(go(null, { op: 'drop', i: 0 }), 'bad', 'never fewer than four pages'); assert.equal(go(null, { op: 'add', name: 'Home' }), 'twice');
-  let t = go(null, { op: 'add', name: 'Prices' }); t = go(t, { op: 'add', name: 'Events' }); assert.match(money(t), /\$60 one time.*2 extra pages/); assert.equal(names(go(t, { op: 'drop', i: 3 })), 'Services,Gallery,Booking,Events');
+  let t = go(null, { op: 'add', name: 'Prices' }); t = go(t, { op: 'add', name: 'Events' }); assert.match(money(t), /\$60 one time.*2 extra pages/); assert.equal(names(go(t, { op: 'drop', i: 3 })), 'Services & prices,Gallery,Booking,Events');
   for (const n of 'abcd') t = go(t, { op: 'add', name: 'Page ' + n }); assert.equal(go(t, { op: 'add', name: 'One more' }), 'full');
   assert.equal(sitePages(makeBrief({ ...samples[0], trade: '', tradeOther: 'Zorbing' })).map(p => p.name).join(), 'Home,Services,About,Contact');
 });

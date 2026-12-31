@@ -17,8 +17,11 @@ const Q = [
   { for: ['web', 'mct', 'cards'], key: 'phone', us: 'Business phone', label: 'The phone number your customers call', start: b => b.phone, n: 30, type: 'tel' },
   { for: ['web'], key: 'address', us: 'Street address', label: 'Street address', hint: 'Leave it empty if you go to your customers.', n: 160, auto: 'street-address' },
   { for: ['web'], key: 'hours', us: 'Hours', label: 'Hours', place: 'Mon to Fri 9 to 6\nSat 10 to 2', n: 400, rows: 3 },
+  // The names on the preview are our guess, so the list starts from them and the owner fixes it.
+  { for: ['web'], key: 'list', us: 'Services or menu', label: b => b.menu ? 'Your menu' : 'What you offer', hint: b => `This is what your preview shows. Fix anything that is wrong, and add prices if you want them on your site.${b.menu ? ' You can also send a photo of your menu below.' : ''}`, start: (b, s) => s?.list, n: 4000, rows: 6 },
   { for: ['web'], key: 'photos', files: 'photo', us: 'Photos', label: b => b.media.length ? 'More photos or videos' : 'Photos or videos', hint: b => b.media.length ? 'We have the ones you already sent. Add more only if you want.' : 'Your work, your place, your team. If you skip this, we keep the ones in your preview.', many: true },
   { for: ['web'], key: 'logofile', files: 'logo', us: 'Logo', label: 'Your logo', hint: 'If you skip this, we keep the one in your preview.', skip: (b, k) => b.logoKey || k.has('logo') },
+  { for: ['web'], key: 'google', us: 'On Google', pick: [['yes', 'Yes'], ['no', 'Not yet, help me']], label: 'Is your business on Google?', skip: b => b.placeId },
   { for: ['web'], key: 'notes', us: 'Wants changed', label: 'Anything you want different?', start: (b, s) => s?.asked, hint: (b, s) => s?.asked ? 'This is what you told us on your preview. Add to it if you want.' : '', place: 'Example: take out catering and add our lunch special', n: 6000, rows: 4 },
   { for: ['logo'], key: 'logo_colors', us: 'Colors', label: 'Colors you like', start: b => b.colorText, place: 'Example: dark green and gold', n: 200 },
   { for: ['logo'], key: 'logo_idea', us: 'Idea', label: 'Anything you want in it?', place: 'Example: a palm tree, or just our name', n: 600, rows: 3 },
@@ -44,7 +47,7 @@ export const canUpload = (b, c, kind) => asked(b, c).some(q => q.files === kind)
 export function setupRows(b, c, setup) {
   const v = answers(b, c, setup), files = setup?.files || [];
   return Object.keys(PARTS).filter(k => kinds(c).has(k)).map(k => [PARTS[k][0].replace('Your w', 'W').replace('Your l', 'L').replace('Your b', 'B'), asked(b, c).filter(q => q.for === k).map(q => {
-    if (!q.files) return [q.us, q.pick ? (v[q.key] === 'have' ? 'already has one' : 'needs a new one') : v[q.key] || (q.key === 'card_ship' && v.address ? 'same as the street address' : 'not given')];
+    if (!q.files) return [q.us, q.pick ? q.key === 'google' ? ({ yes: 'yes', no: 'not yet, wants help' }[v.google] || 'not given') : v[q.key] === 'have' ? 'already has one' : 'needs a new one' : v[q.key] || (q.key === 'card_ship' && v.address ? 'same as the street address' : 'not given')];
     const n = files.filter(f => f.kind === q.files).length; return [q.us, n ? `${n} sent` : q.files === 'idea' ? 'none' : b.media.length && q.files === 'photo' ? `${b.media.length} sent with the first form` : 'keep the preview\'s'];
   })]);
 }
@@ -79,7 +82,7 @@ F.addEventListener('submit',function(e){e.preventDefault();clearTimeout(t);dirty
 document.querySelector('[data-edit]').addEventListener('click',function(){F.hidden=false;document.getElementById('got').hidden=true;F.scrollIntoView()})})();`;
 
 const day = at => new Date(at).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' });
-export function setupPage({ base, brief: b, cart, paid, waiting, setup, due }) {
+export function setupPage({ base, brief: b, cart, paid, waiting, setup, due, manage }) {
   const v = answers(b, cart, setup), files = setup?.files || [], k = kinds(cart), sent = !!setup?.sent;
   const promise = !k.has('web') ? 'We take it from here.' : waiting ? `Your site will be ready within ${HOURS} hours after your bank payment arrives.` : `Your site will be ready within ${HOURS} hours<span data-due>${due ? `, by ${day(due)}` : ''}</span>. We email you the link.`;
   const status = waiting ? `<p class="paid">Your bank payment of ${dollars(waiting.today)} is on its way. Banks take a few days, and we start as soon as it arrives.</p>` : paid ? `<p class="paid">Paid today: ${dollars(paid.today)}.${paid.monthly ? ` Then ${dollars(paid.monthly)} a month.` : ''}</p>` : '';
@@ -87,5 +90,5 @@ export function setupPage({ base, brief: b, cart, paid, waiting, setup, due }) {
 <div id="got" class="got" tabindex="-1"${sent ? '' : ' hidden'}><h2>We got your answers</h2><p>Nothing else to do. ${promise}</p><p><button type="button" class="lnk" style="padding-left:0" data-edit>Change my answers</button></p></div>
 <p class="lead" id="ask"${sent ? ' hidden' : ''}>A few quick questions, about 3 minutes.${k.has('web') ? ` Your site is ready within ${HOURS} hours after you send them${waiting ? ' and your payment arrives' : ''}.` : ''} We only ask what you have not told us yet. Skip anything you want, or finish later from the link in your email.</p>
 <form id="setup"${sent ? ' hidden' : ''}>${Object.keys(PARTS).filter(x => k.has(x)).map(x => `<section><h2>${PARTS[x][0]}</h2><p>${PARTS[x][1]}</p>${asked(b, cart, setup).filter(q => q.for === x).map(q => field(q, v, base, files)).join('')}</section>`).join('')}
-<div class="send"><button data-send>Send my answers</button><p data-state role="status">It saves as you go.</p><p class="err" role="alert"></p></div></form></main>` };
+<div class="send"><button data-send>Send my answers</button><p data-state role="status">It saves as you go.</p><p class="err" role="alert"></p></div></form>${manage && cart.monthly ? `<p class="hint" style="margin-top:40px">Need to change your card or cancel? <a href="${esc(manage)}" style="color:#1d4fd7;font-weight:600">Manage my plan</a></p>` : ''}</main>` };
 }

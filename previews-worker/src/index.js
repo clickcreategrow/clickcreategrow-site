@@ -318,7 +318,7 @@ export class Preview extends DurableObject {
   async shot(r, admin) {
     if (!this.env.BROWSER || this.env.PICTURES !== '1') return null; const had = await this.ctx.storage.get('shot'); if (had) return had;
     for (let i = 0; i < 3; i++) try {
-      const x = await this.env.BROWSER.quickAction('screenshot', { url: `${r.origin}/${admin ? `?a=${admin}` : ''}`, viewport: { width: 1200, height: 740 }, addStyleTag: [{ content: '.preview,#ccg-owner{display:none!important}' }], gotoOptions: { waitUntil: 'networkidle2', timeout: 20_000 }, screenshotOptions: { type: 'jpeg', quality: 80 } });
+      const x = await this.env.BROWSER.quickAction('screenshot', { url: `${r.origin}/${admin ? `?a=${admin}` : ''}`, viewport: { width: 1200, height: 740 }, addStyleTag: [{ content: '.preview,.ongoogle,#ccg-owner{display:none!important}' }], gotoOptions: { waitUntil: 'networkidle2', timeout: 20_000 }, screenshotOptions: { type: 'jpeg', quality: 80 } });
       if (x.ok) { const pic = await x.arrayBuffer(); if (pic.byteLength > 5000 && pic.byteLength < 1_500_000) { await this.ctx.storage.put('shot', pic); return pic; } return null; }
       const why = (await x.text()).slice(0, 200); console.error('picture', r.slug, x.status, why); if (x.status !== 429 || /today/.test(why)) return null; await new Promise(f => setTimeout(f, 11_000)); // one picture every ten seconds
     } catch (e) { console.error('picture', r.slug, e?.message); return null; }
@@ -404,14 +404,14 @@ export class Preview extends DurableObject {
     if (!r.spec) return html(notePage('Nothing to show yet', r.why || ''));
     if ((path === '/buy' || path === '/paid' || path === '/setup') && owner && r.status === 'ready') {
       if (r.checkout && !r.paid && stripeOn(this.env)) await this.settle(r).catch(e => console.error('stripe', r.slug, e?.message));
-      if (taken(r)) return html(donePage({ base, brief: r.brief, cart: orderOf(r), paid: r.paid, waiting: !r.paid && r.checkout?.pending && r.checkout.cart, setup: this.answers(r), due: doneBy(r) }));
+      if (taken(r)) return html(donePage({ base, brief: r.brief, cart: orderOf(r), paid: r.paid, waiting: !r.paid && r.checkout?.pending && r.checkout.cart, setup: this.answers(r), due: doneBy(r), manage: this.env.MANAGE_URL }));
       return path !== '/buy' ? Response.redirect(`${r.origin}/buy`, 302) : html(buyPage({ base, brief: r.brief, spec: r.spec, edit: r.edit, cart: cartFor(r), pay: stripeOn(this.env) || !!this.link(r), pk: publicKey(this.env), script: scriptUrl(this.env) }), 200, policy(this.env));
     }
     const page = findPage(r.brief, path); if (!page) return html(notePage('That page is not here', 'Go back to the home page of this preview.', base + '/'), 404);
     const c = context({ brief: r.brief, spec: r.spec, edit: r.edit, base, owner: owner && r.status === 'ready', bought: owner && taken(r), google: this.google() });
     return html(renderPage(c, page, { extra: c.owner ? ownerBox({ base, until: this.until(r), wanted: taken(r), brief: r.brief, spec: c.s, tabs: r.edit?.tabs, setup: r.setup, asks: r.asks, checkout: stripeOn(this.env) || !!this.env.CHECKOUT_URL }) : '' }), 200, this.env.TEST === '1' && c.owner ? { 'x-build': `${((r.ms || 0) / 1000).toFixed(1)}s $${r.usd.toFixed(4)} fixed ${r.fixed || 0} tries ${r.tries}` } : {});
   }
-  answers(r) { return { v: {}, files: [], ...r.setup, asked: (r.asks || []).map(a => a.text).join('\n').slice(0, 6000) }; } // what they typed on the preview counts as answered
+  answers(r) { return { v: {}, files: [], ...r.setup, list: (r.spec?.services?.items || []).map(x => x.name).join('\n'), asked: (r.asks || []).map(a => a.text).join('\n').slice(0, 6000) }; } // what they typed on the preview counts as answered
   google() { return !!this.env.GOOGLE_PLACES_KEY; }
   until(r) { return new Date(r.at + +this.env.KEEP_DAYS * DAY).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/New_York' }); }
   stream(r) {

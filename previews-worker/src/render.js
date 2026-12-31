@@ -7,6 +7,7 @@ import { BASE_CSS, innerCss } from './designs.js';
 import { kitCss, dressed, ground } from './kits.js';
 import { fontCss } from './fonts.js';
 import { pageSlug, slugify } from './brief.js';
+import { MARK } from './pages.js';
 import { getPath, setPath } from './spec.js';
 import { GOOGLE_CSS, googleScript } from './google.js';
 import { sitePages, listName, walkIn } from './trades.js';
@@ -157,12 +158,12 @@ Object.assign(HERO, {
   poster: c => `<div class="wrap"><div class="words">${h1(c)}${t(c, 'intro', 'p', 'lead')}${acts(c)}</div>${pic(c, 'hero', { sizes: '(min-width:860px) 78rem, 94vw', eager: true })}</div>`,
   stack: c => `<div class="wrap"><div class="words">${h1(c)}${t(c, 'intro', 'p', 'lead')}${acts(c)}</div><div class="two2">${pic(c, 'hero', { sizes: '(min-width:860px) 40vw, 80vw', eager: true })}${pic(c, 's0', { sizes: '(min-width:860px) 24vw, 44vw', eager: true })}</div></div>`,
 });
-const more = c => { const to = nav(c).find(([p]) => p === 'Menu' || p === 'Services')?.[1]; return to ? `<a class="btn quiet" href="${to}">${c.brief.menu ? 'See the menu' : 'See our services'}</a>` : ''; };
+const more = c => { const to = nav(c).find(([p]) => /^(Menu|Services|(Services|Tires) & (prices|services))$/.test(p))?.[1]; return to ? `<a class="btn quiet" href="${to}">${c.brief.menu ? 'See the menu' : 'See our services'}</a>` : ''; };
 export const hero = c => c.s.show ? show.hero(c) : `<section class="hero${k(c, 'hero')}" id="p-hero" style="--lw:${Math.max(6, ...c.s.headline.split(/\s+/).map(w => w.length))};--lc:${c.s.headline.length}">${HERO[c.s.kits.hero](c)}</section>`;
 
 const word = (c, x, tag, f) => x[f] ? `<${tag}>${esc(x[f])}</${tag}>` : '';
 const askFor = (c, x) => c.brief.menu ? '' : `<a class="askfor" href="${home(c, 'p-contact')}" data-for="${esc(x.name)}" aria-label="Ask about ${esc(x.name)}">Ask about this${icon('arrow-right')}</a>`;
-const listPage = c => c.final && c.brief.pages.find(p => p === 'Services' || p === 'Menu');
+const listPage = c => c.final && c.brief.pages.find(p => /^(Services|Menu|(Services|Tires) & (prices|services))$/.test(p));
 export const words = (c, x, more = '') => (listPage(c) ? `<h3><a href="${href(c, listPage(c))}#${slugify(x.name)}">${esc(x.name)}</a></h3>` : word(c, x, 'h3', 'name')) + word(c, x, 'p', 'text') + more + askFor(c, x);
 const list = (c, items, cls) => items.length ? `<ul class="${cls} n${items.length}">${items.map(x => `<li>${icon(iconFor(x.name) || sign(c), 'i sv')}<div>${words(c, x)}</div></li>`).join('')}</ul>` : '';
 // A service with its own photo. `sizes` says how wide it gets on a computer.
@@ -228,6 +229,11 @@ const PAGES = {
   Reviews: c => title(c, plain('h1', 'Reviews'), c.google ? '' : plain('p', 'Your real customer reviews go here. We never make them up, so this page stays empty until you connect them.')) + google(c) + contact(c),
   'Where we are': c => title(c, plain('h1', 'Where we are'), `<p>${c.brief.city ? `${esc(c.brief.business)} is in ${esc(c.brief.city)}. <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.brief.business + ' ' + c.brief.city)}" rel="noopener" target="_blank">Open in Google Maps</a>` : 'Your address and map go here.'}</p>`) + google(c) + contact(c),
 };
+// Our own bar over a preview. Plain white with our mark, so it reads as ours and never as part of their site. The second line only shows
+// to an owner whose business we did not find on Google.
+const topBar = c => { const b = c.brief, mine = c.owner && !c.bought;
+  return `<div class="preview">${MARK}<p><span>Preview built for <b>${esc(b.business)}</b></span>${mine ? `<i><u>Your full website, </u>${priceText(item('web'))}. Cancel anytime.</i>` : c.bought ? '' : '<i>Made by ClickCreateGrow</i>'}</p>${c.owner ? `<div>${c.bought ? '' : '<a class="lite" href="#ccg-ask">Ask for changes</a>'}<a class="get" href="${c.base}${c.bought ? '/paid">What happens next' : '/buy">Get this website'}</a></div>` : ''}</div>${mine && !b.placeId ? `<div class="ongoogle">${icon('map-pin')}<p><b>Not on Google yet?</b> Help with your Google Business Profile is included.</p><button type="button" aria-label="Close" onclick="this.parentNode.remove()"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>` : ''}`; };
+
 /* ---------- inner pages of a finished site ---------- */
 // Photos the home page doesn't use yet come first, then the gallery ones. Photos that belong to one service come last.
 function spare(c, n) {
@@ -255,9 +261,10 @@ function reach(c, booking) {
   return `<section class="contact${k(c, 'contact')}${k(c, 'contact')}" id="p-contact"><div class="wrap split"><div class="words"><h1 class="h2">${esc(x.title)}</h1><p>${esc(x.intro)}</p>${c.phone ? `<p class="big">${call(c, 'plain')}</p>` : ''}${info ? `<ul class="info">${info}</ul>` : ''}</div>${form(c, booking)}</div></section>` + area(c);
 }
 const INNER = {
-  Services: listing, Menu: listing, Contact: c => reach(c), Booking: c => reach(c, true),
+  Services: listing, 'Services & prices': listing, 'Tires & services': listing, Menu: listing, Contact: c => reach(c), Booking: c => reach(c, true),
   About: c => { const x = c.final.site.about; return opener(c, x, c.photos.about) + story(c, x.parts, spare(c, 1)) + band(c); },
   Gallery: c => opener(c, { title: 'Gallery', intro: `Photos from ${c.brief.business}.` }) + gallery(c, true) + band(c),
+  'Location & hours': c => opener(c, { title: 'Location and hours', intro: c.final.order.address || c.brief.city }, spare(c, 2)) + area(c) + band(c),
   'Visit us': c => opener(c, { title: 'Visit us', intro: c.final.order.address || c.brief.city }, spare(c, 2)) + area(c) + band(c),
   'Service area': c => opener(c, { title: 'Service area', intro: c.s.area.text || c.brief.city }, spare(c, 2)) + area(c) + band(c),
   'Where we are': c => opener(c, { title: 'Where we are', intro: c.final.order.address || c.brief.city }, spare(c, 2)) + area(c) + band(c),
@@ -298,6 +305,6 @@ export function renderPage(c, page, { body, extra = '' } = {}) {
   if (!/<h1/.test(inner)) inner = inner.replace(/<h2([\s\S]*?)<\/h2>/, '<h1 class="h2"$1</h1>').replace('class="h2" class="', 'class="h2 ');
   const ttl = page === 'Home' ? `${c.brief.business}${c.brief.city ? ` | ${c.brief.typed && !c.s.site ? '' : c.brief.trade + ' in '}${c.brief.city}` : ''}` : `${page} | ${c.brief.business}${fin && c.brief.city ? `, ${c.brief.city.split(',')[0]}` : ''}`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(ttl)}</title><meta name="description" content="${esc(fin?.site.descriptions.find(d => d.page === page)?.text || c.s.description)}">${fin?.live && fin.domain && page !== 'Not found' ? `<link rel="canonical" href="${esc(at)}"><meta property="og:title" content="${esc(ttl)}"><meta property="og:url" content="${esc(at)}"><meta property="og:type" content="website">${page === 'Home' ? card(c) : ''}` : '<meta name="robots" content="noindex,nofollow">'}<meta name="theme-color" content="${c.colors.bg}"><link rel="icon" href="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${c.colors.accent}"/><text x="16" y="23" font-size="20" font-family="Arial" font-weight="700" text-anchor="middle" fill="${c.colors.onAccent}">${esc(c.brief.business[0].toUpperCase())}</text></svg>`)}">
-<style id="theme">${themeCss(c)}</style></head><body class="d-${c.s.design}${c.s.flip ? ' flip' : ''}${page === 'Home' ? '' : ' inner'}">${fin ? '' : `<div class="preview"><span>Preview made for <b>${esc(c.brief.business)}</b>${c.bought ? '' : c.owner ? `<i>${/\.$/.test(c.brief.business) ? '' : '.'} ` + priceText(item('web')) + ', cancel anytime.</i>' : ' by ClickCreateGrow'}</span>${c.owner ? '<div><a class="lite" href="#ccg-ask">Change something</a><a class="get" href="' + c.base + (c.bought ? '/paid">What happens next' : '/buy">Get this website') + '</a></div>' : ''}</div>`}<div id="site">${head(c, page)}<main>${inner}</main>${foot(c)}${fin ? quick(c) : ''}</div>
+<style id="theme">${themeCss(c)}</style></head><body class="d-${c.s.design}${c.s.flip ? ' flip' : ''}${page === 'Home' ? '' : ' inner'}">${fin ? '' : topBar(c)}<div id="site">${head(c, page)}<main>${inner}</main>${foot(c)}${fin ? quick(c) : ''}</div>
 <script>${fin ? QUICK : ''}${fin?.live ? SEND : ''}document.addEventListener('submit',function(e){var f=e.target.closest('[data-demo]');if(!f)return;e.preventDefault();var n=f.querySelector('.note');n.hidden=false});document.addEventListener('click',function(e){var a=e.target.closest('[data-for]');if(a){document.querySelectorAll('.contact input[name=for]').forEach(function(i){i.checked=i.value===a.dataset.for});document.querySelectorAll('.brief select[name=for]').forEach(function(i){i.value=a.dataset.for})}var d=document.querySelector('.fold[open]');if(d&&(!d.contains(e.target)||e.target.closest('a')))d.open=false})</script>${c.google ? googleScript(c.base, c.live && c.brief.googlePhotos ? 6 : 0) : ''}${extra}</body></html>`;
 }
