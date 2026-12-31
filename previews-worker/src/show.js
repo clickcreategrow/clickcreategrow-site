@@ -6,7 +6,7 @@ import { esc, pic, t, call, ctaBtn, askBtn, looks, brandMark, form, short, home,
 import { icon, iconFor, factIcon } from './icons.js';
 import { listName, walkIn } from './trades.js';
 import { phoneText } from './render.js';
-import * as real from './real.js';
+import * as film from './film.js';
 
 /* ---------- lettering for the accent ---------- */
 export const ACCENTS = {
@@ -43,11 +43,11 @@ const HERO = {
   half: c => `<div class="wrap">${say(c)}<div class="pics">${heroPic(c, '(min-width:860px) 50vw, 94vw')}${pic(c, 's0', { sizes: '(min-width:860px) 20vw, 40vw', cls: 'two', eager: true })}</div></div>`,
   over: c => `<div class="wrap">${say(c)}</div><div class="wide">${heroPic(c)}</div>`,
 };
-export const hero = c => { if (c.s.real) return real.hero(c); const n = c.s.kits.hero; return `<section class="hero s-${n} e-${c.s.edge || 'flat'}${asksUp(c) ? ' asks' : ''}" id="p-hero" style="--lw:${Math.max(6, ...c.s.headline.split(/\s+/).map(w => w.length))};--lc:${c.s.headline.length}">${HERO[n](c)}</section>`; };
+export const hero = c => { if (c.s.film) return film.hero(c); const n = c.s.kits.hero; return `<section class="hero s-${n} e-${c.s.edge || 'flat'}${asksUp(c) ? ' asks' : ''}" id="p-hero" style="--lw:${Math.max(6, ...c.s.headline.split(/\s+/).map(w => w.length))};--lc:${c.s.headline.length}">${HERO[n](c)}</section>`; };
 
 // Four short things: what the owner told us first, then only what we know for sure. A real Google rating takes the first place once there is one.
 export function facts(c) {
-  if (c.s.real) return real.facts(c);
+  if (c.s.film) return film.facts(c);
   const b = c.brief, own = c.s.facts.map(x => [factIcon(x), x, '']), town = b.city?.split(',')[0], all = c.s.services.items, know = [...(town && !own.some(x => x[1].includes(town)) ? [['map-pin', town, walkIn(b) || b.where === 'visit' ? 'Come see us' : 'Where we are based']] : []), ['message-circle', b.menu ? 'Ask us anything' : 'Send a message', b.menu ? 'Tables, orders, allergies' : 'Tell us what you need'], ...all.slice(-2).map(x => [iconFor(x.name) || sign(c), x.name, b.menu ? 'On the menu' : 'Ask us about it'])];
   const a = [...own, ...know].slice(0, 4); return `<section class="facts t-${c.s.kits.facts}" id="p-facts"><ul class="wrap">${c.google ? `<li data-grate hidden>${icon('star')}<div><b></b><span></span></div></li>` : ''}${a.map(([i, x, y], n) => `<li${n === 3 ? ' class="last"' : ''}>${icon(i)}<div><b>${esc(x)}</b>${y ? `<span>${esc(y)}</span>` : ''}</div></li>`).join('')}</ul></section>`;
 }
@@ -60,26 +60,26 @@ const SERVICES = {
   tabs: c => c.s.services.items.map((x, i) => one(c, x, i, 30, true)),
   zig: c => c.s.services.items.map((x, i) => one(c, x, i, 45, true)),
 };
-export const services = c => { if (c.s.real) return real.services(c); const n = c.s.kits.services; let s = n; const a = c.s.services.items, pics = a.filter(x => c.photos['v' + x.k]).length; if (s !== 'checks' && !pics) s = 'checks';
+export const services = c => { if (c.s.film) return film.services(c); const n = c.s.kits.services; let s = n; const a = c.s.services.items, pics = a.filter(x => c.photos['v' + x.k]).length; if (s !== 'checks' && !pics) s = 'checks';
   if (s === 'zig') { const big = a.filter(x => c.photos['v' + x.k]).slice(0, 3), rest = a.filter(x => !big.includes(x)); return `<section class="services v-zig" id="p-services"><div class="wrap">${headOf(c, 'services')}<ul class="zigs">${big.map((x, i) => one(c, x, i, 50, true)).join('')}</ul>${rest.length ? `<ul class="cs n${rest.length}">${rest.map((x, i) => one(c, x, i + big.length, 30, false)).join('')}</ul>` : ''}</div></section>`; }
   return `<section class="services v-${s}" id="p-services"><div class="wrap">${headOf(c, 'services')}<ul class="cs n${a.length}" tabindex="0">${SERVICES[s](c).join('')}</ul></div></section>`; };
 
 // A big photo and what a customer can count on, in the owner's kind of words.
 const points = c => { const a = c.s.about.points || []; return a.length ? `<ul class="why">${a.map((x, i) => `<li>${icon(iconFor(x.name + ' ' + x.text) || ['check', 'message-circle', 'handshake'][i % 3], 'i sv')}<div><h3>${esc(x.name)}</h3><p>${esc(x.text)}</p></div></li>`).join('')}</ul>` : ''; };
-export const about = c => { if (c.s.real) return real.about(c); const n = c.s.kits.about, p = points(c), txt = `<div class="words">${t(c, 'about.title', 'h2')}${t(c, 'about.text', 'p')}`;
+export const about = c => { if (c.s.film) return film.about(c); const n = c.s.kits.about, p = points(c), txt = `<div class="words">${t(c, 'about.title', 'h2')}${t(c, 'about.text', 'p')}`;
   return `<section class="about w-${n}${p ? '' : ' plainly'}" id="p-about">${n === 'lap' ? `<div class="wide">${pic(c, 'about', { sizes: '100vw' })}</div><div class="wrap">${txt}</div>${p}</div>` : `<div class="wrap">${n === 'pairup' ? `<div class="pics">${pic(c, 'about', { sizes: '(min-width:860px) 34vw, 80vw' })}${pic(c, 'how', { sizes: '(min-width:860px) 24vw, 50vw', cls: 'two' })}</div>` : pic(c, 'about', { sizes: '(min-width:860px) 45vw, 92vw' })}${txt}${p}</div></div>`}</section>`; };
 
-export const steps = c => c.s.real ? real.steps(c) : !c.s.steps.items.length ? '<section id="p-steps" hidden></section>' : `<section class="steps p-${c.s.kits.steps}" id="p-steps"><div class="wrap">${headOf(c, 'steps')}<ol>${c.s.steps.items.map((x, i) => `<li>${num(i)}<div>${t(c, `steps.items.${i}.name`, 'h3')}${t(c, `steps.items.${i}.text`, 'p')}</div></li>`).join('')}</ol></div></section>`;
+export const steps = c => c.s.film ? film.steps(c) : !c.s.steps.items.length ? '<section id="p-steps" hidden></section>' : `<section class="steps p-${c.s.kits.steps}" id="p-steps"><div class="wrap">${headOf(c, 'steps')}<ol>${c.s.steps.items.map((x, i) => `<li>${num(i)}<div>${t(c, `steps.items.${i}.name`, 'h3')}${t(c, `steps.items.${i}.text`, 'p')}</div></li>`).join('')}</ol></div></section>`;
 
 // Towns nearby. The page asks about them, it never says the business goes there: only the owner knows that.
-export const area = c => { if (c.s.real) return real.area(c); const n = c.brief.near; if (!n || skips(c, 'map') || !c.s.area.title) return '<section id="p-area" hidden></section>';
+export const area = c => { if (c.s.film) return film.area(c); const n = c.brief.near; if (!n || skips(c, 'map') || !c.s.area.title) return '<section id="p-area" hidden></section>';
   const said = `<div class="words">${t(c, 'area.title', 'h2')}${t(c, 'area.text', 'p')}<div class="acts">${askBtn(c)}</div></div>`;
   return `<section class="area a-${c.s.kits.area}" id="p-area"><div class="wrap split">${said}${c.s.kits.area === 'mapped' ? map(n) : `<ul class="towns">${[n.city, ...n.pts.map(p => p.n)].slice(0, 10).map((x, i) => `<li${i ? '' : ' class="us"'}>${icon('map-pin')}${esc(x)}</li>`).join('')}</ul>`}</div></section>`; };
 
-export const tips = c => c.s.real ? real.tips(c) : !c.s.tips.items.length ? '<section id="p-tips" hidden></section>' : `<section class="tips q-${c.s.kits.tips}" id="p-tips"><div class="wrap">${headOf(c, 'tips')}<div class="qs">${c.s.tips.items.map((x, i) => c.s.kits.tips === 'duo' ? `<div>${t(c, `tips.items.${i}.q`, 'h3')}${t(c, `tips.items.${i}.a`, 'p')}</div>` : `<details${i ? '' : ' open'}><summary>${t(c, `tips.items.${i}.q`, 'h3')}${icon('plus')}</summary>${t(c, `tips.items.${i}.a`, 'p')}</details>`).join('')}</div></div></section>`;
+export const tips = c => c.s.film ? film.tips(c) : !c.s.tips.items.length ? '<section id="p-tips" hidden></section>' : `<section class="tips q-${c.s.kits.tips}" id="p-tips"><div class="wrap">${headOf(c, 'tips')}<div class="qs">${c.s.tips.items.map((x, i) => c.s.kits.tips === 'duo' ? `<div>${t(c, `tips.items.${i}.q`, 'h3')}${t(c, `tips.items.${i}.a`, 'p')}</div>` : `<details${i ? '' : ' open'}><summary>${t(c, `tips.items.${i}.q`, 'h3')}${icon('plus')}</summary>${t(c, `tips.items.${i}.a`, 'p')}</details>`).join('')}</div></div></section>`;
 
 // The last thing on the page is their work again, with the way to reach them on it. The full form is here when the first screen has none.
-export const contact = (c, { booking = false } = {}) => { if (c.s.real) return real.contact(c); const up = asksUp(c) && c.page === 'Home', b = c.brief, w = `<div class="words">${t(c, 'contact.title', 'h2')}${t(c, 'contact.text', 'p')}${up ? `<div class="acts"><a class="btn" href="#p-ask">${esc(looks(c) ? 'Send a message' : c.s.cta)}</a>${call(c, 'btn quiet')}</div>` : `${call(c, 'plain') ? `<p class="big">${call(c, 'plain')}</p>` : ''}${b.city ? `<p class="where">${icon('map-pin')}${esc(b.city)}</p>` : ''}`}</div>`;
+export const contact = (c, { booking = false } = {}) => { if (c.s.film) return film.contact(c); const up = asksUp(c) && c.page === 'Home', b = c.brief, w = `<div class="words">${t(c, 'contact.title', 'h2')}${t(c, 'contact.text', 'p')}${up ? `<div class="acts"><a class="btn" href="#p-ask">${esc(looks(c) ? 'Send a message' : c.s.cta)}</a>${call(c, 'btn quiet')}</div>` : `${call(c, 'plain') ? `<p class="big">${call(c, 'plain')}</p>` : ''}${b.city ? `<p class="where">${icon('map-pin')}${esc(b.city)}</p>` : ''}`}</div>`;
   return `<section class="contact c-${c.s.kits.contact}${up ? ' calls' : ' forms'}" id="p-contact"><div class="wrap"><div class="shut">${c.s.kits.contact === 'photo' ? pic(c, 's1', { sizes: '(min-width:860px) 80vw, 94vw' }) : ''}${w}${up ? '' : form(c, booking)}</div></div></section>`; };
 
 export function top(c, page) {
@@ -89,7 +89,6 @@ export function top(c, page) {
 ${links ? `<details class="fold"><summary aria-label="Menu">${icon('menu')}</summary><nav aria-label="Main">${links}</nav></details>` : ''}</div>`.replace(/^/, `<header class="top u-${n}${many ? ' many' : ''}${tight ? ' tight' : ''}">`) + '</header>';
 }
 export function foot(c) {
-  if (c.s.real) return real.foot(c);
   const b = c.brief, li = (to, x) => `<li><a href="${to}">${esc(x)}</a></li>`, near = b.near && !skips(c, 'map') ? [b.near.city, ...(b.near.close || [])] : [];
   return `<footer class="foot show"><div class="wrap"><div class="fmain">${brandMark(c)}<p>${esc(c.s.description)}</p><div class="acts">${askBtn(c, 'btn')}${/href="tel:/.test(askBtn(c)) ? '' : call(c, 'btn quiet')}</div></div>
 <div><b>${listName(b)}</b><ul>${c.s.services.items.slice(0, 6).map(x => li(home(c, 'p-services'), x.name)).join('')}</ul></div><nav aria-label="Footer"><b>Pages</b><ul>${[['Home', `${c.base}/`], ...nav(c)].map(([p, to]) => li(to, p)).join('')}</ul></nav>
@@ -103,7 +102,7 @@ const CARD = {
   line: '--cb:0 0 0 1.5px color-mix(in srgb,var(--accent) 24%,var(--pg));--cf:var(--card)',
   tint: '--cb:none;--cf:color-mix(in srgb,var(--accent) 9%,var(--card))',
 };
-export const showCss = s => `${accentCss(s)}:root{${s.dark ? '--card:var(--soft);--pg:var(--bg)' : `--card:#fff;--pg:${s.paper ? 'var(--bg)' : s.card === 'tint' ? '#fff' : 'color-mix(in srgb,var(--accent) 5%,#fff)'};--ink:color-mix(in oklch,var(--rich) 55%,#0c0f13)`};${CARD[s.card] || CARD.lift}}${CSS}${s.real ? real.realCss : ''}`;
+export const showCss = s => `${accentCss(s)}:root{${s.dark ? '--card:var(--soft);--pg:var(--bg)' : `--card:#fff;--pg:${s.paper ? 'var(--bg)' : s.card === 'tint' ? '#fff' : 'color-mix(in srgb,var(--accent) 5%,#fff)'};--ink:color-mix(in oklch,var(--rich) 55%,#0c0f13)`};${CARD[s.card] || CARD.lift}}${CSS}${s.film ? film.filmCss(s) : ''}`;
 const CSS = `
 body{background:var(--pg);--spark:var(--link)}section{padding-block:clamp(3.25rem,7vw,6.25rem)}.snug{padding-top:0!important}h1 em,.no{font-family:var(--ac);font-weight:var(--acw);font-style:var(--act);font-stretch:100%;letter-spacing:-.01em;text-transform:none}h1 em.own{display:block}h1 em{font-size:calc(1em*var(--acs));line-height:1.02;color:var(--link)}
 .sh{max-width:46rem;margin-bottom:clamp(1.75rem,3.5vw,3rem)}.sh h2,.words h2{margin:0}.words h2+p{margin-top:1rem;font-size:1.125rem;color:var(--muted)}

@@ -55,7 +55,7 @@ export default {
     }
     if ((test || dev) && u.pathname.startsWith('/test/look/')) {
       const m = /^\/test\/look\/([a-z-]+)(\/.*)?$/.exec(u.pathname), base = `/test/look/${m?.[1]}`; if (!SAMPLE_NAMES.includes(m?.[1])) return json({ names: SAMPLE_NAMES }, 404);
-      if (m[2]?.startsWith('/_a/')) return asset(m[2], env); if (m[2] && m[2] !== '/') return Response.redirect(u.origin + base, 302);
+      if (m[2]?.startsWith('/_a/')) return asset(m[2], env); const own = /^\/media\/(\d|logo)$/.exec(m[2] || ''); if (own && m[1] === 'swift') return asset(`/_a/swift/${own[1]}${own[1] !== 'logo' && +u.searchParams.get('w') <= 800 ? '-s' : ''}.webp`, env); if (m[2] && m[2] !== '/') return Response.redirect(u.origin + base, 302);
       return html(samplePage(m[1], await (await env.ASSETS.fetch('https://a/cities.json')).json(), base, /^\d{1,3}$/.exec(u.searchParams.get('n') || '')?.[0]));
     }
     if (test && u.pathname.startsWith('/test/made-up/')) return startMadeUp(env, u);

@@ -13,7 +13,7 @@ import { GOOGLE_CSS, googleScript } from './google.js';
 import { sitePages, listName, walkIn } from './trades.js';
 import { icon, iconFor, factIcon, tradeIcon, splitName } from './icons.js';
 import * as show from './show.js';
-import * as real from './real.js';
+import * as film from './film.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const digits = s => String(s || '').replace(/\D/g, '');
@@ -31,9 +31,9 @@ export function applyEdit(spec, edit = {}) {
 
 /* ---------- photos: the owner's first, in the place they asked for; free stock only fills gaps ---------- */
 // Extra photos the first screen shows, and one beside the steps when that layout has a place for it.
-const needsOf = (kits, b) => show.SHOW.hero.includes(kits.hero) ? [...(kits.hero === 'half' ? ['s0'] : []), ...(kits.contact === 'photo' ? ['s1'] : []), ...(kits.about === 'pairup' ? ['how'] : [])] : [...({ studio: ['s0', 's1'], frame: ['s0', 's1'], stack: ['s0'] }[kits.hero] || []), ...(kits.steps === 'frame' || walkIn(b) ? [] : ['how'])];
-const PICTURED = { corner: 3, crew: 6, studio: 4, linen: 3, frame: 4, sunny: 6, rows: 6, checks: 0, tabs: 6, zig: 3 }; // how many services can show their own photo
-const SLOTS = ['hero', 'about', 's0', 's1', 's2', 'how', 'v0', 'v1', 'v2', 'v3', 'v4', 'v5', 'g0', 'g1', 'g2', 'g3', 'g4', 'g5'];
+const needsOf = (kits, b, form) => film.FILM.hero.includes(kits.hero) ? film.filmNeeds(kits).filter(s => !(s === 'bg' && walkIn(b)) && !(s === 's0' && form && kits.hero === 'cut')) : show.SHOW.hero.includes(kits.hero) ? [...(kits.hero === 'half' ? ['s0'] : []), ...(kits.contact === 'photo' ? ['s1'] : []), ...(kits.about === 'pairup' ? ['how'] : [])] : [...({ studio: ['s0', 's1'], frame: ['s0', 's1'], stack: ['s0'] }[kits.hero] || []), ...(kits.steps === 'frame' || walkIn(b) ? [] : ['how'])];
+const PICTURED = { corner: 3, crew: 6, studio: 4, linen: 3, frame: 4, sunny: 6, rows: 6, checks: 0, tabs: 6, zig: 3, wall: 6, pick: 6, rail: 6 }; // how many services can show their own photo
+const SLOTS = ['hero', 'about', 's0', 's1', 's2', 'how', 'v0', 'v1', 'v2', 'v3', 'v4', 'v5', 'g0', 'g1', 'g2', 'g3', 'g4', 'g5', 'end', 'bg'];
 export const stockRef = n => 'stock:' + n;
 export function photoPool(brief, spec) {
   const alts = Object.fromEntries((spec.photos || []).map(p => [p.n, p]));
@@ -50,12 +50,12 @@ export function placePhotos(brief, spec, edit = {}) {
   const free = f => own.filter(p => !used.has(p.ref) && f(p)).sort((a, b) => !!b.asked - !!a.asked);
   put('hero', free(p => p.slot === 'hero')[0]); if (!own.some(p => !p.video) && !google.length) put('hero', stock.find(p => p.name === spec.top)); put('about', free(p => p.slot === 'about')[0]);
   // Services: the photo the AI matched to each one, then photos the owner sent for that section. One alone goes beside the list (s2).
-  const items = spec.services.items.map((x, i) => ({ k: x.k ?? i, photo: x.photo })).filter(x => !(edit.off || []).includes(x.k)), max = Math.min(PICTURED[kits.services], own.length + stock.length < 13 ? 4 : 6), shown = () => items.filter(x => out['v' + x.k]).length;
+  const items = spec.services.items.map((x, i) => ({ k: x.k ?? i, photo: x.photo })).filter(x => !(edit.off || []).includes(x.k)), max = Math.min(spec.film && brief.menu ? 3 : PICTURED[kits.services], own.length + stock.length < 13 ? 4 : 6), shown = () => items.filter(x => out['v' + x.k]).length;
   const match = f => { for (const x of items) if (x.photo && f(x.photo) && !out['v' + x.k] && shown() < max) { const p = all.find(p => p.ref === (/^own:/.test(x.photo) ? x.photo : stockRef(x.photo))); if (p && !used.has(p.ref) && !(p.asked && p.slot !== 'services') && p.name !== (spec.top || stock[0]?.name)) put('v' + x.k, p); } };
   match(x => /^own:/.test(x)); for (const x of items) if (shown() < max && !out['v' + x.k]) put('v' + x.k, free(p => p.slot === 'services')[0]);
   if (!brief.ownOnly) match(x => !/^own:/.test(x));
-  if (shown() === 1 && !items.some(x => edit.photos?.['v' + x.k])) { const k = 'v' + items.find(x => out['v' + x.k]).k; if (!out.s2) { out.s2 = out[k]; delete out[k]; } }
-  const needs = ['hero', 'about', ...needsOf(kits, brief), ...(shown() || kits.services in { checks: 1, tabs: 1, zig: 1 } ? [] : ['s2'])];
+  if (!spec.film && shown() === 1 && !items.some(x => edit.photos?.['v' + x.k])) { const k = 'v' + items.find(x => out['v' + x.k]).k; if (!out.s2) { out.s2 = out[k]; delete out[k]; } }
+  const needs = ['hero', 'about', ...needsOf(kits, brief, spec.hero === 'form'), ...(shown() || spec.show ? [] : ['s2'])];
   // "Only my photos": the top and the sections come first, then the gallery. Spots left over go away instead of getting stock.
   if (brief.ownOnly) for (const s of needs) if (!out[s]) put(s, free(p => !p.video)[0] || (s === 'hero' ? free(() => true)[0] : null));
   for (let i = 0; i < 6; i++) put('g' + i, free(() => true)[0]);
@@ -65,8 +65,8 @@ export function placePhotos(brief, spec, edit = {}) {
   // Every photo was asked for elsewhere: use one of them at the top as well.
   if (brief.ownOnly) put('hero', own.find(p => !p.video) || own[0]);
   // The new format: a tall photo beside the words, wide sharp ones for the big spots.
-  if (!brief.ownOnly && spec.show) for (const s of needs) if (!out[s] && s !== 'hero') { const a = stock.filter(p => !used.has(p.ref)), tall = s === 'how' || s === 's0' || (s === 'about' && kits.about !== 'lap'); put(s, a.find(p => (tall ? p.h > p.w : p.w >= 1400 && p.w > p.h)) || a[0]); }
-  if (brief.ownOnly) { /* nothing from stock */ } else for (const s of needs) if (!out[s]) put(s, (s === 'about' && !used.has(stock[1]?.ref) && stock[1]) || left() || (s === 'how' ? null : stock[SLOTS.indexOf(s) % stock.length]));
+  if (!brief.ownOnly && spec.show) for (const s of needs) if (!out[s] && s !== 'hero') { const a = stock.filter(p => !used.has(p.ref)), tall = s === 'how' || s === 's0' || s === 's1' && kits.hero === 'trio' || (s === 'about' && !['lap', 'panel', 'big'].includes(kits.about)); put(s, a.find(p => (tall ? p.h > p.w : p.w >= 1400 && p.w > p.h)) || a[0]); }
+  if (brief.ownOnly) { /* nothing from stock */ } else for (const s of needs) if (!out[s]) put(s, (s === 'about' && !used.has(stock[1]?.ref) && stock[1]) || left() || (s === 'how' || film.WIDE.includes(s) ? null : stock[SLOTS.indexOf(s) % stock.length]));
   const g = ['g0', 'g1', 'g2', 'g3', 'g4', 'g5'].map(k => out[k]).filter(Boolean);
   // The home page gallery never repeats a photo; the Gallery page may, because it has to show something.
   if (g.length < 3 && !brief.ownOnly) { for (const p of stock) if (g.length < 5 && !g.includes(p) && !used.has(p.ref)) g.push(p); }
@@ -79,7 +79,7 @@ export function placePhotos(brief, spec, edit = {}) {
 export function context({ brief, spec, edit = {}, base = '', owner = false, live = false, google = false, bought = false }) {
   if (brief.typed && spec.site?.label) brief = { ...brief, trade: spec.site.label }; // what they typed, spelled the way it should read
   const s = applyEdit(spec, edit), colors = palette({ ...s, plate: brief.logo?.plate }); s.kits = dressed(s).kits; if (s.kits.gallery === 'pair' && brief.media.length) s.kits.gallery = 'frame'; // their own photos are never left out
-  return { brief, s, raw: spec, edit, base, assets: base, owner, bought, live, google: google && !!brief.placeId, colors, photos: placePhotos(brief, { ...spec, design: s.design, kits: s.kits, top: s.top }, edit), phone: edit.phone || brief.phone };
+  return { brief, s, raw: spec, edit, base, assets: base, owner, bought, live, google: google && !!brief.placeId, colors, photos: placePhotos(brief, { ...spec, design: s.design, kits: s.kits, top: s.top, show: s.show, film: s.film, hero: s.hero }, edit), phone: edit.phone || brief.phone };
 }
 export const href = (c, page) => `${c.base}/${pageSlug(page)}${c.final && page !== 'Home' ? '/' : ''}`;
 // A spot on the home page, from any page of a finished site.
@@ -198,7 +198,7 @@ export const map = n => {
 export const area = c => { if (c.s.show) return show.area(c); const n = c.brief.near; if (!n || skips(c, 'map') || !c.s.area.title || c.s.kits.area === 'none') return '<section id="p-area" hidden></section>';
   return `<section class="area${k(c, 'area')}${k(c, 'area')}" id="p-area"><div class="wrap split"><div class="words">${t(c, 'area.title', 'h2')}${t(c, 'area.text', 'p')}<div class="acts">${c.final && c.page === contactPage(c) ? '' : askBtn(c)}${/href="tel:/.test(askBtn(c)) ? '' : call(c, 'btn quiet')}</div></div>${map(n)}</div></section>`; };
 export const about = c => c.s.show ? show.about(c) : `<section class="about${k(c, 'about')}${k(c, 'about')}" id="p-about"><div class="wrap split">${pic(c, 'about', { sizes: '(min-width:860px) 45vw, 90vw' })}<div class="words">${t(c, 'about.title', 'h2')}${t(c, 'about.text', 'p')}<div class="acts">${call(c) || askBtn(c)}</div></div></div></section>`;
-export const gallery = (c, full) => { if (c.s.real && !full) return real.gallery(c); const all = full ? c.photos.full : c.photos.gallery, g = c.s.kits.gallery === 'pair' && !full && all.length > 2 ? all.slice(0, 2) : all; return all.length < (c.brief.ownOnly ? 1 : 3) && !full ? '<section id="p-gallery" hidden></section>' : `<section class="gallery${k(c, 'gallery')}${k(c, 'gallery')}" id="p-gallery"><div class="wrap"><div class="mosaic m${g.length}">${g.map((p, i) => pic(c, { p, id: 'g' + i }, { sizes: '(min-width:860px) 40vw, 90vw' })).join('')}</div></div></section>`; };
+export const gallery = (c, full) => { if (c.s.film && !full) return film.gallery(c); const all = full ? c.photos.full : c.photos.gallery, g = c.s.kits.gallery === 'pair' && !full && all.length > 2 ? all.slice(0, 2) : all; return all.length < (c.brief.ownOnly ? 1 : 3) && !full ? '<section id="p-gallery" hidden></section>' : `<section class="gallery${k(c, 'gallery')}${k(c, 'gallery')}" id="p-gallery"><div class="wrap"><div class="mosaic m${g.length}">${g.map((p, i) => pic(c, { p, id: 'g' + i }, { sizes: '(min-width:860px) 40vw, 90vw' })).join('')}</div></div></section>`; };
 // Picking a service is one tap; the message box stays for everything else.
 // What people pick on the form. Nobody writes to a restaurant about one dish.
 const topics = c => c.brief.menu || (c.brief.typed && c.s.site?.pages?.some(p => p.name === 'Menu')) ? ['A table or a group', 'An order', 'Catering or a party', 'The menu or allergies'] : c.brief.tradeKey === 'Retail shop' ? ['A product', 'Sizes or stock', 'Hours and directions'] : c.s.services.items.slice(0, 6).map(x => x.name);
@@ -224,7 +224,7 @@ const plain = (tag, s) => `<${tag}>${esc(s)}</${tag}>`;
 // Two plain sections in a row share one gap instead of stacking two.
 const snug = (c, parts) => { let was = false; return parts.map(([k, h]) => { if (!h || /^<section[^>]*hidden/.test(h)) return h; const now = k !== 'google' && !ground(k, c.s.kits[k]), out = was && now ? h.replace('<section class="', '<section class="snug ') : h; was = now; return out; }).join(''); };
 const PAGES = {
-  Home: c => hero(c) + snug(c, [...orderOf(c), 'contact'].map(k => [k, k === 'contact' ? contact(c) : PARTS[k](c)])),
+  Home: c => c.s.film ? hero(c) + [...orderOf(c), 'contact'].map(k => k === 'contact' ? contact(c) : PARTS[k](c)).join('') : hero(c) + snug(c, [...orderOf(c), 'contact'].map(k => [k, k === 'contact' ? contact(c) : PARTS[k](c)])),
   Services: c => services(c) + steps(c) + tips(c) + contact(c), Menu: c => services(c) + gallery(c) + contact(c),
   About: c => about(c) + gallery(c) + area(c) + contact(c),
   Gallery: c => title(c, plain('h1', 'Gallery')) + gallery(c, true) + contact(c),
@@ -235,7 +235,7 @@ const PAGES = {
 // Our own bar over a preview. Plain white with our mark, so it reads as ours and never as part of their site. The second line only shows
 // to an owner whose business we did not find on Google.
 const topBar = c => { const b = c.brief, mine = c.owner && !c.bought;
-  return `<div class="preview">${MARK}<p><span>Preview built for <b>${esc(b.business)}</b></span>${mine ? `<i><u>Your full website, </u>${priceText(item('web'))}. Cancel anytime.</i>` : c.bought ? '' : '<i>Made by ClickCreateGrow</i>'}</p>${c.owner ? `<div>${c.bought ? '' : '<a class="lite" href="#ccg-ask">Ask for changes</a>'}<a class="get" href="${c.base}${c.bought ? '/paid">What happens next' : '/buy">Get this website'}</a></div>` : ''}</div>${mine && !b.placeId ? `<div class="ongoogle">${icon('map-pin')}<p><b>Not on Google yet?</b> Help with your Google Business Profile is included.</p><button type="button" aria-label="Close" onclick="this.parentNode.remove()"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>` : ''}`; };
+  return `<div class="preview">${MARK}<p><span>Preview built for <b>${esc(b.business)}</b></span>${mine ? `<i><u>Your full website, </u>${priceText(item('web'))}. Cancel anytime.</i>` : c.bought ? '' : '<i>Made by ClickCreateGrow</i>'}</p>${c.owner ? `<div>${c.bought ? '' : '<a class="lite" href="#ccg-ask">Ask for changes</a>'}<a class="get" href="${c.base}${c.bought ? '/paid">What happens next' : '/buy">Get this website'}</a></div>` : ''}</div>${mine && !b.placeId && !b.listed ? `<div class="ongoogle">${icon('map-pin')}<p><b>Not on Google yet?</b> Help with your Google Business Profile is included.</p><button type="button" aria-label="Close" onclick="this.parentNode.remove()"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>` : ''}`; };
 
 /* ---------- inner pages of a finished site ---------- */
 // Photos the home page doesn't use yet come first, then the gallery ones. Photos that belong to one service come last.
@@ -309,5 +309,5 @@ export function renderPage(c, page, { body, extra = '' } = {}) {
   const ttl = page === 'Home' ? `${c.brief.business}${c.brief.city ? ` | ${c.brief.typed && !c.s.site ? '' : c.brief.trade + ' in '}${c.brief.city}` : ''}` : `${page} | ${c.brief.business}${fin && c.brief.city ? `, ${c.brief.city.split(',')[0]}` : ''}`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(ttl)}</title><meta name="description" content="${esc(fin?.site.descriptions.find(d => d.page === page)?.text || c.s.description)}">${fin?.live && fin.domain && page !== 'Not found' ? `<link rel="canonical" href="${esc(at)}"><meta property="og:title" content="${esc(ttl)}"><meta property="og:url" content="${esc(at)}"><meta property="og:type" content="website">${page === 'Home' ? card(c) : ''}` : '<meta name="robots" content="noindex,nofollow">'}<meta name="theme-color" content="${c.colors.bg}"><link rel="icon" href="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="${c.colors.accent}"/><text x="16" y="23" font-size="20" font-family="Arial" font-weight="700" text-anchor="middle" fill="${c.colors.onAccent}">${esc(c.brief.business[0].toUpperCase())}</text></svg>`)}">
 <style id="theme">${themeCss(c)}</style></head><body class="d-${c.s.design}${c.s.flip ? ' flip' : ''}${page === 'Home' ? '' : ' inner'}">${fin ? '' : topBar(c)}<div id="site">${head(c, page)}<main>${inner}</main>${foot(c)}${fin ? quick(c) : ''}</div>
-<script>${fin ? QUICK : ''}${fin?.live ? SEND : ''}document.addEventListener('submit',function(e){var f=e.target.closest('[data-demo]');if(!f)return;e.preventDefault();var n=f.querySelector('.note');n.hidden=false});document.addEventListener('click',function(e){var a=e.target.closest('[data-for]');if(a){document.querySelectorAll('.contact input[name=for]').forEach(function(i){i.checked=i.value===a.dataset.for});document.querySelectorAll('.brief select[name=for]').forEach(function(i){i.value=a.dataset.for})}var d=document.querySelector('.fold[open]');if(d&&(!d.contains(e.target)||e.target.closest('a')))d.open=false})</script>${c.google ? googleScript(c.base, c.live && c.brief.googlePhotos ? 6 : 0) : ''}${extra}</body></html>`;
+<script>${c.s.film ? film.FILM_JS : ''}${fin ? QUICK : ''}${fin?.live ? SEND : ''}document.addEventListener('submit',function(e){var f=e.target.closest('[data-demo]');if(!f)return;e.preventDefault();var n=f.querySelector('.note');n.hidden=false});document.addEventListener('click',function(e){var a=e.target.closest('[data-for]');if(a){document.querySelectorAll('.contact input[name=for]').forEach(function(i){i.checked=i.value===a.dataset.for});document.querySelectorAll('.brief select[name=for]').forEach(function(i){i.value=a.dataset.for})}var d=document.querySelector('.fold[open]');if(d&&(!d.contains(e.target)||e.target.closest('a')))d.open=false})</script>${c.google ? googleScript(c.base, c.live && c.brief.googlePhotos ? 6 : 0) : ''}${extra}</body></html>`;
 }

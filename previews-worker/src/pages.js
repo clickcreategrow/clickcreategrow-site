@@ -25,7 +25,7 @@ var p=d.getElementById('ccg-owner');if(p){var x=p.querySelector('script'),s=docu
 function open(){es=new EventSource(B+'/events');es.onmessage=function(e){var d=JSON.parse(e.data);
 if(d.t==='status')msg.textContent=d.text;
 if(d.t==='look')smooth(function(){document.getElementById('theme').textContent=d.css;document.body.className='d-'+d.design+(d.flip?' flip':'');swap('header.top',d.top);swap('footer.foot',d.foot);var end=document.getElementById('p-contact');d.order.forEach(function(k){var n=document.getElementById('p-'+k);n&&end.before(n)});window.ccgGoogle&&ccgGoogle.paint()});
-if(d.t==='part'){var n=swap('#p-'+d.id,d.html);if(n)n.classList.add('in');window.ccgGoogle&&ccgGoogle.paint()}
+if(d.t==='part'){var n=swap('#p-'+d.id,d.html||'<section id="p-'+d.id+'" hidden></section>');if(n)n.classList.add('in');window.ccgGoogle&&ccgGoogle.paint()}
 if(d.t==='done'){es.close();msg.textContent='Your site is ready';setTimeout(finish,500)}
 if(d.t==='held')stop('We have everything. We will email your preview within 72 hours.');}}
 open();document.addEventListener('click',function(e){if(live&&e.target.closest('#site a'))e.preventDefault()},true);

@@ -1,4 +1,4 @@
-import { SHOW } from '../src/show.js';
+import { FILM, VOICES } from '../src/film.js';
 import { cartOf, ITEMS } from '../src/prices.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,7 +21,7 @@ const samples = readdirSync(new URL('./samples/', import.meta.url)).map(f => JSO
 // One look in a given design, and a spec flattened to its first look (what placePhotos gets).
 const only = (s, design, font) => ({ ...s, look: { ...s.look, show: 0, order: undefined, kits: undefined, type: undefined, shape: undefined, hero: 'split', design, font: font || Object.keys(FONTS[design])[0] } }), one = s => ({ ...s, ...s.look });
 // The new page format with a given first screen, turning through the versions of the other parts.
-const fresh = (s, hero, i = 0) => ({ ...s, look: { ...s.look, show: 1, hero: i % 2 && ['wash', 'tint', 'inset'].includes(hero) ? 'form' : '', order: undefined, kits: Object.fromEntries(Object.entries(SHOW).map(([k, a]) => [k, k === 'hero' ? hero : a[i % a.length]])) } }), OLD = DESIGN_IDS.map(d => [d, s => only(s, d)]), NEW = SHOW.hero.flatMap(h => [0, 1, 2].map(i => [`${h} ${i}`, s => fresh(s, h, i)]));
+const fresh = (s, hero, i = 0) => ({ ...s, look: { ...s.look, show: 1, film: 1, voice: VOICES[i % 3], hero: i % 2 ? 'form' : '', order: undefined, kits: Object.fromEntries(Object.entries(FILM).map(([k, a]) => [k, k === 'hero' ? hero : a[i % a.length]])) } }), OLD = DESIGN_IDS.map(d => [d, s => only(s, d)]), NEW = FILM.hero.flatMap(h => [0, 1, 2].map(i => [`${h} ${i}`, s => fresh(s, h, i)]));
 test('made-up claims are caught', () => {
   for (const s of ['Licensed and insured plumbers', 'Serving Miami since 1998', 'Over 20 years of experience', 'Free estimates', 'Family-owned shop', 'Same-day service', 'Award-winning team', 'Open 24/7', 'Satisfaction guaranteed', 'Our customers love us', 'Trusted by hundreds', 'Haircuts from $25', 'Wood-fired pizza', 'We have three locations', 'Homemade pasta'])
     assert.ok(problems(s, 'joe plumbing miami').length, s);
@@ -69,7 +69,7 @@ test('the photo choice on the form is followed', () => {
   const m = n => Array.from({ length: n }, (_, i) => ({ key: `leads/x/${i}.jpg`, type: i === 1 ? 'video/mp4' : 'image/jpeg', name: 'p', section: i === 2 ? 'Gallery' : '' }));
   const show = (o, design) => { const b = makeBrief({ ...samples[0], mediaPermission: true, media: [], placeId: 'FAKE_place_0001', ...o }), h = renderPage(context({ brief: b, spec: design(normalize(samples[0].sample, b)), google: true }), 'Home'); return h.match(/<main>[\s\S]*<\/main>/)[0]; };
   for (const [name, design] of [...OLD, ...NEW]) {
-    for (const n of [1, 2, 3, 8]) { const h = show({ photos: 'own', media: m(n) }, design), own = [...h.matchAll(/(?:src)="[^"]*media\/(\d)/g)].map(x => x[1]); assert.ok(!/_a\/stock| data-g[ >]/.test(h), `${name} ${n}`); assert.equal(new Set(own).size, own.length, 'no photo twice'); assert.equal(own.length, n, `every photo is shown: ${name} ${n}`); }
+    for (const n of [1, 2, 3, 8]) { const h = show({ photos: 'own', media: m(n) }, design), own = [...h.replace(/<div aria-hidden="true">[\s\S]*?<\/section>/, '').matchAll(/(?:src)="[^"]*media\/(\d)/g)].map(x => x[1]); assert.ok(!/_a\/stock| data-g[ >]/.test(h), `${name} ${n}`); assert.equal(new Set(own).size, own.length, 'no photo twice'); assert.equal(own.length, n, `every photo is shown: ${name} ${n}`); }
     assert.match(show({ photos: 'own' }, design), /_a\/stock/); // nothing arrived, so stock fills in
     const s = show({ photos: 'stock' }, design); assert.ok(/_a\/stock/.test(s) && !/ data-g[ >]/.test(s) && /data-google/.test(s)); // rating and reviews stay
     assert.match(show({ photos: 'google' }, design), / data-g[ >]/); const both = show({ photos: 'google+own', media: m(2) }, design); assert.ok(/ data-g[ >]/.test(both) && /media\/0/.test(both));
@@ -80,8 +80,8 @@ test('the page looks full without inventing anything', () => {
   for (const trade of Object.keys(TRADES)) for (const [design, dress] of [...OLD, ...NEW]) {
     const b = makeBrief({ ...samples[0], trade, tradeOther: '', about: '', city: 'Hialeah, FL', phone: '' }); b.near = nearby(cities, b.city); const h = renderPage(context({ brief: b, spec: dress(normalize({}, b)) }), 'Home'), main = h.match(/<main>[\s\S]*<\/main>/)[0];
     for (const id of ['services', ...(walkIn(b) ? [] : ['steps']), 'about', 'area', 'tips', 'contact']) assert.ok(new RegExp(`<section class="[^"]*" id="p-${id}">`).test(main), `${trade} ${design} ${id}`);
-    assert.ok(!/\brat(ing|ed)\b|\breviews?\b|out of 5|\$\d|insured|since \d/i.test(main.replace(/<[^>]+>/g, ' ')), trade + ' ' + (main.replace(/<[^>]+>/g, ' ').match(/.{20}(rating|review|out of 5|insured|since).{20}/i) || '')); assert.ok(/ /.test(design) || /id="p-facts" hidden/.test(main));
-    const pics = [...main.replace(/<a class="chip svc"[\s\S]*?<\/a>/, '').matchAll(/ src="[^"]*stock\/([\w-]+)\.webp/g)].map(x => x[1]); assert.ok(pics.length >= (/ /.test(design) ? 2 : 4), `${trade} ${design} has ${pics.length} photos`); if (b.stock.length > 6) assert.equal(new Set(pics).size, pics.length, `${trade} ${design} repeats a photo`);
+    assert.ok(!/\brat(ing|ed)\b|\breviews?\b|out of 5|\$\d|insured|since \d/i.test(main.replace(/<[^>]+>/g, ' ')), trade + ' ' + (main.replace(/<[^>]+>/g, ' ').match(/.{20}(rating|review|out of 5|insured|since).{20}/i) || '')); assert.ok(!/id="p-facts"(?! hidden)/.test(main));
+    const pics = [...main.replace(/<details name="svc">[\s\S]*?<\/details>/g, '').replace(/<div aria-hidden="true">[\s\S]*?<\/div><\/div><\/section>/, '').replace(/<a class="chip svc"[\s\S]*?<\/a>/, '').matchAll(/ src="[^"]*stock\/([\w-]+)\.webp/g)].map(x => x[1]); assert.ok(pics.length >= (/ /.test(design) ? 2 : 4), `${trade} ${design} has ${pics.length} photos`); if (b.stock.length > 6) assert.equal(new Set(pics).size, pics.length, `${trade} ${design} repeats a photo`);
     assert.ok(!/undefined|NaN|\[object/.test(h));
   }
 });
@@ -174,7 +174,7 @@ test('a typed trade reads the way it should, and skips sections that make no sen
   const b = makeBrief({ ...samples[0], trade: 'Something else', tradeOther: 'i cut hair', city: 'Hialeah, FL' }); b.near = nearby(JSON.parse(readFileSync(new URL('../assets/cities.json', import.meta.url))), b.city);
   const page = site => renderPage(context({ brief: b, spec: normalize({ ...samples[0].sample, site }, b) }), 'Home'), pages = ['Cuts', 'Prices', 'Visit us'].map(name => ({ name, line: 'x' }));
   const h = page({ label: 'Barber', customers: 'come_in', pages, more: [], steps: true, map: true }); assert.ok(!/i cut hair/i.test(h) && /Barber in Hialeah/.test(h) && /class="[^"]*" id="p-steps"/.test(h) && /Find us in Hialeah/.test(h));
-  const w = page({ label: 'Author', customers: 'either', pages, more: [], steps: false, map: false }); assert.ok(!/id="p-steps"/.test(w) && /id="p-area" hidden/.test(w) && !/How it works/.test(w));
+  const w = page({ label: 'Author', customers: 'either', pages, more: [], steps: false, map: false }); assert.ok(!/id="p-steps"/.test(w) && !/id="p-area"(?! hidden)/.test(w) && !/How it works/.test(w));
 });
 test('a button that says See goes to what they offer, others go to the message form', () => {
   const b = makeBrief(samples[0]), at = cta => /<a class="btn[^"]*" href="([^"]+)"/.exec(renderPage(context({ brief: b, spec: { ...normalize(samples[0].sample, b), cta } }), 'Home').split('id="p-hero"')[1])[1];

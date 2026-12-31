@@ -33,9 +33,9 @@
       "pool-4",
       "estate-10"
     ],
-    "headline": "Pool cleaning and repair in Miami",
-    "accent": "",
-    "intro": "Weekly cleaning, water treatment, and pump and filter repair for backyard pools.",
+    "headline": "Come home to a clean pool",
+    "accent": "a clean pool",
+    "intro": "Weekly cleaning, water treatment, and pump and filter repair for backyard pools in Miami.",
     "cta": "Request a quote",
     "facts": [],
     "services": {
@@ -51,25 +51,25 @@
           "name": "Water testing and chemicals",
           "text": "We test chlorine, pH and salt, then add what the water needs. We test first, every time.",
           "points": [],
-          "photo": ""
+          "photo": "pool-7"
         },
         {
           "name": "Green pool cleanup",
           "text": "For pools that have turned green or cloudy. We treat the algae, clean the filter and come back to test the water again.",
           "points": [],
-          "photo": ""
+          "photo": "pool-8"
         },
         {
           "name": "Pump and filter repair",
           "text": "Call us if the pump is loud, the flow is weak or there is a leak at the equipment. We find the problem and explain it before any work starts.",
           "points": [],
-          "photo": ""
+          "photo": "pool-10"
         },
         {
           "name": "New to owning a pool",
           "text": "If you just moved into a house with a pool, we check the equipment, clean it once and show you how everything works.",
           "points": [],
-          "photo": ""
+          "photo": "pool-5"
         }
       ]
     },

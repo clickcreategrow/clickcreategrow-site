@@ -1,0 +1,247 @@
+{
+ "id": "sample-swift",
+ "business": "Swift Roofing Contractor",
+ "city": "Miami, FL",
+ "link": "",
+ "trade": "Roofing",
+ "tradeOther": "",
+ "about": "Licensed and insured roofing contractor, Florida license CCC1331276. More than 10 years in business. Free inspections and quotes. We work in Miami-Dade, Broward, Palm Beach and the Upper Keys, on homes and commercial buildings.",
+ "colors": {
+  "choice": "Use my logo",
+  "text": ""
+ },
+ "inspo": [],
+ "photos": "own",
+ "mediaPermission": true,
+ "media": [
+  {
+   "key": "leads/swift/0.webp",
+   "type": "image/webp",
+   "name": "0.webp",
+   "section": "Top of the home page",
+   "note": "House in Miami with a terracotta tile roof seen from above"
+  },
+  {
+   "key": "leads/swift/1.webp",
+   "type": "image/webp",
+   "name": "1.webp",
+   "section": "",
+   "note": "Orange metal roof seen from above"
+  },
+  {
+   "key": "leads/swift/2.webp",
+   "type": "image/webp",
+   "name": "2.webp",
+   "section": "",
+   "note": "Gray shingle roof on a yellow house"
+  },
+  {
+   "key": "leads/swift/3.webp",
+   "type": "image/webp",
+   "name": "3.webp",
+   "section": "",
+   "note": "White flat roof on a commercial building"
+  },
+  {
+   "key": "leads/swift/4.webp",
+   "type": "image/webp",
+   "name": "4.webp",
+   "section": "",
+   "note": "New tile roof being laid on a house"
+  },
+  {
+   "key": "leads/swift/5.webp",
+   "type": "image/webp",
+   "name": "5.webp",
+   "section": "About",
+   "note": "Roofer standing on a flat roof while another works behind"
+  },
+  {
+   "key": "leads/swift/6.webp",
+   "type": "image/webp",
+   "name": "6.webp",
+   "section": "",
+   "note": "Brown barrel tile roof up close"
+  },
+  {
+   "key": "leads/swift/7.webp",
+   "type": "image/webp",
+   "name": "7.webp",
+   "section": "",
+   "note": "Dark metal roof among trees"
+  },
+  {
+   "key": "leads/swift/8.webp",
+   "type": "image/webp",
+   "name": "8.webp",
+   "section": "",
+   "note": "Modern white house with a finished flat roof"
+  },
+  {
+   "key": "leads/swift/9.webp",
+   "type": "image/webp",
+   "name": "9.webp",
+   "section": "",
+   "note": "New roofing sheets laid on a flat roof"
+  }
+ ],
+ "pages": [
+  "Home",
+  "Services",
+  "Service area",
+  "Contact"
+ ],
+ "logo": {
+  "choice": "I have one",
+  "file": {
+   "key": "leads/swift/logo.webp",
+   "type": "image/webp"
+  }
+ },
+ "name": "Test",
+ "email": "swift@example.com",
+ "phone": "3056009683",
+ "sms": false,
+ "sample": {
+  "tops": [],
+  "headline": "A roof made for Miami weather",
+  "accent": "Miami weather",
+  "intro": "We install and repair tile, metal, shingle and flat roofs on homes and businesses across South Florida.",
+  "cta": "Get a free quote",
+  "facts": [
+   "Licensed and insured",
+   "Florida license CCC1331276",
+   "Over 10 years in business",
+   "Free inspections"
+  ],
+  "services": {
+   "title": "Roofs we build and repair",
+   "items": [
+    {
+     "name": "Tile roofs",
+     "text": "New tile roofs and tile repairs, from the underlayment up to the ridge.",
+     "points": [
+      "Barrel tile",
+      "Flat tile",
+      "Ridge caps",
+      "Broken tiles replaced"
+     ],
+     "photo": "own:6"
+    },
+    {
+     "name": "Metal roofs",
+     "text": "Standing-seam metal in the color you pick, for houses and additions.",
+     "points": [
+      "Standing seam",
+      "Trim and edges",
+      "Color choices"
+     ],
+     "photo": "own:1"
+    },
+    {
+     "name": "Shingle roofs",
+     "text": "Architectural shingles taken off, replaced and cleaned up around the house.",
+     "points": [
+      "Tear-off",
+      "New shingles",
+      "Cleanup"
+     ],
+     "photo": "own:2"
+    },
+    {
+     "name": "Flat roofs",
+     "text": "Flat sections over patios, additions and whole homes, sealed at every edge.",
+     "points": [
+      "Patio roofs",
+      "Additions",
+      "Edges and drains"
+     ],
+     "photo": "own:8"
+    },
+    {
+     "name": "Leaks and full re-roofs",
+     "text": "We find where the water gets in, then tell you if it needs a repair or a new roof.",
+     "points": [
+      "Leak repairs",
+      "Full replacement",
+      "Permits"
+     ],
+     "photo": "own:4"
+    },
+    {
+     "name": "Commercial roofs",
+     "text": "TPO, modified bitumen and torch-down for shops, warehouses and associations.",
+     "points": [
+      "Flat and TPO",
+      "HOA buildings",
+      "Work for contractors"
+     ],
+     "photo": "own:3"
+    }
+   ]
+  },
+  "about": {
+   "title": "Your roof, handled by a licensed crew",
+   "text": "Swift Roofing Contractor is based in Miami and works on homes and commercial buildings from Palm Beach to the Upper Keys. We come out, look at the roof and give you a quote. If you go ahead, we take care of the permits, do the work and walk the finished job with you.",
+   "points": [
+    {
+     "name": "See it first",
+     "text": "The inspection and the quote are free."
+    },
+    {
+     "name": "Permits handled",
+     "text": "We file the paperwork before the work starts."
+    },
+    {
+     "name": "A clean site",
+     "text": "We clean up and walk the job with you at the end."
+    }
+   ]
+  },
+  "steps": {
+   "title": "How a new roof happens",
+   "items": [
+    {
+     "name": "Free inspection",
+     "text": "We come to you, check the roof and give you a quote."
+    },
+    {
+     "name": "Permits and roofing",
+     "text": "We pull the permits, set the dates and do the work."
+    },
+    {
+     "name": "Final walkthrough",
+     "text": "We clean up, look it over with you and go through the inspection."
+    }
+   ]
+  },
+  "tips": {
+   "title": "Common questions",
+   "items": [
+    {
+     "q": "Do I need a whole new roof?",
+     "a": "Not always. A leak around one pipe or a few broken tiles can often be repaired. We look at it before we say."
+    },
+    {
+     "q": "Which roof is right for my house?",
+     "a": "It depends on the slope, the look you want and your budget. Some neighborhoods also have rules about color and material, so check with your association."
+    },
+    {
+     "q": "Do I need a permit?",
+     "a": "In South Florida a new roof needs one. We take care of it."
+    },
+    {
+     "q": "What should I do before you come?",
+     "a": "Take photos of any stains or leaks inside, and tell us how old the roof is if you know."
+    }
+   ]
+  },
+  "contact": {
+   "title": "Let us look at your roof",
+   "text": "Call or send the form and we will set up a free inspection."
+  },
+  "pages": [],
+  "photos": [],
+  "description": "Tile, metal, shingle and flat roofs for homes and businesses in Miami and South Florida. Licensed, insured, free inspections."
+ }
+}
