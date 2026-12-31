@@ -31,6 +31,7 @@ export default {
       ['Logo', d.logo && d.logo.file ? 'attached (' + d.logo.file.name + ')' : 'none'],
       ['Their website', d.link],
       ['About them', d.about],
+      ['Sites they like', (d.inspo || []).map(x => x.site).filter(Boolean).join(', ')],
       ['Colors', d.colors && d.colors.choice && d.colors.choice !== 'Pick for me' ? d.colors.choice + (d.colors.text ? ' (' + d.colors.text + ')' : '') : ''],
       ['Photos', files ? files + (d.filesUploaded ? ' in storage' : ', upload failed') : ''],
       ['Also wants', wants],
