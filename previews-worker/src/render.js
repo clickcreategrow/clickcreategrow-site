@@ -119,11 +119,13 @@ export function brandMark(c) {
 }
 const k = (c, section) => ` k-${c.s.kits[section]}`;
 // More tabs than fit in one row (half a row when the logo sits in the middle) go behind the menu button on every screen.
-export const tooMany = (b, names, half) => (half && names.join('').length > 40) || names.length > 6 || names.join('').length + Math.min(26, b.business.length) > 66;
+// room: how many letters fit. The new format leaves out the phone number first (tight), and only then the tabs.
+export const tooMany = (b, names, half, room = 66) => (half && names.join('').length > 40) || names.length > 6 || names.join('').length + Math.min(26, b.business.length) > room;
+const fits = (c, names) => ({ many: tooMany(c.brief, names, c.s.kits.top === 'linen', c.s.show ? 82 : 66), tight: !!c.s.show && tooMany(c.brief, names, false, 60) });
 // The tabs in the menu. Before they sign up, the owner sees the pages they will get, with a lock. Everyone else gets links to the sections of this page.
 export function menuTabs(c, page) {
   const locked = !c.final && (c.owner || c.live), tabs = locked ? sitePages(c.brief, c.s, c.edit?.tabs).map((p, i) => i ? `<button type="button" data-page="${i}">${esc(p.name)}${icon('lock')}</button>` : `<a href="${c.base}/" aria-current="page">${p.name}</a>`) : [...(c.s.show && !c.final ? [`<a href="${c.base}/" aria-current="page">Home</a>`] : []), ...nav(c).map(([p, to]) => `<a href="${to}"${p === page ? ' aria-current="page"' : ''}>${esc(p)}</a>`)];
-  return { tabs, links: tabs.join(''), many: tooMany(c.brief, locked ? sitePages(c.brief, c.s, c.edit?.tabs).map(p => p.name + '  ') : c.brief.pages, c.s.kits.top === 'linen') };
+  return { tabs, links: tabs.join(''), ...fits(c, locked ? sitePages(c.brief, c.s, c.edit?.tabs).map(p => p.name + '  ') : c.brief.pages) };
 }
 export function head(c, page) {
   if (c.s.show) return show.top(c, page);

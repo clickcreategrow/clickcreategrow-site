@@ -435,7 +435,7 @@ export class Preview extends DurableObject {
       if (taken(r)) return json({ ok: false, error: 'done' }, 409);
       const next = changePages(r.brief, r.spec, r.edit?.tabs, d); if (typeof next === 'string') return json({ ok: false, error: next }, 400);
       r.edit = { ...r.edit, tabs: next.map(({ name }) => ({ name })) }; await this.save(r);
-      const pages = sitePages(r.brief, r.spec, next); return json({ ok: true, list: pageList({ brief: r.brief, spec: r.spec, tabs: r.edit.tabs }), plain: pageList({ brief: r.brief, spec: r.spec, tabs: r.edit.tabs, plain: true }), cart: this.cart(r), money: money(r.edit.tabs), pages: pages.map(p => [p.name, p.line, pageParts(r.brief, r.spec, p.name, r.edit.tabs)]), many: tooMany(r.brief, pages.map(p => p.name + '  ')) });
+      const pages = sitePages(r.brief, r.spec, next); return json({ ok: true, list: pageList({ brief: r.brief, spec: r.spec, tabs: r.edit.tabs }), plain: pageList({ brief: r.brief, spec: r.spec, tabs: r.edit.tabs, plain: true }), cart: this.cart(r), money: money(r.edit.tabs), pages: pages.map(p => [p.name, p.line, pageParts(r.brief, r.spec, p.name, r.edit.tabs)]), many: tooMany(r.brief, pages.map(p => p.name + '  '), false, r.spec?.look?.show ? 82 : 66) });
     }
     if (path === '/cart') {
       let d; try { d = JSON.parse((await request.text()).slice(0, 200)); } catch { return json({ ok: false }, 400); } const x = item(d.key);
