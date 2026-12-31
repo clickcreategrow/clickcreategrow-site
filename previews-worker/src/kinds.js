@@ -4,6 +4,7 @@
 const V = 'visit', G = 'go', VISIT = 'Location & hours';
 // [what they typed, the three pages, how they meet people, serves food]. The first match wins, so the more exact ones come first.
 const KINDS = [
+  [/(car|auto|truck) ?(detail|clean)|detailing|car ?wash.*(mobile|to you)|mobile car ?wash/i, ['Packages', 'Gallery', 'Booking'], ''], [/furniture (pick|deliver|mov)|(couch|sofa) (pick|deliver)/i, ['What we take', 'How it works', 'Get a quote'], G],
   [/\btire|llanta|gomer/i, ['Tires & services', 'Get a quote', VISIT], V], [/\btow(ing|s)?\b|roadside|\bgrua/i, ['Services', 'Service area', 'Contact'], G], [/car ?wash/i, ['Packages', 'Gallery', VISIT], V],
   [/food truck|taco truck|ice cream truck/i, ['Menu', 'Find the truck', 'Catering'], '', 1], [/\bcater(er|ing)/i, ['Menus', 'Events', 'Get a quote'], G, 1], [/(personal|private) chef/i, ['Menus', 'How it works', 'Contact'], G, 1],
   [/tattoo|pierc/i, ['Our work', 'Artists', 'Booking'], V], [/(nail|hair|beauty) ?(salon|studio|bar|shop)?\b|salon|braid|lash|brow|makeup/i, ['Services & prices', 'Gallery', 'Booking'], ''],
@@ -23,7 +24,7 @@ const KINDS = [
 const TWO = /\b(and|y|&|plus|with)\b|[,/+&]/i; // two businesses in one: the AI decides, and only the check below applies
 // A word that turns the kind around, such as a mobile dentist or a tattoo removal place: the AI reads those, and the check still applies.
 const TWIST = /mobile|movil|from home|a domicilio|come to you|suppl(y|ier|ies)|wholesale|school|brand|broker|referral|(?<!junk |snow |trash )removal|equipment|\bstore\b(?<!tire store)|face paint|body paint|funeral flower|adult day|\bfor (dogs|cats|boats|pools)|center$|cleaner$(?<!dry cleaner)|warehouse|manufactur|factory|distribut|museum|software/i;
-export const kindOf = text => { const x = String(text || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, ''); const k = !TWO.test(x) && !TWIST.test(x) && KINDS.find(([re]) => re.test(x)); return k ? { pages: k[1], where: k[2], food: !!k[3] } : null; };
+export const kindOf = text => { const x = String(text || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, ''); const k = !TWO.test(x) && (!TWIST.test(x) || /detail|car ?wash/i.test(x)) && KINDS.find(([re]) => re.test(x)); return k ? { pages: k[1], where: k[2], food: !!k[3] } : null; };
 
 const ACT = /^(contact|get a quote|check a date|book\b|book |booking|ask |schedule a|reserv)/i, PLACE = /^(visit|locat|find |direction|hours|parking|where we are|plan (a|your) visit)/i, AREA = /\barea\b|where we (go|work|deliver)|towns|coverage map|neighborhoods we/i;
 // Two names for one page: only the first stays.
