@@ -182,7 +182,8 @@ test('a button that says See goes to what they offer, others go to the message f
 });
 test('the row of tabs never repeats the button beside it, and headings kept for next time name nobody', () => {
   const b = makeBrief({ ...samples[0], trade: 'Something else', tradeOther: 'goat yoga' }), site = { label: 'Goat Yoga', customers: 'come_in', pages: ['Classes', 'Meet the goats', 'Book a class'].map(name => ({ name, line: 'x' })), more: [], steps: true, map: true }, spec = { ...normalize({ ...samples[0].sample, site }, b), cta: 'Book a class' };
-  const h = renderPage(context({ brief: b, spec, owner: true }), 'Home').split('</header>')[0], [row, menu] = [h.split('class="links"')[1].split('</nav>')[0], h.split('class="fold"')[1]]; assert.ok(/Meet the goats/.test(row) && !/Book a class/.test(row) && /Book a class/.test(menu));
+  const h = renderPage(context({ brief: b, spec, owner: true }), 'Home').split('</header>')[0], [row, menu] = [h.split('class="links"')[1].split('</nav>')[0], h.split('class="fold"')[1]]; assert.ok(/Meet the goats/.test(row) && /Book a class/.test(menu));
+  assert.equal(row.match(/data-page/g).length, 3, 'the owner sees all three locked pages'); assert.equal((h.split('class="go"')[1].split('</div>')[0].match(/Book a class/g) || []).length, 0, 'the button beside them says something else');
   assert.ok(headings({ ...spec, headline: `Welcome to ${b.business}` }, b).every(x => !x.includes(b.business)));
 });
 test('the total is right for every mix, and nothing that is not for sale yet can be charged', () => {
