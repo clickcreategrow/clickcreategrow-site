@@ -1,7 +1,7 @@
 // Turns a brief + spec + the owner's changes into finished pages. Six designs share this file;
 // each has its own page openings and service layouts here and its own look in designs.js.
 import { item, priceText } from './prices.js';
-import { PHOTOS } from './stock-photos.js';
+import { PHOTOS, FOCUS, LOW } from './stock-photos.js';
 import { palette, cssVars } from './color.js';
 import { BASE_CSS, innerCss } from './designs.js';
 import { kitCss, dressed, ground } from './kits.js';
@@ -97,7 +97,7 @@ export function pic(c, slot, { sizes = '100vw', cls = '', eager = false } = {}) 
   if (c.google && c.brief.googlePhotos && (p.name || c.brief.stock[0]) && !p.key && !/^v\d$/.test(id || '') && !(p.name && Object.values(c.edit.photos || {}).includes(p.ref))) { const f = p.name ? p : { name: c.brief.stock[0], alt: '' }; return `<figure class="ph ${cls}" data-g data-slot="${id}"${p.google !== undefined ? ` data-gi="${p.google}"` : ''}><img data-s="${src(c, f, 1600)}" alt="${esc(f.alt)}"></figure>`; }
   if (p.google !== undefined) return pic({ ...c, google: false }, { p: photoPool(c.brief, c.raw).stock[0], id }, { sizes, cls, eager });
   if (p.video) return `<figure class="ph ${cls}"><video src="${src(c, p, 0)}" muted loop playsinline autoplay preload="metadata" aria-label="${esc(p.alt)}"></video></figure>`;
-  return `<figure class="ph ${cls}"><img src="${src(c, p, 1600)}" srcset="${src(c, p, 720)} ${p.w ? Math.min(720, Math.round(p.w * Math.min(1, 1080 / p.h))) : 720}w, ${src(c, p, 1600)} ${Math.min(1600, p.w || 1600)}w" sizes="${sizes}" alt="${esc(p.alt)}"${p.w ? ` width="${p.w}" height="${p.h}"` : ''} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></figure>`;
+  return `<figure class="ph ${cls}"><img src="${src(c, p, 1600)}" srcset="${src(c, p, 720)} ${p.w ? Math.min(720, Math.round(p.w * Math.min(1, 1080 / p.h))) : 720}w, ${src(c, p, 1600)} ${Math.min(1600, p.w || 1600)}w" sizes="${sizes}" alt="${esc(p.alt)}"${FOCUS[p.name] !== undefined ? ` style="object-position:${FOCUS[p.name]}% 50%"` : ''}${LOW.includes(p.name) ? ' data-low' : ''}${p.w ? ` width="${p.w}" height="${p.h}"` : ''} ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></figure>`;
 }
 export const sign = c => (c.brief.typed && c.s.icon) || tradeIcon(c.brief.tradeKey, c.brief.trade) || c.s.icon || 'star';
 export const t = (c, path, tag = 'span', cls = '') => `<${tag}${cls ? ` class="${cls}"` : ''}>${esc(getPath(c.s, path))}</${tag}>`;

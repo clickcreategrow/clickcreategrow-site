@@ -12,7 +12,7 @@ export const pageSlug = n => ({ Home: '', 'Where we are': 'location' })[n] ?? sl
 
 // Food is too broad for one set of photos: a burger place, a sushi bar and a Cuban kitchen share nothing. The AI chooses from everything edible we have.
 const FOOD = /^(Restaurant or food|Food truck|Bakery or cafe)$/, MENU = /^(food|truck|cafe)-/;
-export const photoChoices = b => b.ownOnly ? [] : b.typed ? Object.keys(PHOTOS) : FOOD.test(b.tradeKey) ? Object.keys(PHOTOS).filter(n => MENU.test(n)) : null;
+export const photoChoices = b => b.ownOnly ? [] : b.typed ? Object.keys(PHOTOS) : FOOD.test(b.tradeKey) ? Object.keys(PHOTOS).filter(n => MENU.test(n)) : b.stock;
 // Before the AI answers: photos that show a word from their own name come first, like burgers for Rico's Burgers.
 const wordsFirst = (stock, more, text) => { const w = [...new Set((text.toLowerCase().match(/\p{L}{4,}/gu) || []).map(x => x.replace(/s$/, '')))], hit = n => w.some(x => PHOTOS[n][0].toLowerCase().includes(x)); const top = [...stock, ...more].filter((n, i, a) => a.indexOf(n) === i && hit(n)); return more.length && top.length ? [...top, ...stock.filter(n => !top.includes(n))] : stock; };
 const KEY = /^leads\/[A-Za-z0-9-]{1,64}\/[\w.\- ]{1,160}$/;

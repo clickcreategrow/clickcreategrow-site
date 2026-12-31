@@ -91,7 +91,7 @@ test('facts strip shows only what passed the checks', () => {
 });
 test('the map only names real neighbours and only asks about them', () => {
   const cities = JSON.parse(readFileSync(new URL('../assets/cities.json', import.meta.url))), n = nearby(cities, 'Hialeah, FL'); assert.ok(n.pts.length >= 5 && n.pts.some(p => p.n === 'Miami' && p.y > 0)); assert.equal(nearby(cities, 'Nowhere, ZZ'), null); assert.equal(nearby(cities, ''), null);
-  const b = makeBrief(samples.find(s => s.trade === 'Plumbing')); b.near = n; assert.match(safeSpec(b).area.text, /^Are you near .*\?/);
+  const b = makeBrief(samples.find(s => s.trade === 'Plumbing')); b.near = n; const said = new Set(); for (let i = 0; i < 24; i++) for (const where of ['go', 'visit', 'either']) { const { title, text } = safeSpec({ ...b, business: 'Shop ' + i, where }).area; said.add(text); assert.match(text, /\b(ask|tell|call|write|send)\b/i); assert.doesNotMatch(text, /\bwe (serve|cover|work in|go to)\b/i); assert.ok((title + text).includes('Hialeah') || where, title); } assert.ok(said.size > 8, 'sites next to each other do not share the sentence');
 });
 
 const hue = h => toOklch(h)[2], png = (w, h, f) => { const p = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) p.set(f(x, y), (y * w + x) * 4); return p; };
@@ -136,7 +136,7 @@ test('the owner sees locked pages, visitors see section links, and nobody gets e
 test('a trade typed by hand gets fitting photos or none', () => {
   const b = makeBrief({ ...samples[0], trade: 'Something else', tradeOther: 'pickle maker', colors: {}, link: '' }), html = raw => renderPage(context({ brief: b, spec: normalize(raw, b) }), 'Home').match(/<main>[\s\S]*<\/main>/)[0];
   assert.deepEqual(b.stock, []); assert.ok(!/_a\/stock/.test(html({})) && /noph/.test(html({}))); assert.match(html({ fitting: ['detail-1', 'nope'], tops: ['detail-1'] }), /stock\/detail-1/); assert.ok(schemaFor(b).properties.fitting);
-  assert.ok(!schemaFor(makeBrief({ ...samples[0], trade: 'Plumbing' })).properties.fitting); assert.ok(schemaFor(makeBrief({ ...samples[0], trade: 'Restaurant or food' })).properties.fitting); assert.match(makeBrief({ ...samples[0], business: 'Taco Loco', trade: 'Restaurant or food' }).stock[0], /food-2|truck/); assert.match(makeBrief({ ...samples[0], trade: 'Something else', tradeOther: 'car cleaning' }).stock[0], /^detail/);
+  assert.ok(schemaFor(makeBrief({ ...samples[0], trade: 'Plumbing' })).properties.fitting, 'every trade: leave out photos that do not suit this one'); { const pl = makeBrief({ ...samples[0], trade: 'Plumbing' }); assert.ok(normalize({ ...samples[0].sample, fitting: ['plumb-1'] }, pl).stock.length > 4, 'one photo is not a set') }; assert.ok(schemaFor(makeBrief({ ...samples[0], trade: 'Restaurant or food' })).properties.fitting); assert.match(makeBrief({ ...samples[0], business: 'Taco Loco', trade: 'Restaurant or food' }).stock[0], /food-2|truck/); assert.match(makeBrief({ ...samples[0], trade: 'Something else', tradeOther: 'car cleaning' }).stock[0], /^detail/);
 });
 
 test('a typed trade gets the three pages the AI chose, and a bad answer falls back', () => {
@@ -173,7 +173,7 @@ test('text stays readable on the big areas in the color of a logo', () => {
 test('a typed trade reads the way it should, and skips sections that make no sense for it', () => {
   const b = makeBrief({ ...samples[0], trade: 'Something else', tradeOther: 'i cut hair', city: 'Hialeah, FL' }); b.near = nearby(JSON.parse(readFileSync(new URL('../assets/cities.json', import.meta.url))), b.city);
   const page = site => renderPage(context({ brief: b, spec: normalize({ ...samples[0].sample, site }, b) }), 'Home'), pages = ['Cuts', 'Prices', 'Visit us'].map(name => ({ name, line: 'x' }));
-  const h = page({ label: 'Barber', customers: 'come_in', pages, more: [], steps: true, map: true }); assert.ok(!/i cut hair/i.test(h) && /Barber in Hialeah/.test(h) && /class="[^"]*" id="p-steps"/.test(h) && /Find us in Hialeah/.test(h));
+  const h = page({ label: 'Barber', customers: 'come_in', pages, more: [], steps: true, map: true }); assert.ok(!/i cut hair/i.test(h) && /Barber in Hialeah/.test(h) && /class="[^"]*" id="p-steps"/.test(h) && /(Find us in|We are in|Stop by in) Hialeah|Hialeah is home/.test(h));
   const w = page({ label: 'Author', customers: 'either', pages, more: [], steps: false, map: false }); assert.ok(!/id="p-steps"/.test(w) && !/id="p-area"(?! hidden)/.test(w) && !/How it works/.test(w));
 });
 test('a button that says See goes to what they offer, others go to the message form', () => {
