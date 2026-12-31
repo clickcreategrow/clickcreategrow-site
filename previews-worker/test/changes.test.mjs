@@ -1,0 +1,49 @@
+// The changes a customer asked for after paying: what gets carried out, what is refused, and that nothing is called done when it isn't.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { makeBrief } from '../src/brief.js';
+import { normalize } from '../src/spec.js';
+import { chooseLook } from '../src/looks.js';
+import { carryOut, score, planPrompt } from '../src/changes.js';
+import { cleanOrder, siteBrief, siteKnown, normalizeSite, homeOf, siteFiles, inspect } from '../src/site.js';
+
+const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url)));
+const none = { requests: [], words: [], services: [], colors: { change: false, brand: '', second: '', page: 'same' }, letters: '', layout: [], top_form: 'same', corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], links: [], phone: '', pages: [], page_wishes: [] };
+export function setup(n, asks) {
+  const l = J(`./samples/${n}.json`), brief = makeBrief({ ...l, link: '' }); brief.look = chooseLook(brief, [], n); const spec = normalize(l.sample, brief), order = cleanOrder({ notes: asks, phone: brief.phone }, brief, spec);
+  return { brief, spec, known: siteKnown(brief, order), said: asks.toLowerCase(), order };
+}
+const run = (s, plan) => carryOut({ ...none, ...plan }, { brief: s.brief, spec: s.spec, tabs: undefined, known: s.known, said: s.said });
+export function build(s, out, asks) {
+  const order = cleanOrder({ notes: asks, phone: out.phone || s.brief.phone, wishes: out.wishes, noPhone: out.noPhone }, out.brief, out.spec, out.tabs), r = { brief: out.brief, spec: out.spec, edit: { tabs: out.tabs, photos: out.photos } }, sb = siteBrief(out.brief, order), site = normalizeSite({}, sb, order, homeOf(r)), files = siteFiles(r, order, site, { base: '/s', assets: '' });
+  return { files, look: inspect(r, order, files, '/s'), order };
+}
+const EASY = 'Change our headline to "Your drains, done right." New number is (786) 555-0142. Make it dark green. Add our Instagram instagram.com/marlinplumbing';
+test('easy changes land on the finished site, in their own words', () => {
+  const s = setup('plumber', EASY), out = run(s, { words: [{ path: 'headline', text: 'Your drains, done right.' }], phone: '(786) 555-0142', colors: { change: true, brand: '#14532d', second: '#c8a14a', page: 'same' }, links: [{ label: 'Instagram', url: 'instagram.com/marlinplumbing' }] });
+  assert.deepEqual([...out.missed], []); const { files, look } = build(s, out, EASY), home = files['index.html'];
+  assert.match(home.replace(/<[^>]+>/g, ''), /Your drains, done right/); assert.match(home, /tel:\+?1?7865550142/); assert.ok(!home.includes(s.brief.phone)); assert.match(home, /href="https:\/\/instagram\.com\/marlinplumbing"/); assert.equal(out.spec.look.brand, '#14532d'); assert.deepEqual(look.broken, []);
+});
+const HARD = 'Drain cleaning is $149 now and take off everything else except water heaters. Add emergency repair, from $95. Put a section right under the top: Veterans get 10% off every job. Take out the map. I want the photos to slide by. Pages should be Services, Our work, Get a quote. Add online booking with payments.';
+test('hard changes land too: a new list with prices, a new section, other pages, other layouts', () => {
+  const s = setup('plumber', HARD), out = run(s, { services: [{ from: 0, name: 'Drain cleaning', text: s.spec.services.items[0].text, points: [], price: '$149', photo: '' }, { from: -1, name: 'Water heaters', text: '', points: [], price: '', photo: '' }, { from: -1, name: 'Emergency repair', text: 'Call when it can not wait.', points: [], price: 'From $95', photo: '' }],
+    sections: [{ title: 'Veterans get 10% off', text: 'Veterans get 10% off every job.', items: [], after: 'hero' }], hide: ['area'], layout: [{ part: 'services', version: 'rail' }], pages: ['Services', 'Our work', 'Get a quote'] });
+  assert.deepEqual([...out.missed], []); const { files, look } = build(s, out, HARD), home = files['index.html'], list = files['services/index.html'];
+  assert.match(home, /\$149/); assert.match(list, /\$149/); assert.match(home, /From \$95/); assert.ok(home.indexOf('Veterans get 10% off') < home.indexOf('id="p-services"')); assert.ok(!/id="p-area"/.test(home)); assert.ok(files['get-a-quote/index.html'].includes('<form')); assert.deepEqual(look.broken, []);
+});
+test('what was not asked for or not given is refused and goes on our list', () => {
+  const s = setup('plumber', HARD), out = run(s, { words: [{ path: 'headline', text: 'The #1 plumber in Miami, rated 5 stars' }, { path: 'nope.x', text: 'x' }], services: [{ from: 0, name: 'Drain cleaning', text: '', points: [], price: '$99', photo: '' }], links: [{ label: 'Facebook', url: 'facebook.com/made-up' }, { label: 'x', url: 'javascript:alert(1)' }], phone: '(305) 111-2222', only_their_photos: true, photos: [{ spot: 'hero', photo: 'own:9' }], layout: [{ part: 'hero', version: 'zigzag' }], sections: [{ title: 'Deal', text: 'Only $5 today', items: [], after: 'hero' }] });
+  for (const k of ['words:headline', 'words:nope.x', 'services', 'links:0', 'links:1', 'phone', 'only_their_photos', 'photos:hero', 'layout:hero', 'sections:0']) assert.ok(out.missed.has(k), k);
+  assert.equal(out.did.size, 0); assert.ok(!JSON.stringify(out.spec).includes('javascript:'));
+});
+test('a request is done only when it landed and the second look agrees', () => {
+  const q = (answer, steps, note = '') => ({ asked: 'x', answer, steps, note }), plan = { requests: [q('done', ['colors']), q('done', []), q('done', ['phone']), q('done', ['colors', 'phone']), q('cannot', [], 'Needs a booking system.'), q('done', ['colors']), q('done', ['colors']), q('done', ['made-up'])] }, done = { did: new Set(['colors']), missed: new Map([['phone', 'they never gave that number']]) };
+  const v = plan.requests.map((_, n) => ({ n, met: n === 5 ? 'no' : 'yes', why: n === 5 ? 'Still blue.' : '' })).filter(x => x.n !== 6);
+  assert.deepEqual(score(plan, done, v).map(x => x.state), ['done', 'unsure', 'cannot', 'partly', 'cannot', 'cannot', 'unsure', 'cannot']);
+  assert.ok(score(plan, done, v).every(x => x.state === 'done' || x.note));
+});
+test('the plan request holds what they wrote and the page they saw', () => {
+  const s = setup('plumber', EASY), p = JSON.parse(planPrompt({ brief: s.brief, spec: s.spec, tabs: undefined, uploads: [], order: s.order, was: {}, asks: EASY, list: '' }));
+  assert.equal(p.wants_changed, EASY); assert.equal(p.words_now.headline, s.spec.headline); assert.equal(p.pages_paid, 3); assert.ok(p.services_now.length);
+});

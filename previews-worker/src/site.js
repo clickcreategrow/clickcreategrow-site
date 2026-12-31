@@ -4,7 +4,7 @@
 import { tidy, problems, knownText } from './check.js';
 import { pageSlug, slugify } from './brief.js';
 import { RULES, getPath } from './spec.js';
-import { sitePages, extraCount } from './trades.js';
+import { sitePages, extraCount, pageKind } from './trades.js';
 import { context, renderPage, applyEdit, photoPool, esc } from './render.js';
 
 const S = { type: 'string' }, arr = items => ({ type: 'array', items }), obj = properties => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
@@ -20,28 +20,28 @@ export function cleanOrder(o, brief, spec, tabs) {
   for (const p of asked.length ? asked : sitePages(brief, spec, tabs).slice(1).map(p => p.name)) {
     const at = pageSlug(p); if (seen.has(at)) continue; seen.add(at);
     if (/^(reviews?|testimonials)$/i.test(p)) left.push(`${p}: needs real reviews from the customer first.`);
-    else if (/^(gallery|photos|our work|portfolio)$/i.test(p) && own < 3) left.push(`${p}: needs at least 3 of their own photos first.`);
+    else if (/^(prices|pricing|rates)$/i.test(p) && !spec.services.items.some(x => x.price)) left.push(`${p}: needs their prices first.`);
+    else if (pageKind(p) === 'gallery' && own < 3) left.push(`${p}: needs at least 3 of their own photos first.`);
     else if (pages.length >= INCLUDED - 1 + extra) left.push(`${p}: over the ${INCLUDED + extra} pages they have.`);
     else pages.push(p);
   }
   const phone = String(o?.phone || '');
   return { pages, left, phone: phone.replace(/\D/g, '').length >= 10 ? line(phone, 30) : '', email: /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[a-z]{2,}$/i.test(String(o?.email || '').trim()) ? o.email.trim().slice(0, 160) : '',
-    address: line(o?.address, 160), hours: (Array.isArray(o?.hours) ? o.hours : String(o?.hours || '').split(/\n/)).map(x => line(x, 60)).filter(Boolean).slice(0, 8), notes: line(o?.notes, 1500),
+    address: line(o?.address, 160), hours: (Array.isArray(o?.hours) ? o.hours : String(o?.hours || '').split(/\n/)).map(x => line(x, 60)).filter(Boolean).slice(0, 8), notes: line(o?.notes, 6000), wishes: Array.isArray(o?.wishes) ? o.wishes : [], noPhone: o?.noPhone === true,
     domain: /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(String(o?.domain || '')) ? o.domain.toLowerCase() : '' };
 }
 // The preview's brief with the new pages and answers added.
-export const siteBrief = (brief, order) => ({ ...brief, pages: ['Home', ...order.pages], phone: order.phone || brief.phone });
+export const siteBrief = (brief, order) => ({ ...brief, pages: ['Home', ...order.pages], phone: order.noPhone ? '' : order.phone || brief.phone });
 // Words the owner typed into the preview, the list of services they left on it and the new answers are facts too.
 export const siteKnown = (brief, order, edit = {}, site) => [knownText(brief, site), ...[...Object.values(edit.text || {}), ...(edit.added || []), order.notes, order.address, ...order.hours].map(x => knownText({ business: x, city: '', trade: '', about: '', pages: [], media: [] }))].join(' | ');
 
 /* ---------- what the AI writes ---------- */
-const FILLED = ['Services', 'Services & prices', 'Tires & services', 'Location & hours', 'Menu', 'About', 'Contact', 'Booking', 'Gallery', 'Where we are', 'Visit us', 'Service area']; // pages with a layout of their own
-const has = (order, ...p) => p.some(x => order.pages.includes(x)), own = order => order.pages.filter(p => !FILLED.includes(p));
+const has = (order, ...k) => order.pages.some(x => k.includes(pageKind(x))), own = order => order.pages.filter(p => pageKind(p) === 'own');
 const item = obj({ name: S, short: S, text: S, points: arr(S) }), part = obj({ title: S, text: S });
 export const siteSchema = order => obj({
-  ...(has(order, 'Services', 'Services & prices', 'Tires & services', 'Menu') ? { services: obj({ title: S, intro: S, items: arr(item) }) } : {}),
-  ...(has(order, 'About') ? { about: obj({ title: S, intro: S, parts: arr(part) }) } : {}),
-  ...(has(order, 'Contact', 'Booking', 'Where we are', 'Visit us', 'Location & hours', 'Service area') ? { contact: obj({ title: S, intro: S }) } : {}),
+  ...(has(order, 'list') ? { services: obj({ title: S, intro: S, items: arr(item) }) } : {}),
+  ...(has(order, 'about') ? { about: obj({ title: S, intro: S, parts: arr(part) }) } : {}),
+  ...(has(order, 'reach', 'place', 'towns') ? { contact: obj({ title: S, intro: S }) } : {}),
   ...(own(order).length ? { pages: arr(obj({ name: S, title: S, intro: S, parts: arr(part) })) } : {}),
   descriptions: arr(obj({ page: S, text: S })),
 });
@@ -50,7 +50,7 @@ export const SITE_SYSTEM = `You write the inner pages of a small-business websit
 ${RULES}
 
 THE HOME PAGE IS DONE
-Keep its voice. Never repeat its sentences: someone who clicks through wants more than they just read. The owner has confirmed the services list, so use exactly those names, in that order, and add none. If the owner gave little to go on, write less rather than inventing.
+Keep its voice. Never repeat its sentences: someone who clicks through wants more than they just read. The owner has confirmed the services list, so use exactly those names, in that order, and add none. If the owner gave little to go on, write less rather than inventing. what_they_want_on_these_pages holds their own requests: do each one on the page it names, in their words where they gave some. Prices are drawn beside each name by our templates, so do not repeat them in the text.
 
 LENGTHS (characters)
 services.title 8-40, intro 70-170. For each service: name exactly as given, short 45-105 (one plain line), text 170-360 (what the job is, when people need it, what they should tell you), points 3 or 4 entries of 14-60 each naming ordinary things that belong to that service; no promises. For a menu, describe the food and leave points empty.
@@ -59,22 +59,22 @@ contact.title 10-44, intro 50-150.
 pages: one entry per name in other_pages, same names, same order; title 6-44, intro 60-180, 3 or 4 parts, title 4-36, text 100-320.
 descriptions: one per name in all_pages, text 90-150, for search results. Each one different.`;
 export function sitePrompt(brief, order, home, current) {
-  return JSON.stringify({ business: brief.business, trade: brief.trade, city: brief.city || null, about_in_their_words: brief.about || null, more_from_the_owner: order.notes || null, hours: order.hours.length ? order.hours : null, address: order.address || null,
+  return JSON.stringify({ business: brief.business, trade: brief.trade, city: brief.city || null, about_in_their_words: brief.about || null, more_from_the_owner: order.notes || null, what_they_want_on_these_pages: order.wishes?.length ? order.wishes : null, added_to_the_home_page: home.extra?.length ? home.extra : null, hours: order.hours.length ? order.hours : null, address: order.address || null,
     phone_on_site: !!brief.phone, all_pages: order.pages, other_pages: own(order), their_old_website: current?.text || null,
-    approved_home_page: { headline: home.headline, intro: home.intro, services: home.services.items.map(({ name, text }) => ({ name, text })), about: home.about, steps: home.steps.items, questions: home.tips.items } }, null, 1);
+    approved_home_page: { headline: home.headline, intro: home.intro, services: home.services.items.map(({ name, text, price }) => ({ name, text, ...(price ? { price } : {}) })), about: home.about, steps: home.steps.items, questions: home.tips.items } }, null, 1);
 }
 
 /* ---------- shape, checks and safe lines ---------- */
 const low = s => /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s, end = s => s.replace(/\.$/, '');
 export function safeSite(brief, order, home) {
-  const ask = brief.phone ? 'Call us or send a message' : 'Send us a message', where = brief.city ? ` in ${brief.city.split(',')[0]}` : '', list = brief.menu ? 'Menu' : 'Services';
+  const ask = brief.phone ? 'Call us or send a message' : 'Send us a message', where = brief.city ? ` in ${brief.city.split(',')[0]}` : '';
   const about = (page, t) => ({ page, text: `${t} ${ask} with any question.`.slice(0, 155) });
   return {
     services: { title: end(home.services.title), intro: `Here is what we do${where}. ${ask} if you don't see what you need.`, items: home.services.items.map(x => ({ name: x.name, short: x.text || `Ask us about ${low(x.name)}.`, text: x.text || `Ask us about ${low(x.name)}. ${ask} and we will talk it through with you.`, points: [] })) },
     about: { title: end(home.about.title), intro: `We are ${brief.business}${where}.`, parts: [{ title: 'What we do', text: home.about.text }] },
     contact: { title: end(home.contact.title), intro: home.contact.text },
     pages: own(order).map(name => ({ name, title: name, intro: `${ask} to ask about ${low(name)}.`, parts: [] })),
-    descriptions: order.pages.map(p => p === list ? about(p, `${home.services.items.slice(0, 3).map(x => x.name).join(', ')} and more from ${brief.business}${where}.`) : about(p, `${p === 'About' ? `About ${brief.business}` : p === 'Contact' ? `Contact ${brief.business}` : `${p} at ${brief.business}`}${where}.`)),
+    descriptions: order.pages.map(p => pageKind(p) === 'list' ? about(p, `${home.services.items.slice(0, 3).map(x => x.name).join(', ')} and more from ${brief.business}${where}.`) : about(p, `${pageKind(p) === 'about' ? `About ${brief.business}` : p === 'Contact' ? `Contact ${brief.business}` : `${p} at ${brief.business}`}${where}.`)),
   };
 }
 export function normalizeSite(raw, brief, order, home) {
@@ -110,7 +110,7 @@ export function dropLines(s, paths, safe) {
 /* ---------- pages into files ---------- */
 export const homeOf = r => applyEdit(r.spec, r.edit, r.brief);
 export function siteContext(r, order, site, { base = '', assets = base, live = false } = {}) {
-  const brief = siteBrief(r.brief, order), c = context({ brief, spec: r.spec, edit: { ...r.edit, phone: order.phone || r.edit?.phone, hideGoogle: true }, base });
+  const brief = siteBrief(r.brief, order), c = context({ brief, spec: r.spec, edit: { ...r.edit, phone: order.phone || (order.noPhone ? '' : r.edit?.phone), hideGoogle: true }, base });
   // Services they added by hand had a name but no words yet.
   c.s.services.items = c.s.services.items.map((x, i) => x.text ? x : { ...x, text: site.services.items[i]?.short || '' });
   return Object.assign(c, { assets, final: { order, site, live, domain: order.domain } });

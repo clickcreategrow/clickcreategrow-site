@@ -136,5 +136,26 @@ test('test mode: password, own address, all email to us', async () => {
   await wait(500); const m = mails(s.log()) + s.log(); assert.match(m, /Your website preview for Solana/); assert.ok(!m.includes(l.email)); assert.match(m, /clickcreategrow@gmail\.com/);
   const off = await up(8810, { DEV: '0', TEST: '1', ANTHROPIC_API_KEY: 'x', TEST_PASSWORD: '' }); assert.equal((await fetch(off.o + '/test/start', { method: 'POST', body: JSON.stringify(ask) })).status, 503);
 });
-const res = await Promise.all(T.map(async ([n, f]) => { try { await f(); return `ok   ${n}`; } catch (e) { return `FAIL ${n}\n     ${e.message.slice(0, 900)}`; } }));
+test('test version: an order counted as paid builds the full site with the changes, and flags the rest', async () => {
+  const plan = (requests, o = {}) => JSON.stringify({ requests, words: [], services: [], colors: { change: false, brand: '', second: '', page: 'same' }, letters: '', layout: [], top_form: 'same', corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], links: [], phone: '', pages: [], page_wishes: [], ...o });
+  const run = async (port, SAMPLE_PLAN, vars = {}) => {
+    const s = await up(port, { SAMPLE_PLAN, ...vars }), l = lead('plumber'), p = await s.open((await s.post(l)).url); await p.until(/id="ccg-owner"/); const post = (path, d) => fetch(p.base + path, { method: 'POST', headers: p.h, body: d ? JSON.stringify(d) : undefined, redirect: 'manual' });
+    return { s, p, post, admin: async () => /\/order\?a=(\w+)/.exec(mails(s.log()))?.[1], page: async (path, h = p.h) => (await fetch(p.base + path, { headers: h, redirect: 'manual' })).text() };
+  };
+  const till = async (f, re, ms = 25000) => { const t = Date.now(); let x = ''; while (Date.now() - t < ms) { x = await f(); if (re.test(x)) return x; await wait(400); } assert.fail(`${re} never came: ${x.replace(/<style[^]*?<\/style>/g, '').slice(0, 1500)}`); };
+  await Promise.all([(async () => {
+    const a = await run(8821, plan([{ asked: 'new headline', answer: 'done', steps: ['words:headline'], note: '' }], { words: [{ path: 'headline', text: 'Your drains done right' }] }), { STRIPE_KEY: 'sk_test_x', STRIPE_PUBLIC_KEY: 'pk_test_x' });
+    await a.post('/change', { text: 'Headline should say Your drains done right' }); assert.match(await a.page('/buy'), /Pretend I paid/); assert.equal((await fetch(a.p.base + '/test-paid', { method: 'POST' })).status, 403, 'only the owner'); assert.match((await a.post('/test-paid')).headers.get('location'), /\/paid$/);
+    await wait(600); assert.match(mails(a.s.log()), /TEST ORDER/); const k = await a.admin(); assert.ok(k); assert.match(await a.page(`/order?a=${k}`), /Test order\. No money was paid/); assert.match(await a.page('/site/'), /still being built/);
+    assert.ok((await (await a.post('/setup', { hours: 'Mon to Fri 9 to 6', done: true })).json()).ok); const o = await till(() => a.page(`/order?a=${k}`), /Built and sent to them/); assert.match(o, />Done<\/dt><dd>new headline/);
+    const home = await a.page('/site/'); assert.match(home.replace(/<[^>]+>/g, ''), /Your drains done right/); assert.ok(!/Preview built for|ccg-owner/.test(home)); assert.match(home, /noindex/); const list = /href="([^"]*\/site\/services\/)"/.exec(home)?.[1]; assert.ok(list, 'links to its pages'); assert.equal((await fetch(a.s.o + list, { headers: a.p.h })).status, 200); assert.match(mails(a.s.log()), /\/site\//, 'the ready email'); assert.equal((await fetch(a.p.base + '/site/nope/', { headers: a.p.h })).status, 404);
+  })(), (async () => {
+    const b = await run(8822, plan([{ asked: 'online booking', answer: 'cannot', steps: [], note: 'Needs a booking system.' }]), { STRIPE_KEY: 'sk_test_x', STRIPE_PUBLIC_KEY: 'pk_test_x' });
+    await b.post('/change', { text: 'add online booking' }); await b.post('/test-paid'); await wait(500); const k = await b.admin(); await b.post('/setup', { done: true }); const o = await till(() => b.page(`/order?a=${k}`), /1 thing needs a person/); assert.match(o, /Not done<\/dt><dd>online booking<small[^>]*>Needs a booking system/); assert.match(mails(b.s.log()), /Needs you: /); assert.match(o, /Tell them it is ready/);
+    assert.equal((await fetch(`${b.p.base}/order?a=${k}&do=send`, { method: 'POST', redirect: 'manual' })).status, 303); assert.match(await b.page(`/order?a=${k}`), /Built\. 1 thing|sent to them/);
+  })(), (async () => {
+    const c = await run(8823, plan([]), { STRIPE_KEY: 'sk_live_x', STRIPE_PUBLIC_KEY: 'pk_live_x' }); assert.ok(!/Pretend I paid/.test(await c.page('/buy')), 'never with live payments'); assert.equal((await c.post('/test-paid')).status, 404);
+  })()]);
+});
+const res = await Promise.all(T.filter(t => !process.argv[2] || t[0].includes(process.argv[2])).map(async ([n, f]) => { try { await f(); return `ok   ${n}`; } catch (e) { return `FAIL ${n}\n     ${e.message.slice(0, 900)}`; } }));
 console.log(res.join('\n')); for (const p of procs) try { process.kill(-p.pid); } catch {} process.exit(res.some(x => x.startsWith('FAIL')) ? 1 : 0);

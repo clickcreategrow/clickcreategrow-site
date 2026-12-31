@@ -120,6 +120,9 @@ export const listName = b => b.menu ? 'Menu' : (PAGES[b.typed ? '' : b.tradeKey]
 // Nobody needs three steps to walk into a restaurant or a shop.
 export const walkIn = b => b.menu || b.tradeKey === 'Retail shop';
 
+// Which of our page layouts a page name gets: the list, the form, the story, the photos, the address, the towns, or 'own' for one written for it.
+export const pageKind = name => { const n = String(name).toLowerCase(); return /^(services|menu|menus|treatments|packages|repairs|programs|classes|products|flowers|subjects|drinks & food|rentals|prices|pricing|rates|what we (take|wash|clean|fix|do)|tires|(tires|services|treatments|classes|packages) (&|and) (services|prices|pricing))$/.test(n) ? 'list'
+  : /^(contact( us)?|get a quote|free quote|booking|book\b.*|check a date|request .*)$/.test(n) ? 'reach' : /^about/.test(n) ? 'about' : /^(gallery|photos|our work|projects|portfolio|before (&|and) after)$/.test(n) ? 'gallery' : /visit us|location|^find (us|the truck)|where we are/.test(n) ? 'place' : /service area|where we work/.test(n) ? 'towns' : 'own'; };
 // What is on a locked page, line by line, for the box that opens when they press it. Only things the page will really have.
 export function pageParts(b, spec, name, tabs) {
   const n = name.toLowerCase(), items = spec?.services?.items || [], line = sitePages(b, spec, tabs).find(p => p.name === name)?.line || '';

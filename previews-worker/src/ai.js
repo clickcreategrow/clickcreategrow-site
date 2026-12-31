@@ -2,6 +2,7 @@
 // (write, writeSite, rewrite, readFacts) and pick it with AI_PROVIDER. Nothing else in the project knows which AI it is.
 import Anthropic from '@anthropic-ai/sdk';
 import { TRADES_RULE, TRADES_SHAPE, systemFor, schemaFor, userPrompt } from './spec.js';
+import { PLAN_SCHEMA, PLAN_SYSTEM, CHECK_SCHEMA, CHECK_SYSTEM } from './changes.js';
 import { SITE_SYSTEM, siteSchema, sitePrompt } from './site.js';
 
 const obj = props => ({ type: 'object', properties: props, required: Object.keys(props), additionalProperties: false });
@@ -43,6 +44,16 @@ const claude = env => {
       const stream = client.beta.messages.stream({ model, max_tokens: 24000, ...fallback, system: SITE_SYSTEM, output_config: { effort: 'medium', format: { type: 'json_schema', schema: siteSchema(order) } }, messages: [{ role: 'user', content: sitePrompt(brief, order, home, site) }] });
       return read(await stream.finalMessage());
     },
+    // The changes they asked for, turned into a plan our code can carry out (see changes.js), and a second, separate look at the result.
+    async plan({ prompt, images }) {
+      const content = [...images.flatMap(i => [{ type: 'text', text: i.label }, { type: 'image', source: { type: 'base64', media_type: i.type, data: i.data } }]), { type: 'text', text: prompt }];
+      const stream = client.beta.messages.stream({ model, max_tokens: 24000, ...fallback, system: PLAN_SYSTEM, output_config: { effort: 'medium', format: { type: 'json_schema', schema: PLAN_SCHEMA } }, messages: [{ role: 'user', content }] });
+      return read(await stream.finalMessage());
+    },
+    async checkChanges(o) {
+      const stream = client.beta.messages.stream({ model, max_tokens: 12000, ...fallback, system: CHECK_SYSTEM, output_config: { effort: 'low', format: { type: 'json_schema', schema: CHECK_SCHEMA } }, messages: [{ role: 'user', content: JSON.stringify(o) }] });
+      return read(await stream.finalMessage());
+    },
     // Only the choices, no writing, for many trades at once: a check on what the AI understands for a fraction of a cent each.
     async pickMany(trades) {
       const msg = await client.beta.messages.create({ model, max_tokens: 12000, ...fallback, system: [{ type: 'text', text: TRADES_RULE, cache_control: { type: 'ephemeral' } }], output_config: { effort: 'low', format: { type: 'json_schema', schema: TRADES_SHAPE } }, messages: [{ role: 'user', content: JSON.stringify(trades.map((typed, n) => ({ n, typed }))) }] });
@@ -70,7 +81,9 @@ const sample = env => ({
     for (let i = step; i < all.length + step; i += step) { onText(all.slice(0, i)); await new Promise(r => setTimeout(r, +(env.SAMPLE_DELAY ?? 40))); }
     return { data: JSON.parse(all), usd: 0.09 };
   },
-  async writeSite({ brief }) { if (!brief.siteSample) throw new AiStop('no_sample', 0); await new Promise(r => setTimeout(r, +(env.SAMPLE_DELAY ?? 40) * 20)); return { data: brief.siteSample, usd: 0.12 }; },
+  async plan() { return { data: JSON.parse(env.SAMPLE_PLAN || 'null') || { requests: [], words: [], services: [], colors: { change: false }, letters: '', layout: [], top_form: 'same', corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], links: [], phone: '', pages: [], page_wishes: [] }, usd: 0.05 }; },
+  async checkChanges({ requests }) { return { data: { results: requests.map((_, n) => ({ n, met: 'yes', why: '' })), missing: [], broken: [] }, usd: 0.02 }; },
+  async writeSite({ brief }) { if (!brief.siteSample) return { data: {}, usd: 0.12 }; await new Promise(r => setTimeout(r, +(env.SAMPLE_DELAY ?? 40) * 20)); return { data: brief.siteSample, usd: 0.12 }; },
   async rewrite() { return { lines: [], usd: 0.01 }; },
   async readFacts() { return { build: true, reason: '', unsupported: [], usd: 0 }; },
 });

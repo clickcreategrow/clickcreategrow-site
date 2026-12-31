@@ -2,9 +2,9 @@
 // tinted page, checklists, towns, questions that open, a photo to close on, and a footer in the brand's own dark color.
 // Every part comes in a few versions, so two businesses share the format but not the page. looks.js picks the versions, the AI writes the words.
 // Previews made before this keep their old layouts (designs.js).
-import { esc, pic, t, call, ctaBtn, askBtn, looks, brandMark, form, short, home, words, bar, map, skips, contactPage, href, nav, menuTabs, sign } from './render.js';
+import { esc, pic, t, call, ctaBtn, askBtn, looks, brandMark, form, short, home, words, bar, map, skips, contactPage, href, nav, menuTabs, sign, listPage } from './render.js';
 import { icon, iconFor, factIcon } from './icons.js';
-import { listName, walkIn } from './trades.js';
+import { listName, walkIn } from './trades.js'; import { slugify } from './brief.js';
 import { phoneText } from './render.js';
 import * as film from './film.js';
 
@@ -83,7 +83,7 @@ export const contact = (c, { booking = false } = {}) => { if (c.s.film) return f
   return `<section class="contact c-${c.s.kits.contact}${up ? ' calls' : ' forms'}" id="p-contact"><div class="wrap"><div class="shut">${c.s.kits.contact === 'photo' ? pic(c, 's1', { sizes: '(min-width:860px) 80vw, 94vw' }) : ''}${w}${up ? '' : form(c, booking)}</div></div></section>`; };
 
 export function top(c, page) {
-  const { tabs, links, many, tight } = menuTabs(c, page), b = c.brief, n = c.s.kits.top, main = ctaBtn(c, 'btn small'), same = x => x.toLowerCase().includes(`>${esc(c.s.cta).toLowerCase()}<`), all = !!c.phone && tabs.some(x => x.includes('data-page') && same(x)), dials = all || /href="tel:/.test(main);
+  const { tabs, links, many, tight } = menuTabs(c, page), b = c.brief, n = c.s.kits.top === 'over' && page !== 'Home' ? 'line' : c.s.kits.top, main = ctaBtn(c, 'btn small'), same = x => x.toLowerCase().includes(`>${esc(c.s.cta).toLowerCase()}<`), all = !!c.phone && tabs.some(x => x.includes('data-page') && same(x)), dials = all || /href="tel:/.test(main);
   // An owner sees all their locked pages. When one has the same words as the button, the button becomes the phone number.
   return `${n === 'strip' && !b.menu ? `<div class="strip1"><div class="wrap">${ticks(c.s.services.items.slice(0, 3).map(x => x.name))}${call(c, 'plain') || (b.city ? `<span>${icon('map-pin')}${esc(b.city)}</span>` : '')}</div></div>` : ''}<div class="wrap">${brandMark(c)}<nav class="links" aria-label="Main">${tabs.filter(x => all || !same(x)).join('')}</nav><div class="go">${dials ? call(c, 'btn small') : call(c, 'plain tel') + main}</div>
 ${links ? `<details class="fold"><summary aria-label="Menu">${icon('menu')}</summary><nav aria-label="Main">${links}</nav></details>` : ''}</div>`.replace(/^/, `<header class="top u-${n}${many ? ' many' : ''}${tight ? ' tight' : ''}">`) + '</header>';
@@ -91,8 +91,8 @@ ${links ? `<details class="fold"><summary aria-label="Menu">${icon('menu')}</sum
 export function foot(c) {
   const b = c.brief, li = (to, x) => `<li><a href="${to}">${esc(x)}</a></li>`, near = b.near && !skips(c, 'map') ? [b.near.city, ...(b.near.close || [])] : [];
   return `<footer class="foot show"><div class="wrap"><div class="fmain">${brandMark(c)}<p>${esc(c.s.description)}</p><div class="acts">${askBtn(c, 'btn')}${/href="tel:/.test(askBtn(c)) ? '' : call(c, 'btn quiet')}</div></div>
-<div><b>${listName(b)}</b><ul>${c.s.services.items.slice(0, 6).map(x => li(home(c, 'p-services'), x.name)).join('')}</ul></div><nav aria-label="Footer"><b>Pages</b><ul>${[['Home', `${c.base}/`], ...nav(c)].map(([p, to]) => li(to, p)).join('')}</ul></nav>
-<div class="fhrs" data-ghrs hidden><b>Hours</b><ul></ul></div><small>© ${new Date().getFullYear()} ${esc(b.business)}${b.city ? `, ${esc(b.city)}` : ''}</small></div></footer>`;
+<div><b>${listName(b)}</b><ul>${c.s.services.items.slice(0, 6).map(x => li(listPage(c) ? `${href(c, listPage(c))}#${slugify(x.name)}` : home(c, 'p-services'), x.name)).join('')}</ul></div><nav aria-label="Footer"><b>Pages</b><ul>${[['Home', `${c.base}/`], ...nav(c)].map(([p, to]) => li(to, p)).join('')}</ul></nav>
+${c.final?.order.hours.length ? `<div><b>Hours</b><ul>${c.final.order.hours.map(h => `<li>${esc(h)}</li>`).join('')}</ul></div>` : ''}${c.s.links?.length ? `<div><b>Find us online</b><ul>${c.s.links.map(l => `<li><a href="${esc(l.url)}" rel="noopener" target="_blank">${esc(l.label)}</a></li>`).join('')}</ul></div>` : ''}<div class="fhrs" data-ghrs hidden><b>Hours</b><ul></ul></div><small>© ${new Date().getFullYear()} ${esc(b.business)}${b.city ? `, ${esc(b.city)}` : ''}</small></div></footer>`;
 }
 
 /* ---------- the look ---------- */

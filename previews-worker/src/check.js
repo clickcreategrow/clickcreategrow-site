@@ -24,7 +24,7 @@ export function problems(text, known) {
     const m = new RegExp(re, 'gi'); let x;
     while ((x = m.exec(text))) if (!known.includes(norm(x[0]))) out.push(`"${x[0]}" is a claim the owner never made`);
   }
-  for (const m of text.matchAll(NUM)) if (!new RegExp(`\\b${m[0]}\\b`, 'i').test(known)) out.push(`the number "${m[0]}" did not come from the owner`);
+  for (const m of text.matchAll(NUM)) if (!new RegExp(/\d/.test(m[0]) ? `(?<!\\d)${m[0]}(?!\\d)` : `\\b${m[0]}\\b`, 'i').test(known)) out.push(`the number "${m[0]}" did not come from the owner`);
   const s = SLOP.exec(text); if (s && !known.includes(norm(s[0]))) out.push(`"${s[0]}" sounds like a template`);
   if (/https?:|www\.|@|\$/.test(text)) out.push('links, emails and prices are not allowed');
   return [...new Set(out)];

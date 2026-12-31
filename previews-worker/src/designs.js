@@ -76,7 +76,7 @@ const INNER = {
   frame: `.open{padding-top:0}.open .split{width:100%;grid-template-columns:1fr!important;gap:2rem}.open .ph{order:-1;margin-inline:.5rem;width:auto;aspect-ratio:3/2}.open .words{width:min(100% - 2.5rem,78rem);margin-inline:auto}.open h1{font-size:clamp(2.2rem,4.6vw,3.7rem)}@media(min-width:860px){.open .ph{aspect-ratio:21/8}.open .words{width:min(100% - 6rem,78rem);display:grid;grid-template-columns:1fr 1fr;gap:0 4rem}.open h1{grid-row:span 2}.open .acts{margin-top:1.25rem}}.open:not(:has(.ph)){padding-top:3rem}`,
   sunny: `.open{padding-top:0}.open .wrap{background:var(--accent);color:var(--on-accent);border-radius:var(--r);padding:2rem 1.5rem 1.25rem}.open .btn{background:var(--pop);color:var(--on-pop)}.open .btn.quiet{background:none;color:inherit}.open .ph{border-radius:1.1rem}@media(min-width:860px){.open .wrap{padding:1.25rem 1.25rem 1.25rem 3.5rem}.open .split:not(:has(.ph)){padding:4rem 3.5rem}}.plainer{gap:1rem}.plainer li.job{border:0;background:var(--soft);border-radius:1.25rem;padding:1.6rem}.duo{background:var(--soft);color:var(--ink);border-radius:var(--r);overflow:hidden;width:min(100% - 2.5rem,78rem);margin:0 auto}@media(min-width:860px){.duo{width:min(100% - 6rem,78rem)}.duo .words{padding:3.5rem}}.band{border-radius:var(--r);width:min(100% - 2.5rem,78rem);margin:0 auto 4rem;padding-inline:1.5rem}.band .wrap{width:100%}@media(min-width:860px){.band{width:min(100% - 6rem,78rem);padding-inline:3.5rem}}`,
 };
-export const innerCss = design => INNER_CSS + (INNER[design] || INNER.sunny);
+export const innerCss = design => INNER_CSS + (design ? INNER[design] || INNER.sunny : '');
 
 export const DESIGNS = {
   corner: { css: `

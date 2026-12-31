@@ -56,8 +56,8 @@ export function paidMessage(env, r, c, at = Date.now()) {
 }
 // Only for someone who paid for a website and whose site is finished. Their own address, the real site, and nothing to do.
 export function liveMessage(env, r, url, pic, domain) {
-  const b = r.brief, name = first(b), at = domain || url.replace(/^https?:\/\/|\/.*$/g, ''), hi = `${name ? `Hi ${name}, your` : 'Your'} website is finished and online at ${at}.`;
-  return { subject: `Your website is live, ${name || b.business}`, text: plain([hi, url, 'ClickCreateGrow']), html: frame('Your website is live', p(`${esc(hi.slice(0, -at.length - 1))}<b>${esc(at)}</b>.`) + picture(r, url, pic) + button(['Visit my website', url])) };
+  const b = r.brief, name = first(b), at = domain || url.replace(/^https?:\/\/|\/.*$/g, ''), hi = domain ? `${name ? `Hi ${name}, your` : 'Your'} website is finished and online at ${at}.` : `${name ? `Hi ${name}, your` : 'Your'} website is finished. Have a look.`, title = domain ? 'Your website is live' : 'Your website is ready';
+  return { subject: `${title}, ${name || b.business}`, text: plain([hi, url, 'ClickCreateGrow']), html: frame(title, p(domain ? `${esc(hi.slice(0, -at.length - 1))}<b>${esc(at)}</b>.` : esc(hi)) + picture(r, url, pic) + button(['Visit my website', url])) };
 }
 
 /* ---------- to the business inbox ---------- */
@@ -69,9 +69,9 @@ export function newPreviewMessage(r, { until, title, why, go, pic }) {
   const rows = [['Business', b.business], ['Google', b.placeId ? 'picked from Google' : 'typed in'], ['What they do', b.trade], ['City', b.city], ...reach(b), ['Logo', b.logoKey ? 'sent' : 'none'], ['Photos', b.media?.length ? `${b.media.length} sent` : 'none'], ['Website now', b.link || 'none'], ['Colors', f.colors?.text], ['About them', f.about], ['Also wants', (f.addons || []).map(x => `${x.title} (${x.price})`).join(', ')], ['Google Maps', b.placeId ? 'Open it' : '', `https://www.google.com/maps/place/?q=place_id:${b.placeId}`], ['Preview until', until], ['Preview', open ? '' : 'Open their website', go[1]]];
   return { subject: head + (b.phone ? ` · ${b.phone}` : ''), text: plain([why, flat(rows), `${go[0]}: ${go[1]}`, REPLY]), html: frame(head, (why ? p(esc(why)) : '') + facts(rows) + (open ? button(go) : '') + picture(r, go[1], pic), REPLY, b.phone) };
 }
-export function saleMessage(env, r, c, { odd, at = Date.now() } = {}) {
-  const b = r.brief, head = headline(odd ? 'Check this order' : 'New sale', b), web = c.lines.some(l => l.key === 'web'), url = `${r.origin}/order?a=${r.admin}`;
-  const warn = odd ? `The payment and the order do not match. ${odd} Look at it in Stripe before building.` : '', rows = [['Business', b.business], ['What they do', b.trade], ['City', b.city], ...reach(b), ['Pages', web ? sitePages(b, r.spec, r.edit?.tabs).map(x => x.name).join(', ') : '']];
+export function saleMessage(env, r, c, { odd, test, at = Date.now() } = {}) {
+  const b = r.brief, head = headline(test ? 'TEST ORDER, no money paid' : odd ? 'Check this order' : 'New sale', b), web = c.lines.some(l => l.key === 'web'), url = `${r.origin}/order?a=${r.admin}`;
+  const warn = odd ? `The payment and the order do not match. ${odd} Look at it in Stripe before building.` : test ? 'This is a test order. Nobody paid anything.' : '', rows = [['Business', b.business], ['What they do', b.trade], ['City', b.city], ...reach(b), ['Pages', web ? sitePages(b, r.spec, r.edit?.tabs).map(x => x.name).join(', ') : '']];
   const next = r.setup?.sent ? `They already finished their form.${web ? ` Their site is due within ${HOURS} hours.` : ''} All their answers are on the order page.` : `They have a short form to fill in.${web ? ` The ${HOURS} hours start when they finish it.` : ''} Their answers and photos show up on the order page.`;
   return { subject: `${head}, ${dollars(c.today)}`, text: plain([warn, flat(rows), [...c.lines.map(l => `${named(l)}: ${dollars(l.total)} ${l.every ? 'a month' : 'one time'}`), `Paid today: ${dollars(c.today)}`, ...(c.monthly ? [`Then every month: ${dollars(c.monthly)}, starting ${nextBill(at)}`] : [])].join('\n'), next, `The order: ${url}`]),
     html: frame(head, (warn ? p(`<b>${esc(warn)}</b>`, 'color:#b42318') : '') + facts(rows) + h2('What they bought') + bill({ ...c, lines: c.lines.map(l => ({ ...l, name: l.name.replace(/^Your w/, 'W') })) }, nextBill(at)) + h2('What happens next') + p(esc(next)) + button(['Open the order', url]), REPLY, b.phone) };

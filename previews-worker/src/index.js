@@ -2,7 +2,7 @@
 //   Site form -> /start -> a Preview object per request (builds even if the visitor leaves) -> name-abc123.clickcreategrow.com
 // The Ledger object counts spending and requests across all previews.
 import { DurableObject } from 'cloudflare:workers';
-import { makeBrief, validLead, slugify } from './brief.js';
+import { makeBrief, validLead, slugify, pageSlug } from './brief.js';
 import { knownText, tidy } from './check.js';
 import { getAi } from './ai.js';
 import { readSite } from './reader.js';
@@ -17,9 +17,11 @@ import { mailReady, mailOwner, mailPaid, mailNew, mailSale, mailLive, mailLastDa
 import { testPage } from './testpage.js';
 import { TRADES, sitePages, pageParts, changePages } from './trades.js';
 import { cartFor, cartJson, buyPage, donePage } from './buy.js';
-import { cleanAnswers, canUpload, fileList, doneBy, FILE_KINDS } from './setup.js';
+import { answers, cleanAnswers, canUpload, fileList, doneBy, FILE_KINDS } from './setup.js';
 import { item, dollars, sellable, cartOf, sampleCart } from './prices.js';
 import { compareSite, compareStripe } from './price-check.js';
+import { planPrompt, carryOut, score, wordsOf, settingsOf } from './changes.js';
+import { cleanOrder, siteBrief, siteKnown, normalizeSite, siteLines, auditSite, setLine, dropLines, safeSite, siteContext, siteFiles, inspect, homeOf } from './site.js';
 import { stripeOn, openCheckout, closeCheckout, readCheckout, compareOrder, publicKey, scriptUrl, policy } from './stripe.js';
 import { TRADE_LIST } from './trade-list.js';
 import { MADE_UP } from './made-up.js';
@@ -258,8 +260,10 @@ export class Preview extends DurableObject {
         await this.hold(r, 'It did not finish after 4 tries. Open it to try again.');
       } finally { await ledger(this.env).release(r.slug); }
     }
+    if (r.full?.status === 'building') await this.fullSite(r);
     await this.remind(r);
     await this.deliver(r);
+    if (r.full?.status === 'building') await this.ctx.storage.setAlarm(this.next(r));
   }
   async hold(r, why) { r.status = 'held'; r.why = why; await this.save(r); this.say({ t: 'held' }); }
 
@@ -301,9 +305,9 @@ export class Preview extends DurableObject {
   base(r) { return new URL(r.origin).pathname.replace(/\/$/, ''); }
 
   // Small copies of the logo and photos so the AI can match colors and describe pictures correctly.
-  async aiImages(b) {
+  async aiImages(b, from = 0) {
     if (!this.env.MEDIA || !this.env.IMAGES) return [];
-    const want = [...(b.logoKey ? [{ key: b.logoKey, label: 'Their logo:' }] : []), ...b.media.map((m, n) => ({ ...m, n })).filter(m => m.type.startsWith('image/')).slice(0, 8).map(m => ({ key: m.key, label: `Owner photo ${m.n}:` }))];
+    const want = [...(b.logoKey ? [{ key: b.logoKey, label: 'Their logo:' }] : []), ...b.media.map((m, n) => ({ ...m, n })).filter(m => m.n >= from && m.type.startsWith('image/')).slice(0, from ? 12 : 8).map(m => ({ key: m.key, label: `Owner photo ${m.n}:` }))];
     const out = await Promise.all(want.map(async w => { try {
       const o = await this.env.MEDIA.get(w.key); if (!o) return null;
       const buf = new Uint8Array(await (await this.env.IMAGES.input(o.body).transform({ width: 768, height: 768, fit: 'scale-down' }).output({ format: 'image/jpeg', quality: 75 })).response().arrayBuffer());
@@ -389,7 +393,15 @@ export class Preview extends DurableObject {
     if (path.startsWith('/media/')) return this.media(r, decodeURIComponent(path.slice(7)), +u.searchParams.get('w') || 0, request);
     if (path === '/order') { // our own page for this order, from the sale email
       if (!admin || !taken(r)) return html(notePage('That link is not right', 'Open the newest email and try again.'), 403);
-      return html(orderPage({ base, r, cart: orderOf(r), setup: this.answers(r), stripe: r.paid?.subscription && `https://dashboard.stripe.com/${this.env.TEST === '1' ? 'test/' : ''}subscriptions/${r.paid.subscription}` }));
+      if (request.method === 'POST') { const what = u.searchParams.get('do'); if (what === 'build') { await this.startFull(r, true); } else if (what === 'send' && r.full?.status === 'ready') await this.sendLive(r); return Response.redirect(`${r.origin}/order?a=${r.admin}`, 303); }
+      return html(orderPage({ base, r, cart: orderOf(r), canSend: this.env.TEST === '1' || this.env.DEV === '1', setup: this.answers(r), stripe: r.paid?.subscription && `https://dashboard.stripe.com/${this.env.TEST === '1' ? 'test/' : ''}subscriptions/${r.paid.subscription}` }));
+    }
+    if (path === '/site' || path.startsWith('/site/')) { // the finished site, on our own address until it has its own
+      if (!owner && !admin && !r.full?.sent) return html(notePage('That link is not right', 'Open the newest email and try again.'), 403);
+      if (r.full?.status !== 'ready') return html(notePage('Not finished yet', 'The site is still being built. Try again in a few minutes.'));
+      if (path === '/site') return Response.redirect(`${r.origin}/site/${admin ? `?a=${r.admin}` : ''}`, 302);
+      const f = r.full, c = siteContext(f, f.order, f.site, { base: `${base}/site`, assets: base }), page = c.brief.pages.find(p => path === `/site/${p === 'Home' ? '' : pageSlug(p) + '/'}` || (p !== 'Home' && path === `/site/${pageSlug(p)}`));
+      return page ? html(renderPage(c, page), 200, admin ? { 'set-cookie': `k=${r.key}; Path=${base || '/'}; Max-Age=86400; HttpOnly; SameSite=Lax${this.env.DEV === '1' ? '' : '; Secure'}` } : {}) : html(notePage('That page is not here', 'Go back to the home page.', `${base}/site/`), 404);
     }
     if (path === '/approve') {
       if (!admin) return html(notePage('That link is not right', 'Open the newest email and try again.'), 403);
@@ -405,7 +417,7 @@ export class Preview extends DurableObject {
     if ((path === '/buy' || path === '/paid' || path === '/setup') && owner && r.status === 'ready') {
       if (r.checkout && !r.paid && stripeOn(this.env)) await this.settle(r).catch(e => console.error('stripe', r.slug, e?.message));
       if (taken(r)) return html(donePage({ base, brief: r.brief, cart: orderOf(r), paid: r.paid, waiting: !r.paid && r.checkout?.pending && r.checkout.cart, setup: this.answers(r), due: doneBy(r), manage: this.env.MANAGE_URL }));
-      return path !== '/buy' ? Response.redirect(`${r.origin}/buy`, 302) : html(buyPage({ base, brief: r.brief, spec: r.spec, edit: r.edit, cart: cartFor(r), pay: stripeOn(this.env) || !!this.link(r), pk: publicKey(this.env), script: scriptUrl(this.env) }), 200, policy(this.env));
+      return path !== '/buy' ? Response.redirect(`${r.origin}/buy`, 302) : html(buyPage({ base, brief: r.brief, spec: r.spec, edit: r.edit, cart: cartFor(r), pay: stripeOn(this.env) || !!this.link(r), pk: publicKey(this.env), script: scriptUrl(this.env), test: this.canPretend() }), 200, policy(this.env));
     }
     const page = findPage(r.brief, path); if (!page) return html(notePage('That page is not here', 'Go back to the home page of this preview.', base + '/'), 404);
     const c = context({ brief: r.brief, spec: r.spec, edit: r.edit, base, owner: owner && r.status === 'ready', bought: owner && taken(r), google: this.google() });
@@ -421,7 +433,14 @@ export class Preview extends DurableObject {
     w.write(e.encode('retry: 1500\n\n' + past.map(x => `data: ${JSON.stringify(x)}\n\n`).join(''))).catch(() => this.clients.delete(w));
     return new Response(readable, { headers: { 'content-type': 'text/event-stream', 'cache-control': 'no-store' } });
   }
+  // TEST ONLY: counts an order as paid without any money, so the steps after a purchase can be tried. Off the test version this does not exist.
+  canPretend() { return (this.env.TEST === '1' || this.env.DEV === '1') && !/_live_/.test(this.env.STRIPE_KEY || ''); }
   async change(request, r, path) {
+    if (path === '/test-paid') {
+      if (!this.canPretend()) return json({ ok: false }, 404);
+      if (!taken(r)) { const c = cartFor(r); r.paid = { test: true, at: Date.now(), today: c.today, monthly: c.monthly, cart: c }; await this.save(r); await this.tellPaid(r); }
+      return Response.redirect(`${r.origin}/paid`, 303);
+    }
     if (path.startsWith('/setup')) return taken(r) ? this.setup(request, r, path) : json({ ok: false }, 409);
     if (path === '/change') {
       if (taken(r)) return json({ ok: false, error: 'done' }, 409); // from here on it goes in their answers
@@ -449,7 +468,7 @@ export class Preview extends DurableObject {
   // Without a Stripe key only the plain plan has a ready-made payment page. Anything else reaches us by email instead of a wrong total.
   link(r) { const c = cartFor(r); return this.env.CHECKOUT_URL && c.lines.length === 1 ? `${this.env.CHECKOUT_URL}?client_reference_id=${r.slug}&prefilled_email=${encodeURIComponent(r.brief.email)}` : ''; }
   cart(r) { return cartJson(cartFor(r), stripeOn(this.env) || !!this.link(r)); }
-  next(r) { if (r.checkout?.pending && !r.paid) return Date.now() + DAY / 2; const checks = r.checkout && !r.paid ? [20, 130].map(m => r.checkout.at + m * 60_000).filter(t => t > Date.now()) : []; const nudge = r.status === 'ready' && r.mail?.customer && !r.reminded && !taken(r) && Date.now() < r.at + +this.env.KEEP_DAYS * DAY ? [Math.max(this.remindAt(r), Date.now() + (r.remindTries ? 3600_000 : 1000))] : []; return Math.min(...checks, ...nudge, r.paid ? (r.paidMail ? r.paidMail.next || Date.now() + 365 * DAY : Date.now() + 60_000) : r.at + +this.env.DELETE_DAYS * DAY + 1000); }
+  next(r) { if (r.full?.status === 'building') return Math.max(Date.now() + 1000, r.full.wait || 0); if (r.checkout?.pending && !r.paid) return Date.now() + DAY / 2; const checks = r.checkout && !r.paid ? [20, 130].map(m => r.checkout.at + m * 60_000).filter(t => t > Date.now()) : []; const nudge = r.status === 'ready' && r.mail?.customer && !r.reminded && !taken(r) && Date.now() < r.at + +this.env.KEEP_DAYS * DAY ? [Math.max(this.remindAt(r), Date.now() + (r.remindTries ? 3600_000 : 1000))] : []; return Math.min(...checks, ...nudge, r.paid ? (r.paidMail ? r.paidMail.next || Date.now() + 365 * DAY : Date.now() + 60_000) : r.at + +this.env.DELETE_DAYS * DAY + 1000); }
   bought(r, c) { return [`${r.brief.name}, ${r.brief.email}${r.brief.phone ? `, ${r.brief.phone}` : ''}.`, ...c.lines.map(l => `${l.qty > 1 ? `${l.qty} x ` : ''}${l.name}: ${dollars(l.total)} ${l.every ? 'a month' : 'one time'}`), `Today: ${dollars(c.today)}. Then ${dollars(c.monthly)} a month.`, `Pages: ${sitePages(r.brief, r.spec, r.edit?.tabs).map(p => p.name).join(', ')}.`]; }
   async want(request, r) {
     let seen; try { seen = JSON.parse((await request.text()).slice(0, 200)); } catch { return json({ ok: false }, 400); }
@@ -486,14 +505,64 @@ export class Preview extends DurableObject {
     const odd = await compareOrder(this.env, k.id, k.lines).catch(e => `We could not read the order back from Stripe (${e?.message}).`) || (s.amount_total !== k.cart.today * 100 ? `They paid ${dollars(s.amount_total / 100)}, the order says ${dollars(k.cart.today)}.` : '');
     r.paid = { ...(odd ? { odd } : {}), at: Date.now(), session: s.id, customer: s.customer, subscription: s.subscription, today: s.amount_total / 100, monthly: k.cart.monthly, cart: k.cart }; await this.save(r);
     await this.who(r).then(w => ledger(this.env).quiet(w, 1)).catch(e => console.error('quiet', r.slug, e?.message));
-    await this.tellPaid(r);
+    await this.tellPaid(r); await this.startFull(r);
     return true;
+  }
+  /* ---------- the full site ---------- */
+  // Starts when the money is in and the form is finished, and again when they change an answer after that.
+  wantKey(r) { return JSON.stringify([r.setup?.v, (r.setup?.files || []).map(f => f.id), r.edit?.tabs, (r.asks || []).length]); }
+  async startFull(r, again = false) {
+    if (!r.paid || r.paid.odd || (!r.setup?.sent && !again) || !r.paid.cart.lines.some(l => l.key === 'web') || r.full?.status === 'building') return;
+    const n = r.full?.n || 0; if (!again && (r.full?.key === this.wantKey(r) || n >= 4)) return; if (n >= 12) return;
+    r.full = { ...r.full, status: 'building', n: n + 1, tries: 0, wait: 0, sent: again ? r.full?.sent : 0 }; await this.save(r); await this.ctx.storage.setAlarm(Date.now() + 500);
+  }
+  async fullSite(r) {
+    const f = r.full; if (f.wait > Date.now()) return; f.tries++; f.wait = 0; await this.save(r);
+    if (!await ledger(this.env).reserve(r.slug)) { f.status = 'failed'; f.why = 'The monthly AI spending cap is reached.'; } else
+      try { r.full = await this.buildFull(r); } catch (e) {
+        console.error('full site', r.slug, f.tries, e?.name, e?.message); if (e?.usd) { r.usd += e.usd; await ledger(this.env).spent(e.usd); }
+        if (f.tries < 3) f.wait = Date.now() + 20_000 * f.tries; else { f.status = 'failed'; f.why = `It did not finish after 3 tries. ${String(e?.message || e).slice(0, 160)}`; }
+      } finally { await ledger(this.env).release(r.slug); }
+    await this.save(r); const x = r.full, left = [...(x.requests || []).filter(q => q.state !== 'done').map(q => `${q.asked}: ${q.note}`), ...(x.missing || []), ...(x.broken || [])];
+    if (x.status === 'failed' || x.status === 'ready' && left.length) await mailOwner(this.env, `Needs you: ${r.brief.business}`, [x.status === 'failed' ? `Their full site is not built. ${x.why}` : 'Their full site is built, but some of what they asked for still needs a person. The customer has not been told it is done.', ...left.slice(0, 12)], [['Open the order', `${r.origin}/order?a=${r.admin}`]]).catch(e => console.error('email', r.slug, e?.message));
+    if (x.status === 'ready' && !left.length && (this.env.TEST === '1' || this.env.DEV === '1')) await this.sendLive(r); // for real customers this waits for their own address
+    if (x.status === 'ready' && x.key !== this.wantKey(r)) await this.startFull(r);
+  }
+  async sendLive(r) { if (r.full.sent) return; try { await mailLive(this.env, r, `${r.origin}/site/`, null); r.full.sent = Date.now(); await this.save(r); } catch (e) { console.error('email', r.slug, 'live', e?.message); } }
+  async buildFull(r) {
+    const env = this.env, ai = getAi(env), t0 = Date.now(), book = ledger(env), key = this.wantKey(r), mine = this.answers(r), v = answers(r.brief, orderOf(r), mine); let usd = 0;
+    const pay = async x => { usd += x; r.usd += x; if (x) await book.spent(x); };
+    // Their new photos join the ones they sent before. A new logo replaces the one we drew.
+    const files = mine.files, from = r.brief.media.length, brief = { ...r.brief, media: [...r.brief.media, ...files.filter(x => x.kind === 'photo').map(x => ({ key: x.key, type: x.type, name: x.name, section: '', note: '' }))] }, logo = files.find(x => x.kind === 'logo');
+    if (logo) { brief.logoKey = logo.key; const i = await readLogo(env, logo.key); if (i) brief.logo = { plate: i.plate, clear: i.clear, light: i.light }; }
+    const given = { phone: v.phone, address: v.address, hours: v.hours, notes: v.notes, domain: v.domain, email: r.brief.email }, first = cleanOrder(given, brief, r.spec, r.edit?.tabs), list = v.list.trim() && v.list.trim() !== mine.list.trim() ? v.list : '';
+    const said = [v.notes, list, v.hours, v.address, v.phone, brief.about, brief.business, brief.city].join(' \n ').toLowerCase().replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' '), known = `${siteKnown(brief, first, r.edit, r.site)} | ${knownText({ business: `${v.notes} ${list}`, city: '', trade: '', about: '', pages: [], media: [] })}`;
+    const before = context({ brief, spec: r.spec, edit: r.edit || {} }), was = Object.fromEntries(['hero', 'about', 'end'].map(k => [k, before.photos[k]?.alt || '']));
+    let plan = null, out = { spec: r.spec, brief, tabs: r.edit?.tabs, photos: {}, wishes: [], phone: '' };
+    if (v.notes || list || brief.media.length > from) {
+      const p = await ai.plan({ prompt: planPrompt({ brief, spec: r.spec, tabs: r.edit?.tabs, uploads: brief.media.map((m, n) => ({ ...m, n })), order: first, was, asks: v.notes, list }), images: brief.media.length ? await this.aiImages({ media: brief.media }, brief.media.length > from ? from : 0) : [] });
+      await pay(p.usd); plan = p.data; out = carryOut(plan, { brief, spec: r.spec, tabs: r.edit?.tabs, known, said });
+    }
+    const edit = { ...r.edit, tabs: out.tabs, photos: { ...r.edit?.photos, ...out.photos } }, order = cleanOrder({ ...given, phone: out.phone || given.phone, wishes: out.wishes, noPhone: out.noPhone }, out.brief, out.spec, out.tabs), x = { brief: out.brief, spec: out.spec, edit }, sb = siteBrief(out.brief, order), home = homeOf(x);
+    const w = await ai.writeSite({ brief: sb, order, home, site: r.site }); await pay(w.usd); const site = normalizeSite(w.data, sb, order, home), safe = safeSite(sb, order, home), lines = Object.fromEntries(siteLines(site));
+    const seen = await ai.readFacts({ brief: { ...sb, about: [sb.about, v.notes, list, v.hours, v.address].filter(Boolean).join('\n') }, site: r.site, lines }); await pay(seen.usd);
+    const bad = new Map(auditSite(site, known).map(l => [l.path, l.why])); for (const q of seen.unsupported) if (lines[q.path]) bad.set(q.path, [...(bad.get(q.path) || []), tidy(q.why, 160)]);
+    if (bad.size) { const fix = await ai.rewrite({ brief: sb, bad: [...bad].map(([path, why]) => ({ path, text: lines[path], problems: why })) }); await pay(fix.usd); const done = new Set(); for (const l of fix.lines) if (bad.has(l.path) && l.text.trim()) { setLine(site, l.path, tidy(l.text, 480)); done.add(l.path); }
+      const still = new Set(auditSite(site, known).map(l => l.path)); for (const p of bad.keys()) if (!done.has(p)) still.add(p); dropLines(site, [...still], safe); }
+    const pages = siteFiles(x, order, site, { base: '/s', assets: '' }), look = inspect(x, order, pages, '/s'); let requests = [], missing = [], broken = [];
+    if (plan) {
+      const after = Object.fromEntries(Object.entries(pages).filter(([n]) => n.endsWith('.html') && n !== '404.html').map(([n, h]) => [n.replace(/\/?index\.html$/, '') || 'home', wordsOf(h).slice(0, 9000)])), ctx = siteContext(x, order, site, { base: '/s', assets: '' });
+      const chk = await ai.checkChanges({ owner_wrote: v.notes, services_from_form: list || null, requests: plan.requests.map((q, n) => ({ n, asked: q.asked })), before: { home: wordsOf(renderPage(before, 'Home')).slice(0, 9000), settings: { ...settingsOf(r.spec, first), photos: was } }, after: { ...after, settings: { ...settingsOf(out.spec, order), photos: Object.fromEntries(['hero', 'about', 'end'].map(k => [k, ctx.photos[k]?.alt || (ctx.photos[k] ? 'a photo they sent' : '')])), only_their_photos: !!out.brief.ownOnly } } });
+      await pay(chk.usd); requests = score(plan, out, chk.data.results); missing = chk.data.missing.slice(0, 8).map(t => `Not in our list of requests: ${tidy(t, 240)}`); broken = chk.data.broken.slice(0, 8).map(t => `Look at this: ${tidy(t, 240)}`);
+      if (list && out.missed.has('services')) requests.push({ asked: 'The list of services on the form', state: 'partly', note: out.missed.get('services') });
+    }
+    return { ...r.full, status: 'ready', key, at: Date.now(), ms: Date.now() - t0, usd, ...x, order, site, requests, missing, broken: [...broken, ...look.broken], open: look.open, why: '' };
   }
   // Two emails after a payment, each sent once. One that fails is tried again by the alarm, after 1, 5, 25 minutes and then every 2 hours, until it goes out.
   async tellPaid(r) {
     const { odd, cart } = r.paid, sent = r.paidMail ??= { tries: 0 }; await this.keepFiles(r); if (sent.customer && sent.us) return;
     const once = async (k, f) => { if (sent[k]) return; try { if (this.env.DEV === '1' && sent.tries < +(this.env.MAIL_FAILS || 0)) throw new Error('pretend failure'); await f(); sent[k] = Date.now(); } catch (e) { console.error('email', r.slug, k, e?.message); } await this.save(r); };
-    await once('us', () => mailSale(this.env, r, cart, { odd, at: r.paid.at }));
+    await once('us', () => mailSale(this.env, r, cart, { odd, at: r.paid.at, test: r.paid.test }));
     await once('customer', () => mailPaid(this.env, r, cart, r.paid.at));
     if (sent.tries >= 4 && !sent.customer) await once('warned', () => mailOwner(this.env, `Email problem: ${r.brief.business}`, [`They paid, but our email to ${r.brief.email} does not go through. Reach them another way.`, ...this.bought(r, cart)]));
     sent.next = sent.customer && sent.us ? 0 : Date.now() + Math.min(120, 5 ** sent.tries++) * (this.env.DEV === '1' ? 1000 : 60_000); await this.save(r); await this.ctx.storage.setAlarm(this.next(r));
@@ -515,7 +584,7 @@ export class Preview extends DurableObject {
     if (path !== '/setup') return json({ ok: false }, 404);
     s.v = { ...s.v, ...cleanAnswers(r.brief, c, d) }; s.at = Date.now();
     if (d.done === true) s.sent ||= Date.now(); // the 72 hours count from the first time
-    await this.save(r); const due = doneBy(r); return json({ ok: true, ...(due ? { due: `, by ${new Date(due).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' })}` } : {}) });
+    await this.save(r); if (s.sent) await this.startFull(r); const due = doneBy(r); return json({ ok: true, ...(due ? { due: `, by ${new Date(due).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' })}` } : {}) });
   }
   // What they sent with the first form sits in a folder that empties itself after 30 days. Once they pay, it moves to the one that never does.
   async keepFiles(r) {
@@ -524,7 +593,7 @@ export class Preview extends DurableObject {
     try { r.brief.logoKey = await move(r.brief.logoKey); for (const m of r.brief.media) m.key = await move(m.key); r.kept = Date.now(); await this.save(r); } catch (e) { console.error('files', r.slug, e?.message); }
   }
   async media(r, id, w, request) {
-    const key = id === 'logo' ? r.brief.logoKey : id.startsWith('up-') ? r.setup?.files?.find(f => f.id === id.slice(3))?.key : r.brief.media[+id]?.key; if (!key || !this.env.MEDIA) return json({ ok: false }, 404);
+    const key = id === 'logo' ? r.full?.brief?.logoKey || r.brief.logoKey : id.startsWith('up-') ? r.setup?.files?.find(f => f.id === id.slice(3))?.key : (r.full?.brief || r.brief).media[+id]?.key; if (!key || !this.env.MEDIA) return json({ ok: false }, 404);
     const h = { 'cache-control': 'public, max-age=604800', 'x-content-type-options': 'nosniff', 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" };
     const range = w ? null : request.headers.get('range'), o = await this.env.MEDIA.get(key, range ? { range: request.headers } : {}); if (!o) return json({ ok: false }, 404);
     if (w && this.env.IMAGES && !/svg/.test(o.httpMetadata?.contentType || '')) try { const x = (await this.env.IMAGES.input(o.body).transform({ width: Math.min(w, 2000), fit: 'scale-down' }).output({ format: 'image/webp', quality: 82 })).response(); return new Response(x.body, { headers: { ...h, 'content-type': 'image/webp' } }); } catch (e) { console.error('image', e?.message); return this.media(r, id, 0, new Request('https://a')); }

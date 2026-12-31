@@ -10,7 +10,7 @@ import { pageSlug, slugify } from './brief.js';
 import { MARK } from './pages.js';
 import { getPath, setPath } from './spec.js';
 import { GOOGLE_CSS, googleScript } from './google.js';
-import { sitePages, listName, walkIn } from './trades.js';
+import { sitePages, listName, walkIn, pageKind } from './trades.js';
 import { icon, iconFor, factIcon, tradeIcon, splitName } from './icons.js';
 import * as show from './show.js';
 import * as film from './film.js';
@@ -105,7 +105,7 @@ export const t = (c, path, tag = 'span', cls = '') => `<${tag}${cls ? ` class="$
 const h1 = c => { const w = c.s.headline.split(/\s+/), n = w.length < 4 ? 0 : w.at(-1).length + w.at(-2).length < 9 && w.length > 5 ? 3 : 2; return `<h1>${esc(w.slice(0, w.length - n).join(' '))}${n ? ` <em>${esc(w.slice(-n).join(' '))}</em>` : ''}</h1>`; };
 // Without a phone number the call spots stay out, or fill in live from Google when the business was picked there.
 export const call = (c, cls = 'btn') => c.phone ? `<a class="${cls}" href="tel:${tel(c.phone)}">${icon('phone')}${phoneText(c.phone)}</a>` : c.google ? `<a class="${cls}" data-gphone hidden>${icon('phone')}<span></span></a>` : '';
-export const contactPage = c => c.brief.pages.find(p => p === 'Booking') || (c.brief.pages.includes('Contact') ? 'Contact' : null);
+export const contactPage = c => c.brief.pages.find(p => p === 'Booking') || c.brief.pages.find(p => pageKind(p) === 'reach') || null;
 // A button that says See the menu goes to the list of what they offer, not to the message form.
 export const looks = c => /^(see|browse|view|explore)\b/i.test(c.s.cta);
 export const ctaBtn = (c, cls = 'btn') => { const to = contactPage(c), dial = !!c.phone && !looks(c) && (/\bcall\b/i.test(c.s.cta) || (!to && !c.s.show)); return `<a class="${cls}" href="${looks(c) ? home(c, 'p-services') : dial ? 'tel:' + tel(c.phone) : to ? href(c, to) : home(c, 'p-contact')}">${esc(c.s.cta)}</a>`; };
@@ -166,7 +166,7 @@ export const hero = c => c.s.show ? show.hero(c) : `<section class="hero${k(c, '
 
 const word = (c, x, tag, f) => x[f] ? `<${tag}>${esc(x[f])}</${tag}>` : '';
 const askFor = (c, x) => c.brief.menu ? '' : `<a class="askfor" href="${home(c, 'p-contact')}" data-for="${esc(x.name)}" aria-label="Ask about ${esc(x.name)}">Ask about this${icon('arrow-right')}</a>`;
-const listPage = c => c.final && c.brief.pages.find(p => /^(Services|Menu|(Services|Tires) & (prices|services))$/.test(p));
+export const listPage = c => c.final && (c.brief.pages.find(p => pageKind(p) === 'list' && !/^(prices|pricing|rates)$/i.test(p)) || c.brief.pages.find(p => pageKind(p) === 'list'));
 export const words = (c, x, more = '') => (listPage(c) ? `<h3><a href="${href(c, listPage(c))}#${slugify(x.name)}">${esc(x.name)}</a></h3>` : word(c, x, 'h3', 'name')) + word(c, x, 'p', 'text') + more + askFor(c, x);
 const list = (c, items, cls) => items.length ? `<ul class="${cls} n${items.length}">${items.map(x => `<li>${icon(iconFor(x.name) || sign(c), 'i sv')}<div>${words(c, x)}</div></li>`).join('')}</ul>` : '';
 // A service with its own photo. `sizes` says how wide it gets on a computer.
@@ -224,7 +224,7 @@ const plain = (tag, s) => `<${tag}>${esc(s)}</${tag}>`;
 // Two plain sections in a row share one gap instead of stacking two.
 const snug = (c, parts) => { let was = false; return parts.map(([k, h]) => { if (!h || /^<section[^>]*hidden/.test(h)) return h; const now = k !== 'google' && !ground(k, c.s.kits[k]), out = was && now ? h.replace('<section class="', '<section class="snug ') : h; was = now; return out; }).join(''); };
 const PAGES = {
-  Home: c => c.s.film ? hero(c) + [...orderOf(c), 'contact'].map(k => k === 'contact' ? contact(c) : PARTS[k](c)).join('') : hero(c) + snug(c, [...orderOf(c), 'contact'].map(k => [k, k === 'contact' ? contact(c) : PARTS[k](c)])),
+  Home: c => c.s.film ? hero(c) + film.extra(c, 'hero') + [...orderOf(c), 'contact'].map(k => k === 'contact' ? film.lost(c, orderOf(c)) + contact(c) : PARTS[k](c) + film.extra(c, k)).join('') : hero(c) + snug(c, [...orderOf(c), 'contact'].map(k => [k, k === 'contact' ? contact(c) : PARTS[k](c)])),
   Services: c => services(c) + steps(c) + tips(c) + contact(c), Menu: c => services(c) + gallery(c) + contact(c),
   About: c => about(c) + gallery(c) + area(c) + contact(c),
   Gallery: c => title(c, plain('h1', 'Gallery')) + gallery(c, true) + contact(c),
@@ -253,9 +253,11 @@ const ticks = a => a.length ? `<ul class="ticks">${a.map(x => `<li>${icon('check
 const prose = a => a.length ? `<section class="prose">${a.map(x => `<div class="wrap"><h2>${esc(x.title)}</h2><p>${esc(x.text)}</p></div>`).join('')}</section>` : '';
 // The first part stands beside a photo, the rest reads as plain text.
 const story = (c, a, p) => a.length && p ? `<section class="duo">${shotOf(c, p, '(min-width:860px) 50vw, 100vw')}<div class="words"><h2>${esc(a[0].title)}</h2><p>${esc(a[0].text)}</p></div></section>${prose(a.slice(1))}` : prose(a);
+// What the owner charges, only when they gave it.
+export const cost = x => x.price ? `&ensp;<span class="cost">${esc(x.price)}</span>` : '';
 function listing(c) {
   const f = c.final.site.services, rows = c.s.services.items.map((x, i) => ({ ...x, more: f.items[i], id: slugify(x.name), p: x.k !== undefined && c.photos['v' + x.k] })), a = rows.filter(x => x.p), b = rows.filter(x => !x.p);
-  const body = x => `<h2>${esc(x.name)}</h2><p>${esc(x.more?.text || x.text)}</p>${ticks(x.more?.points || [])}`;
+  const body = x => `<h2>${esc(x.name)}${cost(x)}</h2><p>${esc(x.more?.text || x.text)}</p>${ticks(x.more?.points || [])}`;
   return opener(c, f, spare(c, 0)) + `<section class="services"><div class="wrap"><nav class="jump" aria-label="${c.brief.menu ? 'On the menu' : 'Services'}">${[...a, ...b].map(x => `<a href="#${x.id}">${esc(x.name)}</a>`).join('')}</nav>${a.map(x => `<article class="deep" id="${x.id}">${shotOf(c, x.p, '(min-width:860px) 45vw, 92vw')}<div>${body(x)}</div></article>`).join('')}${b.length ? `<ul class="plainer n${b.length}">${b.map(x => `<li class="job" id="${x.id}">${body(x)}</li>`).join('')}</ul>` : ''}</div></section>` + band(c);
 }
 const mapLink = (c, a) => `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}" rel="noopener" target="_blank">${esc(a)}</a>`;
@@ -263,17 +265,22 @@ function reach(c, booking) {
   const o = c.final.order, x = c.final.site.contact, info = [o.address && `<li><b>Address</b>${mapLink(c, o.address)}</li>`, o.hours.length && `<li><b>Hours</b><ul>${o.hours.map(h => `<li>${esc(h)}</li>`).join('')}</ul></li>`, !o.address && c.brief.city && `<li><b>Where we are</b>${esc(c.brief.city)}</li>`].filter(Boolean).join('');
   return `<section class="contact${k(c, 'contact')}${k(c, 'contact')}" id="p-contact"><div class="wrap split"><div class="words"><h1 class="h2">${esc(x.title)}</h1><p>${esc(x.intro)}</p>${c.phone ? `<p class="big">${call(c, 'plain')}</p>` : ''}${info ? `<ul class="info">${info}</ul>` : ''}</div>${form(c, booking)}</div></section>` + area(c);
 }
+// Address and hours, in big plain letters.
+const when = c => { const o = c.final.order; return !o.hours.length && !o.address ? '' : `<section class="prose">${o.hours.length ? `<div class="wrap"><h2>Hours</h2><ul class="hrs">${o.hours.map(h => `<li>${esc(h)}</li>`).join('')}</ul></div>` : ''}${o.address ? `<div class="wrap"><h2>Address</h2><p>${mapLink(c, o.address)}</p></div>` : ''}</section>`; };
 const INNER = {
   Services: listing, 'Services & prices': listing, 'Tires & services': listing, Menu: listing, Contact: c => reach(c), Booking: c => reach(c, true),
   About: c => { const x = c.final.site.about; return opener(c, x, c.photos.about) + story(c, x.parts, spare(c, 1)) + band(c); },
   Gallery: c => opener(c, { title: 'Gallery', intro: `Photos from ${c.brief.business}.` }) + gallery(c, true) + band(c),
-  'Location & hours': c => opener(c, { title: 'Location and hours', intro: c.final.order.address || c.brief.city }, spare(c, 2)) + area(c) + band(c),
-  'Visit us': c => opener(c, { title: 'Visit us', intro: c.final.order.address || c.brief.city }, spare(c, 2)) + area(c) + band(c),
+  'Location & hours': c => opener(c, { title: 'Location and hours', intro: c.final.order.address || c.brief.city }, spare(c, 2)) + when(c) + area(c) + band(c),
+  'Visit us': c => opener(c, { title: 'Visit us', intro: c.final.order.address || c.brief.city }, spare(c, 2)) + when(c) + area(c) + band(c),
   'Service area': c => opener(c, { title: 'Service area', intro: c.s.area.text || c.brief.city }, spare(c, 2)) + area(c) + band(c),
   'Where we are': c => opener(c, { title: 'Where we are', intro: c.final.order.address || c.brief.city }, spare(c, 2)) + area(c) + band(c),
 };
+const KIND = { list: listing, reach: (c, p) => reach(c, /book|date/i.test(p)), about: c => INNER.About(c), towns: c => INNER['Service area'](c),
+  gallery: (c, p) => opener(c, { title: p, intro: `Photos from ${c.brief.business}.` }) + gallery(c, true) + band(c),
+  place: (c, p) => opener(c, { title: p, intro: c.final.order.address || c.brief.city }, spare(c, 2)) + when(c) + area(c) + band(c) };
 function innerPage(c, page) {
-  if (INNER[page]) return INNER[page](c);
+  if (INNER[page]) return INNER[page](c); const kind = pageKind(page); if (kind !== 'own') return KIND[kind](c, page);
   const x = c.final.site.pages.find(p => p.name === page), i = c.final.site.pages.indexOf(x); return opener(c, x, spare(c, 2 + i * 2)) + story(c, x.parts, spare(c, 3 + i * 2)) + band(c);
 }
 // Always in reach of a thumb: call and message. It steps aside while the page itself shows those buttons.
@@ -300,7 +307,7 @@ export const ownCss = c => {
   const vars = '--ink:var(--on1);--muted:var(--on1);--link:var(--em1);--spark:var(--em1);--accent:var(--b1);--on-accent:var(--on-b1);background:var(--c1);color:var(--on1)', bar = (sits || c.s.dark) && k.hero !== 'poster' && (n < 2 || !flat), front = flat && (!bar || n === 0);
   return (bar ? `.top.top{${vars};border:0}.top.top .btn{background:var(--b1);color:var(--on-b1)}.top .fold nav{--ink:initial;background:#fff;color:#1a1a1a}.top .tel .i{color:inherit}` : '') + (front ? `.hero.hero{${vars}}.hero .onphoto .words{background:var(--c1)}.hero .btn.btn:not(.quiet){background:var(--b1);color:var(--on-b1)}.hero .chip{--ink:#1a1a1a;--muted:#444;--spark:#1a1a1a;color:#1a1a1a;background:#fff}` : '');
 };
-export const themeCss = c => `:root{${cssVars(c.colors)};color-scheme:${c.s.dark ? 'dark' : 'light'}}${BASE_CSS}${kitCss(c.s)}${c.final ? innerCss(c.s.design) : ''}${fontCss(c.s)}${c.s.show ? show.showCss(c.s) : ''}${ownCss(c)}${c.brief.ownOnly || !(c.s.stock || c.brief.stock).length ? FEW_CSS : ''}${c.google ? GOOGLE_CSS : ''}`.replaceAll('/_a/', `${c.assets}/_a/`);
+export const themeCss = c => `:root{${cssVars(c.colors)};color-scheme:${c.s.dark ? 'dark' : 'light'}}${BASE_CSS}${kitCss(c.s)}${c.final ? c.s.film ? innerCss('') : innerCss(c.s.design) : ''}${fontCss(c.s)}${c.s.show ? show.showCss(c.s) : ''}${c.final && c.s.film ? film.innerFilm(c.s) : ''}${ownCss(c)}${c.brief.ownOnly || !(c.s.stock || c.brief.stock).length ? FEW_CSS : ''}${c.google ? GOOGLE_CSS : ''}`.replaceAll('/_a/', `${c.assets}/_a/`);
 export function renderPage(c, page, { body, extra = '' } = {}) {
   c.page = page; const fin = c.final, at = fin?.domain ? `https://${fin.domain}/${page === 'Home' ? '' : pageSlug(page) + '/'}` : '';
   let inner = body ?? (fin && page !== 'Home' ? innerPage(c, page) : PAGES[page] ? PAGES[page](c) : custom(c, page));
