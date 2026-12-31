@@ -15,7 +15,7 @@ import { livePage, ownerBox, pageList, money, notePage, approvePage, expiredPage
 import { orderPage } from './order.js';
 import { mailReady, mailOwner, mailPaid, mailNew, mailSale, mailLive, mailLastDay } from './email.js';
 import { testPage } from './testpage.js';
-import { TRADES, sitePages, changePages } from './trades.js';
+import { TRADES, sitePages, pageParts, changePages } from './trades.js';
 import { cartFor, cartJson, buyPage, donePage } from './buy.js';
 import { cleanAnswers, canUpload, fileList, doneBy, FILE_KINDS } from './setup.js';
 import { item, dollars, sellable, cartOf, sampleCart } from './prices.js';
@@ -23,6 +23,7 @@ import { compareSite, compareStripe } from './price-check.js';
 import { stripeOn, openCheckout, closeCheckout, readCheckout, compareOrder, publicKey, scriptUrl, policy } from './stripe.js';
 import { TRADE_LIST } from './trade-list.js';
 import { MADE_UP } from './made-up.js';
+import { SAMPLE_NAMES, samplePage } from './samples.js';
 import { searchPlaces, liveInfo } from './google.js';
 
 const json = (o, status = 200) => Response.json(o, { status, headers: { 'cache-control': 'no-store' } });
@@ -51,6 +52,11 @@ export default {
       const slug = /^[a-z0-9-]{3,80}$/.exec(u.searchParams.get('p') || '')?.[0]; if (!slug) return json({ ok: false }, 400);
       if (!await ledger(env).once('email', 600_000)) return html(notePage('Already sent', 'Look in the business inbox. You can send more in ten minutes.'));
       const sent = await env.PREVIEW.get(env.PREVIEW.idFromName(slug)).samples(); return sent ? html(notePage('Sent', `They are in the business inbox. ${sent}`)) : json({ ok: false }, 404);
+    }
+    if ((test || dev) && u.pathname.startsWith('/test/look/')) {
+      const m = /^\/test\/look\/([a-z]+)(\/.*)?$/.exec(u.pathname), base = `/test/look/${m?.[1]}`; if (!SAMPLE_NAMES.includes(m?.[1])) return json({ names: SAMPLE_NAMES }, 404);
+      if (m[2]?.startsWith('/_a/')) return asset(m[2], env); if (m[2] && m[2] !== '/') return Response.redirect(u.origin + base, 302);
+      return html(samplePage(m[1], await (await env.ASSETS.fetch('https://a/cities.json')).json(), base, /^\d{1,3}$/.exec(u.searchParams.get('n') || '')?.[0]));
     }
     if (test && u.pathname.startsWith('/test/made-up/')) return startMadeUp(env, u);
     if (test && u.pathname === '/test/prices') return json({ site: compareSite(await (await fetch('https://clickcreategrow.com/')).text()), stripe: await compareStripe(env).then(x => x || 'No Stripe key yet') });
@@ -429,7 +435,7 @@ export class Preview extends DurableObject {
       if (taken(r)) return json({ ok: false, error: 'done' }, 409);
       const next = changePages(r.brief, r.spec, r.edit?.tabs, d); if (typeof next === 'string') return json({ ok: false, error: next }, 400);
       r.edit = { ...r.edit, tabs: next.map(({ name }) => ({ name })) }; await this.save(r);
-      const pages = sitePages(r.brief, r.spec, next); return json({ ok: true, list: pageList({ brief: r.brief, spec: r.spec, tabs: r.edit.tabs }), plain: pageList({ brief: r.brief, spec: r.spec, tabs: r.edit.tabs, plain: true }), cart: this.cart(r), money: money(r.edit.tabs), pages: pages.map(p => [p.name, p.line]), many: tooMany(r.brief, pages.map(p => p.name + '  ')) });
+      const pages = sitePages(r.brief, r.spec, next); return json({ ok: true, list: pageList({ brief: r.brief, spec: r.spec, tabs: r.edit.tabs }), plain: pageList({ brief: r.brief, spec: r.spec, tabs: r.edit.tabs, plain: true }), cart: this.cart(r), money: money(r.edit.tabs), pages: pages.map(p => [p.name, p.line, pageParts(r.brief, r.spec, p.name, r.edit.tabs)]), many: tooMany(r.brief, pages.map(p => p.name + '  ')) });
     }
     if (path === '/cart') {
       let d; try { d = JSON.parse((await request.text()).slice(0, 200)); } catch { return json({ ok: false }, 400); } const x = item(d.key);

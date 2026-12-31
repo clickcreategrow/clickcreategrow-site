@@ -30,8 +30,8 @@
  "sample": {
   "design": "crew",
   "tops": [
-   "plumb-1",
    "plumb-6",
+   "plumb-21",
    "plumb-13"
   ],
   "headline": "Leaks fixed, drains cleared, water back on",
@@ -44,33 +44,77 @@
     {
      "name": "Leak repair",
      "text": "Dripping faucets, wet cabinets and stains on the ceiling. We find where the water starts and stop it.",
-     "photo": "plumb-12"
+     "photo": "plumb-12",
+     "points": [
+      "Dripping faucets",
+      "Wet cabinets",
+      "Ceiling stains",
+      "Pipe joints"
+     ]
     },
     {
      "name": "Drain cleaning",
      "text": "Slow sinks, backed-up tubs and floor drains that will not empty.",
-     "photo": "plumb-9"
+     "photo": "plumb-9",
+     "points": [
+      "Kitchen sinks",
+      "Tubs and showers",
+      "Floor drains",
+      "Slow drains"
+     ]
     },
     {
      "name": "Water heaters",
      "text": "Repairs, replacements and new installs for tank and tankless units.",
-     "photo": ""
+     "photo": "",
+     "points": [
+      "Tank units",
+      "Tankless units",
+      "No hot water",
+      "Replacements"
+     ]
     },
     {
      "name": "Faucets and fixtures",
      "text": "Bring the one you bought or ask us what fits your sink, tub or shower.",
-     "photo": "plumb-2"
+     "photo": "plumb-2",
+     "points": [
+      "Kitchen faucets",
+      "Shower heads",
+      "Sinks",
+      "Shutoff valves"
+     ]
     },
     {
      "name": "Toilets",
      "text": "Running, rocking or leaking at the base. We repair them and install new ones.",
-     "photo": ""
+     "photo": "",
+     "points": [
+      "Running toilets",
+      "Leaks at the base",
+      "Clogs",
+      "New installs"
+     ]
     }
    ]
   },
   "about": {
    "title": "Start with a phone call",
-   "text": "Most people call us with water already on the floor, so we keep it simple. Tell us what you see and where. We will ask a few questions, look at the problem in person and explain the repair before any work starts. You decide what happens next."
+   "text": "Most people call us with water already on the floor, so we keep it simple. Tell us what you see and where. We will ask a few questions, look at the problem in person and explain the repair before any work starts. You decide what happens next.",
+   "points": [
+    {
+     "name": "You see the problem too",
+     "text": "We show you where the water starts before we talk about the repair."
+    },
+    {
+     "name": "A clear plan first",
+     "text": "You hear what needs to be done, then you decide."
+    },
+    {
+     "name": "Clean when we leave",
+     "text": "Old parts go with us and the floor is wiped down."
+    }
+   ]
   },
   "steps": {
    "title": "What happens when you call",
@@ -116,6 +160,7 @@
   },
   "pages": [],
   "photos": [],
-  "description": "Marlin Plumbing repairs leaks, clears drains and installs water heaters and fixtures for homes in Hialeah, Florida."
+  "description": "Marlin Plumbing repairs leaks, clears drains and installs water heaters and fixtures for homes in Hialeah, Florida.",
+  "accent": "water back on"
  }
 }

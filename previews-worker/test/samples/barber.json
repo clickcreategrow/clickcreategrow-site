@@ -49,33 +49,77 @@
     {
      "name": "Fades",
      "text": "Low, mid, high or skin. Bring a photo if you have one.",
-     "photo": "barber-5"
+     "photo": "barber-5",
+     "points": [
+      "Low fade",
+      "Mid fade",
+      "High fade",
+      "Skin fade"
+     ]
     },
     {
      "name": "Haircuts",
      "text": "Scissor or clipper work, shaped to how you wear it.",
-     "photo": "barber-8"
+     "photo": "barber-8",
+     "points": [
+      "Scissor cuts",
+      "Clipper cuts",
+      "Line up",
+      "Neck cleanup"
+     ]
     },
     {
      "name": "Beard trims",
      "text": "Lined up, evened out and shaped to your jaw.",
-     "photo": "barber-7"
+     "photo": "barber-7",
+     "points": [
+      "Shaping",
+      "Lining",
+      "Length check",
+      "Razor edge"
+     ]
     },
     {
      "name": "Hot towel shaves",
      "text": "Warm towel, lather and a straight razor.",
-     "photo": "barber-1"
+     "photo": "barber-1",
+     "points": [
+      "Hot towel",
+      "Lather",
+      "Straight razor",
+      "Cool towel finish"
+     ]
     },
     {
      "name": "Kids cuts",
      "text": "For the ones who can sit still and the ones who cannot.",
-     "photo": ""
+     "photo": "",
+     "points": [
+      "First haircuts",
+      "Fades for kids",
+      "School photos",
+      "Patient chairs"
+     ]
     }
    ]
   },
   "about": {
    "title": "Tell us how you wear it",
-   "text": "Every cut starts with a quick talk. Show us a picture or describe the last cut you liked. We will go over the length on top, the fade and the line, then get to work. If your hair does something odd in the back, we want to know before we start."
+   "text": "Every cut starts with a quick talk. Show us a picture or describe the last cut you liked. We will go over the length on top, the fade and the line, then get to work. If your hair does something odd in the back, we want to know before we start.",
+   "points": [
+    {
+     "name": "Bring a photo",
+     "text": "Show us the cut you want and we talk through what suits your hair."
+    },
+    {
+     "name": "One chair, one client",
+     "text": "We look at how your hair grows before the clippers come out."
+    },
+    {
+     "name": "Leave knowing the name",
+     "text": "We tell you what to ask for next time, so it comes out the same."
+    }
+   ]
   },
   "steps": {
    "title": "How it goes",
@@ -121,6 +165,7 @@
   },
   "pages": [],
   "photos": [],
-  "description": "Fade District is a barber shop in Miami, Florida, for fades, haircuts, beard trims, hot towel shaves and kids cuts."
+  "description": "Fade District is a barber shop in Miami, Florida, for fades, haircuts, beard trims, hot towel shaves and kids cuts.",
+  "accent": "clean lines in Miami"
  }
 }

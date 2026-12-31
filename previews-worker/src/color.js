@@ -81,7 +81,10 @@ export function palette({ brand, second, dark = false, paper = false, calm = fal
   const p = isHex(plate) && toOklch(plate)[1] > 0.06 ? plate : '', [c1, on1] = p && contrast(p, on(p)) >= 3.4 ? [p, on(p)] : [accent, onAccent];
   const b1 = !fights && contrast(pop, c1) >= 1.7 ? [pop, onPop] : [on1, until(c1, on1, 4.6, on1 === '#ffffff' ? -1 : 1)];
   const own = calm ? { c1, on1, b1: b1[0], onB1: b1[1], em1: contrast(pop, c1) >= 3 && !fights ? pop : on1 } : {};
-  return { ...own, hot, onHot, bg, soft, ink, block, onBlock, spark, muted, deep, onDeep, accent, onAccent, pop, onPop,
+  // The new format's one dark color: the brand itself, deep enough for white text. glow: the lighter lettering that sits on it.
+  const rich = until(fights ? deep : dark ? toHex(0.27, Math.min(dC * 0.7, 0.07), dH) : calm ? deep : toHex(0.37, Math.min(Math.max(dC * 0.85, 0.03), 0.1), dH), '#ffffff', 8, -1), glow = until(sC > 0.06 && !fights ? toHex(Math.max(0.84, toOklch(second)[0]), Math.min(sC, 0.13), sH) : toHex(0.87, Math.min(bC, 0.09), bH), rich, 6, 1);
+  const tone = dark ? soft : paper ? soft : toHex(0.945, Math.min(bC * 0.35, 0.035), bH);
+  return { ...own, rich, glow, tone, hot, onHot, bg, soft, ink, block, onBlock, spark, muted, deep, onDeep, accent, onAccent, pop, onPop,
     link, deepLink: until(toHex(Math.max(bL, 0.72), bC, bH), deep, 4.6, 1), deepPop: until(toOklch(pop)[1] < 0.03 && bC > 0.03 ? accent : pop, deep, 4.6, 1) };
 }
 

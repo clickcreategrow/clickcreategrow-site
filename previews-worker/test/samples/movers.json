@@ -49,33 +49,77 @@
     {
      "name": "Store pickups",
      "text": "Send us the receipt and we collect it from the store for you.",
-     "photo": ""
+     "photo": "",
+     "points": [
+      "Receipt check",
+      "Loading",
+      "Boxed furniture",
+      "Carried inside"
+     ]
     },
     {
      "name": "Marketplace finds",
      "text": "We meet the seller, load it up and bring it to you.",
-     "photo": "move-8"
+     "photo": "move-8",
+     "points": [
+      "Meet the seller",
+      "Sofas",
+      "Dressers",
+      "Loading"
+     ]
     },
     {
      "name": "Old couches",
      "text": "We take the old one away when the new one comes in.",
-     "photo": ""
+     "photo": "",
+     "points": [
+      "Carried out",
+      "Loaded",
+      "Sectionals",
+      "Recliners"
+     ]
     },
     {
      "name": "Beds and mattresses",
      "text": "Frames, box springs and mattresses, up the stairs too.",
-     "photo": "move-9"
+     "photo": "move-9",
+     "points": [
+      "Frames",
+      "Headboards",
+      "Mattresses",
+      "Box springs"
+     ]
     },
     {
      "name": "Tables and dressers",
      "text": "Wrapped before they go in the truck.",
-     "photo": "move-10"
+     "photo": "move-10",
+     "points": [
+      "Blankets on",
+      "Legs off",
+      "Mirrors wrapped",
+      "Set in place"
+     ]
     }
    ]
   },
   "about": {
    "title": "Two guys and a box truck",
-   "text": "We are Big Ernie's. We pick up furniture from stores and marketplace sellers and bring it to your house. Tell us what it is, where it is and where it needs to go. If there are stairs or a tight doorway, say so and we will plan for it. We can take your old couch with us when we leave."
+   "text": "We are Big Ernie's. We pick up furniture from stores and marketplace sellers and bring it to your house. Tell us what it is, where it is and where it needs to go. If there are stairs or a tight doorway, say so and we will plan for it. We can take your old couch with us when we leave.",
+   "points": [
+    {
+     "name": "Send a photo first",
+     "text": "A picture and the two addresses tell us what we need to bring."
+    },
+    {
+     "name": "We carry it",
+     "text": "Two people, a box truck, and you hold the door."
+    },
+    {
+     "name": "In the room you want",
+     "text": "Tell us where it goes and we set it down there."
+    }
+   ]
   },
   "steps": {
    "title": "Getting it home",
@@ -141,6 +185,7 @@
    }
   ],
   "photos": [],
-  "description": "Big Ernie's picks up furniture from stores and marketplace sellers around Homestead, Florida and brings it to your house."
+  "description": "Big Ernie's picks up furniture from stores and marketplace sellers around Homestead, Florida and brings it to your house.",
+  "accent": "We bring it home."
  }
 }

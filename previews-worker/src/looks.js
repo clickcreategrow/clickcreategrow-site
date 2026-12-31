@@ -4,19 +4,22 @@ import { FONTS } from './fonts.js';
 import { GUIDES, OTHER_GUIDE } from './guides.js';
 import { tradeKey } from './trades.js';
 import { toOklch, logoInfo, svgInfo } from './color.js';
-import { ground as floor } from './kits.js';
+import { SHOW, EDGES, CARDS, ACCENT_FOR } from './show.js';
 
 export const guideKey = b => tradeKey(b.tradeKey, b.trade) || 'other';
 export const guideFor = b => GUIDES[guideKey(b)] || OTHER_GUIDE;
+// A dark page suits these. Everyone else gets a bright one, which reads friendlier and shows the photos better.
+const NIGHT = /Restaurant|Barber|detailing|gym|DJ|Tattoo|Photography/;
 const ground = g => ({ dark: g === 'dark', paper: g === 'paper' });
-const PARTS = ['services', 'about', 'steps', 'tips', 'contact', 'gallery', 'area', 'foot'];
-const HERO_KITS = [['crew', 'quote'], ['crew', 'bar'], ['sunny', 'split'], ['sunny', 'card'], ['corner', ''], ['studio', ''], ['linen', ''], ['frame', ''], ['poster', ''], ['stack', '']];
+const PARTS = ['services', 'about', 'steps', 'tips', 'contact', 'facts', 'area', 'top'];
 // Lettering that sits well with each kind of business, starting from the styles its trade guide names, and the corners that go with it.
 const NEAR = { crew: ['studio', 'frame'], sunny: ['frame', 'corner'], linen: ['frame', 'corner'], studio: ['crew', 'frame'], corner: ['linen', 'sunny'], frame: ['sunny', 'studio'] };
 const EDGE = { crew: ['sharp', 'soft'], studio: ['sharp', 'soft'], linen: ['soft', 'round'], corner: ['round', 'soft'], frame: ['soft', 'sharp', 'round'], sunny: ['round', 'soft'] };
 // Section orders that read well. The trade guide's own order is one of them.
 const ORDERS = ['facts services steps about gallery google area tips', 'facts services about steps gallery google area tips', 'facts about services gallery steps google area tips', 'facts services gallery about google steps area tips', 'facts gallery services steps google about tips area'].map(x => x.split(' '));
-const TELLS = ['dark', 'type', 'font', 'shape', 'brand', 'hero', 'flip', 'design'];
+const TELLS = ['dark', 'type', 'font', 'shape', 'brand', 'hero', 'flip', 'design', 'accent2', 'edge', 'card'];
+// Pictures without words come after the services: right under the first photo they would look like more of the same.
+const late = o => { const a = o.filter(x => x !== 'gallery'); a.splice(a.indexOf('services') + 1 + (o.indexOf('gallery') > o.indexOf('services') + 1 ? 1 : 0), 0, 'gallery'); return a; };
 export const sameLook = (a, b) => TELLS.every(k => (a[k] || '') === (b[k] || '')) && PARTS.every(k => a.kits?.[k] === b.kits?.[k]);
 
 // The customer's own colors on a clean page. Only "black" or "dark" in their own words makes the page dark.
@@ -40,18 +43,19 @@ export function chooseLook(b, used = [], seed = b.id || b.business) {
   if (!sets.length) sets.push({ ...(own ? b.startColors : { brand: g.p[0][0], second: g.p[0][1] }), dark: false, paper: false });
   const types = b.serious ? ['linen', 'studio', 'frame'] : [...new Set([...g.d, ...g.d.flatMap(d => NEAR[d])])], rankOf = d => { const i = g.d.indexOf(d); return i < 0 ? 1.2 : i * 0.35; }, rough = g.d[0] === 'crew';
   // How recently something was used: 1 for the last customer, fading out over about eight.
-  const seen = {}; for (const [i, u] of used.slice(0, 60).entries()) for (const [k, v] of [...TELLS.map(t => [t, u[t]]), ['first', u.design + u.hero], ['order', u.order], ...PARTS.map(p => [p, u.kits?.[p]])]) seen[`${k}:${v}`] ??= 1 / (1 + i / 3) + 0.15;
+  const seen = {}; for (const [i, u] of used.slice(0, 60).entries()) for (const [k, v] of [...TELLS.map(t => [t, u[t]]), ['kithero', u.kits?.hero], ['order', u.order], ...PARTS.map(p => [p, u.kits?.[p]])]) seen[`${k}:${v}`] ??= 1 / (1 + i / 3) + 0.15;
   const was = (k, v) => seen[`${k}:${v}`] || 0, taken = used.slice(0, 300); let best, low = Infinity;
-  const orders = [...(g.o ? [g.o] : []), ...ORDERS];
-  for (let n = 0; n < 600; n++) {
-    const [design, hero] = pick(HERO_KITS), type = pick(types), font = pick(Object.keys(FONTS[type])), shape = pick(EDGE[type]), c = pick(sets), flip = roll() < 0.5, order = pick(orders);
-    if ((rough && (design === 'linen' || type === 'linen')) || (b.menu && hero === 'quote') || (c.dark && type === 'sunny') || (b.serious && design === 'sunny')) continue;
-    const top = ['corner', 'crew', 'poster'].includes(design) ? design : pick(['linen', 'sunny', 'frame']), kits = { top, facts: pick(['corner', 'crew', 'frame']), area: pick(['frame', 'crew', 'wide', 'none']), gallery: pick(['frame', 'reel', 'pair']), foot: pick(['frame', 'mid', 'left']), services: pick(['corner', 'crew', 'studio', 'linen', 'frame', 'sunny', 'rows']), about: pick(['corner', 'crew', 'studio', 'linen', 'frame', 'sunny']), steps: pick(['corner', 'crew', 'studio', 'linen', 'frame', 'sunny']), tips: pick(['corner', 'studio', 'linen', 'sunny', 'crew']), contact: pick(['corner', 'crew', 'sunny', 'mid', 'left']) };
-    // Two colored areas in a row look like a mistake, and more than two strong ones are too loud.
-    let clash = 0, strong = ['corner', 'poster'].includes(design) ? 1 : 0, last = ''; for (const s of [...order, 'contact']) { if (['facts', 'google', 'gallery'].includes(s)) continue; const now = floor(s, kits[s]); if (now && now === last) clash += 3; if (now && last) clash += 0.6; if (now && now !== 'soft' && s !== 'contact') strong++; last = now; }
-    const l = { design, hero, type, font, shape, ...c, flip, kits, order };
-    let s = roll() * 1.6 + clash + Math.max(0, strong - 2) * 2 + rankOf(type) + (g.d.includes(design) ? 0 : 0.6) + (hero && g.h === hero ? -0.5 : 0) + (order === g.o ? -0.4 : 0)
-      + was('first', design + hero) * 5 + was('design', design) * 1.5 + was('type', type) * 2.5 + was('font', font) * 5 + was('shape', shape) * 0.6 + was('dark', c.dark) * (c.dark ? 1.5 : 0) + was('order', order.join()) * 0.8 + (own ? 0 : was('brand', c.brand) * 5) + was('services', kits.services) * 4 + was('about', kits.about) + was('steps', kits.steps) + was('contact', kits.contact) + (was('gallery', kits.gallery) + was('area', kits.area) + was('foot', kits.foot)) * 0.6 + was('tips', kits.tips) * 0.5;
+  const orders = [...(g.o ? [g.o] : []), ...ORDERS], inside = b.menu || b.where === 'visit' || b.serious;
+  // The base design still names the inner pages of a finished site. The home page uses the new format (show.js).
+  for (let n = 0; n < 1500; n++) {
+    const type = pick(types), font = pick(Object.keys(FONTS[type])), shape = pick(EDGE[type]), c = pick(sets), flip = roll() < 0.4, order = late(pick(orders)), k = p => pick(SHOW[p]), kits = Object.fromEntries(['hero', 'top', 'facts', 'services', 'about', 'steps', 'area', 'tips', 'contact', 'gallery', 'foot'].map(p => [p, k(p)]));
+    // Companies that drive to the customer open with the request form. Places people walk into open with the place, and ask at the end.
+    const hero = !inside && ['wash', 'tint', 'inset'].includes(kits.hero) ? 'form' : ''; if (rough && type === 'linen') continue;
+    const z = used[0]; if (z?.kits && (z.font === font || z.kits.hero === kits.hero || z.kits.services === kits.services)) continue; // never like the one just before
+    const l = { show: 1, design: type, hero, type, font, accent2: pick(ACCENT_FOR[type]), edge: pick(EDGES), card: c.dark ? pick(['lift', 'line']) : pick(CARDS), shape, ...c, flip, kits, order };
+    // One dark block in the middle is plenty, and the menu bar and the strip under the photo should not both be dark.
+    let s = roll() * 1.6 + rankOf(type) * 1.2 + (g.o && order.join() === late(g.o).join() ? -0.4 : 0) + (!inside && !hero ? 1.2 : 0) + (inside && kits.hero === 'wash' ? 0.8 : 0) + (kits.contact === 'photo' ? -0.7 : 0) + (kits.top === 'strip' && kits.facts === 'band' ? 1 : 0) + (kits.steps === 'ink' && kits.facts === 'band' ? 0.8 : 0) + (kits.steps === 'ink' && kits.contact === 'ink' ? 1 : 0) + (kits.top === 'float' && b.logo ? 0.5 : 0) + (l.edge === 'flat' ? 0.6 : 0) + (c.dark && !own && !NIGHT.test(guideKey(b)) ? 9 : 0)
+      + was('kithero', kits.hero) * 8 + was('type', type) * 2 + was('font', font) * 7 + was('accent2', l.accent2) * 2 + was('edge', l.edge) * 1.5 + was('card', l.card) * 1.2 + was('shape', shape) * 0.6 + was('dark', c.dark) * (c.dark ? 1.5 : 0) + was('order', order.join()) * 0.8 + (own ? 0 : was('brand', c.brand) * 5) + was('services', kits.services) * 6 + was('about', kits.about) * 2 + was('steps', kits.steps) * 1.5 + was('contact', kits.contact) * 0.6 + (was('area', kits.area) + was('facts', kits.facts) + was('tips', kits.tips) + was('top', kits.top)) * 0.8;
     if (s < low && !taken.some(u => sameLook(u, l))) { low = s; best = l; }
   }
   return { ...best, ...(b.colorsFrom === 'logo' ? { calm: true } : {}) };

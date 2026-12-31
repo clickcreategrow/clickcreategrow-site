@@ -31,3 +31,8 @@ work-sans: Copyright 2019 The Work Sans Project Authors (https://github.com/weiw
 yeseva-one: Copyright 2012 The Yeseva One Project Authors (lemonad@jovanny.ru), with Reserved Font Name "Yeseva".
 young-serif: Copyright 2023 The Young Serif Project Authors (https://github.com/noirblancrouge/YoungSerif)
 schibsted-grotesk: Copyright 2020 The Schibsted Grotesk Project Authors (https://github.com/schibsted/schibsted-grotesk)
+dm-serif-display: Copyright 2014-2018 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries. Copyright 2019 Google LLC.
+bodoni-moda: Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni)
+newsreader: Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)
+lora: Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name "Lora".
+kaushan-script: Copyright (c) 2011, Pablo Impallari (www.impallari.com|impallari@gmail.com),

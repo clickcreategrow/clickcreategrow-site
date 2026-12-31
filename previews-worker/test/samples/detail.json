@@ -45,38 +45,88 @@
     {
      "name": "Full car detail",
      "text": "The whole car, inside and out, from the wheels to the headliner.",
-     "photo": "detail-33"
+     "photo": "detail-33",
+     "points": [
+      "Hand wash",
+      "Vacuum",
+      "Windows",
+      "Dash and trim"
+     ]
     },
     {
      "name": "Exterior wash",
      "text": "Hand wash, wheels, tires and glass, dried so it does not spot.",
-     "photo": "detail-26"
+     "photo": "detail-26",
+     "points": [
+      "Foam and rinse",
+      "Hand dry",
+      "Door jambs",
+      "Bug removal"
+     ]
     },
     {
      "name": "Interior cleaning",
      "text": "Seats, carpets, dash and all the places crumbs hide.",
-     "photo": "detail-32"
+     "photo": "detail-32",
+     "points": [
+      "Seats and mats",
+      "Cup holders",
+      "Dash and vents",
+      "Trunk"
+     ]
     },
     {
      "name": "Wax and polish",
      "text": "Brings back the shine and helps water roll off the paint.",
-     "photo": "detail-31"
+     "photo": "detail-31",
+     "points": [
+      "Hand wax",
+      "Light polish",
+      "Trim care",
+      "Glass"
+     ]
     },
     {
      "name": "Seat shampoo",
      "text": "For coffee, sweat and whatever the kids left behind.",
-     "photo": ""
+     "photo": "",
+     "points": [
+      "Cloth seats",
+      "Stains",
+      "Carpet",
+      "Floor mats"
+     ]
     },
     {
      "name": "Wheels and tires",
      "text": "Brake dust off, tires cleaned and dressed.",
-     "photo": "detail-24"
+     "photo": "detail-24",
+     "points": [
+      "Rims",
+      "Brake dust",
+      "Tire dressing",
+      "Wheel wells"
+     ]
     }
    ]
   },
   "about": {
    "title": "Your driveway is the shop",
-   "text": "You should not have to give up a Saturday to sit at a car wash. Tell us what you drive, where it is and what bothers you most about it. We bring what we need, do the work and show you the car before we go."
+   "text": "You should not have to give up a Saturday to sit at a car wash. Tell us what you drive, where it is and what bothers you most about it. We bring what we need, do the work and show you the car before we go.",
+   "points": [
+    {
+     "name": "We come to you",
+     "text": "Your driveway or your office lot is enough room for us to work."
+    },
+    {
+     "name": "Inside and outside",
+     "text": "Pick one or both. Tell us what bothers you most and we start there."
+    },
+    {
+     "name": "Tell us about the car",
+     "text": "The size and the state of it help us know what to bring."
+    }
+   ]
   },
   "steps": {
    "title": "How it works",
@@ -122,6 +172,7 @@
   },
   "pages": [],
   "photos": [],
-  "description": "Car Clean ASAP washes and details cars at homes and offices in Miami."
+  "description": "Car Clean ASAP washes and details cars at homes and offices in Miami.",
+  "accent": "without leaving home"
  }
 }

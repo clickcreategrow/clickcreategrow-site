@@ -15,10 +15,10 @@ const obj = props => ({ type: 'object', properties: props, required: Object.keys
 const arr = items => ({ type: 'array', items });
 const PARTS = {
   brand: S, second: S, dark: { type: 'boolean' }, fitting: arr(S), icon: S, tops: arr(S),
-  headline: S, intro: S, cta: S,
+  headline: S, accent: S, intro: S, cta: S,
   facts: arr(S),
-  services: obj({ title: S, items: arr(obj({ name: S, text: S, photo: S })) }),
-  about: obj({ title: S, text: S }),
+  services: obj({ title: S, items: arr(obj({ name: S, text: S, points: arr(S), photo: S })) }),
+  about: obj({ title: S, text: S, points: arr(obj({ name: S, text: S })) }),
   steps: obj({ title: S, items: arr(obj({ name: S, text: S })) }),
   tips: obj({ title: S, items: arr(obj({ q: S, a: S })) }),
   contact: obj({ title: S, text: S }),
@@ -74,7 +74,7 @@ COLOR (only when brand, second and dark are asked for; otherwise the colors are 
 brand and second are #rrggbb. Take them from the logo if you can see one, then from the colors the owner described, then from their current website. If none of those help, choose a pair that belongs to this trade and city and that a designer would defend: one confident color and one that supports it. Avoid purple-blue gradients-and-glow looks and default bright blue. dark is true only when the site should have a dark background. Our code handles text contrast.
 
 LENGTHS (characters)
-headline 18-52. intro 70-160. cta 6-18, an action such as "Call now" or "Book a visit". ${CTA_RULE} When phone_on_site is false, never mention calling and point people to the message form. services.title 8-34. 5 or 6 services, each name 4-26 and text 45-105. Each service has a photo: the name of the one stock_photos entry that plainly shows that service, or "own:n" for an owner photo that does, or "" when none does. Use a photo once and never the first one in tops. Put services with a photo first. A wrong picture is worse than none: a kitchen on a car business, or a car on a cleaning business, ruins the page. about.title 10-44. about.text 180-380. icon (only when asked for): the one name from icons that best stands for this business; it becomes the sign in the simple logo we draw. fitting (only when asked for): every stock_photos name, up to 14 and best first, that someone in exactly this business could have on their own website; read what each photo shows and leave out anything from another trade, and any dish this kitchen would not serve; an empty array is right when none fit. Take tops and service photos only from it. tops: up to 3 different stock_photos names that would each work large at the top of the page with this headline, best first; prefer ones you did not match to a service. facts: up to 4 things the owner stated about this business, 8-34 each, in their words, shown as a strip under the headline; empty array when they stated fewer than 2. steps: how a customer gets started, title 10-44 and exactly 3 items in the order they happen, name 6-26, text 40-110, starting with getting in touch. tips: title 8-36 and 4 questions a first-time customer of this trade really asks, q 14-58, a 60-170; answer with useful general advice (what to have ready, how to prepare, how to choose), never with a fact about this business. contact.title 10-40, contact.text 40-120. description 90-150, for search results.
+headline 18-52. accent: the last 2 to 5 words of that headline, copied exactly, that say the result; they get a second lettering, so they should read well on their own. intro 70-160. cta 6-18, an action such as "Call now" or "Book a visit". ${CTA_RULE} When phone_on_site is false, never mention calling and point people to the message form. services.title 8-34. 5 or 6 services, each name 4-26 and text 45-105, and points: 4 short things that belong to that service, 6-26 each, no periods, plain names of parts of the job (for lawn mowing: Edging, Weed trimming, Clippings cleared). Points are the same kind of guess as the services: only what is ordinary for the trade. Each service has a photo: the name of the one stock_photos entry that plainly shows that service, or "own:n" for an owner photo that does, or "" when none does. Use a photo once and never the first one in tops. Put services with a photo first. A wrong picture is worse than none: a kitchen on a car business, or a car on a cleaning business, ruins the page. about.title 10-44. about.text 180-380. about.points: exactly 3 things a customer cares about when they pick someone in this trade, said as how the work goes: name 8-28, text 30-85. The FACTS rules hold: nothing about speed, price, guarantees or experience. icon (only when asked for): the one name from icons that best stands for this business; it becomes the sign in the simple logo we draw. fitting (only when asked for): every stock_photos name, up to 14 and best first, that someone in exactly this business could have on their own website; read what each photo shows and leave out anything from another trade, and any dish this kitchen would not serve; an empty array is right when none fit. Take tops and service photos only from it. tops: up to 3 different stock_photos names that would each work large at the top of the page with this headline, best first; prefer ones you did not match to a service, and bright ones where anyone sees at a glance what the business does. facts: up to 4 things the owner stated about this business, 8-34 each, in their words, shown as a strip under the headline; empty array when they stated fewer than 2. steps: how a customer gets started, title 10-44 and exactly 3 items in the order they happen, name 6-26, text 40-110, starting with getting in touch. tips: title 8-36 and 4 questions a first-time customer of this trade really asks, q 14-58, a 60-170; answer with useful general advice (what to have ready, how to prepare, how to choose), never with a fact about this business. contact.title 10-40, contact.text 40-120. description 90-150, for search results.
 ${SITE_RULE}
 photos: one entry per attached or listed owner photo. n is its number. Honor the section and note the owner gave. alt is a plain description. Empty array when there are none.`;
 
@@ -97,7 +97,7 @@ export function userPrompt(brief, site, inspo) {
   }, null, 1);
 }
 
-const MAX = { headline: 60, intro: 190, cta: 20, 'services.title': 40, name: 30, text: 125, 'about.title': 50, 'about.text': 430, 'contact.title': 46, 'contact.text': 150, fact: 40, 'steps.title': 50, step: 32, 'step.text': 130, 'tips.title': 42, q: 70, a: 200 };
+const MAX = { headline: 60, intro: 190, cta: 20, 'services.title': 40, name: 30, text: 125, point: 32, 'about.title': 50, 'about.text': 430, 'contact.title': 46, 'contact.text': 150, fact: 40, 'steps.title': 50, step: 32, 'step.text': 130, 'tips.title': 42, q: 70, a: 200 };
 const low = s => s.charAt(0).toLowerCase() + s.slice(1);
 
 // The map section is written by code: it names real places nearby and asks, so it never claims to serve them.
@@ -130,8 +130,8 @@ export function fields(s) {
   const out = [];
   const add = (p, v) => { if (v) out.push([p, v]); };
   add('headline', s.headline); add('intro', s.intro); add('cta', s.cta); add('services.title', s.services?.title);
-  s.services?.items?.forEach((x, i) => { add(`services.items.${i}.name`, x.name); add(`services.items.${i}.text`, x.text); });
-  add('about.title', s.about?.title); add('about.text', s.about?.text); s.facts?.forEach((x, i) => add(`facts.${i}`, x)); add('steps.title', s.steps?.title); s.steps?.items?.forEach((x, i) => { add(`steps.items.${i}.name`, x.name); add(`steps.items.${i}.text`, x.text); });
+  s.services?.items?.forEach((x, i) => { add(`services.items.${i}.name`, x.name); add(`services.items.${i}.text`, x.text); x.points?.forEach((y, j) => add(`services.items.${i}.points.${j}`, y)); });
+  add('about.title', s.about?.title); add('about.text', s.about?.text); s.about?.points?.forEach((x, i) => { add(`about.points.${i}.name`, x.name); add(`about.points.${i}.text`, x.text); }); s.facts?.forEach((x, i) => add(`facts.${i}`, x)); add('steps.title', s.steps?.title); s.steps?.items?.forEach((x, i) => { add(`steps.items.${i}.name`, x.name); add(`steps.items.${i}.text`, x.text); });
   add('tips.title', s.tips?.title); s.tips?.items?.forEach((x, i) => { add(`tips.items.${i}.q`, x.q); add(`tips.items.${i}.a`, x.a); }); add('area.title', s.area?.title); add('area.text', s.area?.text);
   add('contact.title', s.contact?.title); add('contact.text', s.contact?.text);
   s.pages?.forEach((p, i) => { add(`pages.${i}.title`, p.title); add(`pages.${i}.intro`, p.intro); p.blocks?.forEach((x, j) => { add(`pages.${i}.blocks.${j}.title`, x.title); add(`pages.${i}.blocks.${j}.text`, x.text); }); });
@@ -151,18 +151,18 @@ export function normalize(raw, brief) {
   const stock = photoChoices(brief)?.length && Array.isArray(raw?.fitting) ? [...new Set(raw.fitting.filter(n => Object.hasOwn(PHOTOS, n)))].slice(0, 16) : raw?.stock || brief.stock;
   // An opening photo that recently opened another site in this trade waits its turn.
   const asked = [...new Set((Array.isArray(raw?.tops) ? raw.tops : [raw?.look?.top]).filter(n => stock.includes(n)))].slice(0, 3), fresh = asked.filter(n => !brief.usedTops.includes(n));
-  const tops = [...new Set([...fresh, ...asked, ...stock])], top = tops[0] || '', taken = new Set(), photoFor = p => { const ok = typeof p === 'string' && !taken.has(p) && (/^own:\d+$/.test(p) ? !!brief.media[+p.slice(4)] : (stock.includes(p) && p !== top)); if (ok) taken.add(p); return ok ? p : ''; };
+  const tops = [...new Set([...fresh, ...asked, ...stock])], wide = n => PHOTOS[n][1] >= 1400 && PHOTOS[n][1] > PHOTOS[n][2], top = tops.find(wide) || tops[0] || '', taken = new Set(), photoFor = p => { const ok = typeof p === 'string' && !taken.has(p) && (/^own:\d+$/.test(p) ? !!brief.media[+p.slice(4)] : (stock.includes(p) && p !== top)); if (ok) taken.add(p); return ok ? p : ''; };
   const safe = safeSpec(brief), r = raw || {}, t = (v, k, d) => tidy(v, MAX[k]) || d;
-  const items = (r.services?.items || []).slice(0, 6).map(x => ({ name: tidy(x?.name, MAX.name), text: tidy(x?.text, MAX.text), photo: photoFor(x?.photo) })).filter(x => x.name && x.text);
+  const items = (r.services?.items || []).slice(0, 6).map(x => ({ name: tidy(x?.name, MAX.name), text: tidy(x?.text, MAX.text), points: (Array.isArray(x?.points) ? x.points : []).slice(0, 4).map(p => tidy(p, MAX.point).replace(/\.$/, '')).filter(Boolean), photo: photoFor(x?.photo) })).filter(x => x.name && x.text);
   const steps = (r.steps?.items || []).slice(0, 3).map(x => ({ name: tidy(x?.name, MAX.step).replace(/\.$/, ''), text: tidy(x?.text, MAX['step.text']) })).filter(x => x.name && x.text);
   const tips = (r.tips?.items || []).slice(0, 4).map(x => ({ q: tidy(x?.q, MAX.q), a: tidy(x?.a, MAX.a) })).filter(x => x.q && x.a);
   const wanted = extraPages(brief), tabs = Array.isArray(r.site?.pages) ? r.site.pages.map(p => ({ name: tidy(p?.name, 20).replace(/[^\p{L}\p{N} &']/gu, '').trim(), line: tidy(p?.line, 110) })).filter((p, i, a) => p.name.length > 2 && !/^(home|reviews|testimonials)$/i.test(p.name) && a.findIndex(x => x.name.toLowerCase() === p.name.toLowerCase()) === i).slice(0, 3) : [];
   const meets = { come_in: 'visit', we_go: 'go' }[brief.typed && r.site?.customers];
   return {
     look: { ...(r.look || dress(brief, r)), top }, stock,
-    headline: t(r.headline, 'headline', safe.headline).replace(/\.$/, ''), intro: t(r.intro, 'intro', safe.intro), cta: t(r.cta, 'cta', safe.cta).replace(/\.$/, ''),
+    headline: t(r.headline, 'headline', safe.headline).replace(/\.$/, ''), accent: tidy(r.accent, 60).replace(/\.$/, ''), intro: t(r.intro, 'intro', safe.intro), cta: t(r.cta, 'cta', safe.cta).replace(/\.$/, ''),
     services: { title: t(r.services?.title, 'services.title', safe.services.title).replace(/\.$/, ''), items: items.length >= 3 ? items : safe.services.items },
-    about: { title: t(r.about?.title, 'about.title', safe.about.title).replace(/\.$/, ''), text: t(r.about?.text, 'about.text', safe.about.text) },
+    about: { title: t(r.about?.title, 'about.title', safe.about.title).replace(/\.$/, ''), text: t(r.about?.text, 'about.text', safe.about.text), points: (Array.isArray(r.about?.points) ? r.about.points : []).slice(0, 3).map(x => ({ name: tidy(x?.name, MAX.step).replace(/\.$/, ''), text: tidy(x?.text, 110) })).filter(x => x.name && x.text) },
     facts: (Array.isArray(r.facts) ? r.facts : []).slice(0, 4).map(x => tidy(x, MAX.fact).replace(/\.$/, '')).filter(Boolean),
     steps: steps.length === 3 ? { title: t(r.steps?.title, 'steps.title', safe.steps.title).replace(/\.$/, ''), items: steps } : safe.steps,
     tips: tips.length >= 2 ? { title: t(r.tips?.title, 'tips.title', safe.tips.title).replace(/\.$/, ''), items: tips } : safe.tips,
@@ -185,6 +185,8 @@ export const audit = (spec, known) => written(spec).map(([path, text]) => ({ pat
 export function useSafe(spec, brief, path) {
   const safe = safeSpec(brief), m = path.match(/^services\.items\.(\d+)\.(name|text)$/), b = path.match(/^pages\.(\d+)\.blocks\.(\d+)/);
   if (m) { const it = spec.services.items[+m[1]]; if (m[2] === 'name') it.drop = true; else it.text = `Ask us about ${low(it.name)} and we will walk you through it.`; }
+  else if (/^services\.items\.\d+\.points\./.test(path)) { const [, , i, , j] = path.split('.'); spec.services.items[+i].points[+j] = ''; }
+  else if (/^about\.points\./.test(path)) spec.about.points[+path.split('.')[2]].drop = true;
   else if (/^facts\.\d+$/.test(path)) spec.facts[+path.slice(6)] = '';
   else if (/^(steps|tips)\.items\./.test(path)) { const [k, , i] = path.split('.'); if (k === 'tips') spec.tips.items[+i].drop = true; else spec.steps = safe.steps; }
   else if (b) { const x = spec.pages[+b[1]]?.blocks[+b[2]]; if (x) x.drop = true; }
@@ -193,6 +195,7 @@ export function useSafe(spec, brief, path) {
 export function sweep(spec, brief) {
   spec.services.items = spec.services.items.filter(x => !x.drop);
   if (spec.services.items.length < 3) spec.services.items = safeSpec(brief).services.items;
+  spec.services.items.forEach(x => { if (x.points) x.points = x.points.filter(Boolean); }); if (spec.about.points) { spec.about.points = spec.about.points.filter(x => !x.drop); if (spec.about.points.length < 2) spec.about.points = []; }
   spec.facts = spec.facts.filter(Boolean); if (spec.facts.length < 2) spec.facts = [];
   spec.tips.items = spec.tips.items.filter(x => !x.drop); if (spec.tips.items.length < 2) spec.tips = safeSpec(brief).tips;
   spec.pages.forEach(p => { p.blocks = p.blocks.filter(x => !x.drop); });

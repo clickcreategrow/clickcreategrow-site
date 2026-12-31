@@ -49,33 +49,77 @@
     {
      "name": "Facials",
      "text": "Cleansing, exfoliation and a mask matched to your skin that day.",
-     "photo": "spa-10"
+     "photo": "spa-10",
+     "points": [
+      "Cleansing",
+      "Steam",
+      "Mask",
+      "Moisturizer"
+     ]
     },
     {
      "name": "Massage",
      "text": "Slow, steady pressure for a tight neck, back and shoulders.",
-     "photo": "spa-6"
+     "photo": "spa-6",
+     "points": [
+      "Back and shoulders",
+      "Full body",
+      "Light pressure",
+      "Firm pressure"
+     ]
     },
     {
      "name": "Brows",
      "text": "Shaped and tinted to suit your face.",
-     "photo": ""
+     "photo": "",
+     "points": [
+      "Shaping",
+      "Tinting",
+      "Lamination",
+      "Clean up"
+     ]
     },
     {
      "name": "Lashes",
      "text": "Lifts and tints that hold their curl.",
-     "photo": ""
+     "photo": "",
+     "points": [
+      "Lift",
+      "Tint",
+      "Extensions",
+      "Fills"
+     ]
     },
     {
      "name": "Waxing",
      "text": "Face and body, in a private room.",
-     "photo": ""
+     "photo": "",
+     "points": [
+      "Face",
+      "Legs",
+      "Arms",
+      "Underarms"
+     ]
     }
    ]
   },
   "about": {
    "title": "What a visit is like",
-   "text": "You sit down with us first and talk about your skin, what you use at home and anything that bothers it. Then we go over the treatment so you know each step before it starts. The room stays warm and the lights stay low. Afterward we tell you what to do for the next few days."
+   "text": "You sit down with us first and talk about your skin, what you use at home and anything that bothers it. Then we go over the treatment so you know each step before it starts. The room stays warm and the lights stay low. Afterward we tell you what to do for the next few days.",
+   "points": [
+    {
+     "name": "We ask first",
+     "text": "Tell us about your skin and what you want to change."
+    },
+    {
+     "name": "A quiet room",
+     "text": "One person at a time, with the door closed."
+    },
+    {
+     "name": "Easy care at home",
+     "text": "You leave knowing what to do for the next few days."
+    }
+   ]
   },
   "steps": {
    "title": "Your first visit",
@@ -121,6 +165,7 @@
   },
   "pages": [],
   "photos": [],
-  "description": "Solana Skin Studio in Doral, Florida offers facials, massage, brows, lashes and waxing by appointment."
+  "description": "Solana Skin Studio in Doral, Florida offers facials, massage, brows, lashes and waxing by appointment.",
+  "accent": "one person at a time"
  }
 }

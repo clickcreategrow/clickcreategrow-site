@@ -49,33 +49,77 @@
     {
      "name": "Buying",
      "text": "We line up homes that fit your list, go see them with you and write the offer.",
-     "photo": "estate-1"
+     "photo": "estate-1",
+     "points": [
+      "Budget and wish list",
+      "Showings",
+      "Offers",
+      "Closing steps"
+     ]
     },
     {
      "name": "Selling",
      "text": "Pricing, photos, showings and the paperwork through closing.",
-     "photo": "estate-7"
+     "photo": "estate-7",
+     "points": [
+      "Getting ready",
+      "Photos",
+      "Showings",
+      "Offers"
+     ]
     },
     {
      "name": "Rentals",
      "text": "Find a place to rent or a tenant for the one you own.",
-     "photo": "estate-5"
+     "photo": "estate-5",
+     "points": [
+      "Listings",
+      "Tours",
+      "Applications",
+      "Lease questions"
+     ]
     },
     {
      "name": "Home values",
      "text": "See what similar homes near you have sold for.",
-     "photo": "estate-9"
+     "photo": "estate-9",
+     "points": [
+      "Recent sales nearby",
+      "Your home’s condition",
+      "Timing",
+      "Next steps"
+     ]
     },
     {
      "name": "Condos",
      "text": "We read the association rules with you before you commit.",
-     "photo": ""
+     "photo": "",
+     "points": [
+      "Building rules",
+      "Monthly fees",
+      "Views",
+      "Storage"
+     ]
     }
    ]
   },
   "about": {
    "title": "Bring us your questions",
-   "text": "A home is a big decision with a lot of paper attached. We explain what each document means, what comes next and what can wait. Tell us which streets you like, what you want to spend and when you hope to move, and we will build the search around that."
+   "text": "A home is a big decision with a lot of paper attached. We explain what each document means, what comes next and what can wait. Tell us which streets you like, what you want to spend and when you hope to move, and we will build the search around that.",
+   "points": [
+    {
+     "name": "Start with a talk",
+     "text": "Tell us what you need and when, and we lay out the steps."
+    },
+    {
+     "name": "See it in person",
+     "text": "We walk through homes with you and point out what photos leave out."
+    },
+    {
+     "name": "Know what comes next",
+     "text": "Each step is explained before you sign anything."
+    }
+   ]
   },
   "steps": {
    "title": "From first call to keys",
@@ -121,6 +165,7 @@
   },
   "pages": [],
   "photos": [],
-  "description": "Harbor & Key Realty helps people buy, sell and rent homes and condos in Key Biscayne, Florida."
+  "description": "Harbor & Key Realty helps people buy, sell and rent homes and condos in Key Biscayne, Florida.",
+  "accent": "in Key Biscayne"
  }
 }

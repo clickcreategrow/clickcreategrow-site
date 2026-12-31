@@ -23,7 +23,7 @@ const OLD_SHAPE = { corner: 'round', crew: 'sharp', studio: 'sharp', linen: 'sof
 // Fills in what a look doesn't say, so a look that only names a design is that whole design.
 export function dressed(l) {
   const d = l.design, kits = Object.fromEntries(SECTIONS.map(s => [s, l.kits?.[s] || d]));
-  return { type: l.type || d, shape: l.shape || OLD_SHAPE[d] || 'soft', kits: { hero: d, ...kits } };
+  return { type: l.type || d, shape: l.shape || OLD_SHAPE[d] || 'soft', kits: { hero: l.kits?.hero || d, ...kits } };
 }
 
 /* ---------- taking a design apart ---------- */

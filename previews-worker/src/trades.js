@@ -113,3 +113,16 @@ export function sitePages(b, spec, tabs) {
 export const listName = b => b.menu ? 'Menu' : (PAGES[b.typed ? '' : b.tradeKey] || []).find(p => /^(Treatments|Packages|Repairs|Programs|Classes|Products|Flowers|Subjects)$/.test(p)) || 'Services';
 // Nobody needs three steps to walk into a restaurant or a shop.
 export const walkIn = b => b.menu || b.tradeKey === 'Retail shop';
+
+// What is on a locked page, line by line, for the box that opens when they press it. Only things the page will really have.
+export function pageParts(b, spec, name, tabs) {
+  const n = name.toLowerCase(), items = spec?.services?.items || [], line = sitePages(b, spec, tabs).find(p => p.name === name)?.line || '';
+  if (/^(services|menu|treatments|packages|repairs|programs|classes|products|flowers|subjects|what we (take|wash|clean|fix)|tires)$/.test(n)) return items.slice(0, 5).map(x => x.name + (x.points?.length ? `: ${x.points.slice(0, 3).map(p => /^.[a-z ]/.test(p) && !/^[a-z]/.test(p) ? p[0].toLowerCase() + p.slice(1) : p).join(', ')}` : ''));
+  if (/service area|where we/.test(n)) return [...(b.near?.close?.length ? [`Your towns by name, such as ${[b.near.city, ...b.near.close.slice(0, 2)].join(', ')}`] : ['Your towns by name']), 'A map of where you work', 'A button to ask if you come to them'];
+  if (/^(contact|get a quote|booking|book )/.test(n)) return [/book/.test(n) ? 'A form to ask for a day and time' : 'A form that lands in your email', ...(b.phone ? ['Your phone number, one tap to call'] : []), 'Your hours'];
+  if (/visit us|find/.test(n)) return ['Your address and a map', 'Your hours', 'Parking and how to get there'];
+  if (/^(gallery|our work|projects|portfolio)/.test(n)) return ['Your own photos, as many as you like', 'A short line under each one'];
+  if (/^about/.test(n)) return ['Your story, in your words', 'A photo of you or your team'];
+  if (/^how it works/.test(n)) return (spec?.steps?.items || []).map(x => x.name);
+  return [line];
+}

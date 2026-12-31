@@ -1,3 +1,4 @@
+import { SHOW } from '../src/show.js';
 import { cartOf, ITEMS } from '../src/prices.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,7 +18,9 @@ import { nearby } from '../src/near.js';
 
 const samples = readdirSync(new URL('./samples/', import.meta.url)).map(f => JSON.parse(readFileSync(new URL('./samples/' + f, import.meta.url))));
 // One look in a given design, and a spec flattened to its first look (what placePhotos gets).
-const only = (s, design, font) => ({ ...s, look: { ...s.look, order: undefined, kits: undefined, type: undefined, shape: undefined, hero: 'split', design, font: font || Object.keys(FONTS[design])[0] } }), one = s => ({ ...s, ...s.look });
+const only = (s, design, font) => ({ ...s, look: { ...s.look, show: 0, order: undefined, kits: undefined, type: undefined, shape: undefined, hero: 'split', design, font: font || Object.keys(FONTS[design])[0] } }), one = s => ({ ...s, ...s.look });
+// The new page format with a given first screen, turning through the versions of the other parts.
+const fresh = (s, hero, i = 0) => ({ ...s, look: { ...s.look, show: 1, hero: i % 2 && ['wash', 'tint', 'inset'].includes(hero) ? 'form' : '', order: undefined, kits: Object.fromEntries(Object.entries(SHOW).map(([k, a]) => [k, k === 'hero' ? hero : a[i % a.length]])) } }), OLD = DESIGN_IDS.map(d => [d, s => only(s, d)]), NEW = SHOW.hero.flatMap(h => [0, 1, 2].map(i => [`${h} ${i}`, s => fresh(s, h, i)]));
 test('made-up claims are caught', () => {
   for (const s of ['Licensed and insured plumbers', 'Serving Miami since 1998', 'Over 20 years of experience', 'Free estimates', 'Family-owned shop', 'Same-day service', 'Award-winning team', 'Open 24/7', 'Satisfaction guaranteed', 'Our customers love us', 'Trusted by hundreds', 'Haircuts from $25', 'Wood-fired pizza', 'We have three locations', 'Homemade pasta'])
     assert.ok(problems(s, 'joe plumbing miami').length, s);
@@ -63,9 +66,9 @@ test('a free preview is one home page, whatever pages the form sends', () => {
 });
 test('the photo choice on the form is followed', () => {
   const m = n => Array.from({ length: n }, (_, i) => ({ key: `leads/x/${i}.jpg`, type: i === 1 ? 'video/mp4' : 'image/jpeg', name: 'p', section: i === 2 ? 'Gallery' : '' }));
-  const show = (o, design) => { const b = makeBrief({ ...samples[0], mediaPermission: true, media: [], placeId: 'FAKE_place_0001', ...o }), h = renderPage(context({ brief: b, spec: only(normalize(samples[0].sample, b), design), google: true }), 'Home'); return h.match(/<main>[\s\S]*<\/main>/)[0]; };
-  for (const design of DESIGN_IDS) {
-    for (const n of [1, 2, 3, 8]) { const h = show({ photos: 'own', media: m(n) }, design), own = [...h.matchAll(/(?:src)="[^"]*media\/(\d)/g)].map(x => x[1]); assert.ok(!/_a\/stock| data-g[ >]/.test(h), `${design} ${n}`); assert.equal(new Set(own).size, own.length, 'no photo twice'); assert.equal(own.length, n, `every photo is shown: ${design} ${n}`); }
+  const show = (o, design) => { const b = makeBrief({ ...samples[0], mediaPermission: true, media: [], placeId: 'FAKE_place_0001', ...o }), h = renderPage(context({ brief: b, spec: design(normalize(samples[0].sample, b)), google: true }), 'Home'); return h.match(/<main>[\s\S]*<\/main>/)[0]; };
+  for (const [name, design] of [...OLD, ...NEW]) {
+    for (const n of [1, 2, 3, 8]) { const h = show({ photos: 'own', media: m(n) }, design), own = [...h.matchAll(/(?:src)="[^"]*media\/(\d)/g)].map(x => x[1]); assert.ok(!/_a\/stock| data-g[ >]/.test(h), `${name} ${n}`); assert.equal(new Set(own).size, own.length, 'no photo twice'); assert.equal(own.length, n, `every photo is shown: ${name} ${n}`); }
     assert.match(show({ photos: 'own' }, design), /_a\/stock/); // nothing arrived, so stock fills in
     const s = show({ photos: 'stock' }, design); assert.ok(/_a\/stock/.test(s) && !/ data-g[ >]/.test(s) && /data-google/.test(s)); // rating and reviews stay
     assert.match(show({ photos: 'google' }, design), / data-g[ >]/); const both = show({ photos: 'google+own', media: m(2) }, design); assert.ok(/ data-g[ >]/.test(both) && /media\/0/.test(both));
@@ -73,11 +76,11 @@ test('the photo choice on the form is followed', () => {
 });
 test('the page looks full without inventing anything', () => {
   const cities = JSON.parse(readFileSync(new URL('../assets/cities.json', import.meta.url)));
-  for (const trade of Object.keys(TRADES)) for (const design of DESIGN_IDS) {
-    const b = makeBrief({ ...samples[0], trade, tradeOther: '', about: '', city: 'Hialeah, FL', phone: '' }); b.near = nearby(cities, b.city); const h = renderPage(context({ brief: b, spec: only(normalize({}, b), design) }), 'Home'), main = h.match(/<main>[\s\S]*<\/main>/)[0];
+  for (const trade of Object.keys(TRADES)) for (const [design, dress] of [...OLD, ...NEW]) {
+    const b = makeBrief({ ...samples[0], trade, tradeOther: '', about: '', city: 'Hialeah, FL', phone: '' }); b.near = nearby(cities, b.city); const h = renderPage(context({ brief: b, spec: dress(normalize({}, b)) }), 'Home'), main = h.match(/<main>[\s\S]*<\/main>/)[0];
     for (const id of ['services', ...(walkIn(b) ? [] : ['steps']), 'about', 'area', 'tips', 'contact']) assert.ok(new RegExp(`<section class="[^"]*" id="p-${id}">`).test(main), `${trade} ${design} ${id}`);
-    assert.ok(!/\brat(ing|ed)\b|\breviews?\b|out of 5|\$\d|insured|since \d/i.test(main.replace(/<[^>]+>/g, ' ')), trade + ' ' + (main.replace(/<[^>]+>/g, ' ').match(/.{20}(rating|review|out of 5|insured|since).{20}/i) || '')); assert.ok(/id="p-facts" hidden/.test(main));
-    const pics = [...main.replace(/<a class="chip svc"[\s\S]*?<\/a>/, '').matchAll(/ src="[^"]*stock\/([\w-]+)\.webp/g)].map(x => x[1]); assert.ok(pics.length >= 4, `${trade} ${design} has ${pics.length} photos`); if (b.stock.length > 6) assert.equal(new Set(pics).size, pics.length, `${trade} ${design} repeats a photo`);
+    assert.ok(!/\brat(ing|ed)\b|\breviews?\b|out of 5|\$\d|insured|since \d/i.test(main.replace(/<[^>]+>/g, ' ')), trade + ' ' + (main.replace(/<[^>]+>/g, ' ').match(/.{20}(rating|review|out of 5|insured|since).{20}/i) || '')); assert.ok(/ /.test(design) || /id="p-facts" hidden/.test(main));
+    const pics = [...main.replace(/<a class="chip svc"[\s\S]*?<\/a>/, '').matchAll(/ src="[^"]*stock\/([\w-]+)\.webp/g)].map(x => x[1]); assert.ok(pics.length >= (/ /.test(design) ? 2 : 4), `${trade} ${design} has ${pics.length} photos`); if (b.stock.length > 6) assert.equal(new Set(pics).size, pics.length, `${trade} ${design} repeats a photo`);
     assert.ok(!/undefined|NaN|\[object/.test(h));
   }
 });
@@ -117,9 +120,9 @@ test('colors: typed words, then the website through the AI, then the trade', () 
 });
 test('no two customers in a trade get the same look', () => {
   for (const trade of [...Object.keys(TRADES), 'Something else']) { const used = [];
-    for (let i = 0; i < 25; i++) { const l = chooseLook(makeBrief({ ...samples[0], id: 'c' + i, trade, tradeOther: '', colors: {}, link: '' }), used); assert.ok(FONTS[l.type][l.font]); assert.ok(!used.some(u => sameLook(u, l)), `${trade} customer ${i + 1}`); const z = used[0]; assert.ok(!z || l.font !== z.font && l.design + l.hero !== z.design + z.hero && l.kits.services !== z.kits.services, `${trade}: neighbours look different`); used.unshift({ ...l, order: l.order.join() }); } }
+    for (let i = 0; i < 25; i++) { const l = chooseLook(makeBrief({ ...samples[0], id: 'c' + i, trade, tradeOther: '', colors: {}, link: '' }), used); assert.ok(FONTS[l.type][l.font]); assert.ok(!used.some(u => sameLook(u, l)), `${trade} customer ${i + 1}`); const z = used[0]; assert.ok(!z || l.font !== z.font && l.kits.hero !== z.kits.hero && l.kits.services !== z.kits.services, `${trade}: neighbours look different`); used.unshift({ ...l, order: l.order.join() }); } }
   // Same color request from everyone: layout and lettering still change.
-  const used = [], first = new Set(); for (let i = 0; i < 12; i++) { const l = chooseLook(makeBrief({ ...samples[0], id: 'n' + i, trade: 'Plumbing', colors: { text: 'navy' } }), used); first.add(l.design + l.hero + l.font); used.unshift({ ...l, order: l.order.join() }); } assert.ok(first.size >= 9, String(first.size));
+  const used = [], first = new Set(); for (let i = 0; i < 12; i++) { const l = chooseLook(makeBrief({ ...samples[0], id: 'n' + i, trade: 'Plumbing', colors: { text: 'navy' } }), used); first.add(l.kits.hero + l.font); used.unshift({ ...l, order: l.order.join() }); } assert.ok(first.size >= 9, String(first.size));
   const b = makeBrief(samples.find(s => s.trade === 'Plumbing')); b.usedTops = ['plumb-1']; assert.notEqual(normalize({ tops: ['plumb-1', 'plumb-6', 'plumb-13'] }, b).look.top, 'plumb-1');
 });
 test('the owner sees locked pages, visitors see section links, and nobody gets editing controls', () => {
