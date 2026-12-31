@@ -21,10 +21,11 @@ const KINDS = [
   [/\b(law ?firm|lawyer|attorney|abogad)/i, ['Practice areas', 'About', 'Contact'], ''], [/notar/i, ['Services', 'How it works', 'Contact'], ''], [/\btax(es)?\b|bookkeep|account(ant|ing)/i, ['Services', 'What to bring', 'Contact'], ''], [/insurance/i, ['Coverage', 'About', 'Get a quote'], ''],
   [/\bpaint(er|ing)\b(?!.*(class|lesson|art))|flooring|\btile|drywall|cabinet|fenc(e|ing)|concrete|window install|remodel|weld/i, ['Services', 'Our work', 'Get a quote'], G],
 ];
-const TWO = /\b(and|y|&|plus|with)\b|[,/+&]/i; // two businesses in one: the AI decides, and only the check below applies
+// "Pickup and delivery" is one business; only a second trade makes it two.
+const TWO_ALL = /\b(?:and|y|plus|with)\b|[,/+&]/i, SAME = /^((free|fast|same day) )?(deliver(y|ies)|pick ?ups?|install(ation|ations|s)?|repairs?|service|services|sales|maintenance|more|refinishing|hauling)$/i;
 // A word that turns the kind around, such as a mobile dentist or a tattoo removal place: the AI reads those, and the check still applies.
 const TWIST = /mobile|movil|from home|a domicilio|come to you|suppl(y|ier|ies)|wholesale|school|brand|broker|referral|(?<!junk |snow |trash )removal|equipment|\bstore\b(?<!tire store)|face paint|body paint|funeral flower|adult day|\bfor (dogs|cats|boats|pools)|center$|cleaner$(?<!dry cleaner)|warehouse|manufactur|factory|distribut|museum|software/i;
-export const kindOf = text => { const x = String(text || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, ''); const k = !TWO.test(x) && (!TWIST.test(x) || /detail|car ?wash/i.test(x)) && KINDS.find(([re]) => re.test(x)); return k ? { pages: k[1], where: k[2], food: !!k[3] } : null; };
+export const kindOf = text => { const x = String(text || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, ''); const parts = x.split(TWO_ALL).filter(p => p?.trim() && !SAME.test(p.trim())); const k = parts.length < 2 && (!TWIST.test(x) || /detail|car ?wash/i.test(x)) && KINDS.find(([re]) => re.test(x)); return k ? { pages: k[1], where: k[2], food: !!k[3] } : null; };
 
 const ACT = /^(contact|get a quote|check a date|book\b|book |booking|ask |schedule a|reserv)/i, PLACE = /^(visit|locat|find |direction|hours|parking|where we are|plan (a|your) visit)/i, AREA = /\barea\b|where we (go|work|deliver)|towns|coverage map|neighborhoods we/i;
 // Two names for one page: only the first stays.
