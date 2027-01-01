@@ -13,4 +13,7 @@ export const MADE_UP = {
   goats: { id: 'made-up-goats-1', business: 'Downward Goat', city: 'Homestead, FL', trade: 'Something else', tradeOther: 'goat yoga' },
   vague: { id: 'made-up-vague-1', business: 'JR & Sons', city: 'Miami, FL', trade: 'Something else', tradeOther: 'idk a bit of everything' },
   tires: { id: 'made-up-tires-1', business: 'Llantas El Rey', city: 'Hialeah, FL', trade: 'Something else', tradeOther: 'Tire shop' },
+  // The two pretend customers of the change test (easy and hard).
+  palmetto: { id: 'made-up-palmetto-1', business: 'TEST Palmetto Lawn Care', city: 'Kendall, FL', trade: 'Landscaping or lawn care', phone: '(305) 555-0142' },
+  brisa: { id: 'made-up-brisa-1', business: 'TEST Brisa Cafe', city: 'Hialeah, FL', trade: 'Something else', tradeOther: 'Coffee shop', phone: '(305) 555-0177' },
 };
