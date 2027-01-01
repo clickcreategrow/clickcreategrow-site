@@ -3,6 +3,7 @@
 // any time from the email. Nothing in it is required, so nobody is ever stuck, and nobody has to email us their details.
 import { esc } from './render.js';
 import { dollars } from './prices.js';
+import { pageKind } from './trades.js';
 
 const kinds = c => new Set((c?.lines || []).map(l => l.key.replace(/\d+$/, '')));
 const line = (v, n) => String(v ?? '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').trim().slice(0, n), text = (v, n) => String(v ?? '').replace(/[\u0000-\u0009\u000b-\u001f\u007f<>]/g, ' ').trim().slice(0, n);
@@ -14,12 +15,12 @@ const site = b => { try { const h = new URL(/^https?:/.test(b.link) ? b.link : '
 const Q = [
   { for: ['web'], key: 'address_kind', us: 'Web address', pick: [['new', 'I need one'], ['have', 'I already have one']], start: b => site(b) ? 'have' : 'new', label: 'Your web address' },
   { for: ['web'], key: 'domain', us: 'Address they want', start: site, label: 'Which one?', hint: 'Like yourbusiness.com. If you need one, we get it for you, in your name. If that one is taken, we show you what is free.', place: 'yourbusiness.com', n: 120, type: 'url' },
-  { for: ['web', 'mct', 'cards'], key: 'phone', us: 'Business phone', label: 'The phone number your customers call', start: b => b.phone, n: 30, type: 'tel' },
+  { for: ['web', 'mct', 'cards'], key: 'phone', us: 'Business phone', label: 'The phone number your customers call', start: (b, s) => s?.asked?.match(/\(?\d{3}\)?[-. ]{0,2}\d{3}[-. ]?\d{4}(?!\d)/g)?.at(-1) || b.phone, n: 30, type: 'tel' },
   { for: ['web'], key: 'address', us: 'Street address', label: 'Street address', hint: 'Leave it empty if you go to your customers.', n: 160, auto: 'street-address' },
   { for: ['web'], key: 'hours', us: 'Hours', label: 'Hours', place: 'Mon to Fri 9 to 6\nSat 10 to 2', n: 400, rows: 3 },
   // The names on the preview are our guess, so the list starts from them and the owner fixes it.
   { for: ['web'], key: 'list', us: 'Services or menu', label: b => b.menu ? 'Your menu' : 'What you offer', hint: b => `This is what your preview shows. Fix anything that is wrong, and add prices if you want them on your site.${b.menu ? ' You can also send a photo of your menu below.' : ''}`, start: (b, s) => s?.list, n: 4000, rows: 6 },
-  { for: ['web'], key: 'photos', files: 'photo', us: 'Photos', label: b => b.media.length ? 'More photos or videos' : 'Photos or videos', hint: b => b.media.length ? 'We have the ones you already sent. Add more only if you want.' : 'Your work, your place, your team. If you skip this, we keep the ones in your preview.', many: true },
+  { for: ['web'], key: 'photos', files: 'photo', us: 'Photos', label: b => b.media.length ? 'More photos or videos' : 'Photos or videos', hint: (b, s) => { const g = s?.pages?.find(p => pageKind(p) === 'gallery'); return g && b.media.length < 3 ? `Your "${g}" page shows your own photos, so it needs at least 3. Until you send them, we put an About page in its place. The rest of your site keeps the photos in your preview.` : b.media.length ? 'We have the ones you already sent. Add more only if you want.' : 'Your work, your place, your team. If you skip this, we keep the ones in your preview.'; }, many: true },
   { for: ['web'], key: 'logofile', files: 'logo', us: 'Logo', label: 'Your logo', hint: 'If you skip this, we keep the one in your preview.', skip: (b, k) => b.logoKey || k.has('logo') },
   { for: ['web'], key: 'google', us: 'On Google', pick: [['yes', 'Yes'], ['no', 'Not yet, help me']], label: 'Is your business on Google?', skip: b => b.placeId },
   { for: ['web'], key: 'notes', us: 'Wants changed', label: 'Anything you want different?', start: (b, s) => s?.asked, hint: (b, s) => s?.asked ? 'This is what you told us on your preview. Add to it if you want.' : '', place: 'Example: take out catering and add our lunch special', n: 6000, rows: 4 },

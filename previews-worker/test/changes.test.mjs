@@ -5,11 +5,12 @@ import { readFileSync } from 'node:fs';
 import { makeBrief } from '../src/brief.js';
 import { normalize } from '../src/spec.js';
 import { chooseLook } from '../src/looks.js';
+import { answers, setupPage } from '../src/setup.js';
 import { carryOut, score, planPrompt } from '../src/changes.js';
 import { cleanOrder, siteBrief, siteKnown, normalizeSite, homeOf, siteFiles, inspect } from '../src/site.js';
 
 const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url)));
-const none = { requests: [], words: [], services: [], colors: { change: false, brand: '', second: '', page: 'same' }, letters: '', layout: [], top_form: 'same', corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], links: [], phone: '', pages: [], page_wishes: [] };
+const none = { requests: [], words: [], services: [], colors: { change: false, brand: '', second: '', page: 'same' }, letters: '', layout: [], top_form: 'same', corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], links: [], phone: '', hours: [], address: '', pages: [], page_wishes: [] };
 export function setup(n, asks) {
   const l = J(`./samples/${n}.json`), brief = makeBrief({ ...l, link: '' }); brief.look = chooseLook(brief, [], n); const spec = normalize(l.sample, brief), order = cleanOrder({ notes: asks, phone: brief.phone }, brief, spec);
   return { brief, spec, known: siteKnown(brief, order), said: asks.toLowerCase(), order };
@@ -46,4 +47,15 @@ test('a request is done only when it landed and the second look agrees', () => {
 test('the plan request holds what they wrote and the page they saw', () => {
   const s = setup('plumber', EASY), p = JSON.parse(planPrompt({ brief: s.brief, spec: s.spec, tabs: undefined, uploads: [], order: s.order, was: {}, asks: EASY, list: '' }));
   assert.equal(p.wants_changed, EASY); assert.equal(p.words_now.headline, s.spec.headline); assert.equal(p.pages_paid, 3); assert.ok(p.services_now.length);
+});
+test('hours and a street address they typed are used everywhere, made-up ones are not', () => {
+  const asks = 'We open Mon to Sat 7 AM to 4 PM. We are at 120 Palm Ave, Hialeah.', s = setup('plumber', asks), ok = run(s, { hours: ['Mon to Sat 7 AM to 4 PM'], address: '120 Palm Ave, Hialeah' }), no = run(s, { hours: ['Sun 9 AM to 1 PM'], address: '55 Main St' });
+  assert.deepEqual([ok.hours, ok.address], [['Mon to Sat 7 AM to 4 PM'], '120 Palm Ave, Hialeah']); assert.ok(no.missed.has('hours') && no.missed.has('address') && !no.hours);
+});
+test('a page that waits for their photos gets a stand-in, so they always get the pages they paid for', () => {
+  const s = setup('plumber', ''), tabs = ['Services', 'Our work', 'Contact'].map(name => ({ name })), o = cleanOrder({}, s.brief, s.spec, tabs); assert.deepEqual(o.pages, ['Services', 'About', 'Contact']); assert.match(o.left[0], /3 of their own photos.*About/);
+});
+test('the form after paying starts from the newest phone number they typed', () => {
+  const s = setup('plumber', ''), web = { lines: [{ key: 'web' }] }; assert.equal(answers(s.brief, web, { asked: 'new phone is (305) 555-0177 please' }).phone, '(305) 555-0177'); assert.equal(answers(s.brief, web, {}).phone, s.brief.phone);
+  const h = setupPage({ base: '', brief: s.brief, cart: { ...web, monthly: 200 }, setup: { pages: ['Home', 'Our work'] } }).html; assert.match(h, /needs at least 3/);
 });

@@ -137,7 +137,7 @@ test('test mode: password, own address, all email to us', async () => {
   const off = await up(8810, { DEV: '0', TEST: '1', ANTHROPIC_API_KEY: 'x', TEST_PASSWORD: '' }); assert.equal((await fetch(off.o + '/test/start', { method: 'POST', body: JSON.stringify(ask) })).status, 503);
 });
 test('test version: an order counted as paid builds the full site with the changes, and flags the rest', async () => {
-  const plan = (requests, o = {}) => JSON.stringify({ requests, words: [], services: [], colors: { change: false, brand: '', second: '', page: 'same' }, letters: '', layout: [], top_form: 'same', corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], links: [], phone: '', pages: [], page_wishes: [], ...o });
+  const plan = (requests, o = {}) => JSON.stringify({ requests, words: [], services: [], colors: { change: false, brand: '', second: '', page: 'same' }, letters: '', layout: [], top_form: 'same', corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], links: [], phone: '', hours: [], address: '', pages: [], page_wishes: [], ...o });
   const run = async (port, SAMPLE_PLAN, vars = {}) => {
     const s = await up(port, { SAMPLE_PLAN, ...vars }), l = lead('plumber'), p = await s.open((await s.post(l)).url); await p.until(/id="ccg-owner"/); const post = (path, d) => fetch(p.base + path, { method: 'POST', headers: p.h, body: d ? JSON.stringify(d) : undefined, redirect: 'manual' });
     return { s, p, post, admin: async () => /\/order\?a=(\w+)/.exec(mails(s.log()))?.[1], page: async (path, h = p.h) => (await fetch(p.base + path, { headers: h, redirect: 'manual' })).text() };
@@ -152,7 +152,7 @@ test('test version: an order counted as paid builds the full site with the chang
   })(), (async () => {
     const b = await run(8822, plan([{ asked: 'online booking', answer: 'cannot', steps: [], note: 'Needs a booking system.' }]), { STRIPE_KEY: 'sk_test_x', STRIPE_PUBLIC_KEY: 'pk_test_x' });
     await b.post('/change', { text: 'add online booking' }); await b.post('/test-paid'); await wait(500); const k = await b.admin(); await b.post('/setup', { done: true }); const o = await till(() => b.page(`/order?a=${k}`), /1 thing needs a person/); assert.match(o, /Not done<\/dt><dd>online booking<small[^>]*>Needs a booking system/); assert.match(mails(b.s.log()), /Needs you: /); assert.match(o, /Tell them it is ready/);
-    assert.equal((await fetch(`${b.p.base}/order?a=${k}&do=send`, { method: 'POST', redirect: 'manual' })).status, 303); assert.match(await b.page(`/order?a=${k}`), /Built\. 1 thing|sent to them/);
+    assert.equal((await fetch(`${b.p.base}/order?a=${k}&do=send`, { method: 'POST', headers: { origin: 'null' }, redirect: 'manual' })).status, 303, 'the private page hides its address, its buttons still work'); assert.equal((await fetch(`${b.p.base}/order?a=wrong&do=send`, { method: 'POST', headers: { origin: 'null' } })).status, 403); assert.match(await b.page(`/order?a=${k}`), /Built\. 1 thing|sent to them/);
   })(), (async () => {
     const c = await run(8823, plan([]), { STRIPE_KEY: 'sk_live_x', STRIPE_PUBLIC_KEY: 'pk_live_x' }); assert.ok(!/Pretend I paid/.test(await c.page('/buy')), 'never with live payments'); assert.equal((await c.post('/test-paid')).status, 404);
   })()]);

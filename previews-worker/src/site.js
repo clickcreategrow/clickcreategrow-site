@@ -21,7 +21,9 @@ export function cleanOrder(o, brief, spec, tabs) {
     const at = pageSlug(p); if (seen.has(at)) continue; seen.add(at);
     if (/^(reviews?|testimonials)$/i.test(p)) left.push(`${p}: needs real reviews from the customer first.`);
     else if (/^(prices|pricing|rates)$/i.test(p) && !spec.services.items.some(x => x.price)) left.push(`${p}: needs their prices first.`);
-    else if (pageKind(p) === 'gallery' && own < 3) left.push(`${p}: needs at least 3 of their own photos first.`);
+    else if (pageKind(p) === 'gallery' && own < 3) { // they paid for this page, so another one that needs nothing from them holds its place
+      const names = (asked.length ? asked : sitePages(brief, spec, tabs).map(x => x.name)).map(pageKind), stand = !names.includes('about') ? 'About' : brief.where !== 'visit' && !names.includes('towns') ? 'Service area' : '';
+      if (stand && !seen.has(pageSlug(stand))) { seen.add(pageSlug(stand)); pages.push(stand); } left.push(`${p}: needs at least 3 of their own photos first.${stand ? ` A page called ${stand} is there until they send them.` : ''}`); }
     else if (pages.length >= INCLUDED - 1 + extra) left.push(`${p}: over the ${INCLUDED + extra} pages they have.`);
     else pages.push(p);
   }

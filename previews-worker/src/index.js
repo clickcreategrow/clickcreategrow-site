@@ -377,7 +377,8 @@ export class Preview extends DurableObject {
     const cookies = request.headers.get('cookie') || '', k = u.searchParams.get('k');
     if (k && request.method === 'GET') return new Response(null, { status: 302, headers: { location: base + path, 'cache-control': 'no-store', ...(same(k, r.key) ? { 'set-cookie': `k=${r.key}; Path=${base || '/'}; Max-Age=${30 * 86400}; HttpOnly; SameSite=Lax${this.env.DEV === '1' ? '' : '; Secure'}` } : {}) } });
     const owner = same(/(?:^|; )k=([a-z0-9]+)/.exec(cookies)?.[1], r.key), admin = same(u.searchParams.get('a'), r.admin);
-    if (request.method !== 'GET' && request.headers.get('origin') && new URL(request.headers.get('origin')).host !== u.host) return json({ ok: false }, 403);
+    const from = request.headers.get('origin'); // our private pages hide their address, so their own buttons arrive as "null": those need the secret in the link
+    if (request.method !== 'GET' && from && (from === 'null' ? !admin : URL.parse(from)?.host !== u.host)) return json({ ok: false }, 403);
 
     if (!admin && !r.paid && !r.checkout?.pending && Date.now() - r.at > +this.env.KEEP_DAYS * DAY) {
       if (path === '/want' && owner && request.method === 'POST') { await this.change(request, r, path); return html(notePage('Got it', 'We will reach out and bring your site back.')); }
@@ -394,7 +395,7 @@ export class Preview extends DurableObject {
     if (path === '/order') { // our own page for this order, from the sale email
       if (!admin || !taken(r)) return html(notePage('That link is not right', 'Open the newest email and try again.'), 403);
       if (request.method === 'POST') { const what = u.searchParams.get('do'); if (what === 'build') { await this.startFull(r, true); } else if (what === 'send' && r.full?.status === 'ready') await this.sendLive(r); return Response.redirect(`${r.origin}/order?a=${r.admin}`, 303); }
-      return html(orderPage({ base, r, cart: orderOf(r), canSend: this.env.TEST === '1' || this.env.DEV === '1', setup: this.answers(r), stripe: r.paid?.subscription && `https://dashboard.stripe.com/${this.env.TEST === '1' ? 'test/' : ''}subscriptions/${r.paid.subscription}` }));
+      return html(orderPage({ base, r, cart: orderOf(r), canSend: this.env.TEST === '1' || this.env.DEV === '1', setup: this.latest(r), stripe: r.paid?.subscription && `https://dashboard.stripe.com/${this.env.TEST === '1' ? 'test/' : ''}subscriptions/${r.paid.subscription}` }));
     }
     if (path === '/site' || path.startsWith('/site/')) { // the finished site, on our own address until it has its own
       if (!owner && !admin && !r.full?.sent) return html(notePage('That link is not right', 'Open the newest email and try again.'), 403);
@@ -423,7 +424,9 @@ export class Preview extends DurableObject {
     const c = context({ brief: r.brief, spec: r.spec, edit: r.edit, base, owner: owner && r.status === 'ready', bought: owner && taken(r), google: this.google() });
     return html(renderPage(c, page, { extra: c.owner ? ownerBox({ base, until: this.until(r), wanted: taken(r), brief: r.brief, spec: c.s, tabs: r.edit?.tabs, setup: r.setup, asks: r.asks, checkout: stripeOn(this.env) || !!this.env.CHECKOUT_URL }) : '' }), 200, this.env.TEST === '1' && c.owner ? { 'x-build': `${((r.ms || 0) / 1000).toFixed(1)}s $${r.usd.toFixed(4)} fixed ${r.fixed || 0} tries ${r.tries}` } : {});
   }
-  answers(r) { return { v: {}, files: [], ...r.setup, list: (r.spec?.services?.items || []).map(x => x.name).join('\n'), asked: (r.asks || []).map(a => a.text).join('\n').slice(0, 6000) }; } // what they typed on the preview counts as answered
+  answers(r) { return { v: {}, files: [], ...r.setup, list: (r.spec?.services?.items || []).map(x => x.name).join('\n'), pages: r.spec ? sitePages(r.brief, r.spec, r.edit?.tabs).map(p => p.name) : [], asked: (r.asks || []).map(a => a.text).join('\n').slice(0, 6000) }; } // what they typed on the preview counts as answered
+  // For our own page: what the finished site really uses, when a change they typed is newer than the form.
+  latest(r) { const a = this.answers(r), o = r.full?.status === 'ready' && r.full.order; return !o ? a : { ...a, v: { ...a.v, ...(o.phone ? { phone: o.phone } : {}), ...(o.hours.length ? { hours: o.hours.join('\n') } : {}), ...(o.address ? { address: o.address } : {}) } }; }
   google() { return !!this.env.GOOGLE_PLACES_KEY; }
   until(r) { return new Date(r.at + +this.env.KEEP_DAYS * DAY).toLocaleDateString('en-US', { month: 'long', day: 'numeric', timeZone: 'America/New_York' }); }
   stream(r) {
@@ -523,7 +526,7 @@ export class Preview extends DurableObject {
         console.error('full site', r.slug, f.tries, e?.name, e?.message); if (e?.usd) { r.usd += e.usd; await ledger(this.env).spent(e.usd); }
         if (f.tries < 3) f.wait = Date.now() + 20_000 * f.tries; else { f.status = 'failed'; f.why = `It did not finish after 3 tries. ${String(e?.message || e).slice(0, 160)}`; }
       } finally { await ledger(this.env).release(r.slug); }
-    await this.save(r); const x = r.full, left = [...(x.requests || []).filter(q => q.state !== 'done').map(q => `${q.asked}: ${q.note}`), ...(x.missing || []), ...(x.broken || [])];
+    await this.save(r); const x = r.full, left = [...(x.requests || []).filter(q => q.state !== 'done').map(q => `${q.asked}: ${q.note}`), ...(x.missing || []), ...(x.broken || []), ...(x.order?.left || [])];
     if (x.status === 'failed' || x.status === 'ready' && left.length) await mailOwner(this.env, `Needs you: ${r.brief.business}`, [x.status === 'failed' ? `Their full site is not built. ${x.why}` : 'Their full site is built, but some of what they asked for still needs a person. The customer has not been told it is done.', ...left.slice(0, 12)], [['Open the order', `${r.origin}/order?a=${r.admin}`]]).catch(e => console.error('email', r.slug, e?.message));
     if (x.status === 'ready' && !left.length && (this.env.TEST === '1' || this.env.DEV === '1')) await this.sendLive(r); // for real customers this waits for their own address
     if (x.status === 'ready' && x.key !== this.wantKey(r)) await this.startFull(r);
@@ -538,12 +541,12 @@ export class Preview extends DurableObject {
     if (logo) { brief.logoKey = logo.key; const i = await readLogo(env, logo.key); if (i) brief.logo = { plate: i.plate, clear: i.clear, light: i.light }; }
     const given = { phone: v.phone, address: v.address, hours: v.hours, notes: v.notes, domain: v.domain, email: r.brief.email }, first = cleanOrder(given, brief, r.spec, r.edit?.tabs), list = v.list.trim() && v.list.trim() !== mine.list.trim() ? v.list : '';
     const said = [v.notes, list, v.hours, v.address, v.phone, brief.about, brief.business, brief.city].join(' \n ').toLowerCase().replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' '), known = `${siteKnown(brief, first, r.edit, r.site)} | ${knownText({ business: `${v.notes} ${list}`, city: '', trade: '', about: '', pages: [], media: [] })}`;
-    const before = context({ brief, spec: r.spec, edit: r.edit || {} }), was = Object.fromEntries(['hero', 'about', 'end'].map(k => [k, before.photos[k]?.alt || '']));
+    const before = context({ brief, spec: r.spec, edit: r.edit || {}, owner: true }), was = Object.fromEntries(['hero', 'about', 'end'].map(k => [k, before.photos[k]?.alt || '']));
     let plan = null, out = { spec: r.spec, brief, tabs: r.edit?.tabs, photos: {}, wishes: [], phone: '' };
     if (v.notes || list || brief.media.length > from) {
       plan = await step('plan', async () => ai.plan({ prompt: planPrompt({ brief, spec: r.spec, tabs: r.edit?.tabs, uploads: brief.media.map((m, n) => ({ ...m, n })), order: first, was, asks: v.notes, list }), images: brief.media.length ? await this.aiImages({ media: brief.media }, brief.media.length > from ? from : 0) : [] })); out = carryOut(plan, { brief, spec: r.spec, tabs: r.edit?.tabs, known, said });
     }
-    const edit = { ...r.edit, tabs: out.tabs, photos: { ...r.edit?.photos, ...out.photos } }, order = cleanOrder({ ...given, phone: out.phone || given.phone, wishes: out.wishes, noPhone: out.noPhone }, out.brief, out.spec, out.tabs), x = { brief: out.brief, spec: out.spec, edit }, sb = siteBrief(out.brief, order), home = homeOf(x);
+    const edit = { ...r.edit, tabs: out.tabs, photos: { ...r.edit?.photos, ...out.photos } }, order = cleanOrder({ ...given, phone: out.phone || given.phone, hours: out.hours?.length ? out.hours : given.hours, address: out.address || given.address, wishes: out.wishes, noPhone: out.noPhone }, out.brief, out.spec, out.tabs), x = { brief: out.brief, spec: out.spec, edit }, sb = siteBrief(out.brief, order), home = homeOf(x);
     const w = await step('site', () => ai.writeSite({ brief: sb, order, home, site: r.site })), site = normalizeSite(structuredClone(w), sb, order, home), safe = safeSite(sb, order, home), lines = Object.fromEntries(siteLines(site));
     const seen = await ai.readFacts({ brief: { ...sb, about: [sb.about, v.notes, list, v.hours, v.address].filter(Boolean).join('\n') }, site: r.site, lines }); await pay(seen.usd);
     const bad = new Map(auditSite(site, known).map(l => [l.path, l.why])); for (const q of seen.unsupported) if (lines[q.path]) bad.set(q.path, [...(bad.get(q.path) || []), tidy(q.why, 160)]);

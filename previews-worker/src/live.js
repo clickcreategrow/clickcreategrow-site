@@ -15,7 +15,7 @@ export function liveParts(brief, known, opts, say, every = 120) {
     step('look', ['tops', ...(photoChoices(brief)?.length ? ['fitting'] : []), ...(brief.colorsFrom === 'ai' ? ['brand', 'second', 'dark'] : [])], [], 'Writing your headline', () => say({ t: 'look', design: c.s.design, css: themeCss(c), top: head(c, 'Home'), foot: foot(c), order: orderOf(c), flip: !!c.s.flip }));
     step('hero', ['headline', 'intro', 'cta'], ['headline', 'intro', 'cta'], 'Writing your services', () => part('hero', hero(c)));
     step('facts', ['facts'], ['facts'], null, () => part('facts', facts(c)));
-    step('services', ['services'], ['services'], 'Writing about you', () => part('services', services(c)));
+    step('services', ['services'], ['services'], 'Writing about you', () => { part('services', services(c)); say({ t: 'foot', html: foot(c) }); });
     step('about', ['about'], ['about'], 'Writing how it works', () => { part('about', about(c)); part('gallery', gallery(c)); part('area', area(c)); });
     step('steps', ['steps'], ['steps'], 'Answering common questions', () => part('steps', steps(c)));
     step('tips', ['tips'], ['tips'], 'Placing photos', () => part('tips', tips(c)));

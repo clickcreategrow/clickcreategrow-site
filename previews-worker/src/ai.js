@@ -81,7 +81,7 @@ const sample = env => ({
     for (let i = step; i < all.length + step; i += step) { onText(all.slice(0, i)); await new Promise(r => setTimeout(r, +(env.SAMPLE_DELAY ?? 40))); }
     return { data: JSON.parse(all), usd: 0.09 };
   },
-  async plan() { return { data: JSON.parse(env.SAMPLE_PLAN || 'null') || { requests: [], words: [], services: [], colors: { change: false }, letters: '', layout: [], top_form: 'same', corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], links: [], phone: '', pages: [], page_wishes: [] }, usd: 0.05 }; },
+  async plan() { return { data: JSON.parse(env.SAMPLE_PLAN || 'null') || { requests: [], words: [], services: [], colors: { change: false }, letters: '', layout: [], top_form: 'same', corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], links: [], phone: '', hours: [], address: '', pages: [], page_wishes: [] }, usd: 0.05 }; },
   async checkChanges({ requests }) { return { data: { results: requests.map((_, n) => ({ n, met: 'yes', why: '' })), missing: [], broken: [] }, usd: 0.02 }; },
   async writeSite({ brief }) { if (!brief.siteSample) return { data: {}, usd: 0.12 }; await new Promise(r => setTimeout(r, +(env.SAMPLE_DELAY ?? 40) * 20)); return { data: brief.siteSample, usd: 0.12 }; },
   async rewrite() { return { lines: [], usd: 0.01 }; },
