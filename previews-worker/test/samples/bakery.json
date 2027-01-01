@@ -1,0 +1,177 @@
+{
+ "id": "sample-bakery",
+ "business": "Dulce & Miga",
+ "city": "Coral Gables, FL",
+ "link": "",
+ "trade": "Bakery or cafe",
+ "tradeOther": "",
+ "about": "",
+ "colors": {
+  "choice": "Pick for me",
+  "text": ""
+ },
+ "inspo": [],
+ "media": [],
+ "pages": [
+  "Home",
+  "Menu",
+  "About",
+  "Contact"
+ ],
+ "logo": {
+  "choice": "Not right now",
+  "file": null
+ },
+ "name": "Alex Rivera",
+ "email": "bakery@example.com",
+ "phone": "3055550142",
+ "sms": false,
+ "mediaPermission": false,
+ "sample": {
+  "design": "corner",
+  "tops": [
+   "cafe-6",
+   "cafe-5",
+   "cafe-9"
+  ],
+  "headline": "Bread and pastry for the morning table",
+  "intro": "Come in for coffee and something sweet, take a loaf home, or tell us about the cake you have in mind.",
+  "cta": "Call to order",
+  "facts": [],
+  "services": {
+   "title": "In the case",
+   "items": [
+    {
+     "name": "Loaves",
+     "text": "Crusty bread for sandwiches, soup and toast.",
+     "photo": "cafe-1",
+     "points": [
+      "Country loaves",
+      "Sandwich bread",
+      "Rolls",
+      "Sliced on request"
+     ]
+    },
+    {
+     "name": "Croissants",
+     "text": "Plain and filled, good with coffee or on their own.",
+     "photo": "",
+     "points": [
+      "Butter",
+      "Chocolate",
+      "Almond",
+      "Ham and cheese"
+     ]
+    },
+    {
+     "name": "Cakes",
+     "text": "Birthdays, showers and dinners. Tell us the flavor and how many people.",
+     "photo": "cafe-8",
+     "points": [
+      "Birthday cakes",
+      "Layer cakes",
+      "Cupcakes",
+      "Names piped on top"
+     ]
+    },
+    {
+     "name": "Cookies",
+     "text": "By the piece or boxed up for the office.",
+     "photo": "cafe-11",
+     "points": [
+      "Chocolate chip",
+      "Shortbread",
+      "By the dozen",
+      "Boxed for gifts"
+     ]
+    },
+    {
+     "name": "Coffee",
+     "text": "Espresso drinks and drip, hot or iced.",
+     "photo": "cafe-12",
+     "points": [
+      "Espresso",
+      "Cafe con leche",
+      "Iced coffee",
+      "Hot chocolate"
+     ]
+    },
+    {
+     "name": "Special orders",
+     "text": "Call ahead for larger boxes and party trays.",
+     "photo": "",
+     "points": [
+      "Parties",
+      "Office breakfasts",
+      "Holidays",
+      "Large trays"
+     ]
+    }
+   ]
+  },
+  "about": {
+   "title": "Pull up a chair",
+   "text": "Dulce & Miga is a bakery in Coral Gables. Stop in on your way to work, sit down with a friend, or call and ask us to put something aside. If you are planning a cake, tell us the date, the flavor and the number of guests, and we will go over the details with you.",
+   "points": [
+    {
+     "name": "Ask what is fresh",
+     "text": "Tell us who is eating and we will point you to the right tray."
+    },
+    {
+     "name": "Order for a date",
+     "text": "Send the day, the size and the flavor, and we take it from there."
+    },
+    {
+     "name": "Stay for a coffee",
+     "text": "Take a box home or sit down with a cup first."
+    }
+   ]
+  },
+  "steps": {
+   "title": "Ordering a cake",
+   "items": [
+    {
+     "name": "Tell us the date",
+     "text": "Call or send a message with the day you need it and how many people are coming."
+    },
+    {
+     "name": "Pick the flavor",
+     "text": "Talk through the cake, the filling and what you want written on top."
+    },
+    {
+     "name": "Come pick it up",
+     "text": "Bring a flat spot in the car. The front floor works better than a seat."
+    }
+   ]
+  },
+  "tips": {
+   "title": "Before you order",
+   "items": [
+    {
+     "q": "How much cake do I need?",
+     "a": "Count your guests and tell us if there will be other desserts. A small slice each goes further than you would think."
+    },
+    {
+     "q": "How do I keep bread fresh?",
+     "a": "Keep it in paper at room temperature and slice only what you need. Freeze the rest the day you buy it."
+    },
+    {
+     "q": "Can I bring a picture of a cake I like?",
+     "a": "Please do. A picture tells us about size, color and style faster than a description."
+    },
+    {
+     "q": "What if someone has an allergy?",
+     "a": "Tell us before you order, every time, so we can talk about what is in it."
+    }
+   ]
+  },
+  "contact": {
+   "title": "Order something for later",
+   "text": "Tell us what you would like and when you need it."
+  },
+  "pages": [],
+  "photos": [],
+  "description": "Dulce & Miga is a bakery and cafe in Coral Gables, Florida, with bread, pastries, cakes, coffee and special orders.",
+  "accent": "for the morning table"
+ }
+}

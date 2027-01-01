@@ -1,0 +1,171 @@
+{
+ "id": "sample-realtor",
+ "business": "Harbor & Key Realty",
+ "city": "Key Biscayne, FL",
+ "link": "",
+ "trade": "Real estate",
+ "tradeOther": "",
+ "about": "",
+ "colors": {
+  "choice": "Pick for me",
+  "text": ""
+ },
+ "inspo": [
+  {
+   "site": "apple.com",
+   "like": "clean, lots of white, big pictures"
+  }
+ ],
+ "media": [],
+ "pages": [
+  "Home",
+  "Services",
+  "About",
+  "Contact"
+ ],
+ "logo": {
+  "choice": "Not right now",
+  "file": null
+ },
+ "name": "Alex Rivera",
+ "email": "realtor@example.com",
+ "phone": "3055550142",
+ "sms": false,
+ "mediaPermission": false,
+ "sample": {
+  "design": "frame",
+  "tops": [
+   "estate-3",
+   "estate-10",
+   "estate-4"
+  ],
+  "headline": "Homes by the water in Key Biscayne",
+  "intro": "Buying your first condo or selling the house you raised kids in, talk to us before you sign anything.",
+  "cta": "Talk to us",
+  "facts": [],
+  "services": {
+   "title": "How we can help",
+   "items": [
+    {
+     "name": "Buying",
+     "text": "We line up homes that fit your list, go see them with you and write the offer.",
+     "photo": "estate-1",
+     "points": [
+      "Budget and wish list",
+      "Showings",
+      "Offers",
+      "Closing steps"
+     ]
+    },
+    {
+     "name": "Selling",
+     "text": "Pricing, photos, showings and the paperwork through closing.",
+     "photo": "estate-7",
+     "points": [
+      "Getting ready",
+      "Photos",
+      "Showings",
+      "Offers"
+     ]
+    },
+    {
+     "name": "Rentals",
+     "text": "Find a place to rent or a tenant for the one you own.",
+     "photo": "estate-5",
+     "points": [
+      "Listings",
+      "Tours",
+      "Applications",
+      "Lease questions"
+     ]
+    },
+    {
+     "name": "Home values",
+     "text": "See what similar homes near you have sold for.",
+     "photo": "estate-9",
+     "points": [
+      "Recent sales nearby",
+      "Your home’s condition",
+      "Timing",
+      "Next steps"
+     ]
+    },
+    {
+     "name": "Condos",
+     "text": "We read the association rules with you before you commit.",
+     "photo": "",
+     "points": [
+      "Building rules",
+      "Monthly fees",
+      "Views",
+      "Storage"
+     ]
+    }
+   ]
+  },
+  "about": {
+   "title": "Bring us your questions",
+   "text": "A home is a big decision with a lot of paper attached. We explain what each document means, what comes next and what can wait. Tell us which streets you like, what you want to spend and when you hope to move, and we will build the search around that.",
+   "points": [
+    {
+     "name": "Start with a talk",
+     "text": "Tell us what you need and when, and we lay out the steps."
+    },
+    {
+     "name": "See it in person",
+     "text": "We walk through homes with you and point out what photos leave out."
+    },
+    {
+     "name": "Know what comes next",
+     "text": "Each step is explained before you sign anything."
+    }
+   ]
+  },
+  "steps": {
+   "title": "From first call to keys",
+   "items": [
+    {
+     "name": "Tell us your plan",
+     "text": "Buying, selling or renting, what you want to spend and when you want to move."
+    },
+    {
+     "name": "See the homes",
+     "text": "We go through the list together and visit the ones worth your time."
+    },
+    {
+     "name": "Make the move",
+     "text": "We write it up, walk you through each page and stay on it until closing."
+    }
+   ]
+  },
+  "tips": {
+   "title": "Questions people ask us",
+   "items": [
+    {
+     "q": "Should I talk to a bank first?",
+     "a": "If you are borrowing, yes. Knowing what you can spend keeps you from falling for a home you cannot buy."
+    },
+    {
+     "q": "What should I fix before I sell?",
+     "a": "Start with what a buyer sees first: paint, lights, the front door. Ask us before you spend on anything large."
+    },
+    {
+     "q": "What do I check in a condo?",
+     "a": "Read the rules, the budget and the notes from recent meetings. They tell you what the monthly dues pay for."
+    },
+    {
+     "q": "Do I need to be there for showings?",
+     "a": "Most buyers relax and look longer when the owner is out. Take the dog with you."
+    }
+   ]
+  },
+  "contact": {
+   "title": "Where do you want to live?",
+   "text": "Tell us about the home you want, or the one you want to sell."
+  },
+  "pages": [],
+  "photos": [],
+  "description": "Harbor & Key Realty helps people buy, sell and rent homes and condos in Key Biscayne, Florida.",
+  "accent": "in Key Biscayne"
+ }
+}

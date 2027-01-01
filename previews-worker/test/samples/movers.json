@@ -1,0 +1,202 @@
+{
+  "id": "sample-movers",
+  "business": "Big Ernie's Furniture Pickup",
+  "city": "Homestead, FL",
+  "link": "",
+  "trade": "Something else",
+  "tradeOther": "Furniture pickup and delivery",
+  "about": "We pick up furniture from stores and marketplace sellers and bring it to your house. Two guys and a box truck. We also take away old couches.",
+  "colors": {
+    "choice": "I have colors in mind",
+    "text": "orange"
+  },
+  "inspo": [],
+  "media": [],
+  "pages": [
+    "Home",
+    "Services",
+    "How it works",
+    "Contact"
+  ],
+  "logo": {
+    "choice": "Not right now",
+    "file": null
+  },
+  "name": "Alex Rivera",
+  "email": "movers@example.com",
+  "phone": "3055550142",
+  "sms": false,
+  "mediaPermission": false,
+  "sample": {
+    "design": "sunny",
+    "tops": [
+      "move-7",
+      "move-6",
+      "move-8"
+    ],
+    "headline": "You bought the couch. We bring it home.",
+    "intro": "We pick up furniture from stores and marketplace sellers around Homestead and carry it into your house.",
+    "cta": "Get a quote",
+    "facts": [
+      "Two guys and a box truck",
+      "Store pickups",
+      "Marketplace pickups",
+      "Old couches taken away"
+    ],
+    "services": {
+      "title": "What we move",
+      "items": [
+        {
+          "name": "Store pickups",
+          "text": "Send us the receipt and we collect it from the store for you.",
+          "photo": "",
+          "points": [
+            "Receipt check",
+            "Loading",
+            "Boxed furniture",
+            "Carried inside"
+          ]
+        },
+        {
+          "name": "Marketplace finds",
+          "text": "We meet the seller, load it up and bring it to you.",
+          "photo": "move-8",
+          "points": [
+            "Meet the seller",
+            "Sofas",
+            "Dressers",
+            "Loading"
+          ]
+        },
+        {
+          "name": "Old couches",
+          "text": "We take the old one away when the new one comes in.",
+          "photo": "",
+          "points": [
+            "Carried out",
+            "Loaded",
+            "Sectionals",
+            "Recliners"
+          ]
+        },
+        {
+          "name": "Beds and mattresses",
+          "text": "Frames, box springs and mattresses, up the stairs too.",
+          "photo": "move-9",
+          "points": [
+            "Frames",
+            "Headboards",
+            "Mattresses",
+            "Box springs"
+          ]
+        },
+        {
+          "name": "Tables and dressers",
+          "text": "Wrapped before they go in the truck.",
+          "photo": "move-10",
+          "points": [
+            "Blankets on",
+            "Legs off",
+            "Mirrors wrapped",
+            "Set in place"
+          ]
+        }
+      ]
+    },
+    "about": {
+      "title": "Two guys and a box truck",
+      "text": "We are Big Ernie's. We pick up furniture from stores and marketplace sellers and bring it to your house. Tell us what it is, where it is and where it needs to go. If there are stairs or a tight doorway, say so and we will plan for it. We can take your old couch with us when we leave.",
+      "points": [
+        {
+          "name": "Send a photo first",
+          "text": "A picture and the two addresses tell us what we need to bring."
+        },
+        {
+          "name": "We carry it",
+          "text": "Two people, a box truck, and you hold the door."
+        },
+        {
+          "name": "In the room you want",
+          "text": "Tell us where it goes and we set it down there."
+        }
+      ]
+    },
+    "steps": {
+      "title": "Getting it home",
+      "items": [
+        {
+          "name": "Tell us what it is",
+          "text": "Send a photo or the listing, the pickup address and where it is going."
+        },
+        {
+          "name": "Check the way in",
+          "text": "Measure the doors and the stairs. We plan the carry before we show up."
+        },
+        {
+          "name": "Point to the spot",
+          "text": "We bring it in and set it down where you want it."
+        }
+      ]
+    },
+    "tips": {
+      "title": "Before pickup day",
+      "items": [
+        {
+          "q": "Will my couch fit through the door?",
+          "a": "Measure the couch at its narrowest side, then the door opening without the door. Send us both and we will look at it together."
+        },
+        {
+          "q": "What do you need from the seller?",
+          "a": "The address, a name and a phone number, and a time when someone will be there."
+        },
+        {
+          "q": "Should I empty the dresser?",
+          "a": "Yes. Empty drawers are lighter and nothing slides around in the truck."
+        },
+        {
+          "q": "What about the old one?",
+          "a": "Tell us when you write to us so we leave room for it in the truck."
+        }
+      ]
+    },
+    "contact": {
+      "title": "What do you need picked up?",
+      "text": "Send the item, the pickup address and where it is going."
+    },
+    "pages": [
+      {
+        "name": "How it works",
+        "title": "From the seller's door to yours",
+        "intro": "Tell us what you bought and where it is. We take care of the lifting and the driving.",
+        "blocks": [
+          {
+            "title": "Send us the details",
+            "text": "A photo or a link to the listing, the pickup address and your address. Tell us about stairs."
+          },
+          {
+            "title": "We pick it up",
+            "text": "We meet the store or the seller, check it over with you by phone and load it into the box truck."
+          },
+          {
+            "title": "We carry it in",
+            "text": "You point to the spot and we set it down there. If an old couch is in the way, we can take it."
+          }
+        ]
+      }
+    ],
+    "photos": [],
+    "description": "Big Ernie's picks up furniture from stores and marketplace sellers around Homestead, Florida and brings it to your house.",
+    "accent": "We bring it home.",
+    "stock": [
+      "move-7",
+      "move-6",
+      "move-8",
+      "move-9",
+      "move-10",
+      "move-24",
+      "move-22",
+      "estate-8",
+      "estate-6"
+    ]
+  }
+}

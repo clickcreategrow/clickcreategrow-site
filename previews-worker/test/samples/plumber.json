@@ -1,0 +1,166 @@
+{
+ "id": "sample-plumber",
+ "business": "Marlin Plumbing",
+ "city": "Hialeah, FL",
+ "link": "",
+ "trade": "Plumbing",
+ "tradeOther": "",
+ "about": "",
+ "colors": {
+  "choice": "I have colors in mind",
+  "text": "navy and yellow"
+ },
+ "inspo": [],
+ "media": [],
+ "pages": [
+  "Home",
+  "Services",
+  "About",
+  "Contact"
+ ],
+ "logo": {
+  "choice": "Not right now",
+  "file": null
+ },
+ "name": "Alex Rivera",
+ "email": "plumber@example.com",
+ "phone": "3055550142",
+ "sms": false,
+ "mediaPermission": false,
+ "sample": {
+  "design": "crew",
+  "tops": [
+   "plumb-6",
+   "plumb-21",
+   "plumb-13"
+  ],
+  "headline": "Leaks fixed, drains cleared, water back on",
+  "intro": "We handle plumbing repairs and installs for homes in Hialeah. Tell us what is leaking, clogged or cold and we will come take a look.",
+  "cta": "Call now",
+  "facts": [],
+  "services": {
+   "title": "Plumbing work we take on",
+   "items": [
+    {
+     "name": "Leak repair",
+     "text": "Dripping faucets, wet cabinets and stains on the ceiling. We find where the water starts and stop it.",
+     "photo": "plumb-12",
+     "points": [
+      "Dripping faucets",
+      "Wet cabinets",
+      "Ceiling stains",
+      "Pipe joints"
+     ]
+    },
+    {
+     "name": "Drain cleaning",
+     "text": "Slow sinks, backed-up tubs and floor drains that will not empty.",
+     "photo": "plumb-9",
+     "points": [
+      "Kitchen sinks",
+      "Tubs and showers",
+      "Floor drains",
+      "Slow drains"
+     ]
+    },
+    {
+     "name": "Water heaters",
+     "text": "Repairs, replacements and new installs for tank and tankless units.",
+     "photo": "",
+     "points": [
+      "Tank units",
+      "Tankless units",
+      "No hot water",
+      "Replacements"
+     ]
+    },
+    {
+     "name": "Faucets and fixtures",
+     "text": "Bring the one you bought or ask us what fits your sink, tub or shower.",
+     "photo": "plumb-2",
+     "points": [
+      "Kitchen faucets",
+      "Shower heads",
+      "Sinks",
+      "Shutoff valves"
+     ]
+    },
+    {
+     "name": "Toilets",
+     "text": "Running, rocking or leaking at the base. We repair them and install new ones.",
+     "photo": "",
+     "points": [
+      "Running toilets",
+      "Leaks at the base",
+      "Clogs",
+      "New installs"
+     ]
+    }
+   ]
+  },
+  "about": {
+   "title": "Start with a phone call",
+   "text": "Most people call us with water already on the floor, so we keep it simple. Tell us what you see and where. We will ask a few questions, look at the problem in person and explain the repair before any work starts. You decide what happens next.",
+   "points": [
+    {
+     "name": "You see the problem too",
+     "text": "We show you where the water starts before we talk about the repair."
+    },
+    {
+     "name": "A clear plan first",
+     "text": "You hear what needs to be done, then you decide."
+    },
+    {
+     "name": "Clean when we leave",
+     "text": "Old parts go with us and the floor is wiped down."
+    }
+   ]
+  },
+  "steps": {
+   "title": "What happens when you call",
+   "items": [
+    {
+     "name": "Tell us what you see",
+     "text": "Where the water is, when it started and whether you have shut it off."
+    },
+    {
+     "name": "We take a look",
+     "text": "We find the cause and show you what is wrong."
+    },
+    {
+     "name": "You say go",
+     "text": "We explain the repair first. Work starts when you are ready."
+    }
+   ]
+  },
+  "tips": {
+   "title": "Until we get there",
+   "items": [
+    {
+     "q": "Where is my water shutoff?",
+     "a": "Look near the water meter, the garage or the wall where the main line comes in. Turn the handle until it stops."
+    },
+    {
+     "q": "Should I use drain cleaner first?",
+     "a": "Tell us if you already did. It can sit in the pipe and burn skin, so we need to know before we open it."
+    },
+    {
+     "q": "My toilet keeps running. What can I check?",
+     "a": "Lift the tank lid and see if the flapper closes all the way. A stuck chain is a common cause."
+    },
+    {
+     "q": "What should I move out of the way?",
+     "a": "Clear out the cabinet under the sink or the space around the heater so we can get to the pipes."
+    }
+   ]
+  },
+  "contact": {
+   "title": "What is going on with your plumbing?",
+   "text": "Call or send a note. A photo of the problem helps."
+  },
+  "pages": [],
+  "photos": [],
+  "description": "Marlin Plumbing repairs leaks, clears drains and installs water heaters and fixtures for homes in Hialeah, Florida.",
+  "accent": "water back on"
+ }
+}

@@ -1,0 +1,171 @@
+{
+ "id": "sample-spa",
+ "business": "Solana Skin Studio",
+ "city": "Doral, FL",
+ "link": "",
+ "trade": "Beauty or spa",
+ "tradeOther": "",
+ "about": "",
+ "colors": {
+  "choice": "I have colors in mind",
+  "text": "sage green and cream"
+ },
+ "inspo": [
+  {
+   "site": "Aesop",
+   "like": "calm and simple"
+  }
+ ],
+ "media": [],
+ "pages": [
+  "Home",
+  "Services",
+  "About",
+  "Booking"
+ ],
+ "logo": {
+  "choice": "Not right now",
+  "file": null
+ },
+ "name": "Alex Rivera",
+ "email": "spa@example.com",
+ "phone": "",
+ "sms": false,
+ "mediaPermission": false,
+ "sample": {
+  "design": "linen",
+  "tops": [
+   "spa-3",
+   "spa-2",
+   "spa-11"
+  ],
+  "headline": "Facials and skin care, one person at a time",
+  "intro": "Book an hour in Doral for your skin. We start with how it feels today and choose the treatment from there.",
+  "cta": "Book a visit",
+  "facts": [],
+  "services": {
+   "title": "Treatments",
+   "items": [
+    {
+     "name": "Facials",
+     "text": "Cleansing, exfoliation and a mask matched to your skin that day.",
+     "photo": "spa-10",
+     "points": [
+      "Cleansing",
+      "Steam",
+      "Mask",
+      "Moisturizer"
+     ]
+    },
+    {
+     "name": "Massage",
+     "text": "Slow, steady pressure for a tight neck, back and shoulders.",
+     "photo": "spa-6",
+     "points": [
+      "Back and shoulders",
+      "Full body",
+      "Light pressure",
+      "Firm pressure"
+     ]
+    },
+    {
+     "name": "Brows",
+     "text": "Shaped and tinted to suit your face.",
+     "photo": "",
+     "points": [
+      "Shaping",
+      "Tinting",
+      "Lamination",
+      "Clean up"
+     ]
+    },
+    {
+     "name": "Lashes",
+     "text": "Lifts and tints that hold their curl.",
+     "photo": "",
+     "points": [
+      "Lift",
+      "Tint",
+      "Extensions",
+      "Fills"
+     ]
+    },
+    {
+     "name": "Waxing",
+     "text": "Face and body, in a private room.",
+     "photo": "",
+     "points": [
+      "Face",
+      "Legs",
+      "Arms",
+      "Underarms"
+     ]
+    }
+   ]
+  },
+  "about": {
+   "title": "What a visit is like",
+   "text": "You sit down with us first and talk about your skin, what you use at home and anything that bothers it. Then we go over the treatment so you know each step before it starts. The room stays warm and the lights stay low. Afterward we tell you what to do for the next few days.",
+   "points": [
+    {
+     "name": "We ask first",
+     "text": "Tell us about your skin and what you want to change."
+    },
+    {
+     "name": "A quiet room",
+     "text": "One person at a time, with the door closed."
+    },
+    {
+     "name": "Easy care at home",
+     "text": "You leave knowing what to do for the next few days."
+    }
+   ]
+  },
+  "steps": {
+   "title": "Your first visit",
+   "items": [
+    {
+     "name": "Choose a treatment",
+     "text": "Send a message with what you have in mind, or ask us to suggest one."
+    },
+    {
+     "name": "Tell us about your skin",
+     "text": "What you use now, what bothers it and anything it reacts to."
+    },
+    {
+     "name": "Lie back",
+     "text": "We tell you each step before we start, and you can stop us at any point."
+    }
+   ]
+  },
+  "tips": {
+   "title": "Before you come in",
+   "items": [
+    {
+     "q": "Should I wear makeup?",
+     "a": "Come without it if you can. If not, leave a few extra minutes and we will take it off first."
+    },
+    {
+     "q": "What if my skin is sensitive?",
+     "a": "Tell us when you book and bring the names of any products that have caused a reaction."
+    },
+    {
+     "q": "Can I get a facial before an event?",
+     "a": "Give your skin some days to settle, especially the first time you try a treatment."
+    },
+    {
+     "q": "What should I avoid after waxing?",
+     "a": "Skip the pool, the gym and tight clothes for the rest of the day."
+    }
+   ]
+  },
+  "contact": {
+   "title": "Set aside an hour",
+   "text": "Tell us which treatment you have in mind and when you are free."
+  },
+  "pages": [],
+  "photos": [],
+  "description": "Solana Skin Studio in Doral, Florida offers facials, massage, brows, lashes and waxing by appointment.",
+  "accent": "one person at a time"
+ }
+}

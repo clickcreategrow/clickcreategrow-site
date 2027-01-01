@@ -1,0 +1,11 @@
+{
+  "name": "clickcreategrow-previews",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --var AI_PROVIDER:sample --var DEV:1 --var TEST:0",
+    "test": "node --test 'test/*.test.mjs'"
+  },
+  "dependencies": { "@anthropic-ai/sdk": "^1.25.0" },
+  "devDependencies": { "wrangler": "^4.177.0" }
+}

@@ -1,0 +1,172 @@
+{
+  "id": "sample-kitchen",
+  "business": "Rojo Verde Kitchen",
+  "city": "Coral Gables, FL",
+  "link": "",
+  "trade": "Restaurant or food",
+  "tradeOther": "",
+  "about": "Casual neighborhood kitchen. Pizza, burgers, big salads and dessert. We set tables together for birthdays.",
+  "colors": {
+    "choice": "Match my logo",
+    "text": ""
+  },
+  "inspo": [],
+  "media": [],
+  "pages": [
+    "Home"
+  ],
+  "logo": {
+    "choice": "Yes, I have one",
+    "file": {
+      "name": "logo.png",
+      "size": 20000,
+      "type": "image/png",
+      "key": "leads/sample-kitchen/logo.png"
+    }
+  },
+  "name": "Marisol Vega",
+  "email": "kitchen@example.com",
+  "phone": "3055550177",
+  "sms": false,
+  "mediaPermission": true,
+  "sample": {
+    "design": "corner",
+    "tops": [
+      "food-6",
+      "food-4",
+      "food-8"
+    ],
+    "headline": "Pizza, burgers and a table for everyone",
+    "intro": "A casual kitchen in Coral Gables. Come in hungry, bring the kids or the whole birthday party, and pick something everyone will eat.",
+    "cta": "Call the kitchen",
+    "facts": [
+      "Casual neighborhood kitchen",
+      "Pizza, burgers and big salads",
+      "Tables together for birthdays"
+    ],
+    "services": {
+      "title": "What we cook",
+      "items": [
+        {
+          "name": "Pizza",
+          "text": "Whole pies cut into slices, good for one hungry person or a table that likes to share.",
+          "photo": "food-4",
+          "points": [
+            "Whole pies",
+            "Slices",
+            "Vegetable pies",
+            "Extra toppings"
+          ]
+        },
+        {
+          "name": "Burgers",
+          "text": "Stacked on a soft bun and served hot. Tell us how you like yours cooked.",
+          "photo": "food-7",
+          "points": [
+            "Beef burgers",
+            "Chicken burgers",
+            "With fries",
+            "Doubles"
+          ]
+        },
+        {
+          "name": "Big salads",
+          "text": "Greens, grains and something warm on top. A full meal in a bowl.",
+          "photo": "food-9",
+          "points": [
+            "Greens",
+            "Grilled toppings",
+            "Dressings on the side",
+            "To share"
+          ]
+        },
+        {
+          "name": "Dessert",
+          "text": "Something small and sweet for the end of the meal, or the reason you came.",
+          "photo": "cafe-10",
+          "points": [
+            "Cake",
+            "Ice cream",
+            "To share",
+            "With coffee"
+          ]
+        },
+        {
+          "name": "Birthday tables",
+          "text": "Tell us the date and how many are coming, and we will set the tables together.",
+          "photo": "",
+          "points": [
+            "Tables together",
+            "Kids welcome",
+            "Bring the cake",
+            "Tell us how many"
+          ]
+        }
+      ]
+    },
+    "about": {
+      "title": "A kitchen for the neighborhood",
+      "text": "We keep it casual. Order a pizza for the middle of the table, get your own burger, or share a big salad and leave room for dessert. If it is somebody's birthday, let us know before you come and we will put the tables together so everyone can sit in one place.",
+      "points": [
+        {
+          "name": "Come as you are",
+          "text": "A casual room for a quick lunch or a long dinner."
+        },
+        {
+          "name": "Something for each of you",
+          "text": "Pizza for one, a burger for another and a big salad in the middle."
+        },
+        {
+          "name": "Coming with a group?",
+          "text": "Tell us how many and we put the tables together."
+        }
+      ]
+    },
+    "steps": {
+      "title": "Planning a birthday dinner",
+      "items": [
+        {
+          "name": "Tell us the date",
+          "text": "Call or send a message with the day, the time and a rough head count."
+        },
+        {
+          "name": "Pick the food",
+          "text": "Pizza for the table, burgers all around, or a bit of everything."
+        },
+        {
+          "name": "Come and sit down",
+          "text": "The tables will be together. You bring the birthday person."
+        }
+      ]
+    },
+    "tips": {
+      "title": "Before you come",
+      "items": [
+        {
+          "q": "What should I order for a big group?",
+          "a": "Start with pizza for the middle of the table and let people add a burger or salad if they want their own plate."
+        },
+        {
+          "q": "Can I bring my own cake?",
+          "a": "Ask us when you call about your date, so we know to expect it."
+        },
+        {
+          "q": "What if someone has a food allergy?",
+          "a": "Tell us before you order. We will go through the menu with you and say what is in each dish."
+        },
+        {
+          "q": "How far ahead should I ask about a birthday?",
+          "a": "As soon as you have a date and a rough head count. It is easier to change the number later than to find the space."
+        }
+      ]
+    },
+    "contact": {
+      "title": "Come eat with us",
+      "text": "Call with a question or send us the date of your party."
+    },
+    "pages": [],
+    "photos": [],
+    "description": "Rojo Verde Kitchen is a casual restaurant in Coral Gables, FL with pizza, burgers, big salads, dessert and tables set together for birthday parties.",
+    "accent": "a table for everyone"
+  }
+}

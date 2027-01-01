@@ -1,0 +1,178 @@
+{
+ "id": "sample-detail",
+ "business": "Car Clean ASAP",
+ "city": "Miami, FL",
+ "link": "",
+ "trade": "Something else",
+ "tradeOther": "car cleaning",
+ "about": "",
+ "colors": {
+  "choice": "Pick for me",
+  "text": ""
+ },
+ "inspo": [],
+ "media": [],
+ "pages": [
+  "Home",
+  "Services",
+  "About",
+  "Contact"
+ ],
+ "logo": {
+  "choice": "Not right now",
+  "file": null
+ },
+ "name": "Alex Rivera",
+ "email": "detail@example.com",
+ "phone": "3055550142",
+ "sms": false,
+ "mediaPermission": false,
+ "sample": {
+  "tops": [
+   "detail-25"
+  ],
+  "headline": "A clean car without leaving home",
+  "intro": "We wash, vacuum and detail cars at homes and offices around Miami. Send a message with your car and where it is parked.",
+  "cta": "Get a quote",
+  "facts": [
+   "We come to you",
+   "Inside and outside",
+   "Miami and nearby"
+  ],
+  "services": {
+   "title": "Pick the clean your car needs",
+   "items": [
+    {
+     "name": "Full car detail",
+     "text": "The whole car, inside and out, from the wheels to the headliner.",
+     "photo": "detail-33",
+     "points": [
+      "Hand wash",
+      "Vacuum",
+      "Windows",
+      "Dash and trim"
+     ]
+    },
+    {
+     "name": "Exterior wash",
+     "text": "Hand wash, wheels, tires and glass, dried so it does not spot.",
+     "photo": "detail-26",
+     "points": [
+      "Foam and rinse",
+      "Hand dry",
+      "Door jambs",
+      "Bug removal"
+     ]
+    },
+    {
+     "name": "Interior cleaning",
+     "text": "Seats, carpets, dash and all the places crumbs hide.",
+     "photo": "detail-32",
+     "points": [
+      "Seats and mats",
+      "Cup holders",
+      "Dash and vents",
+      "Trunk"
+     ]
+    },
+    {
+     "name": "Wax and polish",
+     "text": "Brings back the shine and helps water roll off the paint.",
+     "photo": "detail-31",
+     "points": [
+      "Hand wax",
+      "Light polish",
+      "Trim care",
+      "Glass"
+     ]
+    },
+    {
+     "name": "Seat shampoo",
+     "text": "For coffee, sweat and whatever the kids left behind.",
+     "photo": "",
+     "points": [
+      "Cloth seats",
+      "Stains",
+      "Carpet",
+      "Floor mats"
+     ]
+    },
+    {
+     "name": "Wheels and tires",
+     "text": "Brake dust off, tires cleaned and dressed.",
+     "photo": "detail-24",
+     "points": [
+      "Rims",
+      "Brake dust",
+      "Tire dressing",
+      "Wheel wells"
+     ]
+    }
+   ]
+  },
+  "about": {
+   "title": "Your driveway is the shop",
+   "text": "You should not have to give up a Saturday to sit at a car wash. Tell us what you drive, where it is and what bothers you most about it. We bring what we need, do the work and show you the car before we go.",
+   "points": [
+    {
+     "name": "We come to you",
+     "text": "Your driveway or your office lot is enough room for us to work."
+    },
+    {
+     "name": "Inside and outside",
+     "text": "Pick one or both. Tell us what bothers you most and we start there."
+    },
+    {
+     "name": "Tell us about the car",
+     "text": "The size and the state of it help us know what to bring."
+    }
+   ]
+  },
+  "steps": {
+   "title": "How it works",
+   "items": [
+    {
+     "name": "Tell us about the car",
+     "text": "Make, model and what shape it is in."
+    },
+    {
+     "name": "Pick a time and place",
+     "text": "Home, work or anywhere we can park next to it."
+    },
+    {
+     "name": "Come out to a clean car",
+     "text": "Look it over with us before we pack up."
+    }
+   ]
+  },
+  "tips": {
+   "title": "Good to know",
+   "items": [
+    {
+     "q": "Do you need water or power from me?",
+     "a": "Tell us what is there when you message and we will plan for it."
+    },
+    {
+     "q": "What should I do before you come?",
+     "a": "Take out valuables and anything you do not want moved."
+    },
+    {
+     "q": "Can you do more than one car?",
+     "a": "Yes. Say how many when you ask for a time."
+    },
+    {
+     "q": "What if it rains?",
+     "a": "We will message you and find another time."
+    }
+   ]
+  },
+  "contact": {
+   "title": "Let's get your car clean",
+   "text": "Tell us what you drive and where it is parked."
+  },
+  "pages": [],
+  "photos": [],
+  "description": "Car Clean ASAP washes and details cars at homes and offices in Miami.",
+  "accent": "without leaving home"
+ }
+}
