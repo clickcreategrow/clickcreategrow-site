@@ -3,6 +3,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { TRADES_RULE, TRADES_SHAPE, systemFor, schemaFor, userPrompt } from './spec.js';
 import { PLAN_SCHEMA, PLAN_SYSTEM, CHECK_SCHEMA, CHECK_SYSTEM } from './changes.js';
+import { MAKE_SCHEMA, MAKE_SYSTEM } from './maker.js';
 import { ES_SYSTEM, ES_SCHEMA } from './spanish.js';
 import { SITE_SYSTEM, siteSchema, sitePrompt } from './site.js';
 
@@ -55,9 +56,16 @@ const claude = env => {
       const stream = client.beta.messages.stream({ model, max_tokens: 32000, ...fallback, system: ES_SYSTEM, output_config: { effort: 'low', format: { type: 'json_schema', schema: ES_SCHEMA } }, messages: [{ role: 'user', content: JSON.stringify(o) }] });
       return read(await stream.finalMessage());
     },
-    async checkChanges(o) {
-      const stream = client.beta.messages.stream({ model, max_tokens: 12000, ...fallback, system: CHECK_SYSTEM, output_config: { effort: 'low', format: { type: 'json_schema', schema: CHECK_SCHEMA } }, messages: [{ role: 'user', content: JSON.stringify(o) }] });
+    async checkChanges({ pics = [], ...o }) {
+      const content = [...pics.flatMap(i => [{ type: 'text', text: i.label }, { type: 'image', source: { type: 'base64', media_type: i.type, data: i.data } }]), { type: 'text', text: JSON.stringify(o) }];
+      const stream = client.beta.messages.stream({ model, max_tokens: 12000, ...fallback, system: CHECK_SYSTEM, output_config: { effort: 'low', format: { type: 'json_schema', schema: CHECK_SCHEMA } }, messages: [{ role: 'user', content }] });
       return read(await stream.finalMessage());
+    },
+    // Builds the pieces nobody made a tool for (maker.js). The talk only ever grows, so the pages in the first message are read from the cache after the first round.
+    async make(messages) {
+      const last = messages.at(-1), talk = messages.length > 1 ? [...messages.slice(0, -1), { ...last, content: [...last.content.slice(0, -1), { ...last.content.at(-1), cache_control: { type: 'ephemeral' } }] }] : messages;
+      const stream = client.beta.messages.stream({ model, max_tokens: 40000, ...fallback, system: MAKE_SYSTEM, output_config: { effort: 'medium', format: { type: 'json_schema', schema: MAKE_SCHEMA } }, messages: talk }, { timeout: 400_000 });
+      const msg = await stream.finalMessage(); return { ...read(msg), content: msg.content };
     },
     // Only the choices, no writing, for many trades at once: a check on what the AI understands for a fraction of a cent each.
     async pickMany(trades) {
@@ -86,9 +94,10 @@ const sample = env => ({
     for (let i = step; i < all.length + step; i += step) { onText(all.slice(0, i)); await new Promise(r => setTimeout(r, +(env.SAMPLE_DELAY ?? 40))); }
     return { data: JSON.parse(all), usd: 0.09 };
   },
-  async plan() { return { data: JSON.parse(env.SAMPLE_PLAN || 'null') || { requests: [], words: [], services: [], colors: { change: false }, letters: '', layout: [], top_form: 'same', list_first: false, spanish: false, corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], links: [], phone: '', hours: [], address: '', pages: [], page_wishes: [] }, usd: 0.05 }; },
+  async plan() { return { data: JSON.parse(env.SAMPLE_PLAN || 'null') || { requests: [], words: [], services: [], colors: { change: false }, letters: '', layout: [], top_form: 'same', list_first: false, spanish: false, corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], embeds: [], forms: [], links: [], phone: '', hours: [], address: '', pages: [], page_wishes: [] }, usd: 0.05 }; },
   async spanish({ lines }) { return { data: { lines: lines.map(l => ({ n: l.n, es: `${l.en} (es)` })) }, usd: 0.1 }; },
-  async checkChanges({ requests }) { return { data: { results: requests.map((_, n) => ({ n, met: 'yes', why: '' })), missing: [], broken: [] }, usd: 0.02 }; },
+  async checkChanges({ requests }) { return { data: { results: requests.map(({ n }) => ({ n, met: 'yes', why: '' })), missing: [], broken: [] }, usd: 0.02 }; },
+  async make() { const data = JSON.parse(env.SAMPLE_MAKE || 'null') || { pieces: [] }; return { data, usd: 0.2, content: [{ type: 'text', text: JSON.stringify(data) }] }; },
   async writeSite({ brief }) { if (!brief.siteSample) return { data: {}, usd: 0.12 }; await new Promise(r => setTimeout(r, +(env.SAMPLE_DELAY ?? 40) * 20)); return { data: brief.siteSample, usd: 0.12 }; },
   async rewrite() { return { lines: [], usd: 0.01 }; },
   async readFacts() { return { build: true, reason: '', unsupported: [], usd: 0 }; },

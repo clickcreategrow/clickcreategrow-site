@@ -119,3 +119,9 @@ Starts when the order is paid and the form after paying is finished. `src/change
 ## Not built
 
 Putting the finished site on the customer's own domain, delivering its contact form, reacting to cancelled plans and failed monthly payments, tax on cards and merch.
+
+## Changes customers ask for
+`src/changes.js` has ready-made tools for the common ones (words, colors, prices, layouts, video, booking page, order form). Whatever it has no tool for goes to `src/maker.js`: the AI
+writes that piece for that one site, our code checks it, `src/browse.js` opens it on a phone and a computer in Cloudflare's browser and presses the buttons, and a second AI call looks at the
+pictures. What fails goes back, up to 4 rounds or `MAKE_CAP_USD` (1.5 dollars when not set). A piece that never passes stays off the site and shows as Not done on the order page.
+Tests: `node test/maker.mjs` (real browser, no AI). `/test/browser` on the test version shows whether Cloudflare's browser works.

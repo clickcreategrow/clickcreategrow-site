@@ -2,8 +2,9 @@
 // This one keeps the plain honest words and brings back depth: photos that fill the screen, color in big blocks, things that overlap, a little movement.
 // Still left out on purpose, because together they read as generated: icon tiles, checkmark lists, 01 02 03, rows of identical soft boxes,
 // filler strips and slogans. Every part has versions that are built differently, not just colored differently. looks.js picks them.
-import { esc, pic, t, call, ctaBtn, askBtn, looks, form, short, map, skips, phoneText, cost, listPage, href } from './render.js';
+import { esc, pic, t, call, ctaBtn, askBtn, looks, form, NOTE, short, map, skips, phoneText, cost, listPage, href } from './render.js';
 import { icon } from './icons.js';
+import { piece, PART_CSS } from './parts.js';
 
 export const FILM = {
   hero: ['wide', 'stage', 'cut', 'bill', 'trio'], top: ['line', 'over', 'float'], facts: ['strip'], services: ['wall', 'pick', 'rail', 'rows'], about: ['duo', 'panel', 'big'],
@@ -48,7 +49,7 @@ SERV.plainlist = (c, a) => `<div class="wrap">${head(c, 'services')}<dl class="f
 export const services = c => { const n = servicesKit(c), every = c.s.services.items, long = !!c.final && every.length > 8 && !!listPage(c), all = long ? every.slice(0, 8) : every, a = n === 'menu' ? all : [...all].sort((x, y) => !!has(c, y) - !!has(c, x)); return `<section class="f-serv s-${n}${n === 'menu' || n === 'rail' && !c.s.dark ? ' f-tone' : ' f-p'}" id="p-services">${SERV[n](c, a)}${long ? `<div class="wrap"><p class="f-all"><a class="btn" href="${href(c, listPage(c))}">See all ${every.length}</a></p></div>` : ''}</section>`; };
 
 // Parts the owner asked for after paying: a special, a price list, a policy. `lost` catches one whose neighbor was taken off the page.
-const block = (c, x) => `<section class="f-p f-extra${x.items.length ? '' : x.after === 'hero' ? ' f-deal' : ' f-note'}" id="x-${c.s.extra.indexOf(x)}"><div class="wrap"><div><h2>${esc(x.title)}</h2>${x.text ? `<p class="lead">${esc(x.text)}</p>` : ''}</div>${x.items.length ? `<dl class="f-rest n${x.items.length}">${x.items.map(y => `<div><dt>${esc(y.name)}${cost(y)}</dt>${y.text ? `<dd>${esc(y.text)}</dd>` : ''}</div>`).join('')}</dl>` : ''}</div></section>`;
+const block = (c, x) => `<section class="f-p f-extra${x.items.length || x.form || x.show?.length ? '' : x.after === 'hero' ? ' f-deal' : ' f-note'}" id="x-${c.s.extra.indexOf(x)}"><div class="wrap"><div><h2>${esc(x.title)}</h2>${x.text ? `<p class="lead">${esc(x.text)}</p>` : ''}</div>${x.items.length && x.form !== 'order' ? `<dl class="f-rest n${x.items.length}">${x.items.map(y => `<div><dt>${esc(y.name)}${cost(y)}</dt>${y.text ? `<dd>${esc(y.text)}</dd>` : ''}</div>`).join('')}</dl>` : ''}${x.show?.length || x.form ? piece(c, x, NOTE(c)) : ''}</div></section>`;
 export const extra = (c, at) => (c.s.extra || []).filter(x => x.after === at).map(x => block(c, x)).join('');
 // A price list they asked for on the home page is on the full list too.
 export const priced = c => (c.s.extra || []).filter(x => x.items.some(y => y.price)).map(x => block(c, x)).join('');
@@ -80,7 +81,7 @@ export const contact = (c, { booking = false } = {}) => { const n = c.photos.end
 
 export const FILM_JS = `document.addEventListener('click',function(e){var b=e.target.closest('[data-rail]');if(b){var r=b.closest('section').querySelector('.f-rail,.f-belt');r.scrollBy({left:b.dataset.rail*r.clientWidth*.6,behavior:'smooth'})}var s=e.target.closest('.f-pick summary');if(s&&s.parentNode.open&&matchMedia('(min-width:900px)').matches)e.preventDefault()});`;
 
-export const filmCss = s => `:root{--dim:${s.dark ? '8 10 13' : '7 14 20'}}${CSS}`;
+export const filmCss = s => `:root{--dim:${s.dark ? '8 10 13' : '7 14 20'}}${CSS}${s.extra?.some(x => x.form || x.show?.length) ? PART_CSS : ''}`;
 // The other pages of a finished site, in the same hand as the home page.
 export const innerFilm = s => { const photo = ['wide', 'stage'].includes(s.kits?.hero); return `
 .open{background:var(--rich);color:#fff;padding:0;position:relative;isolation:isolate}.open h1{font-size:calc(clamp(2.5rem,5.6vw,5.2rem)*var(--hs,1));line-height:1.02;margin:0;text-wrap:balance}.open .lead{color:inherit;margin-top:1.2rem}.open .btn:not(.quiet){background:var(--glow);color:var(--rich)}.open .btn.quiet{background:none;color:#fff;box-shadow:inset 0 0 0 2px rgb(255 255 255/.75)}.open .wrap{padding-block:clamp(3.5rem,7vw,7rem)}.open:not(:has(.ph)) .split{grid-template-columns:1fr}

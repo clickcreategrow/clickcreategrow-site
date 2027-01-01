@@ -6,7 +6,8 @@ import { tidy, problems, knownText } from './check.js';
 import { pageSlug, slugify } from './brief.js';
 import { RULES, getPath } from './spec.js';
 import { sitePages, extraCount, pageKind } from './trades.js';
-import { context, renderPage, applyEdit, photoPool, esc } from './render.js';
+import { context, renderPage, applyEdit, photoPool, esc, NOTE } from './render.js';
+import { applyMade } from './maker.js';
 
 const S = { type: 'string' }, arr = items => ({ type: 'array', items }), obj = properties => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
 export const INCLUDED = 4; // pages in the plan, the home page counts as one. Extra pages are paid for one by one.
@@ -118,11 +119,13 @@ export function siteContext(r, order, site, { base = '', assets = base, live = f
   c.s.services.items = c.s.services.items.map((x, i) => x.text ? x : { ...x, text: site.services.items[i]?.short || '' });
   return Object.assign(c, { assets, final: { order, site, live, domain: order.domain, es: !!r.es, lang } });
 }
+// One finished page, with the pieces that were built by hand for this site.
+export const drawPage = (r, c, page, fails) => applyMade(renderPage(c, page), page, r.made, c, NOTE(c), fails);
 export function siteFiles(r, order, site, opts = {}) {
   const c = siteContext(r, order, site, opts), out = {};
-  for (const p of c.brief.pages) out[p === 'Home' ? 'index.html' : `${pageSlug(p)}/index.html`] = renderPage(c, p);
+  for (const p of c.brief.pages) out[p === 'Home' ? 'index.html' : `${pageSlug(p)}/index.html`] = drawPage(r, c, p, opts.fails);
   out['404.html'] = renderPage(c, 'Not found', { body: `<section class="open"><div class="wrap"><div class="words"><h1>That page is not here</h1><p class="lead">It may have moved. Start again from the home page.</p><div class="acts"><a class="btn" href="${c.base}/">Go to the home page</a></div></div></div></section>` });
-  if (r.es) { const e = siteContext(r, order, site, { ...opts, lang: 'es' }); for (const p of c.brief.pages) out[p === 'Home' ? 'es/index.html' : `es/${pageSlug(p)}/index.html`] = toSpanish(renderPage(e, p), r.es, c.base, order.domain); }
+  if (r.es) { const e = siteContext(r, order, site, { ...opts, lang: 'es' }); for (const p of c.brief.pages) out[p === 'Home' ? 'es/index.html' : `es/${pageSlug(p)}/index.html`] = toSpanish(drawPage(r, e, p), r.es, c.base, order.domain); }
   if (order.domain) {
     out['robots.txt'] = `User-agent: *\nAllow: /\n\nSitemap: https://${order.domain}/sitemap.xml\n`;
     out['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', ...(r.es ? ['es/'] : [])].flatMap(l => c.brief.pages.map(p => `<url><loc>https://${esc(order.domain)}/${l}${p === 'Home' ? '' : pageSlug(p) + '/'}</loc></url>`)).join('')}</urlset>\n`;

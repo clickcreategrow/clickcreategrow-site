@@ -57,9 +57,9 @@ export function paidMessage(env, r, c, at = Date.now()) {
 }
 // Only for someone who paid for a website and whose site is finished. Their own address, the real site, and nothing to do.
 export function liveMessage(env, r, url, pic, domain) {
-  const { done, need, open } = asksOf(r.full), ul = a => `<ul style="margin:0 0 16px;padding-left:22px">${a.map(x => `<li style="margin:0 0 6px">${esc(x)}</li>`).join('')}</ul>`, form = `${r.origin}/setup?k=${r.key}`, all = !need.length && !open.length;
+  const { done, other, need, open } = asksOf(r.full), ul = a => `<ul style="margin:0 0 16px;padding-left:22px">${a.map(x => `<li style="margin:0 0 6px">${esc(x)}</li>`).join('')}</ul>`, form = `${r.origin}/setup?k=${r.key}`, all = !need.length && !open.length;
   const b = r.brief, name = first(b), at = domain || url.replace(/^https?:\/\/|\/.*$/g, ''), your = name ? `Hi ${name}, your` : 'Your', hi = domain ? `${your} website is ${all ? 'finished and ' : ''}online at ${at}.` : all ? `${your} website is finished. Have a look.` : `${your} website is ready to look at. A few things are still open, they are listed below.`, title = domain ? 'Your website is live' : 'Your website is ready';
-  const part = (t, a, l, go) => a.length ? h2(t) + (l ? p(esc(l)) : '') + ul(a) + (go ? quiet(go) : '') : '', flatPart = (t, a, l, go) => a.length && [`${t}:`, l, ...a.map(x => `- ${x}`), go && go.join(': ')].filter(Boolean).join('\n'), parts = [['Changes we made', done], ['We need this from you', need, NEED_LINE, ['Open my form', form]], ['Still open', open, OPEN_LINE]];
+  const part = (t, a, l, go) => a.length ? h2(t) + (l ? p(esc(l)) : '') + ul(a) + (go ? quiet(go) : '') : '', flatPart = (t, a, l, go) => a.length && [`${t}:`, l, ...a.map(x => `- ${x}`), go && go.join(': ')].filter(Boolean).join('\n'), parts = [['Changes we made', done], ['Done a different way', other], ['We need this from you', need, NEED_LINE, ['Open my form', form]], ['Still open', open, OPEN_LINE]];
   return { subject: `${title}, ${name || b.business}`, text: plain([hi, url, ...parts.map(x => flatPart(...x)), 'ClickCreateGrow']), html: frame(title, p(domain ? `${esc(hi.slice(0, -at.length - 1))}<b>${esc(at)}</b>.` : esc(hi)) + picture(r, url, pic) + button(['Visit my website', url]) + parts.map(x => part(...x)).join('')) };
 }
 

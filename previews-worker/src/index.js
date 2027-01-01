@@ -21,8 +21,11 @@ import { answers, cleanAnswers, canUpload, fileList, doneBy, FILE_KINDS } from '
 import { item, dollars, sellable, cartOf, sampleCart } from './prices.js';
 import { compareSite, compareStripe } from './price-check.js';
 import { planPrompt, carryOut, score, wordsOf, settingsOf, prove } from './changes.js';
+import { makeAll, makePrompt, CATCH } from './maker.js';
+import { browse } from './browse.js';
+import { FRAMES } from './parts.js';
 import { phrases, toSpanish, translate } from './spanish.js';
-import { cleanOrder, siteBrief, siteKnown, normalizeSite, siteLines, auditSite, setLine, dropLines, safeSite, siteContext, siteFiles, inspect, homeOf } from './site.js';
+import { cleanOrder, siteBrief, siteKnown, normalizeSite, siteLines, auditSite, setLine, dropLines, safeSite, siteContext, siteFiles, drawPage, inspect, homeOf } from './site.js';
 import { stripeOn, openCheckout, closeCheckout, readCheckout, readPlan, compareOrder, publicKey, scriptUrl, policy } from './stripe.js';
 import { TRADE_LIST } from './trade-list.js';
 import { MADE_UP } from './made-up.js';
@@ -30,6 +33,8 @@ import { SAMPLE_NAMES, samplePage } from './samples.js';
 import { searchPlaces, liveInfo } from './google.js';
 
 const json = (o, status = 200) => Response.json(o, { status, headers: { 'cache-control': 'no-store' } });
+// A finished site may also show the owner's own video or booking page (parts.js).
+const siteHtml = (s, status, h = {}) => { const x = html(s, status, h); x.headers.set('content-security-policy', `${x.headers.get('content-security-policy')}; frame-src ${FRAMES.join(' ')}; connect-src 'self'`); return x; };
 const html = (s, status = 200, h = {}) => new Response(s, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer', 'x-content-type-options': 'nosniff',
   'content-security-policy': "default-src 'self'; img-src 'self' data: blob: https://*.googleusercontent.com https://*.ggpht.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; frame-ancestors 'self' https://clickcreategrow.com https://*.clickcreategrow.com https://*.clickcreategrow-site.pages.dev; base-uri 'none'; form-action 'self'", ...h } });
 const token = (n = 24) => [...crypto.getRandomValues(new Uint8Array(n))].map(x => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 30]).join('');
@@ -60,6 +65,12 @@ export default {
       const m = /^\/test\/look\/([a-z-]+)(\/.*)?$/.exec(u.pathname), base = `/test/look/${m?.[1]}`; if (!SAMPLE_NAMES.includes(m?.[1])) return json({ names: SAMPLE_NAMES }, 404);
       if (m[2]?.startsWith('/_a/')) return asset(m[2], env); const own = /^\/media\/(\d|logo)$/.exec(m[2] || ''); if (own && m[1] === 'swift') return asset(`/_a/swift/${own[1]}${own[1] !== 'logo' && +u.searchParams.get('w') <= 800 ? '-s' : ''}.webp`, env); if (m[2] && m[2] !== '/') return Response.redirect(u.origin + base, 302);
       return html(samplePage(m[1], await (await env.ASSETS.fetch('https://a/cities.json')).json(), base, /^\d{1,3}$/.exec(u.searchParams.get('n') || '')?.[0]));
+    }
+    // Is the browser check itself working? Opens one sample on a phone with one test that has to pass and one that has to fail. No AI. At most every ten minutes.
+    if (test && u.pathname === '/test/browser') {
+      if (!await ledger(env).once('browser', 600_000)) return json({ ok: false, why: 'Once every ten minutes.' }, 429); const t = (i, expect, selector, click = [], value = '') => ({ i, expect, selector, click, value }), at = Date.now();
+      const x = await browse(env, { url: `${u.origin}/test/look/kitchen`, device: u.searchParams.get('d') === 'computer' ? 'computer' : 'phone', tests: [t('good', 'visible', 'h1'), t('press', 'hidden', '.fold summary', ['.fold summary']), t('bad', 'text', 'h1', [], 'not there')], keep: u.searchParams.has('all') ? null : ['#p-about'] });
+      return !x ? json({ ok: false }) : html(`<pre>${JSON.stringify({ ms: Date.now() - at, ...x.probe, pics: x.pics.map(p => [p.label, p.data.length]) }, null, 1).replace(/</g, '&lt;')}</pre>${x.pics.map(p => `<img src="data:${p.type};base64,${p.data}">`).join('<hr>')}`);
     }
     if (test && u.pathname.startsWith('/test/made-up/')) return startMadeUp(env, u);
     if (test && u.pathname === '/test/prices') return json({ site: compareSite(await (await fetch('https://clickcreategrow.com/')).text()), stripe: await compareStripe(env).then(x => x || 'No Stripe key yet') });
@@ -423,15 +434,19 @@ export class Preview extends DurableObject {
     if (path.startsWith('/media/')) return this.media(r, decodeURIComponent(path.slice(7)), +u.searchParams.get('w') || 0, request);
     if (path === '/order') { // our own page for this order, from the sale email
       if (!admin || !taken(r)) return html(notePage('That link is not right', 'Open the newest email and try again.'), 403);
-      if (request.method === 'POST') { const what = u.searchParams.get('do'); if (what === 'build') { await this.startFull(r, true); } else if (what === 'send' && r.full?.status === 'ready') await this.sendLive(r); return Response.redirect(`${r.origin}/order?a=${r.admin}`, 303); }
+      if (request.method === 'POST') { const what = u.searchParams.get('do'); if (what === 'build') { await this.startFull(r, true); } else if (what === 'fix') { await this.startFix(r, String((await request.formData()).get('what') || '')); } else if (what === 'send' && r.full?.status === 'ready') await this.sendLive(r); return Response.redirect(`${r.origin}/order?a=${r.admin}`, 303); }
       return html(orderPage({ base, r, cart: orderOf(r), canSend: this.env.TEST === '1' || this.env.DEV === '1', setup: this.latest(r), stripe: r.paid?.subscription && `https://dashboard.stripe.com/${this.env.TEST === '1' ? 'test/' : ''}subscriptions/${r.paid.subscription}` }));
+    }
+    if (path.startsWith('/draft/')) { // the site while it is being built, opened only by our own browser check
+      const [, , id, ...rest] = path.split('/'), d = await this.ctx.storage.get('draft'); if (!d || !same(d.id, id)) return html(notePage('That page is not here', 'Go back to the home page.', `${base}/`), 404);
+      const c = siteContext(d.x, d.order, d.site, { base: `${base}/draft/${id}`, assets: base }), at = rest.filter(Boolean).join('/'), page = c.brief.pages.find(p => (p === 'Home' ? '' : pageSlug(p)) === at); return page ? siteHtml(drawPage(d.x, c, page).replace('<head>', () => `<head>${CATCH}`), 200) : html('', 404);
     }
     if (path === '/site' || path.startsWith('/site/')) { // the finished site, on our own address until it has its own
       if (!owner && !admin && !r.full?.sent) return html(notePage('That link is not right', 'Open the newest email and try again.'), 403);
-      if (r.full?.status !== 'ready') return html(notePage('Not finished yet', 'The site is still being built. Try again in a few minutes.'));
+      if (r.full?.status !== 'ready' && !r.full?.fix) return html(notePage('Not finished yet', 'The site is still being built. Try again in a few minutes.'));
       if (path === '/site') return Response.redirect(`${r.origin}/site/${admin ? `?a=${r.admin}` : ''}`, 302);
       const f = r.full, es = !!f.es && /^\/site\/es(\/|$)/.test(path), want = es ? `/site/${path.slice(9)}` : path, c = siteContext(f, f.order, f.site, { base: `${base}/site`, assets: base, lang: es ? 'es' : 'en' }), page = c.brief.pages.find(p => want === `/site/${p === 'Home' ? '' : pageSlug(p) + '/'}` || (p !== 'Home' && want === `/site/${pageSlug(p)}`));
-      return page ? html(es ? toSpanish(renderPage(c, page), f.es, c.base) : renderPage(c, page), 200, admin ? { 'set-cookie': `k=${r.key}; Path=${base || '/'}; Max-Age=86400; HttpOnly; SameSite=Lax${this.env.DEV === '1' ? '' : '; Secure'}` } : {}) : html(notePage('That page is not here', 'Go back to the home page.', `${base}/site/`), 404);
+      return page ? siteHtml(es ? toSpanish(drawPage(f, c, page), f.es, c.base) : drawPage(f, c, page), 200, admin ? { 'set-cookie': `k=${r.key}; Path=${base || '/'}; Max-Age=86400; HttpOnly; SameSite=Lax${this.env.DEV === '1' ? '' : '; Secure'}` } : {}) : html(notePage('That page is not here', 'Go back to the home page.', `${base}/site/`), 404);
     }
     if (path === '/approve') {
       if (!admin) return html(notePage('That link is not right', 'Open the newest email and try again.'), 403);
@@ -552,19 +567,22 @@ export class Preview extends DurableObject {
     const f = r.full; if (f.wait > Date.now()) return; f.tries++; f.wait = 0; await this.save(r);
     if (!await ledger(this.env).reserve(r.slug)) { f.status = 'failed'; f.why = 'The monthly AI spending cap is reached.'; } else
       try { r.full = await this.buildFull(r); } catch (e) {
+        if (e?.pause) { f.tries--; f.wait = Date.now() + 500; await this.save(r); return; }
         console.error('full site', r.slug, f.tries, e?.name, e?.message); if (e?.usd) { r.usd += e.usd; await ledger(this.env).spent(e.usd); }
-        if (f.tries < 3) f.wait = Date.now() + 20_000 * f.tries; else { f.status = 'failed'; f.why = `It did not finish after 3 tries. ${String(e?.message || e).slice(0, 160)}`; }
+        if (f.tries < 3) f.wait = Date.now() + 20_000 * f.tries; else if (f.fix) { Object.assign(f, { status: 'ready', requests: [...f.requests, { asked: f.fix, state: 'cannot', note: `The AI stopped: ${String(e?.message || e).slice(0, 160)}` }], fix: '' }); } else { f.status = 'failed'; f.why = `It did not finish after 3 tries. ${String(e?.message || e).slice(0, 160)}`; }
       } finally { await ledger(this.env).release(r.slug); }
-    await this.save(r); const x = r.full, left = [...(x.requests || []).filter(q => q.state !== 'done').map(q => `${q.asked}: ${q.note}`), ...(x.missing || []), ...(x.broken || []), ...(x.order?.left || [])];
+    await this.save(r); const x = r.full, left = [...(x.requests || []).filter(q => !['done', 'other'].includes(q.state)).map(q => `${q.asked}: ${q.note}`), ...(x.missing || []), ...(x.broken || []), ...(x.order?.left || [])];
     if (x.status === 'failed' || x.status === 'ready' && left.length) await mailOwner(this.env, `Needs you: ${r.brief.business}`, [x.status === 'failed' ? `Their full site is not built. ${x.why}` : 'Their full site is built, but some of what they asked for still needs a person. The customer has not been told it is done.', ...left.slice(0, 12)], [['Open the order', `${r.origin}/order?a=${r.admin}`]]).catch(e => console.error('email', r.slug, e?.message));
     if (x.status === 'ready' && !left.length && (this.env.TEST === '1' || this.env.DEV === '1')) await this.sendLive(r); // for real customers this waits for their own address
     if (x.status === 'ready' && x.key !== this.wantKey(r)) await this.startFull(r);
   }
   async sendLive(r) { if (r.full.sent) return; try { await mailLive(this.env, r, `${r.origin}/site/`, null); r.full.sent = Date.now(); await this.save(r); } catch (e) { console.error('email', r.slug, 'live', e?.message); } }
   async buildFull(r) {
-    const env = this.env, ai = getAi(env), t0 = Date.now(), book = ledger(env), key = this.wantKey(r), mine = this.answers(r), v = answers(r.brief, orderOf(r), mine); let usd = 0;
-    const memo = r.full.memo?.key === key ? r.full.memo : r.full.memo = { key }, step = async (k, f) => { if (!memo[k]) { const x = await f(); await pay(x.usd); memo[k] = x.data; await this.save(r); } return memo[k]; }; // a second try never pays twice for the parts that worked
-    const pay = async x => { usd += x; r.usd += x; if (x) await book.spent(x); };
+    if (r.full.fix) return this.fixFull(r);
+    const env = this.env, ai = getAi(env), t0 = Date.now(), book = ledger(env), key = this.wantKey(r), mine = this.answers(r), v = answers(r.brief, orderOf(r), mine); 
+    if (r.fixes?.length) v.notes = [v.notes, ...r.fixes].filter(Boolean).join('\n');
+    const memo = r.full.memo?.key === key ? r.full.memo   : r.full.memo = { key, usd: 0 }, step = async (k, f) => { if (!memo[k]) { const x = await f(); await pay(x.usd); memo[k] = x.data; await this.save(r); } return memo[k]; }; // a second try never pays twice for the parts that worked
+    const pay = async x => { memo.usd = (memo.usd || 0) + x; r.usd += x; if (x) await book.spent(x); };
     // Their new photos join the ones they sent before. A new logo replaces the one we drew.
     const files = mine.files, from = r.brief.media.length, brief = { ...r.brief, media: [...r.brief.media, ...files.filter(x => x.kind === 'photo').map(x => ({ key: x.key, type: x.type, name: x.name, section: '', note: '' }))] }, logo = files.find(x => x.kind === 'logo');
     if (logo) { brief.logoKey = logo.key; const i = await readLogo(env, logo.key); if (i) brief.logo = { plate: i.plate, clear: i.clear, light: i.light }; }
@@ -577,23 +595,65 @@ export class Preview extends DurableObject {
     }
     let requests = [], missing = [], broken = []; const left = [];
     const edit = { ...r.edit, tabs: out.tabs, photos: { ...r.edit?.photos, ...out.photos } }, order = cleanOrder({ ...given, phone: out.phone || given.phone, hours: out.hours?.length ? out.hours : given.hours, address: out.address || given.address, wishes: out.wishes, noPhone: out.noPhone }, out.brief, out.spec, out.tabs), x = { brief: out.brief, spec: out.spec, edit }, sb = siteBrief(out.brief, order), home = homeOf(x);
-    const w = await step('site', () => ai.writeSite({ brief: sb, order, home, site: r.site })), site = normalizeSite(structuredClone(w), sb, order, home), safe = safeSite(sb, order, home), lines = Object.fromEntries(siteLines(site));
-    const seen = await ai.readFacts({ brief: { ...sb, about: [sb.about, v.notes, list, v.hours, v.address].filter(Boolean).join('\n') }, site: r.site, lines }); await pay(seen.usd);
-    const bad = new Map(auditSite(site, known).map(l => [l.path, l.why])); for (const q of seen.unsupported) if (lines[q.path]) bad.set(q.path, [...(bad.get(q.path) || []), tidy(q.why, 160)]);
-    if (bad.size) { const fix = await ai.rewrite({ brief: sb, bad: [...bad].map(([path, why]) => ({ path, text: lines[path], problems: why })) }); await pay(fix.usd); const done = new Set(); for (const l of fix.lines) if (bad.has(l.path) && l.text.trim()) { setLine(site, l.path, tidy(l.text, 480)); done.add(l.path); }
-      const still = new Set(auditSite(site, known).map(l => l.path)); for (const p of bad.keys()) if (!done.has(p)) still.add(p); dropLines(site, [...still], safe); }
-    if (out.spanish) { // last, from the finished pages, so both versions say the same
-      const list = phrases(siteFiles({ ...x, es: {} }, order, site, { base: '/s', assets: '' }), [sb.business]), w = await step('spanish', async () => { const t = await translate(o => ai.spanish(o), list, sb.business); return { usd: t.usd, data: t }; });
-      if (w.left.length <= list.length / 20) x.es = w.words; else { out.did.delete('spanish'); out.missed.set('spanish', 'the translation did not pass our checks'); }
-      if (x.es && w.left.length) left.push(`Still in English on the Spanish pages: ${w.left.slice(0, 6).join(' / ')}`); }
-    const pages = siteFiles(x, order, site, { base: '/s', assets: '' }), look = inspect(x, order, pages, '/s'); if (plan) prove(plan, out, pages);
-    if (plan) {
-      const after = Object.fromEntries(Object.entries(pages).filter(([n]) => n.endsWith('.html') && n !== '404.html' && (!n.startsWith('es/') || n === 'es/index.html')).map(([n, h]) => [n.replace(/\/?index\.html$/, '') || 'home', wordsOf(h).slice(0, n.startsWith('es/') ? 1500 : 9000)])), ctx = siteContext(x, order, site, { base: '/s', assets: '' });
-      const chk = await ai.checkChanges({ owner_wrote: v.notes, their_form_answers: { phone: v.phone, address: v.address, hours: v.hours, domain: v.domain }, services_from_form: list || null, requests: plan.requests.map((q, n) => ({ n, asked: q.asked })), before: { home: wordsOf(renderPage(before, 'Home')).slice(0, 9000), settings: { ...settingsOf(r.spec, first), photos: was } }, after: { ...after, settings: { ...settingsOf(out.spec, order), ...(x.es ? { spanish_pages: order.pages.length + 1 } : {}), photos: Object.fromEntries(['hero', 'about', 'end'].map(k => [k, ctx.photos[k]?.alt || (ctx.photos[k] ? 'a photo they sent' : '')])), only_their_photos: !!out.brief.ownOnly } } });
-      await pay(chk.usd); requests = score(plan, out, chk.data.results); missing = chk.data.missing.slice(0, 8).map(t => `Not in our list of requests: ${tidy(t, 240)}`); broken = chk.data.broken.slice(0, 8).map(t => `Look at this: ${tidy(t, 240)}`);
-      if (list && out.missed.has('services')) requests.push({ asked: 'The list of services on the form', state: 'partly', note: out.missed.get('services') });
+    const w = await step('site', () => ai.writeSite({ brief: sb, order, home, site: r.site })), safe = safeSite(sb, order, home), site = await step('words', async () => {
+      const site = normalizeSite(structuredClone(w), sb, order, home), lines = Object.fromEntries(siteLines(site));
+      const seen = await ai.readFacts({ brief: { ...sb, about: [sb.about, v.notes, list, v.hours, v.address].filter(Boolean).join('\n') }, site: r.site, lines }); await pay(seen.usd);
+      const bad = new Map(auditSite(site, known).map(l => [l.path, l.why])); for (const q of seen.unsupported) if (lines[q.path]) bad.set(q.path, [...(bad.get(q.path) || []), tidy(q.why, 160)]);
+      if (bad.size) { const fix = await ai.rewrite({ brief: sb, bad: [...bad].map(([path, why]) => ({ path, text: lines[path], problems: why })) }); await pay(fix.usd); const done = new Set(); for (const l of fix.lines) if (bad.has(l.path) && l.text.trim()) { setLine(site, l.path, tidy(l.text, 480)); done.add(l.path); }
+        const still = new Set(auditSite(site, known).map(l => l.path)); for (const p of bad.keys()) if (!done.has(p)) still.add(p); dropLines(site, [...still], safe); }
+      return { usd: 0, data: site };
+    });
+    const o = { base: '/s', assets: '' }, pages = siteFiles(x, order, site, o);
+    if (plan) { // is every change really there, in the words, the settings and the pictures? What is not goes to the builder.
+      prove(plan, out, pages); const ctx = siteContext(x, order, site, o);
+      const chk = await step('check', async () => { const pics = []; for (const d of ['phone', 'computer']) { const s = await this.shoot(r, x, order, site, [], 'Home', d); if (!s) break; pics.push(...s.pics); for (const l of s.probe?.layout || []) left.push(`On the ${d}: ${l.why}`); }
+        const c = await ai.checkChanges({ pics, owner_wrote: v.notes, their_form_answers: { phone: v.phone, address: v.address, hours: v.hours, domain: v.domain }, services_from_form: list || null, requests: plan.requests.map((q, n) => ({ n, asked: q.asked })), before: { home: wordsOf(renderPage(before, 'Home')).slice(0, 9000), settings: { ...settingsOf(r.spec, first), photos: was } }, after: { ...this.words(pages), settings: { ...settingsOf(out.spec, order), ...(out.spanish ? { spanish_pages: order.pages.length + 1 } : {}), photos: Object.fromEntries(['hero', 'about', 'end'].map(k => [k, ctx.photos[k]?.alt || (ctx.photos[k] ? 'a photo they sent' : '')])), only_their_photos: !!out.brief.ownOnly } } }); return c; });
+      requests = score(plan, out, chk.results); for (const q of requests) if (/they paid for \d+ pages/.test(q.note) && q.state !== 'done') q.need = true;
+      if (list && out.missed.has('services')) requests.push({ asked: 'The list of services on the form', state: 'custom', note: out.missed.get('services') });
+      requests.push(...chk.missing.slice(0, 8).map(t => ({ asked: tidy(t, 300), state: 'custom', note: '' })), ...chk.broken.slice(0, 8).map(t => ({ asked: tidy(t, 300), state: 'custom', note: 'Something went wrong here while the other changes were made. Put it right, or answer fine when the page is already as they asked.', slip: true })));
+      const jobs = requests.map((q, n) => ({ ...q, n })).filter(q => q.state !== 'done' && !q.need); if (jobs.length) { const st = await this.make(r, { x, order, site, jobs, wrote: v.notes, known, said, key, pay, t0 }); this.scored(requests, jobs, st); x.made = st.kept; broken = st.flags.map(t => `Look at this: ${tidy(t, 240)}`); }
+      broken.push(...requests.filter(q => q.slip && !['done', 'other'].includes(q.state)).map(q => `Look at this: ${q.asked}`)); requests = requests.filter(q => !q.slip);
     }
-    return { ...r.full, es: null, memo: null, status: 'ready', key, at: Date.now(), ms: Date.now() - t0, usd, ...x, order, site, requests, missing, broken: [...broken, ...left, ...look.broken], open: look.open, why: '' };
+    if (out.spanish) { // last, from the finished pages, so both versions say the same
+      const list = phrases(siteFiles({ ...x, es: {} }, order, site, o), [sb.business]), w = await step('spanish', async () => { const t = await translate(q => ai.spanish(q), list, sb.business); return { usd: t.usd, data: t }; });
+      if (w.left.length <= list.length / 20) x.es = w.words; else plan.requests.forEach((q, i) => { if (q.steps.includes('spanish')) Object.assign(requests[i], { state: 'cannot', note: 'The translation did not pass our checks. Build it again.' }); });
+      if (x.es && w.left.length) left.push(`Still in English on the Spanish pages: ${w.left.slice(0, 6).join(' / ')}`); }
+    const look = inspect(x, order, siteFiles(x, order, site, o), '/s'); await this.ctx.storage.delete(['draft', 'make']);
+    return { ...r.full, es: null, made: null, memo: null, status: 'ready', key, at: Date.now(), ms: Date.now() - t0, usd: memo.usd, ...x, order, site, requests, missing, broken: [...broken, ...left, ...look.broken], open: look.open, why: '' };
+  }
+  words(pages) { return Object.fromEntries(Object.entries(pages).filter(([n]) => n.endsWith('.html') && n !== '404.html' && !n.startsWith('es/')).map(([n, h]) => [n.replace(/\/?index\.html$/, '') || 'home', wordsOf(h).slice(0, 9000)])); }
+  // Saves the site as it stands at an address only our browser knows, and opens it there.
+  async shoot(r, x, order, site, made, page, device, tests = [], keep = null) {
+    if (this.env.DEV === '1' && this.env.SAMPLE_SHOT) return { probe: { tests: tests.map(t => ({ i: t.i, why: '' })), layout: [], errors: [] }, pics: [] };
+    if (!this.env.BROWSER || this.env.PICTURES !== '1') return null; const id = token(20); await this.ctx.storage.put('draft', { id, x: { brief: x.brief, spec: x.spec, edit: x.edit, made }, order, site });
+    return browse(this.env, { url: `${r.origin}/draft/${id}/${page === 'Home' ? '' : `${pageSlug(page)}/`}`, device, tests, keep, label: `${page}, ` });
+  }
+  // The builder (maker.js) for everything that has no ready-made tool. `make` keeps the talk, so a restart carries on where it stopped.
+  async make(r, { x, order, site, jobs, wrote, known, said, key, pay, t0, kept = [] }) {
+    const ai = getAi(this.env), had = await this.ctx.storage.get('make'), st = had?.key === key ? had.st : { kept }, old = new Set(kept.map(p => p.n)), names = Object.fromEntries(siteBrief(x.brief, order).pages.map(p => [p, p === 'Home' ? 'index.html' : `${pageSlug(p)}/index.html`]));
+    const files = (made, o) => siteFiles({ ...x, made, es: null }, order, site, o), draw = made => { const fails = [], f = files(made, { base: '/s', assets: '', fails }); return { files: f, fails, broken: inspect(x, order, f, '/s').broken.filter(b => !was.includes(b)) }; }, was = inspect(x, order, files(kept, { base: '/s', assets: '' }), '/s').broken;
+    const phone = order.noPhone ? '' : order.phone || x.brief.phone || '', save = async () => { const v = { key, st }; if (JSON.stringify(v).length < 1_900_000) await this.ctx.storage.put('make', v); };
+    const again = async f => { for (let i = 0; ; i++) try { const a = await f(); await pay(a.usd); return a; } catch (e) { if (e?.usd) await pay(e.usd); if (i || !e?.usd) throw e; } };
+    try {
+      return await makeAll({ jobs: jobs.map(q => ({ n: q.n, asked: q.asked, note: q.note })), st, save, draw, cap: +(this.env.MAKE_CAP_USD || 1.5), ctx: { known, said: `${said} ${phone}`, media: x.brief.media, digits: `${said} ${phone}`.replace(/\D/g, ''), address: order.address, pages: Object.keys(names) },
+        prompt: () => makePrompt({ files: files(kept, { base: '@site', assets: '@files' }), names, wrote, jobs: jobs.map(q => ({ n: q.n, asked: q.asked, note: q.note || undefined })), brief: x.brief, spec: x.spec, order }),
+        ask: talk => again(() => ai.make(talk)), shoot: (made, page, device, tests, keep) => this.shoot(r, x, order, site, made, page, device, tests, keep),
+        look: ({ pieces, files: f, pics }) => again(() => ai.checkChanges({ pics, owner_wrote: wrote, requests: pieces.map(p => ({ n: p.n, asked: jobs.find(q => q.n === p.n).asked })), closest_possible: pieces.filter(p => p.state === 'close').map(p => ({ n: p.n, sentence_to_the_owner: p.tell })), tested: pieces.flatMap(p => p.tests.map(t => ({ n: p.n, ...t }))), after: this.words(f) })),
+        later: async () => { if (Date.now() - t0 > 6 * 60_000) { await save(); throw Object.assign(new Error('carry on in a moment'), { pause: true }); } } });
+    } catch (e) { if (e?.pause) throw e; console.error('builder', r.slug, e?.name, e?.message); st.kept ||= kept; st.flags ||= []; st.out ||= {}; for (const q of jobs) if (!st.out[q.n] || !st.kept.some(p => p.n === q.n)) st.out[q.n] = { ok: false, why: `The AI stopped before this was done: ${tidy(String(e?.message || e), 160)}` }; return st; }
+  }
+  scored(requests, jobs, st) { for (const q of jobs) { const o = st.out[q.n] || { ok: false, why: 'We ran out of tries before this was done.' }; Object.assign(requests[q.n], o.ok ? { state: 'done', note: '', built: true } : o.close ? { state: 'other', note: o.tell, built: true } : o.need ? { state: 'unsure', need: true, note: o.tell, tell: o.tell } : { state: 'cannot', note: o.why }); } }
+  // One more change on a site that is already built, typed on our order page. Nothing else on the site is touched.
+  async startFix(r, what) {
+    what = tidy(what.replace(/[\u0000-\u001f<>]/g, ' '), 1500); if (!what || r.full?.status !== 'ready') return;
+    r.fixes = [...(r.fixes || []), what]; r.full = { ...r.full, status: 'building', fix: what, fixAt: Date.now(), tries: 0, wait: 0 }; await this.save(r); await this.ctx.storage.setAlarm(Date.now() + 500);
+  }
+  async fixFull(r) {
+    const f = r.full, t0 = Date.now(), v = answers(r.brief, orderOf(r), this.answers(r)), wrote = [v.notes, ...r.fixes].filter(Boolean).join('\n'), had = [v.hours, v.address, v.phone, f.brief.about, f.brief.business, f.brief.city, f.spec.services.items.map(x => `${x.name} ${x.price || ''}`).join(' ')], requests = [...f.requests, { asked: f.fix, state: 'custom', note: '' }], jobs = [{ ...requests.at(-1), n: requests.length - 1 }];
+    const said = [wrote, ...had].join(' \n ').toLowerCase().replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' '), known = `${siteKnown(f.brief, f.order, f.edit, r.site)} | ${knownText({ business: `${wrote} ${had.join(' ')}`, city: '', trade: '', about: '', pages: [], media: [] })}`, x = { brief: f.brief, spec: f.spec, edit: f.edit };
+    const kept = (f.made || []).map((p, i) => ({ ...p, n: -1 - i })); let usd = 0; const st = await this.make(r, { x, order: f.order, site: f.site, jobs, wrote, known, said, key: `fix ${f.fixAt}`, kept, t0, pay: async u => { usd += u; r.usd += u; if (u) await ledger(this.env).spent(u); } }); this.scored(requests, jobs, st); x.made = st.kept;
+    let es = f.es; if (es) { const list = phrases(siteFiles({ ...x, es: {} }, f.order, f.site, { base: '/s', assets: '' }), [f.brief.business]).filter(k => !(k in es)); if (list.length) { const t = await translate(q => getAi(this.env).spanish(q), list, f.brief.business); usd += t.usd; r.usd += t.usd; await ledger(this.env).spent(t.usd); es = { ...es, ...t.words }; } }
+    await this.ctx.storage.delete(['draft', 'make']); return { ...f, ...x, es, requests, fix: '', status: 'ready', at: Date.now(), usd: (f.usd || 0) + usd, broken: [...f.broken, ...st.flags.map(t => `Look at this: ${tidy(t, 240)}`)] };
   }
   // Two emails after a payment, each sent once. One that fails is tried again by the alarm, after 1, 5, 25 minutes and then every 2 hours, until it goes out.
   async tellPaid(r) {

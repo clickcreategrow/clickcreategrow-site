@@ -11,11 +11,13 @@ import { placePhotos } from '../src/render.js';
 import { problems } from '../src/check.js';
 import { carryOut, score, planPrompt, wordsOf, prove } from '../src/changes.js';
 import { phrases, toSpanish, translate, goodLine } from '../src/spanish.js';
+import { vet } from '../src/maker.js';
+import { embedOf } from '../src/parts.js';
 import { liveMessage } from '../src/email.js';
 import { cleanOrder, siteBrief, siteKnown, normalizeSite, homeOf, siteFiles, inspect } from '../src/site.js';
 
 const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url)));
-const none = { requests: [], words: [], services: [], colors: { change: false, brand: '', second: '', page: 'same' }, letters: '', layout: [], top_form: 'same', list_first: false, spanish: false, corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], links: [], phone: '', hours: [], address: '', pages: [], page_wishes: [] };
+const none = { requests: [], words: [], services: [], colors: { change: false, brand: '', second: '', page: 'same' }, letters: '', layout: [], top_form: 'same', list_first: false, spanish: false, corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], embeds: [], forms: [], links: [], phone: '', hours: [], address: '', pages: [], page_wishes: [] };
 export function setup(n, asks) {
   const l = J(`./samples/${n}.json`), brief = makeBrief({ ...l, link: '' }); brief.look = chooseLook(brief, [], n); const spec = normalize(l.sample, brief), order = cleanOrder({ notes: asks, phone: brief.phone }, brief, spec);
   return { brief, spec, known: siteKnown(brief, order), said: asks.toLowerCase(), order };
@@ -44,9 +46,9 @@ test('what was not asked for or not given is refused and goes on our list', () =
   assert.equal(out.did.size, 0); assert.ok(!JSON.stringify(out.spec).includes('javascript:'));
 });
 test('a request is done only when it landed and the second look agrees', () => {
-  const q = (answer, steps, note = '') => ({ asked: 'x', answer, steps, note }), plan = { requests: [q('done', ['colors']), q('done', []), q('done', ['phone']), q('done', ['colors', 'phone']), q('cannot', [], 'Needs a booking system.'), q('done', ['colors']), q('done', ['colors']), q('done', ['made-up'])] }, done = { did: new Set(['colors']), missed: new Map([['phone', 'they never gave that number']]) };
+  const q = (answer, steps, note = '') => ({ asked: 'x', answer, steps, note }), plan = { requests: [q('done', ['colors']), q('done', []), q('done', ['phone']), q('done', ['colors', 'phone']), q('custom', [], 'Needs a booking system.'), q('done', ['colors']), q('done', ['colors']), q('done', ['made-up'])] }, done = { did: new Set(['colors']), missed: new Map([['phone', 'they never gave that number']]) };
   const v = plan.requests.map((_, n) => ({ n, met: n === 5 ? 'no' : 'yes', why: n === 5 ? 'Still blue.' : '' })).filter(x => x.n !== 6);
-  assert.deepEqual(score(plan, done, v).map(x => x.state), ['done', 'unsure', 'cannot', 'partly', 'cannot', 'cannot', 'unsure', 'cannot']);
+  assert.deepEqual(score(plan, done, v).map(x => x.state), ['done', 'unsure', 'cannot', 'partly', 'custom', 'cannot', 'unsure', 'cannot']);
   assert.ok(score(plan, done, v).every(x => x.state === 'done' || x.note));
 });
 test('the plan request holds what they wrote and the page they saw', () => {
@@ -100,4 +102,20 @@ test('the first photo shows the trade, and the photo row does not show the same 
   const l = J('./samples/plumber.json'), top = (tops, used = []) => { const b = makeBrief({ ...l, link: '' }); b.look = chooseLook(b, [], 'x'); b.usedTops = used; return normalize({ ...l.sample, tops }, b).look.top; };
   assert.equal(top(['plumb-6', 'plumb-21', 'plumb-13']), 'plumb-21'); for (const t of [['plumb-6'], ['plumb-13', 'plumb-1'], []]) assert.ok(!dullTop(top(t), 'Plumbing'), t.join()); assert.ok(!dullTop(top(['plumb-21'], ['plumb-21']), 'Plumbing')); assert.ok(!dullTop('build-9', 'Kitchen remodeling'));
   const s = setup('kitchen', ''), g = placePhotos(s.brief, s.spec).gallery.map(p => p.name); assert.equal(new Set(g).size, g.length); assert.ok(g.slice(0, 2).filter(n => /burger/i.test(PHOTOS[n][0])).length < 2, g.join());
+});
+
+test('their own video, booking page, post, and the forms to book and to order', () => {
+  const asks = 'Show our video https://www.youtube.com/watch?v=aqz-KE-bpKQ and our booking page calendly.com/dulcemiga/cake-tasting. Order through toasttab.com/local/order/dulce-miga. I want people to order on the site.', s = setup('bakery', asks), e = (what, ...items) => ({ title: 'Have a look', text: '', after: 'about', items, what });
+  const out = run(s, { embeds: [e('video', 'https://www.youtube.com/watch?v=aqz-KE-bpKQ'), e('booking', 'calendly.com/dulcemiga/cake-tasting'), e('order', 'toasttab.com/local/order/dulce-miga'), e('video', 'https://youtu.be/madeUpVideo')], forms: [{ kind: 'order', title: 'Order ahead', text: 'We confirm your order with you.', after: 'services' }] });
+  assert.deepEqual([...out.missed.keys()], ['embeds:3']); const { files, look } = build(s, out, asks), h = files['index.html'], plan = { ...none, requests: [] }; prove(plan, out, files); assert.deepEqual([...out.missed.keys()], ['embeds:3']); assert.deepEqual(look.broken, []);
+  assert.match(h, /youtube-nocookie\.com\/embed\/aqz-KE-bpKQ"/); assert.match(h, /src="https:\/\/calendly\.com\/dulcemiga\/cake-tasting"/); assert.match(h, /href="https:\/\/toasttab\.com\/local\/order\/dulce-miga"[^>]*>Order online/); assert.equal((h.match(/data-item="/g) || []).length, out.spec.services.items.length); assert.match(h, /name="company"/);
+  for (const u of ['https://evil.example/embed/x', 'https://youtube.com/redirect?q=x', 'https://calendly.com/a/b/c?x="']) assert.equal(embedOf(u), null);
+});
+test('a piece built by the AI is read before it goes near the site', () => {
+  const ctx = { known: 'dulce miga call 305 555 0142', said: 'instagram.com/dulceymiga 120 palm ave', media: [{ type: 'image/png' }], digits: '3055550142', address: '120 Palm Ave, Hialeah', pages: ['Home', 'Menu'] }, ok = { n: 0, state: 'made', tell: '', css: '', js: '', tests: [{}], look_at: [], edits: [] }, html = (h, o = {}) => vet({ ...ok, edits: [{ page: 'Home', how: 'after', at: 'p-hero', html: h }], ...o }, ctx);
+  for (const h of ['<section id="m-a"><h2>Come in</h2><a href="tel:+13055550142">Call</a><a href="https://instagram.com/dulceymiga">Instagram</a><a href="@site/menu/#cakes">Menu</a><img src="@files/media/0" alt="Us"></section>', '<p><a href="https://www.google.com/maps/search/?api=1&amp;query=120+Palm+Ave%2C+Hialeah">Map</a></p>', '<form class="ask" data-ask><label>Name<input name="name"></label><label>Phone<input name="phone"></label><button>Send</button></form>']) assert.deepEqual(html(h), [], h);
+  for (const h of ['<script>x</script>', '<p onclick="x()">a</p>', '<a href="javascript:x">a</a>', '<a href="https://evil.example/x">a</a>', '<a href="mailto:a@b.co">a</a>', '<a href="tel:+17865550000">a</a>', '<img src="https://x.co/a.png" alt="a">', '<img src="@files/media/3" alt="a">', '<iframe src="https://evil.example"></iframe>', '<p>Rated 5 stars</p>', '<div><p>a</div>', '<form data-ask><input name="name"></form>', '<p id="p-hero">a</p>', '<p>One \u2014 two</p>']) assert.ok(html(h).length, h);
+  for (const js of ['fetch("/change")', 'window["ev"+"al"]("x")', 'top.location="x"', 'document.cookie', 'e.innerHTML="<b>"', 'location.href="x"', 'e.textContent="This is a whole new sentence"']) assert.ok(html('<p>a</p>', { js }).length, js);
+  assert.deepEqual(html('<p>a</p>', { js: "var e=document.querySelector('.m-a .m-b');if(!e)return;e.style.top=e.getBoundingClientRect().top+'px';e.parentNode.classList.toggle('m-on')", css: '.m-a::before{content:""}@media(min-width:900px){.m-a{top:0}}' }), []);
+  for (const css of ['@import "x";', '.m-a{background:url(https://x.co/a)}', '.m-a{color:red', '</style>']) assert.ok(html('<p>a</p>', { css }).length, css);
 });
