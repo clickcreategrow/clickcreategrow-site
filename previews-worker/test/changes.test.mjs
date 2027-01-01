@@ -72,7 +72,7 @@ test('a price list added to the home page is on the full list too, and no page t
 });
 test('their own page says which changes are in and which are not, without our notes', () => {
   const s = setup('plumber', ''), h = setupPage({ base: '', brief: s.brief, cart: { monthly: 200, lines: [{ key: 'web' }] }, setup: { sent: 1 }, full: { status: 'ready', requests: [{ asked: 'new color', state: 'done', note: '' }, { asked: 'Spanish version', state: 'cannot', note: 'SECRET NOTE' }] } }).html;
-  assert.match(h, /Done<[^]*new color[^]*still looking[^]*Spanish version/); assert.ok(!/SECRET/.test(h));
+  assert.match(h, /Changes we made<[^]*new color[^]*Still open[^]*Spanish version/); assert.ok(!/SECRET/.test(h));
 });
 test('a step that is not really on the finished page is taken back', () => {
   const s = setup('bakery', 'call 305-555-0199'), plan = { ...none, list_first: true, phone: '305-555-0199', requests: [{ asked: 'new number', answer: 'done', steps: ['phone'], note: '' }, { asked: 'menu first', answer: 'done', steps: ['list_first'], note: '' }] }, out = run(s, plan), { files } = build(s, out, 'call 305-555-0199');
@@ -91,6 +91,6 @@ test('the Spanish version: every page, same numbers, a switch both ways, and no 
   assert.ok(!goodLine('Call 305-555-0142', 'Llame al 305-555-0143')); assert.ok(!goodLine('From $95', 'Desde')); assert.ok(goodLine('From $95', 'Desde $95'));
 });
 test('the ready email says what is done and what is still open, never our notes', () => {
-  const s = setup('plumber', ''), m = liveMessage({}, { brief: s.brief, origin: 'https://x', full: { status: 'ready', requests: [{ asked: 'new color', state: 'done', note: '' }, { asked: 'live chat', state: 'cannot', note: 'SECRET' }] } }, 'https://x/site/', false);
-  for (const t of [m.html, m.text]) { assert.match(t, /new color[^]*not done with this one yet[^]*live chat/); assert.ok(!/SECRET/.test(t)); } assert.ok(!/Still open/.test(liveMessage({}, { brief: s.brief, origin: 'https://x' }, 'https://x/', false).html));
+  const s = setup('plumber', ''), m = liveMessage({}, { brief: s.brief, origin: 'https://x', key: 'KK', full: { status: 'ready', order: { left: ['Our work: needs at least 3 of their own photos first. A page called About is there until they send them.', 'Blog: over the 4 pages they have.'] }, requests: [{ asked: 'the story of my mom', state: 'unsure', need: true, note: '' }, { asked: 'new color', state: 'done', note: '' }, { asked: 'live chat', state: 'cannot', note: 'SECRET' }] } }, 'https://x/site/', false);
+  for (const t of [m.html, m.text]) { assert.match(t, /Changes we made[^]*new color[^]*We need this from you[^]*Our work page: at least 3 photos[^]*the story of my mom[^]*setup\?k=KK[^]*Still open[^]*live chat/); assert.ok(!/SECRET|website is finished|Blog/.test(t)); } assert.ok(!/Still open/.test(liveMessage({}, { brief: s.brief, origin: 'https://x' }, 'https://x/', false).html));
 });

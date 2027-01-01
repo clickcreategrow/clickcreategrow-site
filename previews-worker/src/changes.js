@@ -147,7 +147,7 @@ export function score(plan, done, verdicts = null) {
     if (state === 'done' && q.answer === 'done' && !q.steps.length) { state = 'unsure'; note = 'It says done, but nothing in the plan does it.'; }
     if (state !== 'cannot' && (why.length || lost.length)) { state = q.steps.some(k => done.did.has(k)) ? 'partly' : 'cannot'; note = [note, why.length ? `Not done: ${why.join('; ')}.` : 'A step did not go through.'].filter(Boolean).join(' '); }
     if (state === 'done' && verdicts && !(v?.met === 'yes')) { state = v?.met === 'no' ? 'cannot' : v?.met === 'partly' ? 'partly' : 'unsure'; note = clean(v?.why, 300) || 'The second check could not confirm it.'; }
-    return { asked, state, note };
+    return { asked, state, note, ...(state !== 'done' && q.answer === 'unsure' ? { need: true } : {}) };
   });
 }
 export const CHECK_SCHEMA = obj({ results: arr(obj({ n: { type: 'integer' }, met: pick(['yes', 'partly', 'no', 'cant_tell']), why: S })), missing: arr(S), broken: arr(S) });

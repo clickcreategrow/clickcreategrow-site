@@ -1,7 +1,7 @@
 // Every email we send, all in one frame: our logo on top, one card, one main button. No person's name in the sender or the sign-off.
 // Customers get: their preview, one reminder on its last day (never after buying), one email per purchase, their finished site (only if they bought one).
 // The business inbox gets two kinds: a new preview and a new sale. Anything else that reaches it is a problem that needs a person.
-import { asksOf } from './setup.js';
+import { asksOf, OPEN_LINE, NEED_LINE } from './setup.js';
 import { esc } from './render.js';
 import { dollars, usd } from './prices.js';
 import { HOURS } from './setup.js';
@@ -57,9 +57,10 @@ export function paidMessage(env, r, c, at = Date.now()) {
 }
 // Only for someone who paid for a website and whose site is finished. Their own address, the real site, and nothing to do.
 export function liveMessage(env, r, url, pic, domain) {
-  const { done, open } = asksOf(r.full), later = `We are not done with ${open.length > 1 ? 'these' : 'this one'} yet. We will write to you about ${open.length > 1 ? 'them' : 'it'}:`, ul = a => `<ul style="margin:0 0 16px;padding-left:22px">${a.map(x => `<li style="margin:0 0 6px">${esc(x)}</li>`).join('')}</ul>`;
-  const b = r.brief, name = first(b), at = domain || url.replace(/^https?:\/\/|\/.*$/g, ''), hi = domain ? `${name ? `Hi ${name}, your` : 'Your'} website is finished and online at ${at}.` : `${name ? `Hi ${name}, your` : 'Your'} website is finished. Have a look.`, title = domain ? 'Your website is live' : 'Your website is ready';
-  return { subject: `${title}, ${name || b.business}`, text: plain([hi, url, done.length && `Your changes, done:\n${done.map(x => `- ${x}`).join('\n')}`, open.length && `${later}\n${open.map(x => `- ${x}`).join('\n')}`, 'ClickCreateGrow']), html: frame(title, p(domain ? `${esc(hi.slice(0, -at.length - 1))}<b>${esc(at)}</b>.` : esc(hi)) + picture(r, url, pic) + button(['Visit my website', url]) + (done.length ? h2('Your changes') + ul(done) : '') + (open.length ? h2('Still open') + p(esc(later)) + ul(open) : '')) };
+  const { done, need, open } = asksOf(r.full), ul = a => `<ul style="margin:0 0 16px;padding-left:22px">${a.map(x => `<li style="margin:0 0 6px">${esc(x)}</li>`).join('')}</ul>`, form = `${r.origin}/setup?k=${r.key}`, all = !need.length && !open.length;
+  const b = r.brief, name = first(b), at = domain || url.replace(/^https?:\/\/|\/.*$/g, ''), your = name ? `Hi ${name}, your` : 'Your', hi = domain ? `${your} website is ${all ? 'finished and ' : ''}online at ${at}.` : all ? `${your} website is finished. Have a look.` : `${your} website is ready to look at. A few things are still open, they are listed below.`, title = domain ? 'Your website is live' : 'Your website is ready';
+  const part = (t, a, l, go) => a.length ? h2(t) + (l ? p(esc(l)) : '') + ul(a) + (go ? quiet(go) : '') : '', flatPart = (t, a, l, go) => a.length && [`${t}:`, l, ...a.map(x => `- ${x}`), go && go.join(': ')].filter(Boolean).join('\n'), parts = [['Changes we made', done], ['We need this from you', need, NEED_LINE, ['Open my form', form]], ['Still open', open, OPEN_LINE]];
+  return { subject: `${title}, ${name || b.business}`, text: plain([hi, url, ...parts.map(x => flatPart(...x)), 'ClickCreateGrow']), html: frame(title, p(domain ? `${esc(hi.slice(0, -at.length - 1))}<b>${esc(at)}</b>.` : esc(hi)) + picture(r, url, pic) + button(['Visit my website', url]) + parts.map(x => part(...x)).join('')) };
 }
 
 /* ---------- to the business inbox ---------- */
