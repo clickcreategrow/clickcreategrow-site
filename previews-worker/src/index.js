@@ -624,9 +624,10 @@ export class Preview extends DurableObject {
   words(pages) { return Object.fromEntries(Object.entries(pages).filter(([n]) => n.endsWith('.html') && n !== '404.html' && !n.startsWith('es/')).map(([n, h]) => [n.replace(/\/?index\.html$/, '') || 'home', wordsOf(h).slice(0, 9000)])); }
   // Saves the site as it stands at an address only our browser knows, and opens it there.
   async shoot(r, x, order, site, made, page, device, tests = [], keep = null) {
-    if (this.env.DEV === '1' && this.env.SAMPLE_SHOT) return { probe: { tests: tests.map(t => ({ i: t.i, why: '' })), layout: [], errors: [] }, pics: [] };
-    if (!this.env.BROWSER || this.env.PICTURES !== '1') return null; const id = token(20); await this.ctx.storage.put('draft', { id, x: { brief: x.brief, spec: x.spec, edit: x.edit, made }, order, site });
-    return browse(this.env, { url: `${r.origin}/draft/${id}/${page === 'Home' ? '' : `${pageSlug(page)}/`}`, device, tests, keep, label: `${page}, ` });
+    const pretend = this.env.DEV === '1' && this.env.SAMPLE_SHOT;
+    if (!pretend && (!this.env.BROWSER || this.env.PICTURES !== '1')) return null; const id = token(20); await this.ctx.storage.put('draft', { id, x: { brief: x.brief, spec: x.spec, edit: x.edit, made }, order, site });
+    const url = `${r.origin}/draft/${id}/${page === 'Home' ? '' : `${pageSlug(page)}/`}`; if (pretend) { const h = await (await fetch(url)).text(); return h.includes('__ccg') && made.every(p => p.edits.every(e => !e.html || h.includes(e.html.slice(0, 30)))) ? { probe: { tests: tests.map(t => ({ i: t.i, why: '' })), layout: [], errors: [] }, pics: [] } : null; }
+    return browse(this.env, { url, device, tests, keep, label: `${page}, ` });
   }
   // The builder (maker.js) for everything that has no ready-made tool. `make` keeps the talk, so a restart carries on where it stopped.
   async make(r, { x, order, site, jobs, wrote, known, said, key, pay, t0, kept = [] }) {
