@@ -1103,7 +1103,7 @@ html.pp-open,html.pp-open body{overflow:hidden}
 .ppqs ul{list-style:none;margin:0;padding:0}.ppqs li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:16px}.ppqs li em{font-style:normal;color:#6e6e73;white-space:nowrap}
 .ppqs b{display:block;margin-top:8px;padding-top:10px;border-top:1px solid #e5e5ea;font-size:15px}
 .ppqgo{width:100%;min-height:54px;font-size:17px;margin:6px 0 12px;justify-content:center}.ppqgo[disabled]{opacity:.6}
-.ppq .gpdone{text-align:center;padding-top:20px}#ppqok:focus{outline:0}
+.ppq .gpdone{text-align:center;padding-top:20px}#ppqok:focus,.gps:focus{outline:0}
 .ppacts{display:flex;gap:10px}.ppacts .btn{border-radius:999px;min-height:48px}
 .ppsend.dis,#ppsend.dis{opacity:.45;pointer-events:none}
 @media(max-width:1000px){.ppr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ppa{grid-column:1/-1}.ppd{grid-column:1/-1;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 16px}.ppadd{margin:0 0 0 auto}}
@@ -1113,6 +1113,7 @@ html.pp-open,html.pp-open body{overflow:hidden}
 .ppsz{display:flex;gap:6px}.ppsz button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:56px;min-height:48px;padding:4px 10px;border-radius:10px;border:1.5px solid #d2d2d7;background:#fff;color:#1d1d1f;font:600 14px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;cursor:pointer}.ppsz button span{font-weight:400;font-size:12.5px;color:#6e6e73}.ppsz button[aria-pressed=true]{border-color:#2563EB;color:#2563EB;background:#f5f8ff}.ppsz button[aria-pressed=true] span{color:#2563EB}
 @media(max-width:1000px){.ppd small,.ppd .ppsz{flex-basis:100%}}
 @media(max-width:600px){.pplogo img{height:24px}.ppx{padding:0 12px 0 8px;font-size:14px}.pptop{height:56px}}
+@media(max-width:345px){.pplogo img{height:19px}.ppx{padding:0 10px 0 6px;font-size:13px}}
 .lead .w1::after,.lead .w2::after,.lead .w3::after{display:none}
 
 /* thinner top bar (Jordan 2026-12-28): one height, ~56px */
@@ -1425,6 +1426,7 @@ html.lk-white .stw{color:#1d1d1f}html.lk-navy .stw{color:#F4F6FA}
 .gpback{min-height:48px;padding:0 6px;background:none;border:0;font:600 16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1d1d1f;cursor:pointer;visibility:hidden}
 .gpnav .btn{min-height:52px;padding:0 30px;font-size:17px}
 .gpnav .btn[disabled]{opacity:.6;cursor:progress}
+.gpfix{border:0;background:none;padding:8px 4px;margin:-8px 0;font:inherit;font-weight:700;color:#2563EB;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .gpdone,.gpfail{text-align:center}.gpdone .gpl,.gpfail .gpl{margin-inline:auto;max-width:36ch}
 .gpok{width:64px;height:64px;margin:0 auto 20px;border-radius:50%;background:#2563EB;display:grid;place-items:center}.gpok svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .gpacts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:14px}
@@ -1709,7 +1711,7 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
       <li><b class="ph-only">$200</b><span class="ph-only">a month, up to 4 pages</span><span class="dk-only">Up to 4 pages you pick</span></li>
       <li><b class="ph-only">Free</b><span class="ph-only">home page preview, no card</span><span class="dk-only">Free home page preview, no card</span></li>
       <li><b class="ph-only">Yours</b><span class="ph-only">domain, in your name</span><span class="dk-only">Your domain, in your name</span></li>
-      <li>Unlimited changes by text</li>
+      <li>Unlimited changes by email</li>
       <li>Hosting and security included</li>
       <li>No contract, cancel anytime</li>
     </ul>
@@ -1831,7 +1833,7 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
         <p>Not a template. A site designed around your trade, your area and your customers, hosted and kept up to date for you.</p>
         <div class="cols2">
           <div><h4>How it works</h4><ol class="mini-steps"><li>Get your free preview</li><li>Tell us what to change</li><li>Go live on your own domain</li></ol></div>
-          <div><h4>What you get</h4><ul class="mini-ticks"><li>Home plus 3 pages picked for your business</li><li>Your domain, in your name</li><li>Hosting and security</li><li>Unlimited changes by text</li><li>Monthly report: calls, forms, visits</li></ul></div>
+          <div><h4>What you get</h4><ul class="mini-ticks"><li>Home plus 3 pages picked for your business</li><li>Your domain, in your name</li><li>Hosting and security</li><li>Unlimited changes by email</li><li>Monthly report: calls, forms, visits</li></ul></div>
         </div>
         <a class="btn pri" href="#builder">Get website preview</a>
       </div>
@@ -2006,7 +2008,7 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
 <div class="stp" id="stp1" data-i="1" role="group" aria-label="Missed-call text back"><div class="stt"><span class="stk">Missed-call text back</span><p class="stq"><b>62%</b> of calls to small businesses went unanswered in a 30-day study.</p><cite><a href="https://411locals.us/small-business-owners-dont-answer-62-of-phone-calls/" rel="noopener" target="_blank">411 Locals call study, 85 businesses</a></cite><p class="sts">Texts get seen fast: 87% of people check a new text within 15 minutes (EZ Texting, 2026).</p><p class="stw"><b>What we do:</b> When you can't pick up, the caller gets a text from your number, so the job doesn't go to the next name on Google.</p></div><div class="stv" aria-hidden="true"><span class="stv-phone"><span class="zph"><span class="zsb"><b>9:41</b><i></i></span><span class="zhd"><span class="zav">L</span><b>Lucia's Pizzeria</b><small>Text message</small></span><span class="zth"><span class="zsys">Missed call · Today 2:14 PM</span><span class="zin">Sorry we missed your call! This is Lucia's Pizzeria. Reply 1 for a call back at 3 PM, or 2 for 5 PM.</span><span class="zout">2</span><span class="zin">Got it. We'll call you at 5 PM. Talk soon!</span><span class="zdl">Delivered</span></span></span><span class="zex">Example conversation</span></span></div></div>
 <div class="stp" id="stp2" data-i="2" role="group" aria-label="Lead finder"><div class="stt"><span class="stk">Lead finder</span><p class="stq"><b>82%</b> of business buyers accept meetings, at least sometimes, with sellers who reach out.</p><cite><a href="https://www.td.org/insights/what-works-when-trying-to-create-sales-discussions" rel="noopener" target="_blank">RAIN Group, 488 B2B buyers</a></cite><p class="sts">Most businesses are open to a good offer. They just have to hear about it.</p><p class="stw"><b>What we do:</b> We find businesses that fit what you sell, write each one a personal email, and forward every reply to you.</p></div><div class="stv" aria-hidden="true"><span class="stv-mail"><span class="zmw"><span class="zmt"><i></i><i></i><i></i><b>Inbox</b></span><span class="zmh"><span class="zav">B</span><span><b>Office manager, Brickell Dental</b><small>to you · 9:42 AM</small></span></span><span class="zms">Re: Snacks for your break room</span><span class="zmb">Hi, thanks for reaching out. This sounds useful for our office. Can you call me Tuesday morning to go over options?</span><span class="zmq">On Mon, you wrote: Hi, I run a vending company in Miami and noticed your office...</span><span class="zma"><span>Reply</span><span>Forward</span></span></span><span class="zex">Example reply</span></span></div></div>
 <div class="stp" id="stp3" data-i="3" role="group" aria-label="Logo design"><div class="stt"><span class="stk">Logo design</span><p class="stq">Your logo goes on <b>everything</b>: your site, your Google listing, your cards and your truck.</p><p class="sts">One clear mark makes all of it look like the same business, and people remember what they see often.</p><p class="stw"><b>What we do:</b> We design a few options, refine the one you like, and send every file for print, web and social.</p></div><div class="stv" aria-hidden="true"><span class="stv-clone" data-from="art-logos"></span></div></div>
-<div class="stp" id="stp4" data-i="4" role="group" aria-label="Business cards"><div class="stt"><span class="stk">Business cards</span><p class="stq">A card is the <b>one thing</b> people take with them after they meet you.</p><p class="sts">It sits in a wallet or on a fridge long after the conversation ends.</p><p class="stw"><b>What we do:</b> We design them to match your site and logo, then print 100 and ship them to you for $49.</p></div><div class="stv" aria-hidden="true"><span class="stv-clone" data-from="art-cards"></span></div></div>
+<div class="stp" id="stp4" data-i="4" role="group" aria-label="Business cards"><div class="stt"><span class="stk">Business cards</span><p class="stq">A card is the <b>one thing</b> people take with them after they meet you.</p><p class="sts">It sits in a wallet or on a fridge long after the conversation ends.</p><p class="stw"><b>What we do:</b> We design them to match your site and logo, then print and ship them to you. 100 cards are $59.</p></div><div class="stv" aria-hidden="true"><span class="stv-clone" data-from="art-cards"></span></div></div>
 <div class="stp" id="stp5" data-i="5" role="group" aria-label="Merch"><div class="stt"><span class="stk">Merch</span><p class="stq"><b>79%</b> of U.S. consumers say they would think better of a business after getting a branded item from it.</p><cite><a href="https://members.asicentral.com/news/strategy/march-2026/asi-s-2026-ad-impressions-study-5-compelling-takeaways" rel="noopener" target="_blank">ASI Ad Impressions Study, 2026</a></cite><p class="sts">Shirts, hats and truck stickers keep your name in front of people every day.</p><p class="stw"><b>What we do:</b> We put your logo on the gear you need and get you a price before anything is ordered.</p></div><div class="stv" aria-hidden="true"><span class="stv-clone" data-from="art-gear"></span></div></div>
     </div>
   </div>
@@ -2117,7 +2119,7 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
       <tr><th scope="row">Do nothing<small>Customers who search find someone else.</small></th><td data-l="Upfront">$0</td><td data-l="Monthly">$0</td><td data-l="Contract">None</td><td data-l="Who does the work">Nobody</td></tr>
       <tr><th scope="row">Build it yourself<small>Site builders, templates, late nights.</small></th><td data-l="Upfront">$0</td><td data-l="Monthly">Builder fees</td><td data-l="Contract">Varies</td><td data-l="Who does the work">You</td></tr>
       <tr><th scope="row">Hire an agency<small>Good work, on their schedule.</small></th><td data-l="Upfront">Often thousands</td><td data-l="Monthly">Extra for hosting and changes</td><td data-l="Contract">Often</td><td data-l="Who does the work">Them, when they get to it</td></tr>
-      <tr class="us"><th scope="row">ClickCreateGrow<small>Built and run for you.</small></th><td data-l="Upfront">$0</td><td data-l="Monthly">$200</td><td data-l="Contract">None, cancel anytime</td><td data-l="Who does the work">Us. You text the changes.</td></tr>
+      <tr class="us"><th scope="row">ClickCreateGrow<small>Built and run for you.</small></th><td data-l="Upfront">$0</td><td data-l="Monthly">$200</td><td data-l="Contract">None, cancel anytime</td><td data-l="Who does the work">Us. You email the changes.</td></tr>
     </tbody>
   </table></div>
 </div></section>
@@ -2131,7 +2133,7 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
       <h3>Monthly</h3><p class="pfor">We build it, host it and keep it fresh.</p>
       <div class="price">$200<small> a month</small></div>
       <p class="plead">Nothing big up front, and you never touch a thing.</p>
-      <ul><li>Up to 4 pages you pick</li><li>Unlimited small changes by text</li><li>Hosting, security and your domain, covered</li><li>A business email at your domain, sent to your inbox</li><li>Help setting up your Google Business Profile</li><li>If anything breaks, we fix it</li><li>Monthly report: calls, form requests, visits</li></ul>
+      <ul><li>Up to 4 pages you pick</li><li>Unlimited small changes by email</li><li>Hosting, security and your domain, covered</li><li>A business email at your domain, sent to your inbox</li><li>Help setting up your Google Business Profile</li><li>If anything breaks, we fix it</li><li>Monthly report: calls, form requests, visits</li></ul>
       <div class="ptrade"><b>Good to know</b><p>Cancel anytime. The site comes down at the end of your last paid month, and your domain stays yours. Need more than 4 pages? Add up to 6 more at $30 each, one time (10 pages max).</p></div>
     </div>
     <div class="plan rv d2">
@@ -2156,8 +2158,8 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
     <details><summary>Is the preview really free?</summary><p>Yes. Tell us about your business and we build your home page and email it to you within 72 hours. It costs nothing and needs no card. If you love it, you start your plan and we build the rest of your pages.</p></details>
     <details><summary>Who owns the site and the domain?</summary><p>The domain is yours. It is registered in your name from day one. The website is part of your monthly plan: we build it, host it and keep it running for you. It isn't sold separately. If you ever leave, your domain goes with you and we help you move it.</p></details>
     <details><summary>I already have a website. Can you still help?</summary><p>Yes. We build you a new one and point your current domain at it, so your web address stays the same.</p></details>
-    <details><summary>Do I need to get on a call?</summary><p>No. Everything can happen by text or email. If you would rather talk, we can do that too.</p></details>
-    <details><summary>Can I change things later?</summary><p>As often as you need. Text us what to change, like new photos, prices or hours, and we update it for you.</p></details>
+    <details><summary>Do I need to get on a call?</summary><p>No. Everything can happen by email. If you would rather talk, we can do that too.</p></details>
+    <details><summary>Can I change things later?</summary><p>As often as you need. Email us what to change, like new photos, prices or hours, and we update it for you.</p></details>
     <details><summary>Will this get me on Google?</summary><p>Every site is built with the basics search engines look for: fast pages, clear titles, and your services and area spelled out. Nobody can honestly promise first place on Google, so we don't.</p></details>
     <details><summary>How do I know it's working?</summary><p>You get a short report each month with your visits, calls and form requests.</p></details>
     <details><summary>What happens if I cancel?</summary><p>You can cancel any month, no questions asked. The website comes down when your last paid month ends, and your domain stays yours.</p></details>
@@ -2268,7 +2270,7 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
         <div class="gpok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
         <h2>Got it. We're building your home page.</h2>
         <p class="gpl">We'll email the link to <b id="gpem"></b> within 72 hours. Love it? Start your plan and we build the rest of your site.</p>
-        <p class="gpwarn" id="gpfwarn" hidden>Your photos and videos didn't upload. Please reply to our email with them, or send them to <a href="https://ig.me/m/clickcreategrowco" target="_blank" rel="noopener">@clickcreategrowco</a> on Instagram.</p>
+        <p class="gpwarn" id="gpfwarn" hidden>Your <span id="gpfwhat">photos and videos</span> didn't upload. Please reply to our email with what's missing, or send it to <a href="https://ig.me/m/clickcreategrowco" target="_blank" rel="noopener">@clickcreategrowco</a> on Instagram.</p>
         <button type="button" class="btn pri" data-gclose>Back to site</button>
       </section>
       <section class="gps gpfail" data-g="8" tabindex="-1">
@@ -2276,7 +2278,7 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
         <p class="gpl">Your details are still here. It's usually a weak connection, so try again in a moment.</p>
         <div class="gpacts"><button type="button" class="btn pri" id="gpretry">Try sending again</button><a class="btn hsec" href="https://ig.me/m/clickcreategrowco" target="_blank" rel="noopener">Message us on Instagram</a></div>
         <p class="gpn">Still not working? <a id="gpmail" href="#">Email us your details</a> instead.</p>
-        <p class="gpn" id="gpfnote" hidden>Attach your photos and videos to that email, since they didn't upload.</p>
+        <p class="gpn" id="gpfnote" hidden>Attach your <span id="gpfnwhat">photos and videos</span> to that email too.</p>
       </section>
       <p class="gperr" id="gperr" role="alert"></p>
       <div class="gpnav" id="gpnav"><button type="button" class="gpback" id="gpback">Back</button><span class="gpnr"><button type="button" class="gplink gpskip" id="gpskip" hidden>Skip</button><button type="submit" class="btn pri" id="gpnext">Continue</button></span></div>
@@ -2288,14 +2290,14 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
   <div class="ppw">
     <header class="pph"><span class="kick">Pricing</span><h1 id="ppT">Pay for what you need. Nothing else.</h1><p>Start with a website and add the rest when you're ready. No contract, and monthly services cancel anytime. Pick what you want below and your total updates.</p></header>
     <div id="pprows"></div>
-    <p class="ppfine">Nothing is charged until you approve your work. Prices in US dollars.</p>
+    <p class="ppfine">Sending a request is free. You only pay if you decide to go ahead. Prices in US dollars.</p>
   </div>
   <div class="ppq" id="ppreq" hidden>
     <form class="ppqf" id="ppform" novalidate>
       <button type="button" class="gpback ppqb" id="ppqback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back to pricing</button>
       <div class="gps on" id="ppqa">
         <h2>Where should we reach you?</h2>
-        <p class="gpl">We'll email you back with next steps. Nothing is charged until you approve your work.</p>
+        <p class="gpl">We'll email you back with next steps. Sending this is free. You only pay if you decide to go ahead.</p>
         <div class="ppqs"><small>You picked</small><ul id="ppqlist"></ul><b id="ppqtot"></b></div>
         <label class="gpf"><span>Your name</span><input name="name" autocomplete="name" required></label>
         <label class="gpf"><span>Business name</span><input name="business" autocomplete="organization" required></label>
@@ -2308,7 +2310,7 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
       <div class="gps gpdone" id="ppqok" tabindex="-1">
         <div class="gpok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
         <h2>Got it. We'll be in touch.</h2>
-        <p class="gpl">We'll email <b id="ppqem"></b> with next steps. Nothing to pay until you approve your work.</p>
+        <p class="gpl">We'll email <b id="ppqem"></b> with next steps. You only pay if you decide to go ahead.</p>
         <button type="button" class="btn pri" data-close>Back to site</button>
       </div>
     </form>
@@ -2505,8 +2507,8 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  jv.addEventListener('input',upd);upd();}}
 /* how it works picker */
 {const box=document.querySelector('.hwpick');if(box){
- const HW={web:['See your home page free','Tell us your business name, what you do and what you like. We build your home page and email you the link within 72 hours.','Love it? We build the rest','Start your plan and we build your other pages, then put it all live on your own domain. After that, changes are just a text away.','Get website preview','#builder','$200 a month. No contract.'],
- mct:['We set it up on your number','When a call goes unanswered, the caller gets a text from your number with a few times to call back. You write the message.','Keep the job','They pick a time and it lands on your calendar with their name and number.','See pricing','#start','$50 a month, added to your website.',1],
+ const HW={web:['See your home page free','Tell us your business name, what you do and what you like. We build your home page and email you the link within 72 hours.','Love it? We build the rest','Start your plan and we build your other pages, then put it all live on your own domain. After that, changes are just an email away.','Get website preview','#builder','$200 a month. No contract.'],
+ mct:['We set it up on your number','When a call goes unanswered, the caller gets a text from your number with a few times to call back. You write the message.','Keep the job','They pick a time and it lands on your calendar with their name and number.','See pricing','#start','$70 a month, added to your website.',1],
  lead:['Tell us who you sell to','We build a short list of businesses in your area that fit what you sell.','Replies come to you','We write each one a personal email, send a few a day, and forward every reply to you.','See pricing','#start','$200 a month.',1],
  logo:['Pick from a few directions','We design a few options from what you tell us about your business.','Get your files','We refine the one you like, then send every file for print, web and social.','See pricing','#start','$100 one time.'],
  cards:['Approve them on screen','We design your cards to match your logo and site, and you see them before anything prints.','Shipped to your door','We print 100, 300 or 500 cards and ship them to you.','See pricing','#start','100 cards $59, 300 cards $75, 500 cards $89, shipping included.'],
@@ -2524,7 +2526,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
 {const D=$('pdemo');if(D){
  const ST=$('pstage'),SC=$('pscr'),VW=$('pvw'),TAP=$('ptap'),TY=$('pty'),HD=$('phd'),NT=$('pnt'),CAP=$('pcap');
  const G=!!window.GPHOTOS,B=G?{"go":[197,530,0,0,0,0],"biz":[197,360,22,334,349,52],"res":[197,435,29,399,335,72],"trade":[197,562,22,536,349,52],"n1":[304,725,236,699,135,52],"nm":[197,360,22,334,349,52],"em":[197,461,22,435,349,52],"send":[272,618,172,592,199,52]}:{"go":[197,530,0,0,0,0],"biz":[197,360,22,334,349,52],"city":[197,490,22,464,349,52],"trade":[197,591,22,565,349,52],"n1":[304,754,236,728,135,52],"nm":[197,360,22,334,349,52],"em":[197,461,22,435,349,52],"ph":[197,562,22,536,349,52],"send":[272,773,172,747,199,52]},HT=G?{"m0":659,"gm1":832,"gm2":832,"gm3":832,"gm4":832,"gm5":832,"gm6":724,"gm7":724,"gm8":659}:{"m0":659,"m1":860,"m2":860,"m3":860,"m4":860,"m5":880,"m6":880,"m7":659},S=G?[["cap","Tap Get website preview"],["tap","go"],["show","gm1"],["cap","Type your business name and city"],["cap","Type your business name, then pick it"],["tap","biz"],["type","biz","Barking Dog"],["clear"],["show","gm2"],["tap","res"],["show","gm3"],["cap","Say what you do, if you like"],["tap","trade"],["type","trade","Dog sitting and boarding"],["clear"],["show","gm4"],["cap","A logo is optional"],["show","gm5"],["cap","Tap Continue"],["tap","n1"],["show","gm6"],["cap","Add your name and email"],["tap","nm"],["type","nm","Carla Mendez"],["tap","em"],["type","em","carla@barkingdogmiami.com"],["clear"],["show","gm7"],["cap","Tap Send my request"],["tap","send"],["cap","Done. No card, no call."],["show","gm8"]]:[["cap","Tap Get website preview"],["tap","go"],["show","m1"],["cap","Find your business, or type its name"],["tap","biz"],["type","biz","Barking Dog Miami"],["tap","city"],["type","city","Miami, FL"],["clear"],["show","m2"],["cap","Say what you do"],["tap","trade"],["type","trade","Dog sitting and boarding"],["clear"],["show","m3"],["cap","A logo is optional"],["show","m4"],["cap","Tap Continue"],["tap","n1"],["show","m5"],["cap","Add your name, email and phone"],["tap","nm"],["type","nm","Carla Mendez"],["tap","em"],["type","em","carla@barkingdogmiami.com"],["tap","ph"],["type","ph","(305) 555-0142"],["clear"],["show","m6"],["cap","Tap Send my request"],["tap","send"],["cap","Done. No card, no call."],["show","m7"]],ML=["about"],VH=659;
- const fit=()=>{const w=SC.getBoundingClientRect().width;if(w)ST.style.transform=`scale(${(w/393).toFixed(4)})`};new ResizeObserver(fit).observe(SC);
+ const fit=()=>{const w=SC.offsetWidth;if(w)ST.style.transform=`scale(${(w/393).toFixed(4)})`};new ResizeObserver(fit).observe(SC);
  const sh={};D.querySelectorAll('.psh').forEach(i=>sh[i.dataset.k]=i);
  let T=[],t=0;
  const SP=.62,GS=.7,at=(ms,f)=>{t=ms;T.push(setTimeout(f,ms))},after=(ms,f)=>at(t+Math.round(ms*SP),f);
@@ -2563,7 +2565,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
 {const M=$('mock');if(M){
  const VS=$('vstage'),CUR=$('vcur'),W=960,H=600,VH=556,K=960/1440;
  const G=!!window.GPHOTOS,B=G?{"go":[175,675,0,0,0,0],"biz":[720,393,492,367,456,52],"res":[720,468,499,432,442,72],"trade":[720,595,492,569,456,52],"n1":[881,758,813,732,135,52],"nm":[720,418,492,392,456,52],"em":[720,519,492,493,456,52],"send":[849,676,749,650,199,52]}:{"go":[175,675,0,0,0,0],"biz":[720,393,492,367,456,52],"city":[720,523,492,497,456,52],"trade":[720,624,492,598,456,52],"n1":[881,787,813,761,135,52],"nm":[720,418,492,392,456,52],"em":[720,519,492,493,456,52],"ph":[720,620,492,594,456,52],"send":[849,831,749,805,199,52]},HT=G?{"gf1":1100,"gf2":1100,"gf3":1100,"gf4":1100,"gf5":1100,"gf6":1100,"gf7":1100,"gf8":1100}:{"f1":1100,"f2":1100,"f3":1100,"f4":1100,"f5":1100,"f6":1100,"f7":1100},S=G?[["cap","Tap Get website preview"],["tap","go"],["show","gf1"],["cap","Type your business name and city"],["cap","Type your business name, then pick it"],["tap","biz"],["type","biz","Barking Dog"],["clear"],["show","gf2"],["tap","res"],["show","gf3"],["cap","Say what you do, if you like"],["tap","trade"],["type","trade","Dog sitting and boarding"],["clear"],["show","gf4"],["cap","A logo is optional"],["show","gf5"],["cap","Tap Continue"],["tap","n1"],["show","gf6"],["cap","Add your name and email"],["tap","nm"],["type","nm","Carla Mendez"],["tap","em"],["type","em","carla@barkingdogmiami.com"],["clear"],["show","gf7"],["cap","Tap Send my request"],["tap","send"],["cap","Done. No card, no call."],["show","gf8"]]:[["cap","Tap Get website preview"],["tap","go"],["show","f1"],["cap","Find your business, or type its name"],["tap","biz"],["type","biz","Barking Dog Miami"],["tap","city"],["type","city","Miami, FL"],["clear"],["show","f2"],["cap","Say what you do"],["tap","trade"],["type","trade","Dog sitting and boarding"],["clear"],["show","f3"],["cap","A logo is optional"],["show","f4"],["cap","Tap Continue"],["tap","n1"],["show","f5"],["cap","Add your name, email and phone"],["tap","nm"],["type","nm","Carla Mendez"],["tap","em"],["type","em","carla@barkingdogmiami.com"],["tap","ph"],["type","ph","(305) 555-0142"],["clear"],["show","f6"],["cap","Tap Send my request"],["tap","send"],["cap","Done. No card, no call."],["show","f7"]],ML=["about"];HT.home=834;
- const fit=()=>{const w=M.getBoundingClientRect().width;if(w)VS.style.transform=`scale(${(w/W).toFixed(4)})`};fit();new ResizeObserver(fit).observe(M);
+ const fit=()=>{const w=M.offsetWidth;if(w)VS.style.transform=`scale(${(w/W).toFixed(4)})`};fit();new ResizeObserver(fit).observe(M);
  const shots={};M.querySelectorAll('.vshot').forEach(i=>shots[i.dataset.k]=i);
  {const vs=$('vsite');if(vs&&!vs.querySelector('.vexl')){const e=document.createElement('span');e.className='vexl';e.textContent='Example site';vs.appendChild(e)}}
  let ready=null;const load=()=>ready||(ready=Promise.all(Object.values(shots).filter(i=>i.dataset.k in HT).map(i=>{if(i.dataset.src){i.src=i.dataset.src;i.removeAttribute('data-src')}return i.decode?i.decode().catch(()=>{}):null})));
@@ -2611,12 +2613,23 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){load();show('f18');CUR.style.display='none'}
  else{let started=false;new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!started){started=true;live=true;load().then(()=>{if(live){run();prog()}})}else if(v&&!live){live=true;load().then(()=>{if(live)run()})}else if(!v&&started){live=false;reset()}},{threshold:.15}).observe(M)}
 }}
+/* email check, shared by both forms. bad = can't be an address; fix = a likely typo, which we ask about once (sending again keeps it) */
+const mailCheck=v=>{if(!/^[^\s@,;<>()]+@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}\.?$/i.test(v)||/\.\.|^\.|\.@/.test(v))return{bad:true};
+ const i=v.lastIndexOf('@'),u=v.slice(0,i+1);let d=v.slice(i+1).toLowerCase().replace(/\.$/,'');const d0=d;
+ const real=['mail.com','ymail.com','email.com','gmx.com','yahoo.ca','yahoo.es','yahoo.fr','yahoo.de','yahoo.it','hotmail.es','hotmail.fr','hotmail.it','hotmail.de','outlook.es','outlook.fr','outlook.de','outlook.it'];
+ d=d.replace(/\.(con|cmo|ocm|comm|cpm|vom|xom|coml|come)$/,'.com');
+ const near=(a,b)=>{if(a===b)return false;const m=a.length,n=b.length;if(Math.abs(m-n)>1)return false;let k=0;while(k<m&&k<n&&a[k]===b[k])k++;const x=a.slice(k),y=b.slice(k);return x.slice(1)===y.slice(1)||x.slice(1)===y||x===y.slice(1)||(x.length>1&&x[0]===y[1]&&x[1]===y[0]&&x.slice(2)===y.slice(2))};
+ if(!real.includes(d)){const g=['gmail.com','yahoo.com','hotmail.com','outlook.com','icloud.com'].find(x=>near(d,x));if(g)d=g}
+ return d!==d0||/\.$/.test(v)?{fix:u+d}:{}};
+/* shows "Did you mean ...?" with a button that fixes it. Returns true when the address is fine to send. */
+const mailOk=(el,box)=>{const v=el.value.trim(),c=mailCheck(v);if(c.bad)return false;if(!c.fix||el.dataset.kept===v)return true;el.dataset.kept=v;el.setAttribute('aria-invalid',true);
+ box.hidden=false;box.textContent='Did you mean '+c.fix+'? ';const b=document.createElement('button');b.type='button';b.className='gpfix';b.textContent='Yes, fix it';b.onclick=()=>{el.value=c.fix;el.setAttribute('aria-invalid',false);box.textContent='';el.focus()};box.append(b,' If not, just send it again.');return null};
 /* pricing page. Edit prices here: n = price, u = 'mo' or 'once', soon = coming soon (not charged), n:null = quote */
 {const SV=[
  {k:'web',g:'Monthly',t:'Custom website',n:200,u:'mo',extra:'Up to 6 extra pages, $30 each, one time (10 max)',
   d:'A site designed for your business, not a template. We build it, host it and keep it up to date, so you never have to touch it.',
   how:['See your home page free','Love it? Start your plan','We build the rest and go live'],
-  get:['Home plus 3 pages picked for your business','Hosting, security and your domain, covered','Unlimited small changes by text','A business email at your domain','Help setting up your Google Business Profile','Monthly report: calls, forms, visits']},
+  get:['Home plus 3 pages picked for your business','Hosting, security and your domain, covered','Unlimited small changes by email','A business email at your domain','Help setting up your Google Business Profile','Monthly report: calls, forms, visits']},
  {k:'mct',g:'Monthly',t:'Missed-call text back',n:70,u:'mo',soon:1,
   d:'When you can\'t pick up, the caller gets a text from your business within seconds, so they don\'t call the next company on Google.',
   how:['Someone calls and you miss it','They get a text from you right away','They reply or book a time, and you get notified'],
@@ -2656,24 +2669,24 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   $('ppqtot').textContent='Total: '+(mo&&once?`$${mo+once} due today`:mo?`$${mo} a month`:once?`$${once} one time`:q.length?'quote':'free')+($('ppq').textContent?' · '+$('ppq').textContent:'')};
  R.addEventListener('click',e=>{const z=e.target.closest('.ppsz button');if(z){const o=SV.find(x=>x.k===z.dataset.k),[c,n]=o.sizes[+z.dataset.sz];o.cnt=c;o.n=n;z.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===z));z.closest('.ppd').querySelector('.ppp').innerHTML=price(o);sel.add(o.k);upd();return}const b=e.target.closest('.ppadd');if(!b)return;const k=b.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);upd()});upd();
  let last=null;
- const open=(push)=>{last=document.activeElement;P.hidden=false;document.documentElement.classList.add('pp-open');P.scrollTop=0;requestAnimationFrame(()=>P.classList.add('in'));if(push)history.pushState({plans:1},'','#plans');P.querySelector('.ppx').focus({preventScroll:true});document.querySelector('.topbar').classList.remove('open')};
- const close=(fromPop)=>{if(P.hidden)return;P.classList.remove('in');setTimeout(()=>{if(!RQ.hidden)reqView(false)},220);document.documentElement.classList.remove('pp-open');setTimeout(()=>{P.hidden=true},200);if(!fromPop&&history.state&&history.state.plans)history.back();last&&last.focus&&last.focus({preventScroll:true})};
+ const open=(push)=>{last=document.activeElement;P.hidden=false;document.documentElement.classList.add('pp-open');P.scrollTop=0;requestAnimationFrame(()=>P.classList.add('in'));if(push)history.pushState({plans:1,d:1},'','#plans');P.querySelector('.ppx').focus({preventScroll:true});document.querySelector('.topbar').classList.remove('open')};
+ const close=(fromPop)=>{if(P.hidden)return;P.classList.remove('in');setTimeout(()=>{if(!RQ.hidden)reqView(false)},220);document.documentElement.classList.remove('pp-open');setTimeout(()=>{P.hidden=true},200);if(!fromPop&&history.state&&history.state.plans)history.go(-(history.state.d||1));last&&last.focus&&last.focus({preventScroll:true})};
  document.querySelectorAll('a[href="#start"]:not([data-ask])').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();open(true)}));
  P.querySelectorAll('[data-close]').forEach(el=>el.addEventListener('click',e=>{if(el.tagName==='A'&&el.getAttribute('href')==='#top')e.preventDefault();close(false)}));
  const RQ=$('ppreq'),RF=$('ppform'),reqView=on=>{RQ.hidden=!on;P.querySelector('.ppw').hidden=on;P.querySelector('.ppbar').hidden=on;P.scrollTop=0;if(on){$('ppqback').hidden=false;$('ppqa').classList.add('on');$('ppqok').classList.remove('on');setTimeout(()=>RF.elements.name.focus({preventScroll:true}),50)}};
- $('ppsend').addEventListener('click',()=>{if(sel.size&&!sel.has('web'))reqView(true)});$('ppqback').addEventListener('click',()=>reqView(false));
- window.ccgAsk=k=>{sel.clear();sel.add(k);upd();open(true);reqView(true)};
+ $('ppsend').addEventListener('click',()=>{if(sel.size&&!sel.has('web')){reqView(true);const h=history.state;history.pushState({plans:1,rq:1,d:(h&&h.plans?h.d||1:0)+1},'','#plans')}});$('ppqback').addEventListener('click',()=>{const h=history.state;if(h&&h.rq&&h.d>1)history.back();else{reqView(false);if(h&&h.plans)history.replaceState({plans:1,d:h.d||1},'','#plans')}});
+ window.ccgAsk=k=>{sel.clear();sel.add(k);upd();open(true);history.replaceState({plans:1,rq:1,d:1},'','#plans');reqView(true)};
  document.querySelectorAll('[data-ask]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();window.ccgAsk(a.dataset.ask)}));
  let rqs=false;RF.addEventListener('submit',async e=>{e.preventDefault();if(rqs)return;const E=RF.elements,v=n=>E[n].value.trim(),er=$('ppqerr');let bad=null;
-  ['name','business','email'].forEach(n=>{const b=!v(n)||(n==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v(n)));E[n].setAttribute('aria-invalid',b);if(b&&!bad)bad=E[n]});
-  if(bad){er.textContent=bad.name==='email'&&v('email')?'Check your email address.':'Fill in the highlighted field.';er.hidden=false;bad.focus();return}er.hidden=true;
+  ['name','business','email'].forEach(n=>{const b=!v(n)||(n==='email'&&mailCheck(v(n)).bad);E[n].setAttribute('aria-invalid',b);if(b&&!bad)bad=E[n]});
+  if(bad){er.textContent=bad.name==='email'&&v('email')?'Check your email address.':'Fill in the highlighted field.';er.hidden=false;bad.focus();return}er.hidden=true;if(!mailOk(E.email,er))return;
   rqs=true;const b=$('ppqgo');b.disabled=true;b.textContent='Sending...';
   const d={kind:'request',id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),business:v('business'),trade:'Service request',name:v('name'),email:v('email'),note:v('note'),addons:window.ccgAddons||[],page:location.href};
   try{const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw 0;
    $('ppqem').textContent=d.email;$('ppqa').classList.remove('on');$('ppqok').classList.add('on');$('ppqback').hidden=true;$('ppqok').focus({preventScroll:true});P.scrollTop=0}
   catch(x){er.textContent="That didn't go through. Please try again in a minute.";er.hidden=false}finally{rqs=false;b.disabled=false;b.textContent='Send my request'}});
  $('ppprev').addEventListener('click',()=>{document.querySelector('.hero').classList.add('building');if(st.s===0)show(1,true)});
- addEventListener('popstate',()=>{if(location.hash==='#plans')open(false);else close(true)});
+ addEventListener('popstate',()=>{const h=history.state;if(location.hash==='#get-preview')return;if(location.hash!=='#plans'){close(true);return}if(P.hidden)open(false);if(RQ.hidden===!!(h&&h.rq))reqView(!!(h&&h.rq))});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden)close(false)});
  if(location.hash==='#plans')open(false);
  $('fyr').textContent=new Date().getFullYear();}
@@ -2734,12 +2747,16 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  const logoOpts=()=>{const g=hasLink(),opts=[['Upload','Upload my logo','PNG, JPG, SVG or PDF.'],['Make me one','I don\'t have one. Make me one.','Logo design is $100 one time. Only if you want it.'],['Not right now','Not right now','We\'ll use your business name in a clean style.']];
   const cur=picked('logo')[0];$('gplogo').innerHTML=opts.map(o=>`<button type="button" class="gpc" data-v="${o[0]}" aria-pressed="${o[0]===cur}"><b>${o[1]}</b><small>${o[2]}</small></button>`).join('');
   $('gplogol').textContent='If you do, we\'ll build your site around its colors. No logo? We can make you one, or use your name in a clean style.';$('gplogodrop').hidden=picked('logo')[0]!=='Upload'};
- $('gplogofile').addEventListener('change',e=>{const f=e.target.files[0];if(f&&f.size>MAXB){err('That file is over 100 MB.');return}logoFile=f||null;$('gplogoname').textContent=f?f.name+' · '+fmt(f.size):'PNG, JPG, SVG or PDF. The original file is kept.';permShow();colSync()});
+ const setLogo=(f,why)=>{logoFile=f;$('gplogoname').textContent=f?f.name+' · '+fmt(f.size):'PNG, JPG, SVG or PDF. The original file is kept.';if(!f)$('gplogofile').value='';err(why);permShow();colSync()};
+ $('gplogofile').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return setLogo(null);
+  if(!/\.(png|jpe?g|webp|gif|svg|avif|heic|heif|tiff?|bmp|pdf|ai|eps)$/i.test(f.name))return setLogo(null,'That file is not a picture. Use a PNG, JPG, SVG or PDF.');
+  if(!f.size)return setLogo(null,'That file is empty. Try another one.');if(f.size>MAXB)return setLogo(null,'That file is over 100 MB. Try a smaller one.');setLogo(f);
+  if(/\.(png|jpe?g|webp|gif|svg)$/i.test(f.name)){const u=URL.createObjectURL(f),im=new Image();im.onload=()=>URL.revokeObjectURL(u);im.onerror=()=>{URL.revokeObjectURL(u);if(logoFile===f)setLogo(null,'We could not open that picture. Try another file.')};im.src=u}});
  const hasG=()=>!!placeId,gOn=()=>window.GPHOTOS&&hasG();
  const phChoice=()=>gOn()?({'Use my Google photos':'google','Use my Google photos and add my own':'google+own','Only use my own photos':'own'})[picked('gphotos')[0]]||'google':(picked('photos')[0]==='Upload my own'?'own':'stock');
  const ownPh=()=>/own/.test(phChoice()),useF=()=>ownPh()?files:[];
  const phSync=()=>{const g=gOn(),up=ownPh();$('gpphotosg').hidden=!g;$('gpphotos').hidden=g;$('gpmp').textContent=g?"Pick which photos go on your preview. You can change them later.":"No photos handy? We'll use stock photos for your preview. Once you love your site, you can send your own.";$('gpdrop').hidden=!up;$('gpfl').hidden=!up;permShow()};
- const hasLogo=()=>!!logoFile;
+ const hasLogo=()=>!!logoFile,useLogo=()=>logoFile;
  const colSync=()=>{const h=hasLogo();$('gpcolg').hidden=h;$('gpcolh').textContent=h?'Colors':'Any colors you want?';$('gpcolm').hidden=!h;$('gpcolt').hidden=h||picked('colors')[0]!=='I have colors in mind'};
  const permShow=()=>{$('gpperm').hidden=!(useF().length||logoFile)};
  /* pages: custom page names */
@@ -2759,9 +2776,9 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  const check=()=>{const bad=[];const need=(n,ok)=>{const el=F.elements[n];const v=ok===undefined?!!val(n):ok;el.setAttribute('aria-invalid',!v);if(!v)bad.push(el)};
   if(s===1){need('business');need('tradeQ')}
   if(s===2){if(!picked('trade').length){err('Pick the closest one, or choose Something else.');return false}if(picked('trade')[0]==='Something else')need('tradeOther')}
-  if(s===6){need('name');need('email',/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email')));need('phone',val('phone').replace(/\D/g,'').length>=10);
+  if(s===6){need('name');need('email',!mailCheck(val('email')).bad);need('phone',val('phone').replace(/\D/g,'').length>=10);
    if(!bad.length&&!$('gpperm').hidden&&(files.length||logoFile)&&!F.elements.perm.checked){err('Please confirm you can use the photos, videos and logo you shared.');return false}}
-  if(bad.length){err(s===6&&bad.some(b=>b.name==='email')?'Check your email address.':s===6&&bad.some(b=>b.name==='phone')?'Check your phone number.':'Fill in the highlighted field.');bad[0].focus();return false}return true};
+  if(bad.length){err(s===6&&bad.some(b=>b.name==='email')?'Check your email address.':s===6&&bad.some(b=>b.name==='phone')?'Check your phone number.':'Fill in the highlighted field.');bad[0].focus();return false}if(s===6&&!mailOk(F.elements.email,$('gperr')))return false;return true};
  const tradeOut=()=>{const q=val('tradeQ'),ch=[...P.querySelectorAll('[data-name="trade"] .gpc')].map(b=>b.dataset.v);if(!q){const pk=picked('trade')[0]||'Something else';return{trade:pk,tradeOther:pk==='Something else'?val('tradeOther'):''}}const m=ch.find(c=>c.toLowerCase()===q.toLowerCase());return m?{trade:m,tradeOther:''}:{trade:'Something else',tradeOther:q}};
  const data=up=>({id:ID,business:val('business'),city:val('city'),link:val('link'),...tradeOut(),
   colors:hasLogo()?{choice:'Match my logo',text:''}:{choice:picked('colors')[0]||'Pick for me',text:val('colorText')},inspo:[...[...$('gpinspo').children].map(r=>{const i=r.querySelectorAll('input');return{site:i[0].value.trim(),like:i[1].value.trim()}})].filter(x=>x.site||x.like),
@@ -2770,29 +2787,38 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   name:val('name'),email:val('email'),phone:val('phone'),mediaPermission:F.elements.perm.checked,placeId,about:val('about'),addons:window.ccgAddons||[],turnstile:tsToken(),page:location.href});
  const mail=d=>'mailto:contact@clickcreategrow.com?subject='+encodeURIComponent('Website preview request: '+d.business)+'&body='+encodeURIComponent(['Business: '+d.business,'City: '+(d.city||'-'),'About us: '+(d.about||'-'),'Link: '+(d.link||'-'),'Type: '+d.trade+(d.tradeOther?' ('+d.tradeOther+')':''),'Colors: '+d.colors.choice+(d.colors.text?' ('+d.colors.text+')':''),'Sites I like: '+(d.inspo.map(x=>x.site+(x.like?' ('+x.like+')':'')).join('; ')||'-'),'Photos/videos: '+(d.media.length?d.media.map(m=>m.name+' -> '+m.section+(m.note?' ('+m.note+')':'')).join('; ')+' (attached)':'none'),'Pages: '+d.pages.join(', '),'Logo: '+d.logo.choice,'','Name: '+d.name,'Email: '+d.email].join('\n'));
  /* uploads go to /api/upload; until storage exists it answers 503 and we say so */
- const upload=async()=>{const all=[...useF().map(f=>f.file),...(logoFile?[logoFile]:[])];if(!all.length)return{ok:true,media:[],logo:null};const keys=[];
-  for(let k=0;k<all.length;k++){$('gpnext').textContent=`Uploading ${k+1} of ${all.length}...`;try{const r=await fetch('/api/upload?lead='+encodeURIComponent(ID)+'&name='+encodeURIComponent(all[k].name),{method:'PUT',headers:{'content-type':all[k].type||'application/octet-stream'},body:all[k]});const j=await r.json().catch(()=>({}));if(!r.ok||!j.key)return{ok:false,media:[],logo:null};keys.push(j.key)}catch(e){return{ok:false,media:[],logo:null}}}
-  return{ok:true,media:keys.slice(0,useF().length),logo:logoFile?keys[keys.length-1]:null}};
- const send=async()=>{if(sending)return;sending=true;const b=$('gpnext');b.disabled=true;const hasF=useF().length||logoFile;let up={ok:true,media:[],logo:null};
+ const upload=async()=>{const own=useF().map(f=>f.file),lg=useLogo(),all=lg?[...own,lg]:own,keys=[];
+  for(let k=0;k<all.length;k++){$('gpnext').textContent=`Uploading ${k+1} of ${all.length}...`;let key=null;try{const r=await fetch('/api/upload?lead='+encodeURIComponent(ID)+'&name='+encodeURIComponent(all[k].name),{method:'PUT',headers:{'content-type':all[k].type||'application/octet-stream'},body:all[k]});const j=await r.json().catch(()=>({}));if(r.ok&&j.key)key=j.key}catch(e){}keys.push(key)}
+  return{ok:keys.every(Boolean),media:keys.slice(0,own.length),logo:lg?keys[own.length]:null}};
+ /* says exactly what didn't upload */
+ const lost=up=>{const m=up.media.some(x=>!x),l=useLogo()&&!up.logo;return m&&l?'photos, videos and logo':m?'photos and videos':l?'logo':''};
+ const send=async()=>{if(sending)return;sending=true;const b=$('gpnext');b.disabled=true;const hasF=!!(useF().length||useLogo());let up={ok:true,media:[],logo:null};
   try{if(hasF)up=await upload();b.textContent='Sending...';const d=data(up);d.filesUploaded=!!(hasF&&up.ok);
    /* instant preview when the automation is set up: the builder then sends the one owner email itself (with the link).
       In every other case the site sends the lead email, so no request is ever lost. */
    let url='';try{const pr=await fetch('/api/preview',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const pj=await pr.json().catch(()=>({}));if(pr.ok&&pj.ok&&typeof pj.url==='string'&&/^https:\/\//.test(pj.url))url=pj.url}catch(e){}
    if(url){location.href=url;return}
    const r=await fetch('/api/lead',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(d)});const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw 0;
-   $('gpem').textContent=d.email;$('gpfwarn').hidden=!(hasF&&!up.ok);go(7)}
-  catch(e){$('gpmail').href=mail(data(null));$('gpfnote').hidden=!hasF;go(8)}finally{sending=false;b.disabled=false}};
- F.addEventListener('submit',e=>{e.preventDefault();if(!check())return;if(s<N)go(6);else send()});
- $('gpskip').addEventListener('click',()=>go(s+1));
- $('gpback').addEventListener('click',()=>{if(s>1)go(1)});$('gpretry').addEventListener('click',()=>{go(6);send()});
+   $('gpem').textContent=d.email;const w=lost(up);$('gpfwarn').hidden=!w;$('gpfwhat').textContent=w;go(7)}
+  catch(e){$('gpmail').href=mail(data(null));$('gpfnote').hidden=!hasF;$('gpfnwhat').textContent=useF().length?(useLogo()?'photos, videos and logo':'photos and videos'):'logo';go(8);if(!(history.state&&history.state.gp===8))step()}finally{sending=false;b.disabled=false}};
+ /* the phone's back button goes back one step: every step is its own history entry, {gp: step, d: how many entries the form has added} */
+ const step=()=>{const h=history.state;history.pushState({gp:s,d:(h&&h.gp?h.d:0)+1},'','#get-preview')};
+ F.addEventListener('submit',e=>{e.preventDefault();if(sending||!check())return;if(s<N){go(6);step()}else send()});
+ $('gpskip').addEventListener('click',()=>{go(6);step()});
+ $('gpback').addEventListener('click',()=>{const h=history.state;if(sending||s<2)return;if(h&&h.gp&&h.d>1)history.back();else go(1)});$('gpretry').addEventListener('click',()=>{go(6);send()});
  F.elements.link.addEventListener('input',permShow);
- const open=push=>{last=document.activeElement;P.hidden=false;document.documentElement.classList.add('pp-open');requestAnimationFrame(()=>P.classList.add('in'));if(push)history.pushState({gp:1},'','#get-preview');if(s>N)go(1);else go(s);document.querySelector('.topbar').classList.remove('open')};
- const close=fromPop=>{if(P.hidden)return;P.classList.remove('in');if(document.getElementById('plans').hidden)document.documentElement.classList.remove('pp-open');setTimeout(()=>{P.hidden=true},200);if(!fromPop&&history.state&&history.state.gp)history.back();last&&last.focus&&last.focus({preventScroll:true})};
+ const open=push=>{last=document.activeElement;P.hidden=false;document.documentElement.classList.add('pp-open');requestAnimationFrame(()=>P.classList.add('in'));const at=s>N?1:s;if(push)for(const k of [1,6])if(k<=at){s=k;step()}go(at);document.querySelector('.topbar').classList.remove('open')};
+ const close=fromPop=>{if(P.hidden)return;P.classList.remove('in');if(document.getElementById('plans').hidden)document.documentElement.classList.remove('pp-open');setTimeout(()=>{P.hidden=true},200);if(!fromPop&&history.state&&history.state.gp)history.go(-history.state.d);last&&last.focus&&last.focus({preventScroll:true})};
  document.addEventListener('click',e=>{const a=e.target.closest('a[href="#builder"],#ppprev,#mock');if(!a)return;e.preventDefault();e.stopImmediatePropagation();open(true)},true);
  P.querySelectorAll('[data-gclose]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();close(false)}));
- addEventListener('popstate',()=>{if(location.hash==='#get-preview')open(false);else close(true)});
+ addEventListener('popstate',()=>{const h=history.state;if(location.hash!=='#get-preview'){close(true);return}
+  if(!h||!h.gp){if(P.hidden)open(false);return}
+  if(s===7&&!P.hidden){history.go(-h.d);return} /* already sent: back leaves the form */
+  if(P.hidden){if(s>N)s=1;open(false)}if(h.gp<=N)go(h.gp)});
  addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden&&$('gpcl').hidden)close(false)});
- if(location.hash==='#get-preview')open(false);go(1);P.hidden=true;
+ go(1);
+ if(location.hash==='#get-preview'){const h=history.state;open(false); /* opened by link, or refreshed halfway: start at step 1 */
+  if(!h||!h.gp){history.replaceState(null,'',location.pathname+location.search);step()}else if(h.d>1)history.go(1-h.d)}
 }}
 /* adaptive top bar */
 {const tb=document.querySelector('.topbar'),H=document.documentElement;let rq=0;
@@ -2807,7 +2833,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
   if(!matchMedia('(hover:hover)').matches&&f.tagName!=='A')f.addEventListener('click',()=>f.classList.toggle('on'))})}
 /* phone demo section: plays while on screen */
 {const PM=$('pmock');if(PM){
- const fit=()=>{const w=PM.getBoundingClientRect().width;if(w)PM.style.setProperty('--K',(w/260).toFixed(4))};fit();new ResizeObserver(fit).observe(PM);
+ const fit=()=>{const w=PM.offsetWidth;if(w)PM.style.setProperty('--K',(w/260).toFixed(4))};fit();new ResizeObserver(fit).observe(PM);
  const K=()=>+getComputedStyle(PM).getPropertyValue('--K')||1;
  const a=samples[0];$('psitein').innerHTML=siteHTML(a,design(a,0));
  const P=$('ptap'),PS=PM.querySelector('.phs'),LI=[...document.querySelectorAll('#psteps li')];
