@@ -258,7 +258,7 @@ export const cost = x => x.price ? `&ensp;<span class="cost">${esc(x.price)}</sp
 function listing(c) {
   const f = c.final.site.services, rows = c.s.services.items.map((x, i) => ({ ...x, more: f.items[i], id: slugify(x.name), p: x.k !== undefined && c.photos['v' + x.k] })), a = rows.filter(x => x.p), b = rows.filter(x => !x.p);
   const body = x => `<h2>${esc(x.name)}${cost(x)}</h2><p>${esc(x.more?.text || x.text)}</p>${ticks(x.more?.points || [])}`;
-  return opener(c, f, spare(c, 0)) + `<section class="services"><div class="wrap"><nav class="jump" aria-label="${c.brief.menu ? 'On the menu' : 'Services'}">${[...a, ...b].map(x => `<a href="#${x.id}">${esc(x.name)}</a>`).join('')}</nav>${a.map(x => `<article class="deep" id="${x.id}">${shotOf(c, x.p, '(min-width:860px) 45vw, 92vw')}<div>${body(x)}</div></article>`).join('')}${b.length ? `<ul class="plainer n${b.length}">${b.map(x => `<li class="job" id="${x.id}">${body(x)}</li>`).join('')}</ul>` : ''}</div></section>` + band(c);
+  return opener(c, f, spare(c, 0)) + `<section class="services"><div class="wrap"><nav class="jump" aria-label="${c.brief.menu ? 'On the menu' : 'Services'}">${[...a, ...b].map(x => `<a href="#${x.id}">${esc(x.name)}</a>`).join('')}</nav>${a.map(x => `<article class="deep" id="${x.id}">${shotOf(c, x.p, '(min-width:860px) 45vw, 92vw')}<div>${body(x)}</div></article>`).join('')}${b.length ? `<ul class="plainer n${b.length}">${b.map(x => `<li class="job" id="${x.id}">${body(x)}</li>`).join('')}</ul>` : ''}</div></section>` + (c.s.film ? film.priced(c) : '') + band(c);
 }
 const mapLink = (c, a) => `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(a)}" rel="noopener" target="_blank">${esc(a)}</a>`;
 function reach(c, booking) {

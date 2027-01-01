@@ -137,7 +137,7 @@ test('test mode: password, own address, all email to us', async () => {
   const off = await up(8810, { DEV: '0', TEST: '1', ANTHROPIC_API_KEY: 'x', TEST_PASSWORD: '' }); assert.equal((await fetch(off.o + '/test/start', { method: 'POST', body: JSON.stringify(ask) })).status, 503);
 });
 test('test version: an order counted as paid builds the full site with the changes, and flags the rest', async () => {
-  const plan = (requests, o = {}) => JSON.stringify({ requests, words: [], services: [], colors: { change: false, brand: '', second: '', page: 'same' }, letters: '', layout: [], top_form: 'same', corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], links: [], phone: '', hours: [], address: '', pages: [], page_wishes: [], ...o });
+  const plan = (requests, o = {}) => JSON.stringify({ requests, words: [], services: [], colors: { change: false, brand: '', second: '', page: 'same' }, letters: '', layout: [], top_form: 'same', list_first: false, corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], links: [], phone: '', hours: [], address: '', pages: [], page_wishes: [], ...o });
   const run = async (port, SAMPLE_PLAN, vars = {}) => {
     const s = await up(port, { SAMPLE_PLAN, ...vars }), l = lead('plumber'), p = await s.open((await s.post(l)).url); await p.until(/id="ccg-owner"/); const post = (path, d) => fetch(p.base + path, { method: 'POST', headers: p.h, body: d ? JSON.stringify(d) : undefined, redirect: 'manual' });
     return { s, p, post, admin: async () => /\/order\?a=(\w+)/.exec(mails(s.log()))?.[1], page: async (path, h = p.h) => (await fetch(p.base + path, { headers: h, redirect: 'manual' })).text() };

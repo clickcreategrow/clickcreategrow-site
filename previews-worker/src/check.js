@@ -12,6 +12,7 @@ const CLAIMS = [
   /\b(wood[- ]fired|coal[- ]fired|state[- ]of[- ]the[- ]art|patented|exclusive|delivery|delivers?|catering|online ordering|parking)\b/i,
 ];
 const SLOP = /\b(elevate|elevating|unlock|unleash|seamless(ly)?|effortless(ly)?|bespoke|curated|nestled|vibrant|passionate|cutting[- ]edge|world[- ]class|next[- ]level|game[- ]chang\w*|tapestry|testament|look no further|one[- ]stop|whether you're|in today's|say goodbye|ready to|experience the|where \w+ meets|more than just|not just|isn't just|we've got you covered|peace of mind|top[- ]notch|high[- ]quality|exceptional|unparalleled|transform\w*|journey|craft(ed|ing)? with care)\b/i;
+const PENDING = /\b(deserves? to be told|this page is the place|until then|coming soon|check back|(will|can) be added (here|soon|later)|still being written|more (details|photos|information) (soon|later|to come)|to be announced)\b/i; // a page never talks about what is not on it yet
 const NUM = /\d+|\b(two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|forty|fifty|hundred|thousand|million)\b/gi;
 
 const norm = s => String(s || '').toLowerCase().replace(/[’]/g, "'").replace(/[-\s]+/g, ' ');
@@ -26,6 +27,7 @@ export function problems(text, known) {
   }
   for (const m of text.matchAll(NUM)) if (!new RegExp(/\d/.test(m[0]) ? `(?<!\\d)${m[0]}(?!\\d)` : `\\b${m[0]}\\b`, 'i').test(known)) out.push(`the number "${m[0]}" did not come from the owner`);
   const s = SLOP.exec(text); if (s && !known.includes(norm(s[0]))) out.push(`"${s[0]}" sounds like a template`);
+  const w = PENDING.exec(text); if (w && !known.includes(norm(w[0]))) out.push(`"${w[0]}" tells visitors something is missing`);
   if (/https?:|www\.|@|\$/.test(text)) out.push('links, emails and prices are not allowed');
   return [...new Set(out)];
 }

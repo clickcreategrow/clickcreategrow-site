@@ -6,11 +6,12 @@ import { makeBrief } from '../src/brief.js';
 import { normalize } from '../src/spec.js';
 import { chooseLook } from '../src/looks.js';
 import { answers, setupPage } from '../src/setup.js';
-import { carryOut, score, planPrompt } from '../src/changes.js';
+import { problems } from '../src/check.js';
+import { carryOut, score, planPrompt, wordsOf } from '../src/changes.js';
 import { cleanOrder, siteBrief, siteKnown, normalizeSite, homeOf, siteFiles, inspect } from '../src/site.js';
 
 const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url)));
-const none = { requests: [], words: [], services: [], colors: { change: false, brand: '', second: '', page: 'same' }, letters: '', layout: [], top_form: 'same', corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], links: [], phone: '', hours: [], address: '', pages: [], page_wishes: [] };
+const none = { requests: [], words: [], services: [], colors: { change: false, brand: '', second: '', page: 'same' }, letters: '', layout: [], top_form: 'same', list_first: false, corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], links: [], phone: '', hours: [], address: '', pages: [], page_wishes: [] };
 export function setup(n, asks) {
   const l = J(`./samples/${n}.json`), brief = makeBrief({ ...l, link: '' }); brief.look = chooseLook(brief, [], n); const spec = normalize(l.sample, brief), order = cleanOrder({ notes: asks, phone: brief.phone }, brief, spec);
   return { brief, spec, known: siteKnown(brief, order), said: asks.toLowerCase(), order };
@@ -58,4 +59,16 @@ test('a page that waits for their photos gets a stand-in, so they always get the
 test('the form after paying starts from the newest phone number they typed', () => {
   const s = setup('plumber', ''), web = { lines: [{ key: 'web' }] }; assert.equal(answers(s.brief, web, { asked: 'new phone is (305) 555-0177 please' }).phone, '(305) 555-0177'); assert.equal(answers(s.brief, web, {}).phone, s.brief.phone);
   const h = setupPage({ base: '', brief: s.brief, cart: { ...web, monthly: 200 }, setup: { pages: ['Home', 'Our work'] } }).html; assert.match(h, /needs at least 3/);
+});
+test('the list goes above its photos, and the photos can be swiped by hand', () => {
+  const s = setup('bakery', ''), out = run(s, { list_first: true, layout: [{ part: 'gallery', version: 'swipe' }] }); assert.deepEqual([...out.missed], []); const { files } = build(s, out, ''), home = files['index.html'], part = home.slice(home.indexOf('id="p-services"')).split('</section>')[0];
+  assert.ok(part.indexOf('<dl>') > 0 && part.indexOf('<dl>') < part.indexOf('f-plates')); assert.match(home, /class="f-gal g-swipe/); assert.match(home, /data-rail="1"/);
+});
+test('a price list added to the home page is on the full list too, and no page talks about what is missing', () => {
+  const s = setup('bakery', 'Catering: small tray $45'), out = run(s, { sections: [{ title: 'Catering', text: '', items: [{ name: 'Small tray', text: '', price: '$45' }], after: 'services' }] }); assert.deepEqual([...out.missed], []); const { files } = build(s, out, 'small tray $45'); assert.match(files['menu/index.html'], /Catering[^]*Small tray[^]*\$45/);
+  for (const x of ['Her story deserves to be told properly.', 'This page is the place for it. Until then, come by.', 'Photos coming soon']) assert.ok(problems(x, '').length, x); assert.ok(!/ensp/.test(wordsOf(files['index.html'])));
+});
+test('their own page says which changes are in and which are not, without our notes', () => {
+  const s = setup('plumber', ''), h = setupPage({ base: '', brief: s.brief, cart: { monthly: 200, lines: [{ key: 'web' }] }, setup: { sent: 1 }, full: { status: 'ready', requests: [{ asked: 'new color', state: 'done', note: '' }, { asked: 'Spanish version', state: 'cannot', note: 'SECRET NOTE' }] } }).html;
+  assert.match(h, /Done<[^]*new color[^]*still looking[^]*Spanish version/); assert.ok(!/SECRET/.test(h));
 });

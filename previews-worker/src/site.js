@@ -52,7 +52,7 @@ export const SITE_SYSTEM = `You write the inner pages of a small-business websit
 ${RULES}
 
 THE HOME PAGE IS DONE
-Keep its voice. Never repeat its sentences: someone who clicks through wants more than they just read. The owner has confirmed the services list, so use exactly those names, in that order, and add none. If the owner gave little to go on, write less rather than inventing. what_they_want_on_these_pages holds their own requests: do each one on the page it names, in their words where they gave some. Prices are drawn beside each name by our templates, so do not repeat them in the text.
+Keep its voice. Never repeat its sentences: someone who clicks through wants more than they just read. The owner has confirmed the services list, so use exactly those names, in that order, and add none. If the owner gave little to go on, write less rather than inventing. what_they_want_on_these_pages holds their own requests: do each one on the page it names, as far as the facts go. Never write about what is missing: no line may say that a story, photos or details will come later, that the page waits for something, or that something deserves to be told. If they want a story told and gave no facts for it, write the page from what you know and leave the story out. Do each request in their words where they gave some. Prices are drawn beside each name by our templates, so do not repeat them in the text.
 
 LENGTHS (characters)
 services.title 8-40, intro 70-170. For each service: name exactly as given, short 45-105 (one plain line), text 170-360 (what the job is, when people need it, what they should tell you), points 3 or 4 entries of 14-60 each naming ordinary things that belong to that service; no promises. For a menu, describe the food and leave points empty.

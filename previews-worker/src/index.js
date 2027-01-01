@@ -417,7 +417,7 @@ export class Preview extends DurableObject {
     if (!r.spec) return html(notePage('Nothing to show yet', r.why || ''));
     if ((path === '/buy' || path === '/paid' || path === '/setup') && owner && r.status === 'ready') {
       if (r.checkout && !r.paid && stripeOn(this.env)) await this.settle(r).catch(e => console.error('stripe', r.slug, e?.message));
-      if (taken(r)) return html(donePage({ base, brief: r.brief, cart: orderOf(r), paid: r.paid, waiting: !r.paid && r.checkout?.pending && r.checkout.cart, setup: this.answers(r), due: doneBy(r), manage: this.env.MANAGE_URL }));
+      if (taken(r)) return html(donePage({ base, brief: r.brief, cart: orderOf(r), paid: r.paid, waiting: !r.paid && r.checkout?.pending && r.checkout.cart, setup: this.answers(r), full: r.full, due: doneBy(r), manage: this.env.MANAGE_URL }));
       return path !== '/buy' ? Response.redirect(`${r.origin}/buy`, 302) : html(buyPage({ base, brief: r.brief, spec: r.spec, edit: r.edit, cart: cartFor(r), pay: stripeOn(this.env) || !!this.link(r), pk: publicKey(this.env), script: scriptUrl(this.env), test: this.canPretend() }), 200, policy(this.env));
     }
     const page = findPage(r.brief, path); if (!page) return html(notePage('That page is not here', 'Go back to the home page of this preview.', base + '/'), 404);
@@ -555,7 +555,7 @@ export class Preview extends DurableObject {
     const pages = siteFiles(x, order, site, { base: '/s', assets: '' }), look = inspect(x, order, pages, '/s'); let requests = [], missing = [], broken = [];
     if (plan) {
       const after = Object.fromEntries(Object.entries(pages).filter(([n]) => n.endsWith('.html') && n !== '404.html').map(([n, h]) => [n.replace(/\/?index\.html$/, '') || 'home', wordsOf(h).slice(0, 9000)])), ctx = siteContext(x, order, site, { base: '/s', assets: '' });
-      const chk = await ai.checkChanges({ owner_wrote: v.notes, services_from_form: list || null, requests: plan.requests.map((q, n) => ({ n, asked: q.asked })), before: { home: wordsOf(renderPage(before, 'Home')).slice(0, 9000), settings: { ...settingsOf(r.spec, first), photos: was } }, after: { ...after, settings: { ...settingsOf(out.spec, order), photos: Object.fromEntries(['hero', 'about', 'end'].map(k => [k, ctx.photos[k]?.alt || (ctx.photos[k] ? 'a photo they sent' : '')])), only_their_photos: !!out.brief.ownOnly } } });
+      const chk = await ai.checkChanges({ owner_wrote: v.notes, their_form_answers: { phone: v.phone, address: v.address, hours: v.hours, domain: v.domain }, services_from_form: list || null, requests: plan.requests.map((q, n) => ({ n, asked: q.asked })), before: { home: wordsOf(renderPage(before, 'Home')).slice(0, 9000), settings: { ...settingsOf(r.spec, first), photos: was } }, after: { ...after, settings: { ...settingsOf(out.spec, order), photos: Object.fromEntries(['hero', 'about', 'end'].map(k => [k, ctx.photos[k]?.alt || (ctx.photos[k] ? 'a photo they sent' : '')])), only_their_photos: !!out.brief.ownOnly } } });
       await pay(chk.usd); requests = score(plan, out, chk.data.results); missing = chk.data.missing.slice(0, 8).map(t => `Not in our list of requests: ${tidy(t, 240)}`); broken = chk.data.broken.slice(0, 8).map(t => `Look at this: ${tidy(t, 240)}`);
       if (list && out.missed.has('services')) requests.push({ asked: 'The list of services on the form', state: 'partly', note: out.missed.get('services') });
     }
