@@ -17,10 +17,11 @@ import { mailReady, mailOwner, mailPaid, mailNew, mailSale, mailLive, mailLastDa
 import { testPage } from './testpage.js';
 import { TRADES, sitePages, pageParts, changePages } from './trades.js';
 import { cartFor, cartJson, buyPage, donePage } from './buy.js';
-import { answers, cleanAnswers, canUpload, fileList, doneBy, FILE_KINDS } from './setup.js';
+import { socials, samePage } from './social.js';
+import { answers, cleanAnswers, opens, canUpload, fileList, doneBy, FILE_KINDS } from './setup.js';
 import { item, dollars, sellable, cartOf, sampleCart } from './prices.js';
 import { compareSite, compareStripe } from './price-check.js';
-import { planPrompt, carryOut, score, wordsOf, settingsOf, prove } from './changes.js';
+import { planPrompt, carryOut, score, wordsOf, settingsOf, prove, wrong } from './changes.js';
 import { makeAll, makePrompt, CATCH } from './maker.js';
 import { browse } from './browse.js';
 import { FRAMES } from './parts.js';
@@ -468,7 +469,7 @@ export class Preview extends DurableObject {
     const c = context({ brief: r.brief, spec: r.spec, edit: r.edit, base, owner: owner && r.status === 'ready', bought: owner && taken(r), google: this.google() });
     return html(renderPage(c, page, { extra: c.owner ? ownerBox({ base, until: this.until(r), wanted: taken(r), brief: r.brief, spec: c.s, tabs: r.edit?.tabs, setup: r.setup, asks: r.asks, checkout: stripeOn(this.env) || !!this.env.CHECKOUT_URL }) : '' }), 200, this.env.TEST === '1' && c.owner ? { 'x-build': `${((r.ms || 0) / 1000).toFixed(1)}s $${r.usd.toFixed(4)} fixed ${r.fixed || 0} tries ${r.tries}` } : {});
   }
-  answers(r) { return { v: {}, files: [], ...r.setup, list: (r.spec?.services?.items || []).map(x => x.name).join('\n'), pages: r.spec ? sitePages(r.brief, r.spec, r.edit?.tabs).map(p => p.name) : [], asked: (r.asks || []).map(a => a.text).join('\n').slice(0, 6000) }; } // what they typed on the preview counts as answered
+  answers(r) { return { v: {}, files: [], ...r.setup, needs: r.needs || [], list: (r.spec?.services?.items || []).map(x => x.name).join('\n'), pages: r.spec ? sitePages(r.brief, r.spec, r.edit?.tabs).map(p => p.name) : [], asked: (r.asks || []).map(a => a.text).join('\n').slice(0, 6000) }; } // what they typed on the preview counts as answered
   // For our own page: what the finished site really uses, when a change they typed is newer than the form.
   latest(r) { const a = this.answers(r), o = r.full?.status === 'ready' && r.full.order; return !o ? a : { ...a, v: { ...a.v, ...(o.phone ? { phone: o.phone } : {}), ...(o.hours.length ? { hours: o.hours.join('\n') } : {}), ...(o.address ? { address: o.address } : {}) } }; }
   google() { return !!this.env.GOOGLE_PLACES_KEY; }
@@ -566,7 +567,7 @@ export class Preview extends DurableObject {
   async fullSite(r) {
     const f = r.full; if (f.wait > Date.now()) return; f.tries++; f.wait = 0; await this.save(r);
     if (!await ledger(this.env).reserve(r.slug)) { f.status = 'failed'; f.why = 'The monthly AI spending cap is reached.'; } else
-      try { r.full = await this.buildFull(r); } catch (e) {
+      try { r.full = await this.buildFull(r); this.nextNeeds(r); } catch (e) {
         if (e?.pause) { f.tries--; f.wait = Date.now() + 500; await this.save(r); return; }
         console.error('full site', r.slug, f.tries, e?.name, e?.message); if (e?.usd) { r.usd += e.usd; await ledger(this.env).spent(e.usd); }
         if (f.tries < 3) f.wait = Date.now() + 20_000 * f.tries; else if (f.fix) { Object.assign(f, { status: 'ready', requests: [...f.requests, { asked: f.fix, state: 'cannot', note: `The AI stopped: ${String(e?.message || e).slice(0, 160)}` }], fix: '' }); } else { f.status = 'failed'; f.why = `It did not finish after 3 tries. ${String(e?.message || e).slice(0, 160)}`; }
@@ -579,25 +580,29 @@ export class Preview extends DurableObject {
   async sendLive(r) { if (r.full.sent) return; try { await mailLive(this.env, r, `${r.origin}/site/`, null); r.full.sent = Date.now(); await this.save(r); } catch (e) { console.error('email', r.slug, 'live', e?.message); } }
   async buildFull(r) {
     if (r.full.fix) return this.fixFull(r);
-    const env = this.env, ai = getAi(env), t0 = Date.now(), book = ledger(env), key = this.wantKey(r), mine = this.answers(r), v = answers(r.brief, orderOf(r), mine); 
-    if (r.fixes?.length) v.notes = [v.notes, ...r.fixes].filter(Boolean).join('\n');
+    const env = this.env, ai = getAi(env), t0 = Date.now(), book = ledger(env), key = this.wantKey(r), mine = this.answers(r), v = answers(r.brief, orderOf(r), mine); v.notes = this.wrote(r, v); const pagesOf = socials(v), social = pagesOf.links, story = (v.story || '').trim();
     const memo = r.full.memo?.key === key ? r.full.memo   : r.full.memo = { key, usd: 0 }, step = async (k, f) => { if (!memo[k]) { const x = await f(); await pay(x.usd); memo[k] = x.data; await this.save(r); } return memo[k]; }; // a second try never pays twice for the parts that worked
     const pay = async x => { memo.usd = (memo.usd || 0) + x; r.usd += x; if (x) await book.spent(x); };
     // Their new photos join the ones they sent before. A new logo replaces the one we drew.
     const files = mine.files, from = r.brief.media.length, brief = { ...r.brief, media: [...r.brief.media, ...files.filter(x => x.kind === 'photo').map(x => ({ key: x.key, type: x.type, name: x.name, section: '', note: '' }))] }, logo = files.find(x => x.kind === 'logo');
     if (logo) { brief.logoKey = logo.key; const i = await readLogo(env, logo.key); if (i) brief.logo = { plate: i.plate, clear: i.clear, light: i.light }; }
-    const given = { phone: v.phone, address: v.address, hours: v.hours, notes: v.notes, domain: v.domain, email: r.brief.email }, first = cleanOrder(given, brief, r.spec, r.edit?.tabs), list = v.list.trim() && v.list.trim() !== mine.list.trim() ? v.list : '';
-    const said = [v.notes, list, v.hours, v.address, v.phone, brief.about, brief.business, brief.city].join(' \n ').toLowerCase().replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' '), known = `${siteKnown(brief, first, r.edit, r.site)} | ${knownText({ business: `${v.notes} ${list}`, city: '', trade: '', about: '', pages: [], media: [] })}`;
+    const given = { phone: v.phone, address: v.address, hours: v.hours, notes: v.notes, story, domain: v.domain, email: r.brief.email }, first = cleanOrder(given, brief, r.spec, r.edit?.tabs), list = v.list.trim() && v.list.trim() !== mine.list.trim() ? v.list : '';
+    const said = [v.notes, story, v.social_ig, v.social_fb, v.social_more, ...social.map(l => l.url), list, v.hours, v.address, v.phone, brief.about, brief.business, brief.city].join(' \n ').toLowerCase().replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' '), known = `${siteKnown(brief, first, r.edit, r.site)} | ${knownText({ business: `${v.notes} ${story} ${list}`, city: '', trade: '', about: '', pages: [], media: [] })}`;
     const before = context({ brief, spec: r.spec, edit: r.edit || {}, owner: true }), was = Object.fromEntries(['hero', 'about', 'end'].map(k => [k, before.photos[k]?.alt || '']));
     let plan = null, out = { spec: r.spec, brief, tabs: r.edit?.tabs, photos: {}, wishes: [], phone: '' };
     if (v.notes || list || brief.media.length > from) {
-      plan = await step('plan', async () => ai.plan({ prompt: planPrompt({ brief, spec: r.spec, tabs: r.edit?.tabs, uploads: brief.media.map((m, n) => ({ ...m, n })), order: first, was, asks: v.notes, list }), images: brief.media.length ? await this.aiImages({ media: brief.media }, brief.media.length > from ? from : 0) : [] })); out = carryOut(plan, { brief, spec: r.spec, tabs: r.edit?.tabs, known, said });
+      plan = await step('plan', async () => ai.plan({ prompt: planPrompt({ brief, spec: r.spec, tabs: r.edit?.tabs, uploads: brief.media.map((m, n) => ({ ...m, n })), order: first, was, asks: v.notes, list, social }), images: brief.media.length ? await this.aiImages({ media: brief.media }, brief.media.length > from ? from : 0) : [] })); out = carryOut(plan, { brief, spec: r.spec, tabs: r.edit?.tabs, known, said });
     }
+    if (social.length || story) out.spec = structuredClone(out.spec);
+    if (social.length) { const l = out.spec.links ||= []; l.push(...social.filter(x => !l.some(y => samePage(x.url, y.url)))); }
+    if (story && !out.did?.has('words:about.text')) { // their story in the about section: cleaned up when that adds nothing, else in their own words
+      const s = await step('story', () => ai.story({ business: brief.business, trade: brief.trade, story })), fits = s.text?.trim() && !wrong(`${s.title} ${s.text}`, known, said).length;
+      Object.assign(out.spec.about, { title: (fits && tidy(s.title, 50).replace(/\.$/, '')) || 'How we started', text: tidy(fits ? s.text : story, 430) }); }
     let requests = [], missing = [], broken = []; const left = [];
     const edit = { ...r.edit, tabs: out.tabs, photos: { ...r.edit?.photos, ...out.photos } }, order = cleanOrder({ ...given, phone: out.phone || given.phone, hours: out.hours?.length ? out.hours : given.hours, address: out.address || given.address, wishes: out.wishes, noPhone: out.noPhone }, out.brief, out.spec, out.tabs), x = { brief: out.brief, spec: out.spec, edit }, sb = siteBrief(out.brief, order), home = homeOf(x);
     const w = await step('site', () => ai.writeSite({ brief: sb, order, home, site: r.site })), safe = safeSite(sb, order, home), site = await step('words', async () => {
       const site = normalizeSite(structuredClone(w), sb, order, home), lines = Object.fromEntries(siteLines(site));
-      const seen = await ai.readFacts({ brief: { ...sb, about: [sb.about, v.notes, list, v.hours, v.address].filter(Boolean).join('\n') }, site: r.site, lines }); await pay(seen.usd);
+      const seen = await ai.readFacts({ brief: { ...sb, about: [sb.about, v.notes, story, list, v.hours, v.address].filter(Boolean).join('\n') }, site: r.site, lines }); await pay(seen.usd);
       const bad = new Map(auditSite(site, known).map(l => [l.path, l.why])); for (const q of seen.unsupported) if (lines[q.path]) bad.set(q.path, [...(bad.get(q.path) || []), tidy(q.why, 160)]);
       if (bad.size) { const fix = await ai.rewrite({ brief: sb, bad: [...bad].map(([path, why]) => ({ path, text: lines[path], problems: why })) }); await pay(fix.usd); const done = new Set(); for (const l of fix.lines) if (bad.has(l.path) && l.text.trim()) { setLine(site, l.path, tidy(l.text, 480)); done.add(l.path); }
         const still = new Set(auditSite(site, known).map(l => l.path)); for (const p of bad.keys()) if (!done.has(p)) still.add(p); dropLines(site, [...still], safe); }
@@ -607,13 +612,14 @@ export class Preview extends DurableObject {
     if (plan) { // is every change really there, in the words, the settings and the pictures? What is not goes to the builder.
       prove(plan, out, pages); const ctx = siteContext(x, order, site, o);
       const chk = await step('check', async () => { const pics = []; for (const d of ['phone', 'computer']) { const s = await this.shoot(r, x, order, site, [], 'Home', d); if (!s) break; pics.push(...s.pics); for (const l of s.probe?.layout || []) left.push(`On the ${d}: ${l.why}`); }
-        const c = await ai.checkChanges({ pics, owner_wrote: v.notes, their_form_answers: { phone: v.phone, address: v.address, hours: v.hours, domain: v.domain }, services_from_form: list || null, requests: plan.requests.map((q, n) => ({ n, asked: q.asked })), before: { home: wordsOf(renderPage(before, 'Home')).slice(0, 9000), settings: { ...settingsOf(r.spec, first), photos: was } }, after: { ...this.words(pages), settings: { ...settingsOf(out.spec, order), ...(out.spanish ? { spanish_pages: order.pages.length + 1 } : {}), photos: Object.fromEntries(['hero', 'about', 'end'].map(k => [k, ctx.photos[k]?.alt || (ctx.photos[k] ? 'a photo they sent' : '')])), only_their_photos: !!out.brief.ownOnly } } }); return c; });
+        const c = await ai.checkChanges({ pics, owner_wrote: v.notes, their_form_answers: { phone: v.phone, address: v.address, hours: v.hours, domain: v.domain, how_they_started: story || null, social_pages: social.map(l => l.url) }, services_from_form: list || null, requests: plan.requests.map((q, n) => ({ n, asked: q.asked })), before: { home: wordsOf(renderPage(before, 'Home')).slice(0, 9000), settings: { ...settingsOf(r.spec, first), photos: was } }, after: { ...this.words(pages), settings: { ...settingsOf(out.spec, order), ...(out.spanish ? { spanish_pages: order.pages.length + 1 } : {}), photos: Object.fromEntries(['hero', 'about', 'end'].map(k => [k, ctx.photos[k]?.alt || (ctx.photos[k] ? 'a photo they sent' : '')])), only_their_photos: !!out.brief.ownOnly } } }); return c; });
       requests = score(plan, out, chk.results); for (const q of requests) if (/they paid for \d+ pages/.test(q.note) && q.state !== 'done') q.need = true;
       if (list && out.missed.has('services')) requests.push({ asked: 'The list of services on the form', state: 'custom', note: out.missed.get('services') });
       requests.push(...chk.missing.slice(0, 8).map(t => ({ asked: tidy(t, 300), state: 'custom', note: '' })), ...chk.broken.slice(0, 8).map(t => ({ asked: tidy(t, 300), state: 'custom', note: 'Something went wrong here while the other changes were made. Put it right, or answer fine when the page is already as they asked.', slip: true })));
       const jobs = requests.map((q, n) => ({ ...q, n })).filter(q => q.state !== 'done' && !q.need); if (jobs.length) { const st = await this.make(r, { x, order, site, jobs, wrote: v.notes, known, said, key, pay, t0 }); this.scored(requests, jobs, st); x.made = st.kept; broken = st.flags.map(t => `Look at this: ${tidy(t, 240)}`); }
       broken.push(...requests.filter(q => q.slip && !['done', 'other'].includes(q.state)).map(q => `Look at this: ${q.asked}`)); requests = requests.filter(q => !q.slip);
     }
+    for (const u of pagesOf.unclear) requests.push({ asked: u.label === 'other' ? 'One of your social pages' : `Your ${u.label} page`, state: 'other', note: `We could not tell which page "${u.typed}" is, so it is not on your site yet. Paste its link on your form and it shows up.` });
     if (out.spanish) { // last, from the finished pages, so both versions say the same
       const list = phrases(siteFiles({ ...x, es: {} }, order, site, o), [sb.business]), w = await step('spanish', async () => { const t = await translate(q => ai.spanish(q), list, sb.business); return { usd: t.usd, data: t }; });
       if (w.left.length <= list.length / 20) x.es = w.words; else plan.requests.forEach((q, i) => { if (q.steps.includes('spanish')) Object.assign(requests[i], { state: 'cannot', note: 'The translation did not pass our checks. Build it again.' }); });
@@ -650,14 +656,27 @@ export class Preview extends DurableObject {
     r.fixes = [...(r.fixes || []), what]; r.full = { ...r.full, status: 'building', fix: what, fixAt: Date.now(), tries: 0, wait: 0 }; await this.save(r); await this.ctx.storage.setAlarm(Date.now() + 500);
   }
   async fixFull(r) {
-    const f = r.full, t0 = Date.now(), v = answers(r.brief, orderOf(r), this.answers(r)), wrote = [v.notes, ...r.fixes].filter(Boolean).join('\n'), had = [v.hours, v.address, v.phone, f.brief.about, f.brief.business, f.brief.city, f.spec.services.items.map(x => `${x.name} ${x.price || ''}`).join(' ')], requests = [...f.requests, { asked: f.fix, state: 'custom', note: '' }], jobs = [{ ...requests.at(-1), n: requests.length - 1 }];
+    const f = r.full, t0 = Date.now(), v = answers(r.brief, orderOf(r), this.answers(r)), wrote = this.wrote(r, v), had = [v.story, v.hours, v.address, v.phone, f.brief.about, f.brief.business, f.brief.city, f.spec.services.items.map(x => `${x.name} ${x.price || ''}`).join(' ')], requests = [...f.requests, { asked: f.fix, state: 'custom', note: '' }], jobs = [{ ...requests.at(-1), n: requests.length - 1 }];
     const said = [wrote, ...had].join(' \n ').toLowerCase().replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' '), known = `${siteKnown(f.brief, f.order, f.edit, r.site)} | ${knownText({ business: `${wrote} ${had.join(' ')}`, city: '', trade: '', about: '', pages: [], media: [] })}`, x = { brief: f.brief, spec: f.spec, edit: f.edit };
     const kept = (f.made || []).map((p, i) => ({ ...p, n: -1 - i })); let usd = 0; const st = await this.make(r, { x, order: f.order, site: f.site, jobs, wrote, known, said, key: `fix ${f.fixAt}`, kept, t0, pay: async u => { usd += u; r.usd += u; if (u) await ledger(this.env).spent(u); } }); this.scored(requests, jobs, st); x.made = st.kept;
     let es = f.es; if (es) { const list = phrases(siteFiles({ ...x, es: {} }, f.order, f.site, { base: '/s', assets: '' }), [f.brief.business]).filter(k => !(k in es)); if (list.length) { const t = await translate(q => getAi(this.env).spanish(q), list, f.brief.business); usd += t.usd; r.usd += t.usd; await ledger(this.env).spent(t.usd); es = { ...es, ...t.words }; } }
     await this.ctx.storage.delete(['draft', 'make']); return { ...f, ...x, es, requests, fix: '', status: 'ready', at: Date.now(), usd: (f.usd || 0) + usd, broken: [...f.broken, ...st.flags.map(t => `Look at this: ${tidy(t, 240)}`)] };
   }
+  // Once, right after paying: changes they typed that wait for something only they have become questions on the form. Without an answer from the AI the form is just the usual one.
+  async askNeeds(r) {
+    if (r.needs || !r.asks?.length || !r.paid?.cart.lines.some(l => l.key === 'web')) return; r.needs = [];
+    try { const a = await getAi(this.env).needs({ asks: r.asks.map(x => x.text).join('\n'), trade: r.brief.trade, about: r.brief.about }); r.usd += a.usd; if (a.usd) await ledger(this.env).spent(a.usd); let story = false;
+      for (const x of a.data.needs.slice(0, 3)) this.addNeed(r, x.about, x.question, x.kind === 'their_story' && !story && (story = true)); } catch (e) { console.error('needs', r.slug, e?.name, e?.message); }
+    await this.save(r);
+  }
+  addNeed(r, about, question, story) { const q = tidy(question, 160); if (q.length < 8 || /password|log ?in|card number|bank|social security/i.test(q)) return; r.needN = (r.needN || 0) + 1; r.needs.push({ key: `need_${r.needN}`, q, about: tidy(about, 120), ...(story ? { instead: 'story' } : {}) }); }
+  // After a build: questions they answered stay, the rest are replaced by what this build is still missing.
+  nextNeeds(r) { const v = r.setup?.v || {}; r.needs = (r.needs || []).filter(q => (v[q.instead || q.key] || '').trim()); for (const q of r.full.requests || []) if (q.need && !/they paid for/.test(q.note)) { const t = q.tell || q.note; if (!r.needs.some(x => x.q === tidy(t, 160))) this.addNeed(r, q.asked, t, !v.story?.trim() && /\b(story|history)\b/i.test(`${q.asked} ${t}`) && !r.needs.some(x => x.instead)); } }
+  // Everything they want changed, with the answers to our questions beside the change they belong to.
+  wrote(r, v) { return [v.notes, ...(r.needs || []).filter(q => q.instead !== 'story' && v[q.key]?.trim()).map(q => `Answer to "${q.about}": ${v[q.key].trim()}`), ...(r.fixes || [])].filter(Boolean).join('\n'); }
   // Two emails after a payment, each sent once. One that fails is tried again by the alarm, after 1, 5, 25 minutes and then every 2 hours, until it goes out.
   async tellPaid(r) {
+    await this.askNeeds(r);
     const { odd, cart } = r.paid, sent = r.paidMail ??= { tries: 0 }; await this.keepFiles(r); if (sent.customer && sent.us) return;
     const once = async (k, f) => { if (sent[k]) return; try { if (this.env.DEV === '1' && sent.tries < +(this.env.MAIL_FAILS || 0)) throw new Error('pretend failure'); await f(); sent[k] = Date.now(); } catch (e) { console.error('email', r.slug, k, e?.message); } await this.save(r); };
     await once('us', () => mailSale(this.env, r, cart, { odd, at: r.paid.at, test: r.paid.test }));
@@ -680,9 +699,9 @@ export class Preview extends DurableObject {
     const raw = await request.text(); if (raw.length > 20_000) return json({ ok: false }, 413); let d; try { d = JSON.parse(raw); } catch { return json({ ok: false }, 400); }
     if (path === '/setup/remove') { const f = s.files.find(x => x.id === d?.id); if (!f) return json({ ok: false }, 404); s.files = s.files.filter(x => x !== f); await this.save(r); await this.env.MEDIA?.delete(f.key); return json({ ok: true, html: fileList(base, s.files, f.kind) }); }
     if (path !== '/setup') return json({ ok: false }, 404);
-    s.v = { ...s.v, ...cleanAnswers(r.brief, c, d) }; s.at = Date.now();
+    s.v = { ...s.v, ...cleanAnswers(r.brief, c, d, this.answers(r)) }; s.at = Date.now();
     if (d.done === true) s.sent ||= Date.now(); // the 72 hours count from the first time
-    await this.save(r); if (s.sent) await this.startFull(r); const due = doneBy(r); return json({ ok: true, ...(due ? { due: `, by ${new Date(due).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' })}` } : {}) });
+    await this.save(r); if (s.sent) await this.startFull(r); const due = doneBy(r); return json({ ok: true, opens: opens(s.v), ...(due ? { due: `, by ${new Date(due).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' })}` } : {}) });
   }
   // What they sent with the first form sits in a folder that empties itself after 30 days. Once they pay, it moves to the one that never does.
   async keepFiles(r) {

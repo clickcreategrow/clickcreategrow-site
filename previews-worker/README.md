@@ -114,7 +114,7 @@ Not covered by tests: the real Claude, Google, Turnstile, R2 and email services.
 
 ## The full site after payment
 
-Starts when the order is paid and the form after paying is finished. `src/changes.js` turns what the customer typed into a plan made only of things the code can do, carries it out, and keeps score; `src/site.js` writes the inner pages; the finished site opens at `/p/<slug>/site/`. The order page lists every request as Done, Partly done, Not done or Ask them, and anything but Done holds back the "ready" email and writes to us. In the test version `/buy` has a "Pretend I paid" button (`/test-paid`), off as soon as `TEST` is not `"1"` or the Stripe key is a live one. Delete it before launch.
+Starts when the order is paid and the form after paying is finished. `src/changes.js` turns what the customer typed into a plan made only of things the code can do, carries it out, and keeps score; `src/site.js` writes the inner pages; the finished site opens at `/p/<slug>/site/`. The order page lists every request as Done, Partly done, Not done or Ask them, and anything but Done holds back the "ready" email and writes to us. In the test version `/buy` has a "Pretend I paid" button (`/test-paid`), off as soon as `TEST` is not `"1"` or the Stripe key is a live one. Delete it before launch. The same form asks for social pages (`src/social.js`, icons at the bottom of every page), how the business started (the about section) and, right after paying, anything a typed change still needs from them (`askNeeds`).
 
 ## Not built
 

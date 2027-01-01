@@ -31,13 +31,13 @@ export function cleanOrder(o, brief, spec, tabs) {
   }
   const phone = String(o?.phone || '');
   return { pages, left, phone: phone.replace(/\D/g, '').length >= 10 ? line(phone, 30) : '', email: /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[a-z]{2,}$/i.test(String(o?.email || '').trim()) ? o.email.trim().slice(0, 160) : '',
-    address: line(o?.address, 160), hours: (Array.isArray(o?.hours) ? o.hours : String(o?.hours || '').split(/\n/)).map(x => line(x, 60)).filter(Boolean).slice(0, 8), notes: line(o?.notes, 6000), wishes: Array.isArray(o?.wishes) ? o.wishes : [], noPhone: o?.noPhone === true,
+    address: line(o?.address, 160), hours: (Array.isArray(o?.hours) ? o.hours : String(o?.hours || '').split(/\n/)).map(x => line(x, 60)).filter(Boolean).slice(0, 8), notes: line(o?.notes, 6000), wishes: Array.isArray(o?.wishes) ? o.wishes : [], noPhone: o?.noPhone === true, story: line(o?.story, 1500),
     domain: /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(String(o?.domain || '')) ? o.domain.toLowerCase() : '' };
 }
 // The preview's brief with the new pages and answers added.
 export const siteBrief = (brief, order) => ({ ...brief, pages: ['Home', ...order.pages], phone: order.noPhone ? '' : order.phone || brief.phone });
 // Words the owner typed into the preview, the list of services they left on it and the new answers are facts too.
-export const siteKnown = (brief, order, edit = {}, site) => [knownText(brief, site), ...[...Object.values(edit.text || {}), ...(edit.added || []), order.notes, order.address, ...order.hours].map(x => knownText({ business: x, city: '', trade: '', about: '', pages: [], media: [] }))].join(' | ');
+export const siteKnown = (brief, order, edit = {}, site) => [knownText(brief, site), ...[...Object.values(edit.text || {}), ...(edit.added || []), order.notes, order.story, order.address, ...order.hours].map(x => knownText({ business: x, city: '', trade: '', about: '', pages: [], media: [] }))].join(' | ');
 
 /* ---------- what the AI writes ---------- */
 const has = (order, ...k) => order.pages.some(x => k.includes(pageKind(x))), own = order => order.pages.filter(p => pageKind(p) === 'own');
@@ -54,7 +54,7 @@ export const SITE_SYSTEM = `You write the inner pages of a small-business websit
 ${RULES}
 
 THE HOME PAGE IS DONE
-Keep its voice. Never repeat its sentences: someone who clicks through wants more than they just read. The owner has confirmed the services list, so use exactly those names, in that order, and add none. If the owner gave little to go on, write less rather than inventing. what_they_want_on_these_pages holds their own requests: do each one on the page it names, as far as the facts go. Never write about what is missing: no line may say that a story, photos or details will come later, that the page waits for something, or that something deserves to be told. If they want a story told and gave no facts for it, write the page from what you know and leave the story out. Do each request in their words where they gave some. Prices are drawn beside each name by our templates, so do not repeat them in the text.
+Keep its voice. Never repeat its sentences: someone who clicks through wants more than they just read. The owner has confirmed the services list, so use exactly those names, in that order, and add none. If the owner gave little to go on, write less rather than inventing. what_they_want_on_these_pages holds their own requests: do each one on the page it names, as far as the facts go. Never write about what is missing: no line may say that a story, photos or details will come later, that the page waits for something, or that something deserves to be told. If they want a story told and gave no facts for it, write the page from what you know and leave the story out. Do each request in their words where they gave some. how_they_started is their own story: the home page tells it short, so when there is an About page tell all of it there, first, with every detail they gave and not one more. Prices are drawn beside each name by our templates, so do not repeat them in the text.
 
 LENGTHS (characters)
 services.title 8-40, intro 70-170. For each service: name exactly as given, short 45-105 (one plain line), text 170-360 (what the job is, when people need it, what they should tell you), points 3 or 4 entries of 14-60 each naming ordinary things that belong to that service; no promises. For a menu, describe the food and leave points empty.
@@ -63,7 +63,7 @@ contact.title 10-44, intro 50-150.
 pages: one entry per name in other_pages, same names, same order; title 6-44, intro 60-180, 3 or 4 parts, title 4-36, text 100-320.
 descriptions: one per name in all_pages, text 90-150, for search results. Each one different.`;
 export function sitePrompt(brief, order, home, current) {
-  return JSON.stringify({ business: brief.business, trade: brief.trade, city: brief.city || null, about_in_their_words: brief.about || null, more_from_the_owner: order.notes || null, what_they_want_on_these_pages: order.wishes?.length ? order.wishes : null, added_to_the_home_page: home.extra?.length ? home.extra : null, hours: order.hours.length ? order.hours : null, address: order.address || null,
+  return JSON.stringify({ business: brief.business, trade: brief.trade, city: brief.city || null, about_in_their_words: brief.about || null, more_from_the_owner: order.notes || null, how_they_started: order.story || null, what_they_want_on_these_pages: order.wishes?.length ? order.wishes : null, added_to_the_home_page: home.extra?.length ? home.extra : null, hours: order.hours.length ? order.hours : null, address: order.address || null,
     phone_on_site: !!brief.phone, all_pages: order.pages, other_pages: own(order), their_old_website: current?.text || null,
     approved_home_page: { headline: home.headline, intro: home.intro, services: home.services.items.map(({ name, text, price }) => ({ name, text, ...(price ? { price } : {}) })), about: home.about, steps: home.steps.items, questions: home.tips.items } }, null, 1);
 }
