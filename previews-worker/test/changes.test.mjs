@@ -6,6 +6,8 @@ import { makeBrief } from '../src/brief.js';
 import { normalize } from '../src/spec.js';
 import { chooseLook } from '../src/looks.js';
 import { answers, setupPage } from '../src/setup.js';
+import { PHOTOS, dullTop } from '../src/stock-photos.js';
+import { placePhotos } from '../src/render.js';
 import { problems } from '../src/check.js';
 import { carryOut, score, planPrompt, wordsOf, prove } from '../src/changes.js';
 import { phrases, toSpanish, translate, goodLine } from '../src/spanish.js';
@@ -93,4 +95,9 @@ test('the Spanish version: every page, same numbers, a switch both ways, and no 
 test('the ready email says what is done and what is still open, never our notes', () => {
   const s = setup('plumber', ''), m = liveMessage({}, { brief: s.brief, origin: 'https://x', key: 'KK', full: { status: 'ready', order: { left: ['Our work: needs at least 3 of their own photos first. A page called About is there until they send them.', 'Blog: over the 4 pages they have.'] }, requests: [{ asked: 'the story of my mom', state: 'unsure', need: true, note: '' }, { asked: 'new color', state: 'done', note: '' }, { asked: 'live chat', state: 'cannot', note: 'SECRET' }] } }, 'https://x/site/', false);
   for (const t of [m.html, m.text]) { assert.match(t, /Changes we made[^]*new color[^]*We need this from you[^]*Our work page: at least 3 photos[^]*the story of my mom[^]*setup\?k=KK[^]*Still open[^]*live chat/); assert.ok(!/SECRET|website is finished|Blog/.test(t)); } assert.ok(!/Still open/.test(liveMessage({}, { brief: s.brief, origin: 'https://x' }, 'https://x/', false).html));
+});
+test('the first photo shows the trade, and the photo row does not show the same thing twice', () => {
+  const l = J('./samples/plumber.json'), top = (tops, used = []) => { const b = makeBrief({ ...l, link: '' }); b.look = chooseLook(b, [], 'x'); b.usedTops = used; return normalize({ ...l.sample, tops }, b).look.top; };
+  assert.equal(top(['plumb-6', 'plumb-21', 'plumb-13']), 'plumb-21'); for (const t of [['plumb-6'], ['plumb-13', 'plumb-1'], []]) assert.ok(!dullTop(top(t), 'Plumbing'), t.join()); assert.ok(!dullTop(top(['plumb-21'], ['plumb-21']), 'Plumbing')); assert.ok(!dullTop('build-9', 'Kitchen remodeling'));
+  const s = setup('kitchen', ''), g = placePhotos(s.brief, s.spec).gallery.map(p => p.name); assert.equal(new Set(g).size, g.length); assert.ok(g.slice(0, 2).filter(n => /burger/i.test(PHOTOS[n][0])).length < 2, g.join());
 });

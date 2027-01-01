@@ -69,7 +69,9 @@ export function placePhotos(brief, spec, edit = {}) {
   if (brief.ownOnly) { /* nothing from stock */ } else for (const s of needs) if (!out[s]) put(s, (s === 'about' && !used.has(stock[1]?.ref) && stock[1]) || left() || (s === 'how' || film.WIDE.includes(s) ? null : stock[SLOTS.indexOf(s) % stock.length]));
   const g = ['g0', 'g1', 'g2', 'g3', 'g4', 'g5'].map(k => out[k]).filter(Boolean);
   // The home page gallery never repeats a photo; the Gallery page may, because it has to show something.
-  if (g.length < 3 && !brief.ownOnly) { for (const p of stock) if (g.length < 5 && !g.includes(p) && !used.has(p.ref)) g.push(p); }
+  // and it shows different things: after one burger the next photo is something else, when there is something else.
+  if (g.length < 3 && !brief.ownOnly) { const key = p => (p.alt.toLowerCase().match(/[a-z]{4,}/g) || []).map(w => w.replace(/s$/, '')).filter(w => !/^(with|from|above|behind|under|beside|into|over|dark|bright|wooden|white|black|small|large|table|board)$/.test(w)), seen = new Set(stock.filter(p => used.has(p.ref)).flatMap(key));
+    for (let a = stock.filter(p => !g.includes(p) && !used.has(p.ref)); a.length && g.length < 5;) { const n = p => key(p).filter(w => seen.has(w)).length, p = a.reduce((x, y) => n(y) < n(x) ? y : x); g.push(p); key(p).forEach(w => seen.add(w)); a = a.filter(x => x !== p); } }
   out.full = g.length >= 3 || (brief.ownOnly && g.length) ? g : [...g, ...stock.filter(p => !g.includes(p))].slice(0, 5);
   out.gallery = g;
   return out;
