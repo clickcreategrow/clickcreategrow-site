@@ -124,9 +124,11 @@ const k = (c, section) => ` k-${c.s.kits[section]}`;
 export const tooMany = (b, names, half, room = 66) => (half && names.join('').length > 40) || names.length > 6 || names.join('').length + Math.min(26, b.business.length) > room;
 const fits = (c, names) => ({ many: tooMany(c.brief, names, c.s.kits.top === 'linen', c.s.show ? 82 : 66), tight: !!c.s.show && tooMany(c.brief, names, false, 60) });
 // The tabs in the menu. Before they sign up, the owner sees the pages they will get, with a lock. Everyone else gets links to the sections of this page.
+// English and Spanish link to each other, page by page.
+const langLink = (c, page) => { const f = c.final; if (!f?.es) return []; const at = page === 'Home' || !c.brief.pages.includes(page) ? '' : `${pageSlug(page)}/`; return [f.lang === 'es' ? `<a href="${c.base}/${at}" data-lang lang="en">English</a>` : `<a href="${c.base}/es/${at}" data-lang lang="es">Español</a>`]; };
 export function menuTabs(c, page) {
-  const locked = !c.final && (c.owner || c.live), tabs = locked ? sitePages(c.brief, c.s, c.edit?.tabs).map((p, i) => i ? `<button type="button" data-page="${i}">${esc(p.name)}${icon('lock')}</button>` : `<a href="${c.base}/" aria-current="page">${p.name}</a>`) : [...(c.s.show && !c.final ? [`<a href="${c.base}/" aria-current="page">Home</a>`] : []), ...nav(c).map(([p, to]) => `<a href="${to}"${p === page ? ' aria-current="page"' : ''}>${esc(p)}</a>`)];
-  return { tabs, links: tabs.join(''), ...fits(c, locked ? sitePages(c.brief, c.s, c.edit?.tabs).map(p => p.name + '  ') : c.brief.pages) };
+  const locked = !c.final && (c.owner || c.live), tabs = locked ? sitePages(c.brief, c.s, c.edit?.tabs).map((p, i) => i ? `<button type="button" data-page="${i}">${esc(p.name)}${icon('lock')}</button>` : `<a href="${c.base}/" aria-current="page">${p.name}</a>`) : [...(c.s.show && !c.final ? [`<a href="${c.base}/" aria-current="page">Home</a>`] : []), ...nav(c).map(([p, to]) => `<a href="${to}"${p === page ? ' aria-current="page"' : ''}>${esc(p)}</a>`), ...langLink(c, page)];
+  return { tabs, links: tabs.join(''), ...fits(c, locked ? sitePages(c.brief, c.s, c.edit?.tabs).map(p => p.name + '  ') : [...c.brief.pages, ...(c.final?.es ? ['Español', ...(c.final.lang === 'es' ? ['Más ancho'] : [])] : [])]) };
 }
 export function head(c, page) {
   if (c.s.show) return show.top(c, page);

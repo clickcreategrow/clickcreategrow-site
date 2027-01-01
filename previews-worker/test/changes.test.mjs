@@ -7,11 +7,13 @@ import { normalize } from '../src/spec.js';
 import { chooseLook } from '../src/looks.js';
 import { answers, setupPage } from '../src/setup.js';
 import { problems } from '../src/check.js';
-import { carryOut, score, planPrompt, wordsOf } from '../src/changes.js';
+import { carryOut, score, planPrompt, wordsOf, prove } from '../src/changes.js';
+import { phrases, toSpanish, translate, goodLine } from '../src/spanish.js';
+import { liveMessage } from '../src/email.js';
 import { cleanOrder, siteBrief, siteKnown, normalizeSite, homeOf, siteFiles, inspect } from '../src/site.js';
 
 const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url)));
-const none = { requests: [], words: [], services: [], colors: { change: false, brand: '', second: '', page: 'same' }, letters: '', layout: [], top_form: 'same', list_first: false, corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], links: [], phone: '', hours: [], address: '', pages: [], page_wishes: [] };
+const none = { requests: [], words: [], services: [], colors: { change: false, brand: '', second: '', page: 'same' }, letters: '', layout: [], top_form: 'same', list_first: false, spanish: false, corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], links: [], phone: '', hours: [], address: '', pages: [], page_wishes: [] };
 export function setup(n, asks) {
   const l = J(`./samples/${n}.json`), brief = makeBrief({ ...l, link: '' }); brief.look = chooseLook(brief, [], n); const spec = normalize(l.sample, brief), order = cleanOrder({ notes: asks, phone: brief.phone }, brief, spec);
   return { brief, spec, known: siteKnown(brief, order), said: asks.toLowerCase(), order };
@@ -71,4 +73,24 @@ test('a price list added to the home page is on the full list too, and no page t
 test('their own page says which changes are in and which are not, without our notes', () => {
   const s = setup('plumber', ''), h = setupPage({ base: '', brief: s.brief, cart: { monthly: 200, lines: [{ key: 'web' }] }, setup: { sent: 1 }, full: { status: 'ready', requests: [{ asked: 'new color', state: 'done', note: '' }, { asked: 'Spanish version', state: 'cannot', note: 'SECRET NOTE' }] } }).html;
   assert.match(h, /Done<[^]*new color[^]*still looking[^]*Spanish version/); assert.ok(!/SECRET/.test(h));
+});
+test('a step that is not really on the finished page is taken back', () => {
+  const s = setup('bakery', 'call 305-555-0199'), plan = { ...none, list_first: true, phone: '305-555-0199', requests: [{ asked: 'new number', answer: 'done', steps: ['phone'], note: '' }, { asked: 'menu first', answer: 'done', steps: ['list_first'], note: '' }] }, out = run(s, plan), { files } = build(s, out, 'call 305-555-0199');
+  prove(plan, out, files); assert.deepEqual([...out.missed], []); const h = files['index.html'].replaceAll('555', '000'), i = h.indexOf('id="p-services"'); files['index.html'] = h.slice(0, i) + 'id="p-services"><img src="x">' + h.slice(i + 16); for (const k in files) files[k] = files[k].replaceAll('555', '000');
+  prove(plan, out, files); assert.deepEqual(score(plan, out, [{ n: 0, met: 'yes' }, { n: 1, met: 'yes' }]).map(q => q.state), ['cannot', 'cannot']);
+});
+test('the Spanish version: every page, same numbers, a switch both ways, and no English left behind', async () => {
+  for (const n of ['bakery', 'plumber']) {
+    const s = setup(n, 'in Spanish too'), out = run(s, { spanish: true }), order = { ...cleanOrder({ notes: '', phone: s.brief.phone, hours: 'Mon to Fri 9 to 6', domain: 'x.com' }, out.brief, out.spec, out.tabs) }, r = { brief: out.brief, spec: out.spec, edit: { tabs: out.tabs } }, site = normalizeSite({}, siteBrief(out.brief, order), order, homeOf(r)), o = { base: '/s', assets: '' };
+    const list = phrases(siteFiles({ ...r, es: {} }, order, site, o), [s.brief.business]), t = await translate(async q => ({ usd: 0.1, data: { lines: q.lines.map(l => ({ n: l.n, es: l.n === 2 && !q.again ? `${l.en} 99` : `«${l.en}»` })) } }), list, 'x'); assert.deepEqual(t.left, []); assert.equal(t.usd, 0.2);
+    const files = siteFiles({ ...r, es: t.words }, order, site, o), en = Object.keys(files).filter(f => /html$/.test(f) && f !== '404.html' && !f.startsWith('es/')); for (const f of en) {
+      const a = files[f], b = files[`es/${f}`]; assert.match(b, /<html lang="es">/); assert.match(a, /data-lang lang="es">Español/); assert.match(b, /data-lang lang="en">English/); const bare = wordsOf(b).split('\n').flatMap(l => l.split(/(?=«)|(?<=»)/)).map(x => x.trim()).filter(x => /\p{L}{3}/u.test(x) && !/^«|»$|^English$|\[photo|\]$/.test(x) && !x.includes(s.brief.business)); assert.deepEqual(bare, [], `${n} ${f}`);
+      assert.ok(!/<a (?![^>]*data-lang)[^>]*href="\/s\/(?!es\/)/.test(b), 'links stay in Spanish'); assert.equal((a.match(/tel:\d+/g) || []).join(), (b.match(/tel:\d+/g) || []).join()); assert.equal(a.match(/<style[^]*?<\/style>/)[0], b.match(/<style[^]*?<\/style>/)[0]); }
+    assert.deepEqual(inspect(r, order, files, '/s').broken, []); assert.match(files['sitemap.xml'], /x\.com\/es\//);
+  }
+  assert.ok(!goodLine('Call 305-555-0142', 'Llame al 305-555-0143')); assert.ok(!goodLine('From $95', 'Desde')); assert.ok(goodLine('From $95', 'Desde $95'));
+});
+test('the ready email says what is done and what is still open, never our notes', () => {
+  const s = setup('plumber', ''), m = liveMessage({}, { brief: s.brief, origin: 'https://x', full: { status: 'ready', requests: [{ asked: 'new color', state: 'done', note: '' }, { asked: 'live chat', state: 'cannot', note: 'SECRET' }] } }, 'https://x/site/', false);
+  for (const t of [m.html, m.text]) { assert.match(t, /new color[^]*not done with this one yet[^]*live chat/); assert.ok(!/SECRET/.test(t)); } assert.ok(!/Still open/.test(liveMessage({}, { brief: s.brief, origin: 'https://x' }, 'https://x/', false).html));
 });

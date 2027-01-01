@@ -83,8 +83,9 @@ F.addEventListener('submit',function(e){e.preventDefault();clearTimeout(t);dirty
 document.querySelector('[data-edit]').addEventListener('click',function(){F.hidden=false;document.getElementById('got').hidden=true;F.scrollIntoView()})})();`;
 
 const day = at => new Date(at).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' });
-// What happened with each change they asked for, in words for them. Our own notes stay with us.
-const asksPart = f => { if (f?.status !== 'ready' || !f.requests?.length) return ''; const done = f.requests.filter(q => q.state === 'done'), open = f.requests.filter(q => q.state !== 'done'), ul = a => `<ul style="margin:6px 0 0;padding-left:20px">${a.map(q => `<li style="margin:4px 0">${esc(q.asked)}</li>`).join('')}</ul>`;
+// What happened with each change they asked for, in words for them, on their page and in the email. Our own notes stay with us.
+export const asksOf = f => f?.status === 'ready' ? { done: f.requests.filter(q => q.state === 'done').map(q => q.asked), open: f.requests.filter(q => q.state !== 'done').map(q => q.asked) } : { done: [], open: [] };
+const asksPart = f => { const { done, open } = asksOf(f); if (!done.length && !open.length) return ''; const ul = a => `<ul style="margin:6px 0 0;padding-left:20px">${a.map(q => `<li style="margin:4px 0">${esc(q)}</li>`).join('')}</ul>`;
   return `<h3 style="margin:22px 0 0">Your changes</h3>${done.length ? `<p style="margin:10px 0 0"><b>Done</b></p>${ul(done)}` : ''}${open.length ? `<p style="margin:14px 0 0"><b>We are still looking at these</b></p>${ul(open)}<p style="margin:10px 0 0">We will email you about ${open.length > 1 ? 'them' : 'it'} before your site goes online.</p>` : ''}`; };
 export function setupPage({ base, brief: b, cart, paid, waiting, setup, due, manage, full }) {
   const v = answers(b, cart, setup), files = setup?.files || [], k = kinds(cart), sent = !!setup?.sent;

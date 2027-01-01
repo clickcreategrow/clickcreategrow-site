@@ -3,6 +3,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { TRADES_RULE, TRADES_SHAPE, systemFor, schemaFor, userPrompt } from './spec.js';
 import { PLAN_SCHEMA, PLAN_SYSTEM, CHECK_SCHEMA, CHECK_SYSTEM } from './changes.js';
+import { ES_SYSTEM, ES_SCHEMA } from './spanish.js';
 import { SITE_SYSTEM, siteSchema, sitePrompt } from './site.js';
 
 const obj = props => ({ type: 'object', properties: props, required: Object.keys(props), additionalProperties: false });
@@ -50,6 +51,10 @@ const claude = env => {
       const stream = client.beta.messages.stream({ model, max_tokens: 24000, ...fallback, system: PLAN_SYSTEM, output_config: { effort: 'medium', format: { type: 'json_schema', schema: PLAN_SCHEMA } }, messages: [{ role: 'user', content }] });
       return read(await stream.finalMessage());
     },
+    async spanish(o) {
+      const stream = client.beta.messages.stream({ model, max_tokens: 32000, ...fallback, system: ES_SYSTEM, output_config: { effort: 'low', format: { type: 'json_schema', schema: ES_SCHEMA } }, messages: [{ role: 'user', content: JSON.stringify(o) }] });
+      return read(await stream.finalMessage());
+    },
     async checkChanges(o) {
       const stream = client.beta.messages.stream({ model, max_tokens: 12000, ...fallback, system: CHECK_SYSTEM, output_config: { effort: 'low', format: { type: 'json_schema', schema: CHECK_SCHEMA } }, messages: [{ role: 'user', content: JSON.stringify(o) }] });
       return read(await stream.finalMessage());
@@ -81,7 +86,8 @@ const sample = env => ({
     for (let i = step; i < all.length + step; i += step) { onText(all.slice(0, i)); await new Promise(r => setTimeout(r, +(env.SAMPLE_DELAY ?? 40))); }
     return { data: JSON.parse(all), usd: 0.09 };
   },
-  async plan() { return { data: JSON.parse(env.SAMPLE_PLAN || 'null') || { requests: [], words: [], services: [], colors: { change: false }, letters: '', layout: [], top_form: 'same', list_first: false, corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], links: [], phone: '', hours: [], address: '', pages: [], page_wishes: [] }, usd: 0.05 }; },
+  async plan() { return { data: JSON.parse(env.SAMPLE_PLAN || 'null') || { requests: [], words: [], services: [], colors: { change: false }, letters: '', layout: [], top_form: 'same', list_first: false, spanish: false, corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], links: [], phone: '', hours: [], address: '', pages: [], page_wishes: [] }, usd: 0.05 }; },
+  async spanish({ lines }) { return { data: { lines: lines.map(l => ({ n: l.n, es: `${l.en} (es)` })) }, usd: 0.1 }; },
   async checkChanges({ requests }) { return { data: { results: requests.map((_, n) => ({ n, met: 'yes', why: '' })), missing: [], broken: [] }, usd: 0.02 }; },
   async writeSite({ brief }) { if (!brief.siteSample) return { data: {}, usd: 0.12 }; await new Promise(r => setTimeout(r, +(env.SAMPLE_DELAY ?? 40) * 20)); return { data: brief.siteSample, usd: 0.12 }; },
   async rewrite() { return { lines: [], usd: 0.01 }; },

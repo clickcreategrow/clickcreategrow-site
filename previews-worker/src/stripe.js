@@ -46,6 +46,7 @@ export async function openCheckout(env, { slug, email, origin, cart, n, pages = 
   return here ? { id: s.id, form: s.client_secret, lines: items } : { id: s.id, url: s.url, lines: items };
 }
 export const closeCheckout = (env, id) => call(env, 'POST', `checkout/sessions/${id}/expire`);
+export const readPlan = (env, id) => call(env, 'GET', `subscriptions/${id}`);
 export const readCheckout = (env, id) => call(env, 'GET', `checkout/sessions/${id}`);
 // What was really paid for, from Stripe itself. Says what is different from the order we saved, or nothing.
 export async function compareOrder(env, id, lines) {

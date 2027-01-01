@@ -22,6 +22,7 @@ export function fakeStripe(port = 8798) {
     m = /^checkout\/sessions\/([^/]+)\/line_items$/.exec(path); if (m) return out({ data: (db.swap || db.sessions[m[1]].items).map(l => ({ quantity: l.n, price: { id: l.p.id } })) });
     m = /^checkout\/sessions\/([^/]+)(\/expire)?$/.exec(path); const x = m && db.sessions[m[1]];
     if (x) { if (m[2]) { if (x.status !== 'open') return no('not open'); x.status = 'expired'; } return out(x); }
+    if (path === 'subscriptions/sub_1') return out({ id: 'sub_1', status: 'active', ...db.plan });
     m = /^\/pay\/(.+)$/.exec(u.pathname); no('nothing here', 404);
   }).listen(port);
   return { db, bank(id) { Object.assign(db.sessions[id], { status: 'complete' }); }, pay(id) { Object.assign(db.sessions[id], { status: 'complete', payment_status: 'paid', customer: 'cus_1', subscription: 'sub_1' }); }, close: () => srv.close() };

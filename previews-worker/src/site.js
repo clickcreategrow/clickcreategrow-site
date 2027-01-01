@@ -1,6 +1,7 @@
 // Charlie: turns the preview a customer chose into their full website, up to 4 pages.
 // The home page stays exactly as they approved it. The AI writes only the inner pages, with the same fact rules as the preview,
 // and code draws them. siteFiles() returns plain files, so the site can live on any host.
+import { toSpanish } from './spanish.js';
 import { tidy, problems, knownText } from './check.js';
 import { pageSlug, slugify } from './brief.js';
 import { RULES, getPath } from './spec.js';
@@ -111,19 +112,20 @@ export function dropLines(s, paths, safe) {
 
 /* ---------- pages into files ---------- */
 export const homeOf = r => applyEdit(r.spec, r.edit, r.brief);
-export function siteContext(r, order, site, { base = '', assets = base, live = false } = {}) {
+export function siteContext(r, order, site, { base = '', assets = base, live = false, lang = 'en' } = {}) {
   const brief = siteBrief(r.brief, order), c = context({ brief, spec: r.spec, edit: { ...r.edit, phone: order.phone || (order.noPhone ? '' : r.edit?.phone), hideGoogle: true }, base });
   // Services they added by hand had a name but no words yet.
   c.s.services.items = c.s.services.items.map((x, i) => x.text ? x : { ...x, text: site.services.items[i]?.short || '' });
-  return Object.assign(c, { assets, final: { order, site, live, domain: order.domain } });
+  return Object.assign(c, { assets, final: { order, site, live, domain: order.domain, es: !!r.es, lang } });
 }
 export function siteFiles(r, order, site, opts = {}) {
   const c = siteContext(r, order, site, opts), out = {};
   for (const p of c.brief.pages) out[p === 'Home' ? 'index.html' : `${pageSlug(p)}/index.html`] = renderPage(c, p);
   out['404.html'] = renderPage(c, 'Not found', { body: `<section class="open"><div class="wrap"><div class="words"><h1>That page is not here</h1><p class="lead">It may have moved. Start again from the home page.</p><div class="acts"><a class="btn" href="${c.base}/">Go to the home page</a></div></div></div></section>` });
+  if (r.es) { const e = siteContext(r, order, site, { ...opts, lang: 'es' }); for (const p of c.brief.pages) out[p === 'Home' ? 'es/index.html' : `es/${pageSlug(p)}/index.html`] = toSpanish(renderPage(e, p), r.es, c.base, order.domain); }
   if (order.domain) {
     out['robots.txt'] = `User-agent: *\nAllow: /\n\nSitemap: https://${order.domain}/sitemap.xml\n`;
-    out['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${c.brief.pages.map(p => `<url><loc>https://${esc(order.domain)}/${p === 'Home' ? '' : pageSlug(p) + '/'}</loc></url>`).join('')}</urlset>\n`;
+    out['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', ...(r.es ? ['es/'] : [])].flatMap(l => c.brief.pages.map(p => `<url><loc>https://${esc(order.domain)}/${l}${p === 'Home' ? '' : pageSlug(p) + '/'}</loc></url>`)).join('')}</urlset>\n`;
   }
   return out;
 }
@@ -135,7 +137,7 @@ export function inspect(r, order, files, base = '') {
   const ids = Object.fromEntries(pages.map(([f, h]) => [at(f), new Set([...h.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]))]));
   for (const [f, h] of pages) {
     const n = (h.match(/<h1[\s>]/g) || []).length; if (n !== 1) broken.push(`${f}: ${n} main headings`);
-    const t = /<title>([^<]*)/.exec(h)?.[1]; if (titles.has(t)) broken.push(`${f}: same title as ${titles.get(t)}`); titles.set(t, f);
+    const t = /<title>([^<]*)/.exec(h)?.[1]; if (f.startsWith('es/')) ; else if (titles.has(t)) broken.push(`${f}: same title as ${titles.get(t)}`); if (!f.startsWith('es/')) titles.set(t, f);
     if (/undefined|\[object|\bNaN\b|lorem ipsum/i.test(h.replace(/<(script|style)[\s\S]*?<\/\1>/g, ''))) broken.push(`${f}: stray code in the text`);
     if (/preview by ClickCreateGrow|data-text=|data-photo=/i.test(h)) broken.push(`${f}: preview parts left in`);
     for (const [, to] of h.matchAll(/<a[^>]*\shref="([^"]*)"/g)) { if (/^(tel:|mailto:|https:)/.test(to)) continue; const [p, id] = to.split('#'), page = p ? (p.endsWith('/') ? p : p + '/') : at(f); if (!ids[page]) broken.push(`${f}: link to ${to} goes nowhere`); else if (id && !ids[page].has(id)) broken.push(`${f}: link to ${to} has no such spot`); }

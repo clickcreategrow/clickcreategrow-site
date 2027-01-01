@@ -1,6 +1,7 @@
 // Every email we send, all in one frame: our logo on top, one card, one main button. No person's name in the sender or the sign-off.
 // Customers get: their preview, one reminder on its last day (never after buying), one email per purchase, their finished site (only if they bought one).
 // The business inbox gets two kinds: a new preview and a new sale. Anything else that reaches it is a problem that needs a person.
+import { asksOf } from './setup.js';
 import { esc } from './render.js';
 import { dollars, usd } from './prices.js';
 import { HOURS } from './setup.js';
@@ -10,8 +11,8 @@ const INK = '#16161a', GREY = '#5c6470', LINE = '#e3e6ea', BLUE = '#2563EB', FON
 const p = (html, css = '') => `<p style="margin:0 0 16px;${css}">${html}</p>`, h2 = t => `<h2 style="margin:32px 0 10px;font:700 19px/1.3 ${FONT};color:${INK}">${esc(t)}</h2>`;
 const button = ([label, url]) => `<table role="presentation" cellpadding="0" cellspacing="0" class="btn" style="margin:24px 0"><tr><td align="center" bgcolor="${BLUE}" style="border-radius:8px"><a href="${esc(url)}" style="display:block;padding:15px 30px;font:700 17px/1.2 ${FONT};color:#ffffff;text-decoration:none">${esc(label)}</a></td></tr></table>`;
 const quiet = ([label, url]) => p(`<a href="${esc(url)}" style="color:${BLUE}">${esc(label)}</a>`);
-// The picture of their home page. It travels inside the email, so nothing private has to be open to the internet.
-const picture = (r, url, on) => on ? `<a href="${esc(url)}" style="display:block;margin:24px 0 0"><img src="cid:site" width="536" alt="The home page of ${esc(r.brief.business)}" style="display:block;width:100%;height:auto;border:1px solid ${LINE};border-radius:10px"></a>` : '';
+// The picture of their home page. It loads from an address nobody can guess: sent along as a file, Gmail listed it as a "noname" attachment.
+const picture = (r, url, on) => on && r.pic ? `<a href="${esc(url)}" style="display:block;margin:24px 0 0"><img src="${esc(`${r.origin}/picture/${r.pic}.jpg`)}" width="536" alt="The home page of ${esc(r.brief.business)}" style="display:block;width:100%;height:auto;border:1px solid ${LINE};border-radius:10px"></a>` : '';
 // Label on the left, answer on the right, like a form somebody filled in. Empty answers are left out.
 const facts = rows => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${rows.filter(x => x[1]).map(([a, b, url]) => `<tr><td valign="top" width="118" style="padding:7px 14px 7px 0;font:15px/1.45 ${FONT};color:${GREY}">${esc(a)}</td><td valign="top" style="padding:7px 0;font:600 15px/1.45 ${FONT};color:${INK};word-break:break-word">${url ? `<a href="${esc(url)}" style="color:${BLUE}">${esc(b)}</a>` : esc(b).replace(/\n/g, '<br>')}</td></tr>`).join('')}</table>`;
 const cell = `border-top:1px solid ${LINE};padding:13px 0;font:16px/1.45 ${FONT};color:${INK}`, line = (a, b, small, big) => `<tr><td valign="top" style="${cell}">${big ? `<b>${esc(a)}</b>` : esc(a)}${small ? `<br><span style="font-size:14px;color:${GREY}">${esc(small)}</span>` : ''}</td><td align="right" valign="top" style="${cell}${big ? ';font-size:20px' : ''}"><b>${esc(b)}</b></td></tr>`;
@@ -56,8 +57,9 @@ export function paidMessage(env, r, c, at = Date.now()) {
 }
 // Only for someone who paid for a website and whose site is finished. Their own address, the real site, and nothing to do.
 export function liveMessage(env, r, url, pic, domain) {
+  const { done, open } = asksOf(r.full), later = `We are not done with ${open.length > 1 ? 'these' : 'this one'} yet. We will write to you about ${open.length > 1 ? 'them' : 'it'}:`, ul = a => `<ul style="margin:0 0 16px;padding-left:22px">${a.map(x => `<li style="margin:0 0 6px">${esc(x)}</li>`).join('')}</ul>`;
   const b = r.brief, name = first(b), at = domain || url.replace(/^https?:\/\/|\/.*$/g, ''), hi = domain ? `${name ? `Hi ${name}, your` : 'Your'} website is finished and online at ${at}.` : `${name ? `Hi ${name}, your` : 'Your'} website is finished. Have a look.`, title = domain ? 'Your website is live' : 'Your website is ready';
-  return { subject: `${title}, ${name || b.business}`, text: plain([hi, url, 'ClickCreateGrow']), html: frame(title, p(domain ? `${esc(hi.slice(0, -at.length - 1))}<b>${esc(at)}</b>.` : esc(hi)) + picture(r, url, pic) + button(['Visit my website', url])) };
+  return { subject: `${title}, ${name || b.business}`, text: plain([hi, url, done.length && `Your changes, done:\n${done.map(x => `- ${x}`).join('\n')}`, open.length && `${later}\n${open.map(x => `- ${x}`).join('\n')}`, 'ClickCreateGrow']), html: frame(title, p(domain ? `${esc(hi.slice(0, -at.length - 1))}<b>${esc(at)}</b>.` : esc(hi)) + picture(r, url, pic) + button(['Visit my website', url]) + (done.length ? h2('Your changes') + ul(done) : '') + (open.length ? h2('Still open') + p(esc(later)) + ul(open) : '')) };
 }
 
 /* ---------- to the business inbox ---------- */
@@ -78,16 +80,16 @@ export function saleMessage(env, r, c, { odd, test, at = Date.now() } = {}) {
 }
 /* ---------- sending ---------- */
 let logo; // the same small file every time
-async function send(env, to, reply, m, pic) {
+async function send(env, to, reply, m) {
   logo ??= await env.ASSETS.fetch('https://a/email/logo.png').then(x => x.ok ? x.arrayBuffer() : Promise.reject(new Error('no logo')));
   const inline = (contentId, filename, type, content) => ({ disposition: 'inline', contentId, filename, type, content });
-  return env.EMAIL.send({ to, from: { email: env.FROM, name: 'ClickCreateGrow' }, ...(reply ? { replyTo: reply } : {}), ...m, attachments: [inline('logo', 'clickcreategrow.png', 'image/png', logo), ...(pic ? [inline('site', 'website.jpg', 'image/jpeg', pic)] : [])] });
+  return env.EMAIL.send({ to, from: { email: env.FROM, name: 'ClickCreateGrow' }, ...(reply ? { replyTo: reply } : {}), ...m, attachments: [inline('logo', 'clickcreategrow.png', 'image/png', logo)] });
 }
 const theirs = (env, r) => env.TEST === '1' ? env.OWNER_EMAIL : r.brief.email; // in test mode nobody but us gets email
-export const mailReady = (env, r, until, pic) => send(env, theirs(env, r), env.FROM, readyMessage(env, r, until, !!pic), pic);
+export const mailReady = (env, r, until, pic) => send(env, theirs(env, r), env.FROM, readyMessage(env, r, until, !!pic));
 export const mailPaid = (env, r, c, at) => send(env, theirs(env, r), env.OWNER_EMAIL, paidMessage(env, r, c, at));
-export const mailLive = (env, r, url, pic, domain) => !r.paid?.cart.lines.some(l => l.key === 'web') ? Promise.reject(new Error('no website was paid for')) : send(env, theirs(env, r), env.OWNER_EMAIL, liveMessage(env, r, url, !!pic, domain), pic);
-export const mailNew = (env, r, o, pic) => send(env, env.OWNER_EMAIL, theirs(env, r), newPreviewMessage(r, { ...o, pic: !!pic }), pic);
+export const mailLive = (env, r, url, pic, domain) => !r.paid?.cart.lines.some(l => l.key === 'web') ? Promise.reject(new Error('no website was paid for')) : send(env, theirs(env, r), env.OWNER_EMAIL, liveMessage(env, r, url, !!pic, domain));
+export const mailNew = (env, r, o, pic) => send(env, env.OWNER_EMAIL, theirs(env, r), newPreviewMessage(r, { ...o, pic: !!pic }));
 export const mailSale = (env, r, c, o) => send(env, env.OWNER_EMAIL, theirs(env, r), saleMessage(env, r, c, o));
-export const mailLastDay = (env, r, ends, pic, stop) => send(env, theirs(env, r), env.FROM, lastDayMessage(env, r, ends, !!pic, stop), pic);
+export const mailLastDay = (env, r, ends, pic, stop) => send(env, theirs(env, r), env.FROM, lastDayMessage(env, r, ends, !!pic, stop));
 export const mailOwner = (env, subject, lines, links = []) => send(env, env.OWNER_EMAIL, '', { subject, text: [...lines, ...links.map(l => `${l[0]}: ${l[1]}`)].join('\n\n'), html: frame(subject, lines.filter(Boolean).map(x => p(esc(x))).join('') + links.map(button).join('')) });
