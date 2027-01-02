@@ -121,15 +121,19 @@ export function siteContext(r, order, site, { base = '', assets = base, live = f
 }
 // One finished page, with the pieces that were built by hand for this site.
 export const drawPage = (r, c, page, fails) => applyMade(renderPage(c, page), page, r.made, c, NOTE(c), fails);
+// What search engines ask for on a site that has its own address.
+export function rootFiles(r, order) {
+  const pages = ['Home', ...order.pages];
+  return !order.domain ? {} : { 'robots.txt': `User-agent: *\nAllow: /\n\nSitemap: https://${order.domain}/sitemap.xml\n`,
+    'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', ...(r.es ? ['es/'] : [])].flatMap(l => pages.map(p => `<url><loc>https://${esc(order.domain)}/${l}${p === 'Home' ? '' : pageSlug(p) + '/'}</loc></url>`)).join('')}</urlset>\n` };
+}
+export const lostPage = c => renderPage(c, 'Not found', { body: `<section class="open"><div class="wrap"><div class="words"><h1>That page is not here</h1><p class="lead">It may have moved. Start again from the home page.</p><div class="acts"><a class="btn" href="${c.base}/">Go to the home page</a></div></div></div></section>` });
 export function siteFiles(r, order, site, opts = {}) {
   const c = siteContext(r, order, site, opts), out = {};
   for (const p of c.brief.pages) out[p === 'Home' ? 'index.html' : `${pageSlug(p)}/index.html`] = drawPage(r, c, p, opts.fails);
-  out['404.html'] = renderPage(c, 'Not found', { body: `<section class="open"><div class="wrap"><div class="words"><h1>That page is not here</h1><p class="lead">It may have moved. Start again from the home page.</p><div class="acts"><a class="btn" href="${c.base}/">Go to the home page</a></div></div></div></section>` });
+  out['404.html'] = lostPage(c);
   if (r.es) { const e = siteContext(r, order, site, { ...opts, lang: 'es' }); for (const p of c.brief.pages) out[p === 'Home' ? 'es/index.html' : `es/${pageSlug(p)}/index.html`] = toSpanish(drawPage(r, e, p), r.es, c.base, order.domain); }
-  if (order.domain) {
-    out['robots.txt'] = `User-agent: *\nAllow: /\n\nSitemap: https://${order.domain}/sitemap.xml\n`;
-    out['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', ...(r.es ? ['es/'] : [])].flatMap(l => c.brief.pages.map(p => `<url><loc>https://${esc(order.domain)}/${l}${p === 'Home' ? '' : pageSlug(p) + '/'}</loc></url>`)).join('')}</urlset>\n`;
-  }
+  Object.assign(out, rootFiles(r, order));
   return out;
 }
 

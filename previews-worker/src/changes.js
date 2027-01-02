@@ -45,6 +45,7 @@ export const PLAN_SYSTEM = `You carry out the changes a small-business owner ask
 
 HOW TO READ THEM
 Split everything they wrote in wants_changed into single requests, in their order, one entry each in requests; asked is that request in their own words, shortened only if long. A sentence that asks for two things is two entries. Do exactly what they asked, no more: everything they did not mention stays as it is. If they gave exact words, use those words. If two requests fight, the later one wins; say so in the note.
+When later_change is there, follow it.
 A line that starts with Answer to belongs to the request it names, it is not a request of its own. social_pages become icons at the bottom of every page and how_they_started goes into the about section, both by themselves: a request for just that is done with links or words:about.text, and no entry is needed when they never asked.
 services_from_form is the list as they left it on the form after paying. If it differs from services_now, that list wins: same names, same order, same prices. Do not make a request entry for it unless something in it can't be done.
 
@@ -81,7 +82,8 @@ What they wrote in wants_changed and the form are facts too, prices included. Th
 LENGTHS (characters): headline up to 60, intro 190, cta 20, service name 34, service text 125, points 4 of 32, section title 50, section text 400, item text 140. Longer only for exact words they gave.`;
 
 const text = (s, n, said) => { const raw = clean(s, n * 2); return raw && said.includes(same(raw)) ? raw.slice(0, Math.max(n, 160)) : tidy(raw, n); }; // their exact words stay exactly as they typed them
-export const planPrompt = ({ brief: b, spec, tabs, uploads, order, was, asks, list, social }) => JSON.stringify({
+export const planPrompt = ({ brief: b, spec, tabs, uploads, order, was, asks, list, social, inner }) => JSON.stringify({
+  ...(inner ? { later_change: 'This site is finished and online. wants_changed is one more thing the owner asks for now. Everything they asked before is already in, so leave it all as it is: links, sections, embeds and forms here are only new ones. The plan reaches the home page, the services list, the contact facts and the look. Lines that exist only on inner pages are out of its reach: answer custom when the request touches one.', inner_pages_now: inner } : {}),
   business: b.business, trade: b.trade, city: b.city || null, about_in_their_words: b.about || null,
   how_they_started: order.story || null, social_pages: social?.length ? social.map(l => l.url) : null, wants_changed: asks, services_from_form: list || null, hours: order.hours, address: order.address || null,
   words_now: Object.fromEntries(written(spec).filter(([p]) => !p.startsWith('services.items') && !p.startsWith('site.'))), services_now: spec.services.items.map((x, i) => ({ n: i, name: x.name, text: x.text, points: x.points || [], photo: x.photo || '' })),

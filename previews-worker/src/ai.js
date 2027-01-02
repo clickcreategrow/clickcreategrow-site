@@ -114,7 +114,7 @@ const sample = env => ({
     for (let i = step; i < all.length + step; i += step) { onText(all.slice(0, i)); await new Promise(r => setTimeout(r, +(env.SAMPLE_DELAY ?? 40))); }
     return { data: JSON.parse(all), usd: 0.09 };
   },
-  async plan() { return { data: JSON.parse(env.SAMPLE_PLAN || 'null') || { requests: [], words: [], services: [], colors: { change: false }, letters: '', layout: [], top_form: 'same', list_first: false, spanish: false, corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], embeds: [], forms: [], links: [], phone: '', hours: [], address: '', pages: [], page_wishes: [] }, usd: 0.05 }; },
+  async plan({ fix }) { return { data: { requests: [], words: [], services: [], colors: { change: false }, letters: '', layout: [], top_form: 'same', list_first: false, spanish: false, corners: 'same', order: [], hide: [], photos: [], only_their_photos: false, sections: [], embeds: [], forms: [], links: [], phone: '', hours: [], address: '', pages: [], page_wishes: [], ...(fix ? JSON.parse(env.SAMPLE_FIX || 'null') || { requests: [{ asked: fix, answer: 'custom', steps: [], note: '' }] } : JSON.parse(env.SAMPLE_PLAN || 'null')) }, usd: 0.05 }; },
   async needs() { return { data: JSON.parse(env.SAMPLE_NEEDS || '{"needs":[]}'), usd: 0 }; },
   async story({ story }) { return { data: { title: 'How we started', text: story }, usd: 0.01 }; },
   async spanish({ lines }) { return { data: { lines: lines.map(l => ({ n: l.n, es: `${l.en} (es)` })) }, usd: 0.1 }; },

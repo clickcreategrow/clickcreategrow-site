@@ -118,9 +118,15 @@ Starts when the order is paid and the form after paying is finished. `src/change
 
 Forms on a finished site (`src/messages.js`): every form posts to `/site/message`. The message is saved first (90 days), then emailed to the address on the form after paying (`mail_to`), and tried again until it goes out. In test mode, and before our OK, it comes to our inbox. A hidden field stops robots, 5 messages per visitor in 10 minutes, 3 or more links is held as junk. The order page shows the count and anything that did not reach the owner.
 
+## After the site is theirs
+
+- **Own address** (`src/domain.js`, `ownAddress` in `src/index.js`). On the order page, "Use this address" ties a domain to a site (table `homes` in the Ledger). The domain itself is added in the dashboard: Worker > Settings > Domains & Routes > Add > Custom Domain, once without and once with www. **Never put a customer domain or any `custom_domain = true` route in `wrangler.toml`**: wrangler sends that list with `replace_state=true`, which drops every custom domain that is not on it, so every customer site would go down. With none in the file it leaves them alone (read in wrangler's own code, 2027-01-02). We look every half hour whether it opens; when it does and we said yes to the site, the "live" email goes out once. On the test version a request with the header `x-test-host: theirdomain.com` is treated as a visit to that domain.
+- **Small changes** (`src/ask.js`, page `/changes`, linked in the live, update and report emails). Each one runs through the ready-made tools first and the builder second (`fixFull`), then waits for our OK. At most 5 waiting and 20 in 30 days.
+- **Monthly report** (`src/report.js`, `monthly`). Counted by the Worker itself on the customer's own address only, no cookies, no addresses kept. Goes out on the first of the month, 9 or 10 AM in Florida; a site up for less than a week waits for the next one, and it stops when the plan ends.
+
 ## Not built
 
-Putting the finished site on the customer's own domain, delivering its contact form, reacting to cancelled plans and failed monthly payments, tax on cards and merch.
+Buying a domain for a customer and adding it to Cloudflare (a person does both, the order page lists the steps), tax on cards and merch.
 
 ## Changes customers ask for
 `src/changes.js` has ready-made tools for the common ones (words, colors, prices, layouts, video, booking page, order form). Whatever it has no tool for goes to `src/maker.js`: the AI

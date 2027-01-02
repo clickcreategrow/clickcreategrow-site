@@ -85,6 +85,8 @@ ${wanted ? '' : askBox(asks, (spec?.services?.items || []).at(-1)?.name.toLowerC
 };
 
 const card = inner => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ClickCreateGrow preview</title><style>body{margin:0;min-height:100svh;display:grid;place-items:center;background:#fff;color:#16161a;font:1.125rem/1.6 ${SYS};padding:2rem;box-sizing:border-box}main{max-width:34rem}h1{font-size:clamp(1.9rem,5vw,2.8rem);line-height:1.1;letter-spacing:-.02em;margin:0 0 1rem;text-wrap:balance}a{color:#1d4ed8}button,.b{display:inline-block;background:#2563eb;color:#fff;border:0;border-radius:3rem;padding:.9rem 1.7rem;font:600 1.0625rem/1.2 ${SYS};cursor:pointer;text-decoration:none}</style></head><body><main>${inner}</main></body></html>`;
+// The same kind of page on a customer's own address, where our name has no place.
+export const plainPage = (h, p, link) => notePage(h, p, link).replace('<title>ClickCreateGrow preview</title>', () => `<title>${esc(h)}</title>`);
 export const notePage = (h, p, link) => card(`<h1>${esc(h)}</h1><p>${esc(p)}</p>${link ? `<a class="b" href="${esc(link)}">Go to the home page</a>` : ''}`);
 // Approval needs a button press, because email apps open links by themselves to scan them.
 export const approvePage = (r, view) => card(r.status === 'ready' ? `<h1>Sent</h1><p>${esc(r.brief.name)} is getting the link for ${esc(r.brief.business)} at ${esc(r.brief.email)}.</p>`

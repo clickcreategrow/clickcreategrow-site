@@ -52,7 +52,7 @@ export const cleanAnswers = (b, c, d, s) => Object.fromEntries(asked(b, c, s).fi
 // 72 hours, counted from the later of the two: the money arrived, or they finished the form. Only websites have a promise.
 export const HOURS = 72;
 export const doneBy = r => r.paid && r.setup?.sent && r.paid.cart.lines.some(l => l.key === 'web') ? Math.max(r.paid.at, r.setup.sent) + HOURS * 3600_000 : 0;
-export const FILE_KINDS = { photo: 24, logo: 1, idea: 6 };
+export const FILE_KINDS = { photo: 24, logo: 1, idea: 6, change: 12 };
 export const canUpload = (b, c, kind) => asked(b, c).some(q => q.files === kind);
 // The answers, grouped by what they bought, for our own page.
 export function setupRows(b, c, setup) {
@@ -108,11 +108,11 @@ export const OPEN_LINE = 'These are not in yet. We are looking at them, and you 
 const asksPart = f => { const { done, other, need, open } = asksOf(f), ul = a => `<ul style="margin:6px 0 0;padding-left:20px">${a.map(q => `<li style="margin:4px 0">${esc(q)}</li>`).join('')}</ul>`, part = (t, a, l) => a.length ? `<h3 style="margin:22px 0 0">${t}</h3>${l ? `<p style="margin:6px 0 0">${l}</p>` : ''}${ul(a)}` : '';
   return part('Changes we made', done) + part('Done a different way', other) + part('We need this from you', need, NEED_LINE) + part('Still open', open, OPEN_LINE); };
 export function setupPage({ base, brief: b, cart, paid, waiting, setup, due, manage, full }) {
-  const v = answers(b, cart, setup), files = setup?.files || [], k = kinds(cart), sent = !!setup?.sent;
+  const v = answers(b, cart, setup), files = setup?.files || [], k = kinds(cart), sent = !!setup?.sent, ours = full?.sent && !asksOf(full).need.length; // once the site is theirs, changes have their own page
   const promise = !k.has('web') ? 'We take it from here.' : waiting ? `Your site will be ready within ${HOURS} hours after your bank payment arrives.` : `Your site will be ready within ${HOURS} hours<span data-due>${due ? `, by ${day(due)}` : ''}</span>. We email you the link.`;
   const status = waiting ? `<p class="paid">Your bank payment of ${dollars(waiting.today)} is on its way. Banks take a few days, and we start as soon as it arrives.</p>` : paid ? `<p class="paid">Paid today: ${dollars(paid.today)}.${paid.monthly ? ` Then ${dollars(paid.monthly)} a month.` : ''}</p>` : '';
   return { title: 'You are all set', js: JS.replace('BASE', JSON.stringify(base)), html: `<main class="setup"><h1>You are all set</h1>${status}
-<div id="got" class="got" tabindex="-1"${sent ? '' : ' hidden'}><h2>We got your answers</h2><p>${asksOf(full).need.length ? '' : 'Nothing else to do. '}${full?.status === 'ready' && full.sent ? 'Your website is ready, the link is in your email.' : promise}</p>${asksPart(full)}<p><button type="button" class="lnk" style="padding-left:0" data-edit>Change my answers</button></p></div>
+<div id="got" class="got" tabindex="-1"${sent ? '' : ' hidden'}><h2>We got your answers</h2><p>${asksOf(full).need.length ? '' : 'Nothing else to do. '}${full?.status === 'ready' && full.sent ? 'Your website is ready, the link is in your email.' : promise}</p>${asksPart(full)}<p>${ours ? `<a href="${base}/changes" style="color:#1d4fd7;font-weight:600">Change something on my site</a>` : ''}<button type="button" class="lnk" style="padding-left:0" data-edit${ours ? ' hidden' : ''}>Change my answers</button></p></div>
 <p class="lead" id="ask"${sent ? ' hidden' : ''}>A few quick questions, about 3 minutes.${k.has('web') ? ` Your site is ready within ${HOURS} hours after you send them${waiting ? ' and your payment arrives' : ''}.` : ''} We only ask what you have not told us yet. Skip anything you want, or finish later from the link in your email.</p>
 <form id="setup"${sent ? ' hidden' : ''}>${Object.keys(PARTS).filter(x => k.has(x)).map(x => `<section><h2>${PARTS[x][0]}</h2><p>${PARTS[x][1]}</p>${asked(b, cart, setup).filter(q => q.for === x).map(q => field(q, v, base, files)).join('')}</section>`).join('')}
 <div class="send"><button data-send>Send my answers</button><p data-state role="status">It saves as you go.</p><p class="err" role="alert"></p></div></form>${manage && cart.monthly ? `<p class="hint" style="margin-top:40px">Need to change your card or cancel? <a href="${esc(manage)}" style="color:#1d4fd7;font-weight:600">Manage my plan</a></p>` : ''}</main>` };
