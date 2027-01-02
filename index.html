@@ -1689,29 +1689,13 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
 .gpmb[aria-expanded="true"]::after{transform:rotate(225deg);margin-bottom:-4px}
 .gpmz{padding:2px 0 10px}
 #gpform input[list]::-webkit-calendar-picker-indicator{display:none!important}.gpmz .gph{font-size:17px;margin:20px 0 8px}
-/* ideas 2027-01-01: free preview as the top button, finished sites first, "No card required", shorter phone page */
+/* ideas 2027-01-01: free preview as the top button, "No card required", shorter phone page */
 .topbar #navgo{display:inline-flex}
 .hcta .nocard{order:3;flex:1 1 100%;margin:0;font-size:15px;color:#6e6e73}
-.hsites{position:relative;aspect-ratio:10/8.3}
-.hsite{position:absolute;width:72%;margin:0;border-radius:14px;overflow:hidden;background:#fff;border:1px solid #e3e3e6;box-shadow:0 24px 60px -24px rgba(0,0,0,.4)}
-.hsite .wkb{display:flex;gap:6px;padding:10px 12px;background:#ececef}.hsite .wkb i{width:9px;height:9px;border-radius:50%;background:#c4c4ca}
-.hsite img{display:block;width:100%;height:auto}
-.hsite figcaption{position:absolute;left:64px;top:0;height:29px;display:flex;align-items:center;color:#55555c;font-size:12px;font-weight:600}
-.hsite.b{left:0;top:0}.hsite.c{right:0;top:13%}.hsite.a{left:12%;bottom:0;z-index:2}
-.hsnote{margin:18px 0 0;text-align:center;font-size:15px;color:#6e6e73}
-#how .hwdemo{max-width:900px;margin:56px auto 0}#how .hwdemo[hidden]{display:none}
-#how .hwdemo .vid{box-shadow:0 0 0 1px #d2d2d7,0 24px 60px -28px rgba(0,0,0,.35)}#how .hwdemo .vcap{color:#6e6e73}
-html.is-phone #how .hwdemo .vid,html.is-phone #how .hwdemo .vcap{display:none}
 .svrow,.fqmore{display:none}
-@media(min-width:701px) and (max-width:900px){.hsites{max-width:640px;margin:0 auto}}
 @media(max-width:700px){
-  #how .hwdemo .vid,#how .hwdemo .vcap{display:none}
   .topbar #navgo{margin-left:auto!important;min-height:36px!important;padding:0 13px!important;font-size:14px!important}.topbar .lgw{font-size:17px!important}.topbar .menu{margin-left:0!important}.topbar .wrap{gap:8px}
   html.lk-new .hero .hcta .nocard{order:0;text-align:center;margin:-2px 0 4px}
-  /* a swipe row that runs off the edge, so it is clear there is more */
-  .hsites{aspect-ratio:auto;display:flex;gap:12px;margin:0 calc(50% - 50vw);padding:4px 20px 26px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:20px;scrollbar-width:none}.hsites::-webkit-scrollbar,#numbers .stpanel::-webkit-scrollbar{display:none}
-  .hsite,.hsite.a,.hsite.b,.hsite.c{position:relative;inset:auto;flex:0 0 84%;width:auto;scroll-snap-align:start;box-shadow:0 12px 28px -16px rgba(0,0,0,.35)}
-  .hsnote{margin:0}
   /* add-ons: one list */
   html.lk-new #services .slide:not(#sv0){padding:0!important;margin:0!important;border:0!important;border-top:1px solid #e5e5ea!important;border-radius:0!important;box-shadow:none!important;background:none!important}
   html.lk-new #services .svtrack{gap:0!important;align-items:stretch!important}html.lk-new #services .slide{width:100%!important;max-width:none!important;align-self:stretch!important}html.lk-new #services #sv0{margin-bottom:22px!important}
@@ -1721,6 +1705,7 @@ html.is-phone #how .hwdemo .vid,html.is-phone #how .hwdemo .vcap{display:none}
   html.lk-new #services .slide:not(#sv0):not(.open)>*:not(.svrow){display:none!important}
   html.lk-new #services .slide.open .stxt{padding:0 4px 22px!important}html.lk-new #services .slide.open .stxt h3{display:none}
   /* why each one matters: swipe instead of stack */
+  #numbers .stpanel::-webkit-scrollbar{display:none}
   html.lk-new #numbers .stpanel{flex-direction:row;gap:12px;margin:0 calc(50% - 50vw);padding:0 20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:20px;scrollbar-width:none}
   html.lk-new #numbers .stp{flex:0 0 84%;scroll-snap-align:start}
   /* said elsewhere on the page already */
@@ -1728,7 +1713,6 @@ html.is-phone #how .hwdemo .vid,html.is-phone #how .hwdemo .vcap{display:none}
   /* steps in one card */
   html.lk-new #how .hw3{gap:0!important;border:1px solid #e5e5ea;border-radius:18px;background:#fff}
   html.lk-new #how .hw3 li{border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;padding:20px 18px!important}html.lk-new #how .hw3 li+li{border-top:1px solid #ececef!important}
-  #how .hwdemo{margin-top:30px}
   .fql:not(.all) .fqmore~details{display:none}
   .fqmore{display:block;width:100%;min-height:52px;border:0;background:none;color:#2563EB;font:600 16px inherit;font-family:inherit;cursor:pointer}
 }
@@ -1744,6 +1728,18 @@ html.is-phone #how .hwdemo .vid,html.is-phone #how .hwdemo .vcap{display:none}
 .hxs :is(.hxmsg,.hxmsg p,.hxcal,.hxcall,.hxmail,.hxreply,li,em,.hxsent,.hxopts,.hxopts>div,.hxfinal>div,.hxfiles span,.hxcw,.hxcard,.hxst,.hxok,.hxship,.hxg,.pr){transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1),filter .45s,background .3s}
 .hxav{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#dfe3ea;color:#3a3f4a;font-weight:700}
 .hxs svg path,.hxs svg circle{vector-effect:none}
+/* website */
+.hx-web :is(.hxask,.hxsite,.b1,.b2,.b3,.b3 span){transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.hxask{position:absolute;left:50%;top:50%;width:min(380px,calc(100% - 44px));padding:22px;border-radius:18px;background:#fff;box-shadow:0 24px 54px -28px rgba(0,0,0,.4);text-align:left;transform:translate(-50%,-50%)}.hxask small{display:block;margin-bottom:8px;font-size:14px;font-weight:600}.hxask p{height:50px;padding:0 15px;border:1.5px solid #2563EB;border-radius:11px;font-size:17px;line-height:47px}.hxask p span{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:middle;line-height:24px;margin-top:-4px;width:0;border-right:2px solid #1d1d1f}
+.hwx.s1 .hxask p span{width:7.5em;transition:width 1.3s steps(14)}
+.hwx.s2 .hxask{opacity:0;transform:translate(-50%,-62%)}
+.hxsite{position:absolute;left:50%;top:54px;width:min(640px,calc(100% - 32px));border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 26px 60px -28px rgba(0,0,0,.45);text-align:left;opacity:0;transform:translate(-50%,26px)}.hwx.s2 .hxsite{opacity:1;transform:translate(-50%,0)}
+.hxbar{display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;background:#e6e7ea}.hxbar i{width:9px;height:9px;border-radius:50%;background:#c2c4ca}.hxbar em{margin-left:10px;font-style:normal;font-size:12px;color:#55555c}
+.hx-web :is(.b1,.b2,.b3 span){opacity:0;transform:translateY(16px)}
+.hxsite .b1{display:flex;align-items:center;gap:18px;height:62px;padding:0 24px;font-size:13px}.hxsite .b1 .hxl{font-size:18px}.hxsite .b1>span:not(.hxl){display:flex;gap:16px;margin-left:auto}.hxsite .b1 u{text-decoration:none;color:#3a3c43}.hxsite strong{font-size:13.5px}
+.hxsite .b2{position:relative;display:flex;align-items:center;height:226px;padding:0 24px;background:#26231f}.hxsite .b2 img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%}.hxsite .b2::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,13,11,.86) 20%,rgba(15,13,11,.1) 72%)}.hxsite .b2>div{position:relative;z-index:1;max-width:270px}.hxsite .b2 b{display:block;font:800 30px/1.08 "Schibsted Grotesk",Inter,sans-serif;letter-spacing:-.02em;color:#fff}.hxsite .b2 p{margin:10px 0 14px;font-size:14px;color:#eceae7}.hxsite .b2 strong{display:inline-block;padding:10px 16px;border-radius:8px;background:#C7411C;color:#fff}
+.hxsite .b3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:18px 24px 22px}.hxsite .b3 span{font-size:12.5px;color:#55555c}.hxsite .b3 b{display:block;margin-bottom:3px;font:700 15px Inter,sans-serif;color:#1d1d1f}
+.hwx.s2 .b1,.hwx.s3 .b2,.hwx.s4 .b3 span{opacity:1;transform:none}.hwx.s4 .b3 span:nth-child(2){transition-delay:.12s}.hwx.s4 .b3 span:nth-child(3){transition-delay:.24s}
 /* missed call */
 .hxph{position:absolute;left:50%;top:26px;width:264px;height:540px;margin-left:-132px;border:8px solid #111;border-radius:42px;background:#fff;overflow:hidden;box-shadow:0 26px 50px -26px rgba(0,0,0,.5)}
 .hxcall{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;padding-top:74px;background:#17181b;color:#fff;text-align:center}
@@ -1803,6 +1799,7 @@ html.is-phone #how .hwdemo .vid,html.is-phone #how .hwdemo .vcap{display:none}
 .hwx.s1 .hxg1{opacity:1;transform:none}.hwx.s2 .hxg1 .pr,.hwx.s3 .hxg2 .pr,.hwx.s4 .hxg3 .pr{opacity:1;transform:none}.hwx.s3 .hxg2{opacity:1;transform:none}.hwx.s4 .hxg3{opacity:1;transform:rotate(-3deg)}
 @media(max-width:700px){
   .hwx{margin-top:30px}.hxs{height:460px}
+  .hxsite{top:52px}.hxsite .b1{height:52px;padding:0 16px}.hxsite .b1>span:not(.hxl){display:none}.hxsite .b1 strong{margin-left:auto}.hxsite .b2{height:236px;padding:16px;align-items:flex-end}.hxsite .b2::after{background:linear-gradient(0deg,rgba(15,13,11,.9) 30%,rgba(15,13,11,0) 85%)}.hxsite .b2 b{font-size:23px}.hxsite .b2 p{display:none}.hxsite .b2 strong{margin-top:10px}.hxsite .b2 img{object-position:50% 20%;height:86%}.hxsite .b3{padding:13px 16px 15px;gap:10px}.hxsite .b3 span{font-size:0}.hxsite .b3 b{margin:0;font-size:13px}
   .hxph{top:54px}.hxmail{top:60px}.hxreply{bottom:30px}
   .hx-lead ul{top:52px}.hx-lead li{padding:10px 14px}
   .hxopts{flex-direction:column;gap:12px;padding:44px 24px 12px}.hxopts>div{flex:0 0 112px;width:min(260px,100%);height:112px}.hxr{width:70px;height:70px;font-size:34px;border-width:5px}
@@ -1841,8 +1838,41 @@ html.is-phone #how .hwdemo .vid,html.is-phone #how .hwdemo .vcap{display:none}
     <div class="also"><span>We also do:</span><a href="#services" data-go="1">Missed-call text back</a><a href="#services" data-go="2">Lead finder</a><a href="#services" data-go="3">Logo design</a><a href="#services" data-go="4">Business cards</a><a href="#services" data-go="5">Merch</a></div>
   </div>
 <div class="rcol">
-  <div class="hsites" id="hsites" tabindex="0" role="group" aria-label="Example home pages"><figure class="hsite a"><span class="wkb"><i></i><i></i><i></i></span><img src="/assets/examples/biscayne-home-top.webp" alt="Example home page: plumbing and electrical" width="1200" height="792" decoding="async"><figcaption>Example site</figcaption></figure><figure class="hsite b"><span class="wkb"><i></i><i></i><i></i></span><img src="/assets/examples/fade-district-top.webp" alt="Example home page: barber shop" width="1200" height="792" decoding="async"><figcaption>Example site</figcaption></figure><figure class="hsite c"><span class="wkb"><i></i><i></i><i></i></span><img src="/assets/examples/lucias-pizzeria-top.webp" alt="Example home page: pizzeria" width="1200" height="792" decoding="async"><figcaption>Example site</figcaption></figure></div>
-  <p class="hsnote">Every site is designed for one business.</p>
+  <div class="vid" id="mock" role="img" aria-label="Short video: someone clicks Get website preview, fills in their business details, and within 72 hours gets an email with their finished website">
+    <div class="vstage" id="vstage"><div class="vcam" id="vcam">
+      <div class="vbar"><span class="vdots"><i></i><i></i><i></i></span><span class="vurl"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4.5a3 3 0 0 1 6 0V6" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="1.5" y="6" width="9" height="7" rx="1.6" fill="currentColor"/></svg><b id="vurl">clickcreategrow.com/preview</b></span><span class="vsp"></span></div>
+      <div class="vview">
+        <img class="vsc vshot" data-k="home" src="/assets/demo/home.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f1" data-src="/assets/demo/f1.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f2" data-src="/assets/demo/f2.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f3" data-src="/assets/demo/f3.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f4" data-src="/assets/demo/f4.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f5" data-src="/assets/demo/f5.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f6" data-src="/assets/demo/f6.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f7" data-src="/assets/demo/f7.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="gf1" data-src="/assets/demo/gf1.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="gf2" data-src="/assets/demo/gf2.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="gf3" data-src="/assets/demo/gf3.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="gf4" data-src="/assets/demo/gf4.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="gf5" data-src="/assets/demo/gf5.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="gf6" data-src="/assets/demo/gf6.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="gf7" data-src="/assets/demo/gf7.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="gf8" data-src="/assets/demo/gf8.jpg" alt="" width="1440" height="1100" decoding="async">
+        <span class="vtyp" id="vtyp"></span>
+        <div class="vsc vgap" id="vgap"><b>Within 72 hours</b><span>Your home page lands in your inbox.</span></div>
+        <div class="vsc vmail" id="vmail"><div class="vml">
+          <div class="vmh"><b>Inbox</b><span>1 new</span></div>
+          <div class="vmr" id="vmr"><span class="vmav">C</span><span class="vmt"><b>ClickCreateGrow</b><span><b>Your new home page is ready to see</b> · Hi Carla, your home page for Barking Dog Miami is ready...</span></span><em>9:02 AM</em></div>
+          <div class="vmr old"><span class="vmav g">S</span><span class="vmt"><b>Supplier</b><span>Your order has shipped</span></span><em>Yesterday</em></div>
+          <div class="vmr old"><span class="vmav g">B</span><span class="vmt"><b>Bank</b><span>Your monthly statement is ready</span></span><em>Mon</em></div>
+          <div class="vmo" id="vmo"><span class="vmav">C</span><div><b>ClickCreateGrow</b><small>to carla@barkingdogmiami.com</small><h5>Your new home page is ready to see</h5><p>Hi Carla,</p><p>Your new home page for Barking Dog Miami is ready. Take a look, then reply and tell us anything you want changed. Love it? Start your plan and we build the rest.</p><span class="vmb" id="vmb">See my website</span></div></div>
+        </div></div>
+        <div class="vsc vsite" id="vsite"><div class="vsin" id="vsin"></div></div>
+      </div>
+      <span class="vstat" id="vstat"></span>
+      <span class="vclk" id="vclk"></span>
+      <svg class="vcur" id="vcur" viewBox="0 0 14 22" aria-hidden="true"><path d="M1 1v17l4.6-4 3.4 7.5 2.6-1.2-3.2-7.3H14Z" fill="#111" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
+    </div></div>
+    <div class="vprog"><i id="vprog"></i></div>
+  </div>
+  <p class="vcap" id="vcap">Tell us about your business. Get your free home page in 72 hours.</p>
+  <div class="pdemo" id="pdemo" role="img" aria-label="Short video on a phone: tap Get website preview, fill in your business, pick your pages, add your email, and your preview arrives by email">
+    <div class="pfr" id="pfr"><div class="pscr" id="pscr"><div class="pstage" id="pstage">
+      <div class="pst"><b>9:41</b><span class="pisl"></span><span class="pico"><svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.3-1.4A10.6 10.6 0 0 0 8 .3 10.6 10.6 0 0 0 .7 3.2L2 4.6a8.7 8.7 0 0 1 6-2.4Zm0 3.7c1.3 0 2.5.5 3.4 1.3l1.3-1.4A6.9 6.9 0 0 0 8 4a6.9 6.9 0 0 0-4.7 1.8l1.3 1.4C5.5 6.4 6.7 5.9 8 5.9Zm0 3.6a1.6 1.6 0 1 0 0 2.4 1.6 1.6 0 0 0 0-2.4Z"/></svg><span class="pbat"><i></i></span></span></div>
+      <div class="pab"><span>clickcreategrow.com</span></div>
+      <div class="pvw" id="pvw"><img class="psh" data-k="m0" data-src="/assets/demo/phone/m0.jpg" alt="" width="393" height="659" decoding="async"><img class="psh" data-k="m1" data-src="/assets/demo/phone/m1.jpg" alt="" width="393" height="860" decoding="async"><img class="psh" data-k="m2" data-src="/assets/demo/phone/m2.jpg" alt="" width="393" height="860" decoding="async"><img class="psh" data-k="m3" data-src="/assets/demo/phone/m3.jpg" alt="" width="393" height="860" decoding="async"><img class="psh" data-k="m4" data-src="/assets/demo/phone/m4.jpg" alt="" width="393" height="860" decoding="async"><img class="psh" data-k="m5" data-src="/assets/demo/phone/m5.jpg" alt="" width="393" height="880" decoding="async"><img class="psh" data-k="m6" data-src="/assets/demo/phone/m6.jpg" alt="" width="393" height="880" decoding="async"><img class="psh" data-k="m7" data-src="/assets/demo/phone/m7.jpg" alt="" width="393" height="659" decoding="async"><img class="psh" data-k="gm1" data-src="/assets/demo/phone/gm1.jpg" alt="" width="393" height="832" decoding="async"><img class="psh" data-k="gm2" data-src="/assets/demo/phone/gm2.jpg" alt="" width="393" height="832" decoding="async"><img class="psh" data-k="gm3" data-src="/assets/demo/phone/gm3.jpg" alt="" width="393" height="832" decoding="async"><img class="psh" data-k="gm4" data-src="/assets/demo/phone/gm4.jpg" alt="" width="393" height="832" decoding="async"><img class="psh" data-k="gm5" data-src="/assets/demo/phone/gm5.jpg" alt="" width="393" height="832" decoding="async"><img class="psh" data-k="gm6" data-src="/assets/demo/phone/gm6.jpg" alt="" width="393" height="724" decoding="async"><img class="psh" data-k="gm7" data-src="/assets/demo/phone/gm7.jpg" alt="" width="393" height="724" decoding="async"><img class="psh" data-k="gm8" data-src="/assets/demo/phone/gm8.jpg" alt="" width="393" height="659" decoding="async"><span class="phd" id="phd"></span><span class="pty" id="pty"></span><span class="ptap" id="ptap"></span></div>
+      <div class="psaf"><span class="ppill"><em>AA</em><b>clickcreategrow.com</b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2v3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ptools"><svg viewBox="0 0 24 24" style="opacity:1"><path d="M15 4l-8 8 8 8"/></svg><svg viewBox="0 0 24 24" style="opacity:0.35"><path d="M9 4l8 8-8 8"/></svg><svg viewBox="0 0 24 24" style="opacity:1"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v9h14v-9"/></svg><svg viewBox="0 0 24 24" style="opacity:1"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/></svg><svg viewBox="0 0 24 24" style="opacity:1"><path d="M7 7h11v11H7zM4 15V4h11"/></svg></span></div>
+      <span class="phome"></span>
+      <div class="pnt" id="pnt"><img src="/assets/brand/apple-touch-icon-180.png" alt="" width="38" height="38"><div><p><b>Mail</b><em>now</em></p><strong>ClickCreateGrow</strong><span>Your new home page is ready to see. Hi Carla, take a look at your home page for Barking Dog Miami.</span></div></div>
+    </div></div></div>
+    <p class="pcap" id="pcap">Tap Get website preview</p>
+  </div>
+  
 <section class="builder" id="builder" aria-live="polite">
     <div class="top"><span id="steplbl">Website preview</span><div class="prog" id="prog"><i></i><i></i><i></i></div></div>
     <div class="start" data-s="0">
@@ -2162,45 +2192,15 @@ html.is-phone #how .hwdemo .vid,html.is-phone #how .hwdemo .vcap{display:none}
     <li><span class="hwn">Step 2</span><h3 id="hw2t"></h3><p id="hw2p"></p></li>
     <li><span class="hwn">Step 3</span><h3 id="hw3t"></h3><p id="hw3p"></p><p class="hwsoon" id="hwsoon" hidden>Coming soon. Tap Notify me on the pricing page and we'll tell you when it's ready.</p></li>
   </ol>
-  <div class="hwdemo rv d1">
-  <div class="vid" id="mock" role="img" aria-label="Short video: someone clicks Get website preview, fills in their business details, and within 72 hours gets an email with their finished website">
-    <div class="vstage" id="vstage"><div class="vcam" id="vcam">
-      <div class="vbar"><span class="vdots"><i></i><i></i><i></i></span><span class="vurl"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4.5a3 3 0 0 1 6 0V6" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="1.5" y="6" width="9" height="7" rx="1.6" fill="currentColor"/></svg><b id="vurl">clickcreategrow.com/preview</b></span><span class="vsp"></span></div>
-      <div class="vview">
-        <img class="vsc vshot" data-k="home" src="/assets/demo/home.jpg" alt="" width="1440" height="834" decoding="async"><img class="vsc vshot" data-k="f1" data-src="/assets/demo/f1.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f2" data-src="/assets/demo/f2.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f3" data-src="/assets/demo/f3.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f4" data-src="/assets/demo/f4.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f5" data-src="/assets/demo/f5.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f6" data-src="/assets/demo/f6.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="f7" data-src="/assets/demo/f7.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="gf1" data-src="/assets/demo/gf1.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="gf2" data-src="/assets/demo/gf2.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="gf3" data-src="/assets/demo/gf3.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="gf4" data-src="/assets/demo/gf4.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="gf5" data-src="/assets/demo/gf5.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="gf6" data-src="/assets/demo/gf6.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="gf7" data-src="/assets/demo/gf7.jpg" alt="" width="1440" height="1100" decoding="async"><img class="vsc vshot" data-k="gf8" data-src="/assets/demo/gf8.jpg" alt="" width="1440" height="1100" decoding="async">
-        <span class="vtyp" id="vtyp"></span>
-        <div class="vsc vgap" id="vgap"><b>Within 72 hours</b><span>Your home page lands in your inbox.</span></div>
-        <div class="vsc vmail" id="vmail"><div class="vml">
-          <div class="vmh"><b>Inbox</b><span>1 new</span></div>
-          <div class="vmr" id="vmr"><span class="vmav">C</span><span class="vmt"><b>ClickCreateGrow</b><span><b>Your new home page is ready to see</b> · Hi Carla, your home page for Barking Dog Miami is ready...</span></span><em>9:02 AM</em></div>
-          <div class="vmr old"><span class="vmav g">S</span><span class="vmt"><b>Supplier</b><span>Your order has shipped</span></span><em>Yesterday</em></div>
-          <div class="vmr old"><span class="vmav g">B</span><span class="vmt"><b>Bank</b><span>Your monthly statement is ready</span></span><em>Mon</em></div>
-          <div class="vmo" id="vmo"><span class="vmav">C</span><div><b>ClickCreateGrow</b><small>to carla@barkingdogmiami.com</small><h5>Your new home page is ready to see</h5><p>Hi Carla,</p><p>Your new home page for Barking Dog Miami is ready. Take a look, then reply and tell us anything you want changed. Love it? Start your plan and we build the rest.</p><span class="vmb" id="vmb">See my website</span></div></div>
-        </div></div>
-        <div class="vsc vsite" id="vsite"><div class="vsin" id="vsin"></div></div>
-      </div>
-      <span class="vstat" id="vstat"></span>
-      <span class="vclk" id="vclk"></span>
-      <svg class="vcur" id="vcur" viewBox="0 0 14 22" aria-hidden="true"><path d="M1 1v17l4.6-4 3.4 7.5 2.6-1.2-3.2-7.3H14Z" fill="#111" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg>
-    </div></div>
-    <div class="vprog"><i id="vprog"></i></div>
-  </div>
-  <p class="vcap" id="vcap">Tell us about your business. Get your free home page in 72 hours.</p>
-  <div class="pdemo" id="pdemo" role="img" aria-label="Short video on a phone: tap Get website preview, fill in your business, pick your pages, add your email, and your preview arrives by email">
-    <div class="pfr" id="pfr"><div class="pscr" id="pscr"><div class="pstage" id="pstage">
-      <div class="pst"><b>9:41</b><span class="pisl"></span><span class="pico"><svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.3-1.4A10.6 10.6 0 0 0 8 .3 10.6 10.6 0 0 0 .7 3.2L2 4.6a8.7 8.7 0 0 1 6-2.4Zm0 3.7c1.3 0 2.5.5 3.4 1.3l1.3-1.4A6.9 6.9 0 0 0 8 4a6.9 6.9 0 0 0-4.7 1.8l1.3 1.4C5.5 6.4 6.7 5.9 8 5.9Zm0 3.6a1.6 1.6 0 1 0 0 2.4 1.6 1.6 0 0 0 0-2.4Z"/></svg><span class="pbat"><i></i></span></span></div>
-      <div class="pab"><span>clickcreategrow.com</span></div>
-      <div class="pvw" id="pvw"><img class="psh" data-k="m0" data-src="/assets/demo/phone/m0.jpg" alt="" width="393" height="659" decoding="async"><img class="psh" data-k="m1" data-src="/assets/demo/phone/m1.jpg" alt="" width="393" height="860" decoding="async"><img class="psh" data-k="m2" data-src="/assets/demo/phone/m2.jpg" alt="" width="393" height="860" decoding="async"><img class="psh" data-k="m3" data-src="/assets/demo/phone/m3.jpg" alt="" width="393" height="860" decoding="async"><img class="psh" data-k="m4" data-src="/assets/demo/phone/m4.jpg" alt="" width="393" height="860" decoding="async"><img class="psh" data-k="m5" data-src="/assets/demo/phone/m5.jpg" alt="" width="393" height="880" decoding="async"><img class="psh" data-k="m6" data-src="/assets/demo/phone/m6.jpg" alt="" width="393" height="880" decoding="async"><img class="psh" data-k="m7" data-src="/assets/demo/phone/m7.jpg" alt="" width="393" height="659" decoding="async"><img class="psh" data-k="gm1" data-src="/assets/demo/phone/gm1.jpg" alt="" width="393" height="832" decoding="async"><img class="psh" data-k="gm2" data-src="/assets/demo/phone/gm2.jpg" alt="" width="393" height="832" decoding="async"><img class="psh" data-k="gm3" data-src="/assets/demo/phone/gm3.jpg" alt="" width="393" height="832" decoding="async"><img class="psh" data-k="gm4" data-src="/assets/demo/phone/gm4.jpg" alt="" width="393" height="832" decoding="async"><img class="psh" data-k="gm5" data-src="/assets/demo/phone/gm5.jpg" alt="" width="393" height="832" decoding="async"><img class="psh" data-k="gm6" data-src="/assets/demo/phone/gm6.jpg" alt="" width="393" height="724" decoding="async"><img class="psh" data-k="gm7" data-src="/assets/demo/phone/gm7.jpg" alt="" width="393" height="724" decoding="async"><img class="psh" data-k="gm8" data-src="/assets/demo/phone/gm8.jpg" alt="" width="393" height="659" decoding="async"><span class="phd" id="phd"></span><span class="pty" id="pty"></span><span class="ptap" id="ptap"></span></div>
-      <div class="psaf"><span class="ppill"><em>AA</em><b>clickcreategrow.com</b><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2v3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="ptools"><svg viewBox="0 0 24 24" style="opacity:1"><path d="M15 4l-8 8 8 8"/></svg><svg viewBox="0 0 24 24" style="opacity:0.35"><path d="M9 4l8 8-8 8"/></svg><svg viewBox="0 0 24 24" style="opacity:1"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 11v9h14v-9"/></svg><svg viewBox="0 0 24 24" style="opacity:1"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/></svg><svg viewBox="0 0 24 24" style="opacity:1"><path d="M7 7h11v11H7zM4 15V4h11"/></svg></span></div>
-      <span class="phome"></span>
-      <div class="pnt" id="pnt"><img src="/assets/brand/apple-touch-icon-180.png" alt="" width="38" height="38"><div><p><b>Mail</b><em>now</em></p><strong>ClickCreateGrow</strong><span>Your new home page is ready to see. Hi Carla, take a look at your home page for Barking Dog Miami.</span></div></div>
-    </div></div></div>
-    <p class="pcap" id="pcap">Tap Get website preview</p>
-  </div>
-  
-</div>
   <div class="hwx" id="hwx" role="img" aria-label="" hidden>
     <span class="hxex">Example</span>
+    <div class="hxs hx-web" data-k="web">
+      <div class="hxask"><small>Your business name</small><p><span>Summit Roofing</span></p></div>
+      <div class="hxsite"><div class="hxbar"><i></i><i></i><i></i><em>summitroofing.example</em></div>
+        <div class="b1"><span class="hxl"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 26 8l9 13 6-8 19 27H48L40.5 28 34 37 26 24 15 40Z" fill="var(--c1)"/><path d="M34 37l6.5-9L48 40H32Z" fill="var(--c2)"/></svg><span><b>Summit</b><small>Roofing</small></span></span><span><u>Roof repair</u><u>New roofs</u><u>Contact</u></span><strong>(305) 555-0123</strong></div>
+        <div class="b2"><div><b>Roofs fixed right, the first time.</b><p>Repairs and new roofs across Miami-Dade.</p><strong>Get a free estimate</strong></div><img src="/assets/examples/summit-roof.webp" alt="" width="720" height="480" loading="lazy" decoding="async"></div>
+        <div class="b3"><span><b>Roof repair</b>Leaks and storm damage</span><span><b>New roofs</b>Shingle, tile and metal</span><span><b>Inspections</b>Photos of what we find</span></div></div>
+    </div>
     <div class="hxs hx-mct" data-k="mct"><div class="hxph">
       <div class="hxcall"><span class="hxav">M</span><b>Maria R.</b><small>(305) 555-0148</small><em class="c1">Incoming call</em><em class="c2">Missed call</em><div class="hxbtns"><i class="no"></i><i class="ok"></i></div></div>
       <div class="hxmsg"><p class="hxto"><b>Maria R.</b></p><p class="us t1">Hi, this is Dave from Summit Roofing. Sorry I missed you! When can I call you back?<br>1. Today, 4:30 PM<br>2. Tomorrow, 9:00 AM</p><p class="me t2">2</p><p class="us t3">You're booked for tomorrow at 9:00 AM. Talk soon!</p></div>
@@ -2669,8 +2669,9 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  logo:['Pick from a few directions','We design a few options from what you tell us about your business.','Get your files','We refine the one you like, then send every file for print, web and social.','See pricing','#start','$100 one time.'],
  cards:['Approve them on screen','We design your cards to match your logo and site, and you see them before anything prints.','Shipped to your door','We print 100, 300 or 500 cards and ship them to you.','See pricing','#start','100 cards $59, 300 cards $75, 500 cards $89, shipping included.'],
  merch:['See it with your logo','Tell us what you need, like shirts, hats or truck stickers, and we show you a mockup.','Get a price, then gear','We price it for you. Once you say yes, we order it and ship it to you.','See pricing','#start','Priced by quote.']};
- /* the animation under the steps follows the pick: the website plays the real demo, the rest play their own scene */
- const X=$('hwx'),SC={mct:[['A customer calls while you are on a job',1900],['You miss the call',1500],['They get a text from your number right away',2800],['They pick a time',1300],['They are booked',1700],['It lands on your calendar',3200]],
+ /* the animation under the steps follows the pick */
+ const X=$('hwx'),SC={web:[['Type your business name',2000],['We design a page just for you',1500],['Your message, your colors',1700],['Your services',1900],['You see it free, before you pay',3400]],
+ mct:[['A customer calls while you are on a job',1900],['You miss the call',1500],['They get a text from your number right away',2800],['They pick a time',1300],['They are booked',1700],['It lands on your calendar',3200]],
  lead:[['We find businesses near you',1900],['We pick the ones that fit',2200],['We write each one a personal email',2800],['We send it for you',1500],['Replies go straight to you',3400]],
  logo:[['We design a few options',2200],['You pick the one you like',1900],['We finish it',1600],['You get every version',1900],['Ready to use everywhere',3200]],
  cards:[['We design your card, front',2200],['And back',1900],['You approve it on screen',1900],['We print and ship them to you',3600]],
@@ -2680,7 +2681,7 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  const play=()=>{clearTimeout(xt);wipe();const L=SC[xk];if(!L||!xv)return;if(calm){L.forEach((_,n)=>X.classList.add('s'+(n+1)));$('hxcap').textContent=L[L.length-1][0];return}
   let n=0;const next=()=>{if(n===L.length){wipe();n=0;xt=setTimeout(next,600);return}X.classList.add('s'+(n+1));$('hxcap').textContent=L[n][0];xt=setTimeout(next,L[n++][1])};$('hxcap').textContent=L[0][0];xt=setTimeout(next,250)};
  new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v!==xv){xv=v;v?play():clearTimeout(xt)}},{threshold:.25}).observe(X);
- const scene=k=>{xk=k;const web=k==='web';document.querySelector('.hwdemo').hidden=!web;X.hidden=web;if(!web){X.querySelectorAll('.hxs').forEach(e=>e.classList.toggle('on',e.dataset.k===k));X.setAttribute('aria-label','Short animation: '+SC[k].map(x=>x[0]).join('. '))}play()};
+ const scene=k=>{xk=k;X.hidden=false;X.querySelectorAll('.hxs').forEach(e=>e.classList.toggle('on',e.dataset.k===k));X.setAttribute('aria-label','Short animation: '+SC[k].map(x=>x[0]).join('. '));play()};
  const set=k=>{const d=HW[k];scene(k);box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
   $('hw2t').textContent=d[0];$('hw2p').textContent=d[1];$('hw3t').textContent=d[2];$('hw3p').textContent=d[3];
   const a=$('hwbtn');a.textContent=d[4];a.setAttribute('href',d[5]);$('hwprice').textContent=d[6];$('hwsoon').hidden=!d[7];document.querySelectorAll('.hw3>li:not(:first-child)').forEach(li=>{li.classList.remove('sw');void li.offsetWidth;li.classList.add('sw')})};
