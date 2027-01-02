@@ -16,4 +16,10 @@ export const MADE_UP = {
   // The two pretend customers of the change test (easy and hard).
   palmetto: { id: 'made-up-palmetto-1', business: 'TEST Palmetto Lawn Care', city: 'Kendall, FL', trade: 'Landscaping or lawn care', phone: '(305) 555-0142' },
   brisa: { id: 'made-up-brisa-1', business: 'TEST Brisa Cafe', city: 'Hialeah, FL', trade: 'Something else', tradeOther: 'Coffee shop', phone: '(305) 555-0177' },
+  // The other hard customers, see test/hard-customers.md.
+  irontide: { id: 'made-up-irontide-1', business: 'TEST Iron Tide Barbers', city: 'Miami, FL', trade: 'Barber shop', phone: '(305) 555-0121' },
+  costaroof: { id: 'made-up-costaroof-1', business: 'TEST Costa Roof Co', city: 'Kendall, FL', trade: 'Roofing', phone: '(305) 555-0134' },
+  littlepalms: { id: 'made-up-littlepalms-1', business: 'TEST Little Palms Daycare', city: 'Doral, FL', trade: 'Something else', tradeOther: 'Daycare', phone: '(305) 555-0156' },
+  marisolevents: { id: 'made-up-marisolevents-1', business: 'TEST Marisol Events', city: 'Coral Gables, FL', trade: 'Something else', tradeOther: 'Wedding and party planner', phone: '(305) 555-0163' },
+  twobrothers: { id: 'made-up-twobrothers-1', business: 'TEST Two Brothers Auto', city: 'Homestead, FL', trade: 'Auto repair', phone: '(305) 555-0188' },
 };

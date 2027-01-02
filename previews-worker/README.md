@@ -98,7 +98,7 @@ After paying, the same address shows a short form (`src/setup.js`, `/setup`) wit
 
 ## Settings (`wrangler.toml`)
 
-`MONTHLY_CAP_USD`, `APPROVE_FIRST` (0 = fully automatic), `PER_DAY`, `PER_VISITOR_DAY`, `KEEP_DAYS`, `DELETE_DAYS`, `GOOGLE_SEARCHES_DAY`, `GOOGLE_VIEWS_DAY`, `GOOGLE_PHOTOS_DAY`, `GOOGLE_CUSTOMER_PHOTOS`. Optional `CHECKOUT_URL`: a Stripe Payment Link for "Get this website". Without it the button emails the owner.
+`MONTHLY_CAP_USD`, `APPROVE_FIRST` (0 = fully automatic), `SITES_WAIT` (1 = every finished full site waits for our OK; the customer only ever sees the version we said yes to), `PER_DAY`, `PER_VISITOR_DAY`, `KEEP_DAYS`, `DELETE_DAYS`, `GOOGLE_SEARCHES_DAY`, `GOOGLE_VIEWS_DAY`, `GOOGLE_PHOTOS_DAY`, `GOOGLE_CUSTOMER_PHOTOS`. Optional `CHECKOUT_URL`: a Stripe Payment Link for "Get this website". Without it the button emails the owner.
 
 ## Tests
 

@@ -436,18 +436,20 @@ export class Preview extends DurableObject {
     if (path === '/order') { // our own page for this order, from the sale email
       if (!admin || !taken(r)) return html(notePage('That link is not right', 'Open the newest email and try again.'), 403);
       if (request.method === 'POST') { const what = u.searchParams.get('do'); if (what === 'build') { await this.startFull(r, true); } else if (what === 'fix') { await this.startFix(r, String((await request.formData()).get('what') || '')); } else if (what === 'send' && r.full?.status === 'ready') await this.sendLive(r); return Response.redirect(`${r.origin}/order?a=${r.admin}`, 303); }
-      return html(orderPage({ base, r, cart: orderOf(r), canSend: this.env.TEST === '1' || this.env.DEV === '1', setup: this.latest(r), stripe: r.paid?.subscription && `https://dashboard.stripe.com/${this.env.TEST === '1' ? 'test/' : ''}subscriptions/${r.paid.subscription}` }));
+      return html(orderPage({ base, r, cart: orderOf(r), setup: this.latest(r), stripe: r.paid?.subscription && `https://dashboard.stripe.com/${this.env.TEST === '1' ? 'test/' : ''}subscriptions/${r.paid.subscription}` }));
     }
     if (path.startsWith('/draft/')) { // the site while it is being built, opened only by our own browser check
       const [, , id, ...rest] = path.split('/'), d = await this.ctx.storage.get('draft'); if (!d || !same(d.id, id)) return html(notePage('That page is not here', 'Go back to the home page.', `${base}/`), 404);
       const c = siteContext(d.x, d.order, d.site, { base: `${base}/draft/${id}`, assets: base }), at = rest.filter(Boolean).join('/'), page = c.brief.pages.find(p => (p === 'Home' ? '' : pageSlug(p)) === at); return page ? siteHtml(drawPage(d.x, c, page).replace('<head>', () => `<head>${CATCH}`), 200) : html('', 404);
     }
     if (path === '/site' || path.startsWith('/site/')) { // the finished site, on our own address until it has its own
-      if (!owner && !admin && !r.full?.sent) return html(notePage('That link is not right', 'Open the newest email and try again.'), 403);
-      if (r.full?.status !== 'ready' && !r.full?.fix) return html(notePage('Not finished yet', 'The site is still being built. Try again in a few minutes.'));
+      const ours = admin || same(/(?:^|; )o=([^;]+)/.exec(request.headers.get('cookie') || '')?.[1] || '', r.admin), f = ours ? r.full : await this.shown(r); // the customer only ever sees a version a person said yes to
+      if (!owner && !ours && !f) return html(notePage('That link is not right', 'Open the newest email and try again.'), 403);
+      if (!f || ours && f.status !== 'ready' && !f.fix) return html(notePage('Not finished yet', 'Your site is still being made. We email you the link when it is ready.'));
       if (path === '/site') return Response.redirect(`${r.origin}/site/${admin ? `?a=${r.admin}` : ''}`, 302);
-      const f = r.full, es = !!f.es && /^\/site\/es(\/|$)/.test(path), want = es ? `/site/${path.slice(9)}` : path, c = siteContext(f, f.order, f.site, { base: `${base}/site`, assets: base, lang: es ? 'es' : 'en' }), page = c.brief.pages.find(p => want === `/site/${p === 'Home' ? '' : pageSlug(p) + '/'}` || (p !== 'Home' && want === `/site/${pageSlug(p)}`));
-      return page ? siteHtml(es ? toSpanish(drawPage(f, c, page), f.es, c.base) : drawPage(f, c, page), 200, admin ? { 'set-cookie': `k=${r.key}; Path=${base || '/'}; Max-Age=86400; HttpOnly; SameSite=Lax${this.env.DEV === '1' ? '' : '; Secure'}` } : {}) : html(notePage('That page is not here', 'Go back to the home page.', `${base}/site/`), 404);
+      const es = !!f.es && /^\/site\/es(\/|$)/.test(path), want = es ? `/site/${path.slice(9)}` : path, c = siteContext(f, f.order, f.site, { base: `${base}/site`, assets: base, lang: es ? 'es' : 'en' }), page = c.brief.pages.find(p => want === `/site/${p === 'Home' ? '' : pageSlug(p) + '/'}` || (p !== 'Home' && want === `/site/${pageSlug(p)}`));
+      const x = page && siteHtml(es ? toSpanish(drawPage(f, c, page), f.es, c.base) : drawPage(f, c, page), 200); if (x && admin) for (const [n, v, at] of [['k', r.key, base || '/'], ['o', r.admin, `${base}/site`]]) x.headers.append('set-cookie', `${n}=${v}; Path=${at}; Max-Age=86400; HttpOnly; SameSite=Lax${this.env.DEV === '1' ? '' : '; Secure'}`); // o: we see the newest version, also on its other pages
+      return x || html(notePage('That page is not here', 'Go back to the home page.', `${base}/site/`), 404);
     }
     if (path === '/approve') {
       if (!admin) return html(notePage('That link is not right', 'Open the newest email and try again.'), 403);
@@ -462,7 +464,7 @@ export class Preview extends DurableObject {
     if (!r.spec) return html(notePage('Nothing to show yet', r.why || ''));
     if ((path === '/buy' || path === '/paid' || path === '/setup') && owner && r.status === 'ready') {
       if (r.checkout && !r.paid && stripeOn(this.env)) await this.settle(r).catch(e => console.error('stripe', r.slug, e?.message));
-      if (taken(r)) return html(donePage({ base, brief: r.brief, cart: orderOf(r), paid: r.paid, waiting: !r.paid && r.checkout?.pending && r.checkout.cart, setup: this.answers(r), full: r.full, due: doneBy(r), manage: this.env.MANAGE_URL }));
+      if (taken(r)) return html(donePage({ base, brief: r.brief, cart: orderOf(r), paid: r.paid, waiting: !r.paid && r.checkout?.pending && r.checkout.cart, setup: this.answers(r), full: await this.shown(r), due: doneBy(r), manage: this.env.MANAGE_URL }));
       return path !== '/buy' ? Response.redirect(`${r.origin}/buy`, 302) : html(buyPage({ base, brief: r.brief, spec: r.spec, edit: r.edit, cart: cartFor(r), pay: stripeOn(this.env) || !!this.link(r), pk: publicKey(this.env), script: scriptUrl(this.env), test: this.canPretend() }), 200, policy(this.env));
     }
     const page = findPage(r.brief, path); if (!page) return html(notePage('That page is not here', 'Go back to the home page of this preview.', base + '/'), 404);
@@ -562,7 +564,7 @@ export class Preview extends DurableObject {
   async startFull(r, again = false) {
     if (!r.paid || r.paid.odd || (!r.setup?.sent && !again) || !r.paid.cart.lines.some(l => l.key === 'web') || r.full?.status === 'building') return;
     const n = r.full?.n || 0; if (!again && (r.full?.key === this.wantKey(r) || n >= 4)) return; if (n >= 12) return;
-    r.full = { ...r.full, memo: again ? null : r.full?.memo, status: 'building', n: n + 1, tries: 0, wait: 0, sent: again ? r.full?.sent : 0 }; await this.save(r); await this.ctx.storage.setAlarm(Date.now() + 500);
+    await this.keepShown(r); r.full = { ...r.full, memo: again ? null : r.full?.memo, status: 'building', n: n + 1, tries: 0, wait: 0, sent: again ? r.full?.sent : 0 }; await this.save(r); await this.ctx.storage.setAlarm(Date.now() + 500);
   }
   async fullSite(r) {
     const f = r.full; if (f.wait > Date.now()) return; f.tries++; f.wait = 0; await this.save(r);
@@ -573,11 +575,15 @@ export class Preview extends DurableObject {
         if (f.tries < 3) f.wait = Date.now() + 20_000 * f.tries; else if (f.fix) { Object.assign(f, { status: 'ready', requests: [...f.requests, { asked: f.fix, state: 'cannot', note: `The AI stopped: ${String(e?.message || e).slice(0, 160)}` }], fix: '' }); } else { f.status = 'failed'; f.why = `It did not finish after 3 tries. ${String(e?.message || e).slice(0, 160)}`; }
       } finally { await ledger(this.env).release(r.slug); }
     await this.save(r); const x = r.full, left = [...(x.requests || []).filter(q => !['done', 'other'].includes(q.state)).map(q => `${q.asked}: ${q.note}`), ...(x.missing || []), ...(x.broken || []), ...(x.order?.left || [])];
-    if (x.status === 'failed' || x.status === 'ready' && left.length) await mailOwner(this.env, `Needs you: ${r.brief.business}`, [x.status === 'failed' ? `Their full site is not built. ${x.why}` : 'Their full site is built, but some of what they asked for still needs a person. The customer has not been told it is done.', ...left.slice(0, 12)], [['Open the order', `${r.origin}/order?a=${r.admin}`]]).catch(e => console.error('email', r.slug, e?.message));
-    if (x.status === 'ready' && !left.length && (this.env.TEST === '1' || this.env.DEV === '1')) await this.sendLive(r); // for real customers this waits for their own address
+    if (x.status === 'failed' || x.status === 'ready' && left.length) await mailOwner(this.env, `Needs you: ${r.brief.business}`, [x.status === 'failed' ? `Their full site is not built. ${x.why}` : `Their full site is built, but some of what they asked for still needs a person. ${x.sent ? 'The customer still sees the version from before.' : 'The customer has not been told it is done.'}`, ...left.slice(0, 12)], [['Open the order', `${r.origin}/order?a=${r.admin}`]]).catch(e => console.error('email', r.slug, e?.message));
+    // Every finished site waits for our OK, also when every change is in. SITES_WAIT = "0" lets the ones with nothing open go out by themselves.
+    if (x.status === 'ready' && !left.length && x.key === this.wantKey(r)) { if (this.env.SITES_WAIT === '0') await this.sendLive(r); else await mailOwner(this.env, `Waiting for your OK: ${r.brief.business}`, ['Their full site is built and every change they asked for is in. Look at it, then press the button. They hear nothing until you do.', ...(x.requests || []).slice(0, 12).map(q => q.state === 'other' ? `Done another way: ${q.asked}: ${q.note}` : `Done: ${q.asked}`)], [['Open the order', `${r.origin}/order?a=${r.admin}`]]).catch(e => console.error('email', r.slug, e?.message)); }
     if (x.status === 'ready' && x.key !== this.wantKey(r)) await this.startFull(r);
   }
-  async sendLive(r) { if (r.full.sent) return; try { await mailLive(this.env, r, `${r.origin}/site/`, null); r.full.sent = Date.now(); await this.save(r); } catch (e) { console.error('email', r.slug, 'live', e?.message); } }
+  // Our OK: the version we looked at is the one they see, until the next OK. The email goes out the first time only.
+  async sendLive(r) { const f = r.full; if (f.ok >= f.at) return; try { if (!f.sent) { await mailLive(this.env, r, `${r.origin}/site/`, null); f.sent = Date.now(); } f.ok = Date.now(); await this.ctx.storage.put('live', f); await this.save(r); } catch (e) { console.error('email', r.slug, 'live', e?.message); } }
+  async shown(r) { return await this.ctx.storage.get('live') || (r.full?.sent && r.full.status === 'ready' ? r.full : null); }
+  async keepShown(r) { if (r.full?.sent && r.full.status === 'ready' && !await this.ctx.storage.get('live')) await this.ctx.storage.put('live', r.full); }
   async buildFull(r) {
     if (r.full.fix) return this.fixFull(r);
     const env = this.env, ai = getAi(env), t0 = Date.now(), book = ledger(env), key = this.wantKey(r), mine = this.answers(r), v = answers(r.brief, orderOf(r), mine); v.notes = this.wrote(r, v); const pagesOf = socials(v), social = pagesOf.links, story = (v.story || '').trim();
@@ -653,7 +659,7 @@ export class Preview extends DurableObject {
   // One more change on a site that is already built, typed on our order page. Nothing else on the site is touched.
   async startFix(r, what) {
     what = tidy(what.replace(/[\u0000-\u001f<>]/g, ' '), 1500); if (!what || r.full?.status !== 'ready') return;
-    r.fixes = [...(r.fixes || []), what]; r.full = { ...r.full, status: 'building', fix: what, fixAt: Date.now(), tries: 0, wait: 0 }; await this.save(r); await this.ctx.storage.setAlarm(Date.now() + 500);
+    await this.keepShown(r); r.fixes = [...(r.fixes || []), what]; r.full = { ...r.full, status: 'building', fix: what, fixAt: Date.now(), tries: 0, wait: 0 }; await this.save(r); await this.ctx.storage.setAlarm(Date.now() + 500);
   }
   async fixFull(r) {
     const f = r.full, t0 = Date.now(), v = answers(r.brief, orderOf(r), this.answers(r)), wrote = this.wrote(r, v), had = [v.story, v.hours, v.address, v.phone, f.brief.about, f.brief.business, f.brief.city, f.spec.services.items.map(x => `${x.name} ${x.price || ''}`).join(' ')], requests = [...f.requests, { asked: f.fix, state: 'custom', note: '' }], jobs = [{ ...requests.at(-1), n: requests.length - 1 }];
