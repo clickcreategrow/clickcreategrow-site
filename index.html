@@ -1798,8 +1798,7 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
 /* ---- one plan, Talk to Jordan, examples ---- */
 html.lk-new .hero h1.hoffer{max-width:14ch;font-size:clamp(44px,4.6vw,76px)}html.lk-new .hero p.lead{max-width:44ch;text-wrap:balance}.pcap{justify-content:center}.hero .vcap,.hero #pcap{width:100%!important;text-align:center!important;margin-inline:auto!important;max-width:none!important}
 html.lk-new .hero .rcol{display:none}html.lk-new .hero{padding-bottom:clamp(40px,5vw,84px)!important}
-.tt{list-style:none;margin:0;padding:0 0 0 clamp(0px,3vw,48px)}.tt li{padding:clamp(18px,1.9vw,28px) 0;border-top:1px solid #dedee3;transition:opacity .5s}.tt li:first-child{border-top:0}.tt span,.tt b{display:block;font-size:clamp(26px,2.5vw,42px);line-height:1.14;letter-spacing:-.03em}.tt span{font-weight:600;color:#86868b}.tt b{font-weight:800;color:#1d1d1f}
-.tt.go li{opacity:.45}.tt.go li.on{opacity:1}.tt b{transition:color .5s}.tt.go li.on b{color:#2563EB}
+.tt{list-style:none;text-align:left;align-self:stretch;display:flex;flex-direction:column;justify-content:center;margin:0 0 0 clamp(0px,2vw,32px);padding:clamp(12px,1.4vw,24px) clamp(26px,3.2vw,56px);background:#000;color:#fff;border-radius:28px}.tt li{flex:1;display:grid;grid-template-columns:.72em minmax(0,1fr);column-gap:.24em;align-items:center;padding:clamp(18px,1.8vw,30px) 0;border-top:1px solid #2c2c2e;font-size:clamp(92px,9.4vw,164px)}.tt li:first-child{border-top:0}.tt i{font:800 1em/.8 "Schibsted Grotesk",Inter,sans-serif;letter-spacing:-.05em;font-style:normal}.tt b,.tt span{display:block}.tt b{font-size:clamp(25px,2.5vw,42px);line-height:1.1;font-weight:800;letter-spacing:-.03em}.tt span{margin-top:8px;font-size:clamp(17px,1.4vw,23px);line-height:1.4;color:#c7c7cc;text-wrap:balance}@media(max-width:900px){.tt{margin-left:0}}
 .hcta.h2c small{display:block;margin:0 0 7px 2px;font-size:15px;font-weight:600;color:#55555c}
 html.lk-new #checkup{background:#000!important;color:#fff}#checkup .wrap{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,100px);align-items:center}#checkup h2{margin:0;color:#fff!important;max-width:15ch;text-wrap:balance}#checkup h2 span{display:block}#checkup h2::after{display:none!important}
 .ckb{margin-top:28px}.ckb .btn{min-height:54px;padding:0 28px;font-size:17px;background:#fff;color:#111}#checkup .ckb p{margin:16px 0 0!important;font-size:15.5px;color:#c7c7cc!important;text-align:left;max-width:none!important}#checkup .ckb p a{color:#fff}
@@ -1832,7 +1831,7 @@ html.lk-new #checkup{background:#000!important;color:#fff}#checkup .wrap{display
 .tjr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 16px;padding:20px 0;border-top:1px solid #e5e5ea}.tjr1{margin-top:22px}.tjr b{grid-column:1/-1;font-size:15px;color:#55555c;font-weight:600}.tjv{font-size:clamp(30px,5vw,38px);font-weight:800;letter-spacing:-.03em;line-height:1.1;user-select:all}.tjv2{font-size:17px;color:#1d1d1f}.tjr mark{display:inline-block;padding:3px 8px;border-radius:6px;background:#FFE066;color:#111;font-size:13.5px;font-weight:600}
 .tj .btn{min-height:46px;padding:0 20px}.tjs,.tjcp{background:#2563EB!important;color:#fff!important}.tj .tjs,.tj.tjm .tjcp{display:none}.tj.tjm .tjs{display:inline-flex}
 @media(max-width:700px){
-  html.lk-new .hero h1.hoffer{font-size:clamp(34px,10.4vw,44px);max-width:none}.tt{padding:0;margin-top:30px;text-align:center}.tt li{padding:16px 0}.tt span,.tt b{font-size:25px}
+  html.lk-new .hero h1.hoffer{font-size:clamp(34px,10.4vw,44px);max-width:none}.tt{margin:14px 0 0;padding:8px 22px;border-radius:22px}.tt li{font-size:84px;padding:22px 0}.tt b{font-size:24px}.tt span{margin-top:4px;font-size:16px}
   html.lk-new .hero .hcta .hsec{display:inline-flex!important}.hcta.h2c>div,.hcta.h2c .btn{width:100%}.hcta.h2c small{text-align:center;margin:0 0 6px}.hcta.h2c{gap:14px!important}
   #checkup h2{max-width:none;text-align:center}.ckb{text-align:center}.ckb .btn{width:100%!important;max-width:none!important;flex:1 1 100%;padding:0 12px}#checkup .ckb p{text-align:center}html.lk-new .hero .hcta .nocard{order:3;font-size:14px;line-height:1.45;margin:2px 0 0}
   #plan h2 span{display:block}
@@ -1863,17 +1862,21 @@ html.lk-new #checkup{background:#000!important;color:#fff}#checkup .wrap{display
   <div>
     <!-- previous hero (slogan headline) is in git before 2026-12-29: "You run the business. We grow it." / "Click. Create. Grow." -->
     <span class="kick hk hslog">Click. Create. <b>Grow.</b></span>
-    <h1 class="hoffer"><span>You run the business.</span> <span class="hpr" style="animation-delay:.12s">We're your tech team.</span></h1>
-    <p class="lead">We design custom websites and run them for you. You never have to touch a thing.</p>
+    <h1 class="hoffer"><span>You run the business.</span> <span class="hpr" style="animation-delay:.12s">We run the website.</span></h1>
+    <p class="lead">We design your custom website, put it online and keep it up to date. You never have to touch a thing.</p>
     <ul class="checks">
       <li><b class="ph-only">$600</b><span class="ph-only">once, to start</span><span class="dk-only">$600 once, to start</span></li>
       <li><b class="ph-only">$200</b><span class="ph-only">a month</span><span class="dk-only">$200 a month once it's live</span></li>
-      <li><b class="ph-only">See it</b><span class="ph-only">before you pay</span><span class="dk-only">See your homepage before you pay</span></li>
-      <li>Live in 7 days, or your first month is free</li>
+      <li><b class="ph-only">See it</b><span class="ph-only">before you pay</span><span class="dk-only">All the pages your business needs</span></li>
+      <li>No contract, cancel anytime</li>
     </ul>
-    <div class="hcta h2c"><div><small>No website yet?</small><a class="btn pri" href="#talk" data-talk>Talk to Jordan</a></div><div><small>Already have one?</small><a class="btn hsec" href="#checkup">Get a free checkup</a></div><p class="nocard">See your homepage in 2 business days. Don't like it? You owe nothing.</p></div>
+    <div class="hcta h2c"><div><small>No website yet?</small><a class="btn pri" href="#talk" data-talk>Talk to Jordan</a></div><div><small>Already have one?</small><a class="btn hsec" href="#checkup">Get a free checkup</a></div><p class="nocard">Don't like your homepage? You owe nothing.</p></div>
   </div>
-<ul class="tt" id="tt"><li><span>Not good with tech?</span><b>You don't have to be.</b></li><li><span>No time?</span><b>We handle it.</b></li><li><span>Need a change?</span><b>Done in 3 business days.</b></li></ul>
+<ul class="tt" id="tt">
+  <li><i>2</i><div><b>business days</b><span>to see your homepage, before you pay anything.</span></div></li>
+  <li><i>7</i><div><b>days</b><span>to go live after you pay, or your first month is free.</span></div></li>
+  <li><i>3</i><div><b>business days</b><span>to make the changes you ask for.</span></div></li>
+</ul>
 <div class="rcol">
 
   
@@ -3095,7 +3098,5 @@ D.addEventListener('click',function(e){var c=e.target.closest('[data-copy]');if(
  if(e.target.closest('[data-sms]')&&!phone){e.preventDefault();return open('fix')}
  var a=e.target.closest('[data-talk],a[href="#talk"]');if(a){e.preventDefault();D.querySelector('.topbar').classList.remove('open');open(a.dataset.talk||'')}else if(e.target===T||e.target.closest('[data-tjx]'))close()});
 D.addEventListener('keydown',function(e){if(T.hidden)return;if(e.key==='Escape')close();if(e.key==='Tab'){var f=[].filter.call(T.querySelectorAll('a,button'),function(x){return x.offsetParent});if(e.shiftKey&&D.activeElement===f[0]){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&D.activeElement===f[f.length-1]){e.preventDefault();f[0].focus()}}})})()</script>
-<script>/* the three lines at the top light up one after the other */
-(function(){var t=document.getElementById('tt'),l=t.children,n=0;if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;t.classList.add('go');(function f(){for(var i=0;i<3;i++)l[i].classList.toggle('on',i===n);n=(n+1)%3;setTimeout(f,2400)})()})()</script>
 </body>
 </html>
