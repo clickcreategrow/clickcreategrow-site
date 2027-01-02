@@ -60,6 +60,7 @@ MANAGE_URL = "https://billing.stripe.com/p/login/test_14A9AUcQz5YN4ljbqR5Vu00"
 BOOK_URL = ""            # the link to book a 15-minute call; empty = no link in the emails
 MAIL_ADDRESS = ""        # OUR MAILING ADDRESS GOES HERE (a P.O. box works). Required by law on the last-day reminder: outside test mode it is not sent while this is empty
 PICTURES = "1"           # put a picture of their site in the emails; "0" = leave it out
+AI_BUILDS = "0"          # the AI that builds previews, full sites and changes. "0" = off: nothing asks the AI, every site is built by hand (put.mjs). "1" = on again
 MONTHLY_CAP_USD = "4"   # AI spending stops here; previews then wait for a person
 APPROVE_FIRST = "10"     # this many previews wait for approval before going out; 0 = fully automatic
 SITES_WAIT = "1"          # every finished full site waits for our OK before the customer hears or sees anything; "0" = sites with nothing open go out by themselves

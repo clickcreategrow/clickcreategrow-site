@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --var AI_PROVIDER:sample --var DEV:1 --var TEST:0",
+    "dev": "wrangler dev --var AI_BUILDS:1 --var AI_PROVIDER:sample --var DEV:1 --var TEST:0",
     "test": "node --test 'test/*.test.mjs'"
   },
   "dependencies": { "@anthropic-ai/sdk": "^1.25.0" },

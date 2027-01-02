@@ -15,6 +15,8 @@ import { livePage, ownerBox, pageList, money, notePage, approvePage, expiredPage
 import { orderPage } from './order.js';
 import { mailReady, mailOwner, mailPaid, mailNew, mailSale, mailLive, mailLastDay, mailVisitor, mailChanged, mailReport } from './email.js';
 import { cleanHost, ownable, customerHost, LOOK, GIVE_UP } from './domain.js';
+import { boxOf, cleanBox, lookMx } from './mailbox.js';
+import { aiOn, typeOf, cleanFile, PARTS, MOST, BIG, folder, findFile, pagesOf, pageName, sitemap, handBar, dress, requestPage, homeDue } from './hand.js';
 import { dayOf, person, cameFrom, TAPS, nextFirst, period, sum } from './report.js';
 import { askPage, leftOf } from './ask.js';
 import { testPage } from './testpage.js';
@@ -58,7 +60,7 @@ export default {
     if (u.pathname === '/start' && (u.hostname === 'previews' || dev)) return request.method === 'POST' ? start(request, env, u) : json({ ok: false }, 405);
     if (u.pathname === '/places' && (u.hostname === 'previews' || dev)) return places(request, env, u);
     // Test mode: a password-protected page on the Worker's own address, with previews at /p/name. Nothing on the website is involved.
-    if (test && u.pathname === '/test') return html(testPage());
+    if (test && u.pathname === '/test') return html(testPage(aiOn(env)));
     if (test && u.pathname === '/test/start') return request.method === 'POST' ? startTest(request, env, u) : json({ ok: false }, 405);
     if (test && u.pathname === '/test/upload') return request.method === 'PUT' ? uploadTest(request, env, u) : json({ ok: false }, 405);
     // Every kind of email, made from one of the sample previews and sent to our own inbox only, at most every ten minutes: /test/email?p=slug
@@ -126,7 +128,7 @@ async function start(request, env, u) {
   if (!validLead(d)) return json({ ok: false, error: 'missing_fields' }, 400);
   const dev = env.DEV === '1', ip = request.headers.get('x-visitor-ip') || '';
   // Refuse to run half set up: no bot check or no AI key means the form keeps its "we'll email you" path.
-  if (!dev && (!env.TURNSTILE_SECRET || !env.ANTHROPIC_API_KEY)) return json({ ok: false, error: 'not_configured' }, 503);
+  if (!dev && (!env.TURNSTILE_SECRET || aiOn(env) && !env.ANTHROPIC_API_KEY)) return json({ ok: false, error: 'not_configured' }, 503);
   if (!dev) {
     const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: String(d.turnstile || ''), ...(ip ? { remoteip: ip } : {}) }) }).then(x => x.json()).catch(() => ({}));
     if (!r.success) return json({ ok: false, error: 'bot_check' }, 403);
@@ -135,7 +137,7 @@ async function start(request, env, u) {
 }
 // What every test route needs first: the keys are set, not too many tries, and the right password.
 async function testGate(env, password) {
-  if (!env.ANTHROPIC_API_KEY || (env.TEST_PASSWORD || '').length < 8) return json({ ok: false, error: 'not_configured' }, 503);
+  if (aiOn(env) && !env.ANTHROPIC_API_KEY || (env.TEST_PASSWORD || '').length < 8) return json({ ok: false, error: 'not_configured' }, 503);
   if (env.SEARCH_LIMIT && !(await env.SEARCH_LIMIT.limit({ key: 'test' })).success) return json({ ok: false, error: 'slow_down' }, 429);
   return same(password, env.TEST_PASSWORD) ? null : json({ ok: false, error: 'password' }, 403);
 }
@@ -151,7 +153,7 @@ async function startTest(request, env, u) {
   let d; try { d = JSON.parse(raw); } catch { return json({ ok: false, error: 'bad_json' }, 400); }
   const no = await testGate(env, String(d?.password || '')); if (no) return no;
   const known = Object.hasOwn(TRADES, String(d.industry)), id = TEST_ID.test(d.id) ? d.id : 'test-' + token(16), mine = x => String(x?.key || '').startsWith(`leads/${id}/`), media = (Array.isArray(d.media) ? d.media : []).filter(mine);
-  const lead = { id, business: d.business, city: d.city, trade: known ? d.industry : 'Something else', tradeOther: known ? '' : d.industry, about: d.about, colors: d.colors ? { choice: 'I have colors in mind', text: d.colors } : null, photos: media.length ? 'own' : 'stock', media: media.map(x => ({ key: x.key, type: x.type, name: 'photo' })), logo: mine(d.logo) ? { choice: 'Upload', file: { key: d.logo.key, type: d.logo.type } } : null, mediaPermission: true, name: 'Test', email: env.OWNER_EMAIL, ...(env.AI_PROVIDER === 'sample' ? { sample: d.sample } : {}) };
+  const lead = { id, business: d.business, city: d.city, trade: known ? d.industry : 'Something else', tradeOther: known ? '' : d.industry, about: d.about, colors: d.colors ? { choice: 'I have colors in mind', text: d.colors } : null, photos: media.length ? 'own' : 'stock', media: media.map(x => ({ key: x.key, type: x.type, name: 'photo' })), logo: mine(d.logo) ? { choice: 'Upload', file: { key: d.logo.key, type: d.logo.type } } : null, mediaPermission: true, link: d.link, name: String(d.name || '').trim() || 'Test', email: String(d.email || '').trim() || env.OWNER_EMAIL, phone: d.phone, ...(env.AI_PROVIDER === 'sample' ? { sample: d.sample } : {}) };
   return validLead(lead) ? begin(lead, env, '', u.origin) : json({ ok: false, error: 'missing_fields' }, 400);
 }
 // What the AI makes of about 1,000 businesses, 20 at a time. The list is fixed and each answer is kept, so it is paid for once per round.
@@ -160,7 +162,7 @@ const ROUND = 1;
 async function checkTrades(env, u) {
   const book = ledger(env), groups = Array.from({ length: Math.ceil(TRADE_LIST.length / 20) }, (_, i) => TRADE_LIST.slice(i * 20, i * 20 + 20)), done = await book.answers(ROUND), failed = [];
   const todo = groups.map((_, i) => i).filter(i => !done[i]).slice(0, Math.min(8, Math.max(0, Math.floor(+u.searchParams.get('go') || 0))));
-  if (todo.length && env.ANTHROPIC_API_KEY) {
+  if (todo.length && aiOn(env) && env.ANTHROPIC_API_KEY) {
     if (!await book.reserve('trades-check')) return json({ ok: false, error: 'cap' }, 429);
     const ask = async i => { try { const { data, usd } = await getAi(env).pickMany(groups[i]); done[i] = { a: data.answers, usd }; await book.answer(ROUND, i, done[i]); await book.spent(usd); } catch (e) { failed.push(`${i}: ${e?.message}`); if (e?.usd) await book.spent(e.usd); } };
     await ask(todo[0]); await Promise.all(todo.slice(1).map(ask)); // the first one fills the cache the others read from
@@ -171,7 +173,7 @@ async function checkTrades(env, u) {
 }
 // Our own check with the real AI: a short fixed list of made-up businesses, each built once and never again, so nobody can run up a bill with it.
 async function startMadeUp(env, u) {
-  const l = MADE_UP[u.pathname.slice(14)]; if (!l || !env.ANTHROPIC_API_KEY || !env.MEDIA) return json({ ok: false }, 404);
+  const l = MADE_UP[u.pathname.slice(14)]; if (!l || !aiOn(env) || !env.ANTHROPIC_API_KEY || !env.MEDIA) return json({ ok: false }, 404);
   const { file, photos = [], ...rest } = l, put = async (n, path, type) => { const key = `leads/${l.id}/${n}`; if (!await env.MEDIA.head(key)) { const a = await env.ASSETS.fetch('https://a/' + path); await env.MEDIA.put(key, await a.arrayBuffer(), { httpMetadata: { contentType: type } }); } return { key, type }; };
   const lead = { ...rest, photos: photos.length ? 'google+own' : 'stock', mediaPermission: true, name: 'Test', email: env.OWNER_EMAIL };
   if (file) lead.logo = { choice: 'Upload', file: await put('logo', 'made-up/' + file, 'image/png') };
@@ -274,7 +276,7 @@ export class Preview extends DurableObject {
     useLogo(brief, await Promise.race([readLogo(env, brief.logoKey), new Promise(f => setTimeout(f, 4000, null))]));
     Object.assign(brief, await ledger(env).look(guideKey(brief), brief)); brief.stock = shufflePhotos(brief.stock, brief.id);
     if (await this.ctx.storage.get('rec')) return; // a double click got here first
-    await this.save({ brief, form, slug, key, origin, admin: token(), status: 'building', tries: 0, edit: {}, at: Date.now(), usd: 0, log: [] });
+    await this.save({ brief, form, slug, key, origin, admin: token(), ...(aiOn(env) ? { status: 'building' } : { status: 'hand', spec: safeSpec(brief) }), tries: 0, edit: {}, at: Date.now(), usd: 0, log: [] });
     await this.ctx.storage.setAlarm(Date.now());
   }
   save(rec) { this.rec = rec; return this.ctx.storage.put('rec', rec); }
@@ -286,7 +288,7 @@ export class Preview extends DurableObject {
     const r = await this.load(); if (!r) return;
     if (r.checkout && !r.paid) await this.settle(r).catch(e => console.error('stripe', r.slug, e?.message));
     else if (r.paid) await this.tellPaid(r);
-    if (!r.paid && !r.checkout?.pending && Date.now() - r.at >= +this.env.DELETE_DAYS * DAY) { if (r.setup?.files?.length) await this.env.MEDIA?.delete(r.setup.files.map(f => f.key)); this.rec = null; await this.ctx.storage.deleteAll(); return; }
+    if (!r.paid && !r.checkout?.pending && Date.now() - r.at >= +this.env.DELETE_DAYS * DAY) { if (r.setup?.files?.length) await this.env.MEDIA?.delete(r.setup.files.map(f => f.key)); if (r.hand) await this.clearHand(r, 'home', []); this.rec = null; await this.ctx.storage.deleteAll(); return; }
     if (r.status === 'building') {
       r.tries++; await this.save(r);
       try { await this.build(r); } catch (e) {
@@ -380,7 +382,7 @@ export class Preview extends DurableObject {
   async shot(r, admin) {
     if (!this.env.BROWSER || this.env.PICTURES !== '1') return null; if (!r.pic) { r.pic = token(20); await this.save(r); } const had = await this.ctx.storage.get('shot'); if (had) return had;
     for (let i = 0; i < 3; i++) try {
-      const x = await this.env.BROWSER.quickAction('screenshot', { url: `${r.origin}/${admin ? `?a=${admin}` : ''}`, viewport: { width: 1200, height: 740 }, addStyleTag: [{ content: '.preview,.ongoogle,#ccg-owner{display:none!important}' }], gotoOptions: { waitUntil: 'networkidle2', timeout: 20_000 }, screenshotOptions: { type: 'jpeg', quality: 80 } });
+      const x = await this.env.BROWSER.quickAction('screenshot', { url: `${r.origin}/${admin ? `?a=${admin}` : ''}`, viewport: { width: 1200, height: 740 }, addStyleTag: [{ content: '#ccg-bar,.preview,.ongoogle,#ccg-owner{display:none!important}' }], gotoOptions: { waitUntil: 'networkidle2', timeout: 20_000 }, screenshotOptions: { type: 'jpeg', quality: 80 } });
       if (x.ok) { const pic = await x.arrayBuffer(); if (pic.byteLength > 5000 && pic.byteLength < 1_500_000) { await this.ctx.storage.put('shot', pic); return pic; } return null; }
       const why = (await x.text()).slice(0, 200); console.error('picture', r.slug, x.status, why); if (x.status !== 429 || /today/.test(why)) return null; await new Promise(f => setTimeout(f, 11_000)); // one picture every ten seconds
     } catch (e) { console.error('picture', r.slug, e?.message); return null; }
@@ -413,8 +415,9 @@ export class Preview extends DurableObject {
     const once = async (k, f) => { if (mail[k]) return; await f(); mail[k] = Date.now(); await this.save(r); };
     const approve = ['Look at it and approve', `${base}/approve?a=${r.admin}`];
     try {
-      if (r.status === 'approve') await once('ask', async () => mailNew(this.env, r, { title: 'Approve this preview', why: 'They have not been sent anything yet.', go: approve }, await this.shot(r, r.admin)));
-      if (r.status === 'held') await once('held', () => mailNew(this.env, r, { title: 'Needs you', why: `${r.why || ''} They were told they will hear back within 72 hours.`.trim(), go: ['Open it', approve[1]] }));
+      if (r.status === 'hand') await once('request', () => mailNew(this.env, r, { title: 'New request', why: `They want to see their home page. We promised it by ${homeDue(r)}.`, go: ['Open the request', approve[1]] }));
+      if (r.status === 'approve') await once('ask', async () => mailNew(this.env, r, { ...(r.hand ? { title: 'Ready for you to check', why: 'Their home page is built. They hear nothing until you press send.', go: ['Look at it and send it', approve[1]] } : { title: 'Approve this preview', why: 'They have not been sent anything yet.', go: approve }) }, await this.shot(r, r.admin)));
+      if (r.status === 'held') await once('held', () => mailNew(this.env, r, { title: 'Needs you', why: `${r.why || ''} They were told they will hear back within 3 days.`.trim(), go: ['Open it', approve[1]] }));
       if (r.status === 'ready') {
         const pic = mail.customer && (mail.copy || mail.ask) ? null : await this.shot(r); await once('customer', () => mailReady(this.env, r, this.until(r), pic));
         if (!mail.ask) await once('copy', () => mailNew(this.env, r, { until: this.until(r), go: ['See their preview', `${base}/?k=${r.key}`] }, pic));
@@ -457,28 +460,32 @@ export class Preview extends DurableObject {
       const n = Math.max(0, Math.min(PHOTOS_PER_VIEW, +u.searchParams.get('n') || 0));
       try { return json(await liveInfo(this.env, r.brief.placeId, n, want => ledger(this.env).google('photos', want))); } catch (e) { console.error('google', e?.message); return json({ ok: false }, 502); }
     }
+    if (path === '/hand/file' || path === '/hand/done') return admin ? this.putHand(request, r, u, path) : json({ ok: false }, 403);
     if (path.startsWith('/media/up-') && !owner && !admin) return json({ ok: false }, 404);
     if (path.startsWith('/media/')) return this.media(r, decodeURIComponent(path.slice(7)), +u.searchParams.get('w') || 0, request);
     if (path === '/order') { // our own page for this order, from the sale email
       if (!admin || !taken(r)) return html(notePage('That link is not right', 'Open the newest email and try again.'), 403);
-      let say = ''; if (request.method === 'POST') { const what = u.searchParams.get('do'); if (what === 'build') { await this.startFull(r, true); } else if (what === 'fix') { await this.startFix(r, String((await request.formData()).get('what') || '')); } else if (what === 'send' && r.full?.status === 'ready') await this.sendLive(r); else if (what) say = await this.orderStep(r, what, request); return Response.redirect(`${r.origin}/order?a=${r.admin}${say ? `&say=${say}#address` : ''}`, 303); }
-      return html(orderPage({ base, r, cart: orderOf(r), setup: this.latest(r), mail: this.mailbox(r), say: u.searchParams.get('say'), stats: r.full ? this.statsSince(dayOf(Date.now()).slice(0, 8) + '01') : null, stripe: r.paid?.subscription && `https://dashboard.stripe.com/${this.env.TEST === '1' ? 'test/' : ''}subscriptions/${r.paid.subscription}` }));
+      let say = ''; if (request.method === 'POST') { const what = u.searchParams.get('do'); if (what === 'build' && aiOn(this.env)) { await this.startFull(r, true); } else if (what === 'fix' && aiOn(this.env)) { await this.startFix(r, String((await request.formData()).get('what') || '')); } else if (what === 'send' && r.full?.status === 'ready') await this.sendLive(r); else if (what) say = await this.orderStep(r, what, request); return Response.redirect(`${r.origin}/order?a=${r.admin}${say ? `&say=${say}#${/^box/.test(say) ? 'email' : 'address'}` : ''}`, 303); }
+      return html(orderPage({ base, r, cart: orderOf(r), setup: this.latest(r), mail: this.mailbox(r), say: u.searchParams.get('say'), box: this.inbox(r), stats: r.full ? this.statsSince(dayOf(Date.now()).slice(0, 8) + '01') : null, stripe: r.paid?.subscription && `https://dashboard.stripe.com/${this.env.TEST === '1' ? 'test/' : ''}subscriptions/${r.paid.subscription}` }));
     }
+    const ours = admin || same(/(?:^|; )o=([^;]+)/.exec(cookies)?.[1] || '', r.admin), keep = x => { if (admin) for (const [n, v, at] of [['k', r.key, base || '/'], ['o', r.admin, `${base}${r.hand ? '' : '/site'}` || '/']]) x.headers.append('set-cookie', `${n}=${v}; Path=${at}; Max-Age=86400; HttpOnly; SameSite=Lax${this.env.DEV === '1' ? '' : '; Secure'}`); return x; }; // o: we see the newest version, also on its other pages
     if (path.startsWith('/draft/')) { // the site while it is being built, opened only by our own browser check
       const [, , id, ...rest] = path.split('/'), d = await this.ctx.storage.get('draft'); if (!d || !same(d.id, id)) return html(notePage('That page is not here', 'Go back to the home page.', `${base}/`), 404);
       const c = siteContext(d.x, d.order, d.site, { base: `${base}/draft/${id}`, assets: base }), at = rest.filter(Boolean).join('/'), page = c.brief.pages.find(p => (p === 'Home' ? '' : pageSlug(p)) === at); return page ? siteHtml(drawPage(d.x, c, page).replace('<head>', () => `<head>${CATCH}`), 200) : html('', 404);
     }
     if (path === '/site' || path.startsWith('/site/')) { // the finished site, on our own address until it has its own
-      const ours = admin || same(/(?:^|; )o=([^;]+)/.exec(request.headers.get('cookie') || '')?.[1] || '', r.admin), f = ours ? r.full : await this.shown(r); // the customer only ever sees a version a person said yes to
+      const f = ours ? r.full : await this.shown(r); // the customer only ever sees a version a person said yes to
       if (!owner && !ours && !f) return html(notePage('That link is not right', 'Open the newest email and try again.'), 403);
       if (!f || ours && f.status !== 'ready' && !f.fix) return html(notePage('Not finished yet', 'Your site is still being made. We email you the link when it is ready.'));
       if (path === '/site') return Response.redirect(`${r.origin}/site/${admin ? `?a=${r.admin}` : ''}`, 302);
+      if (f.hand) return await this.handFile(r, 'site', f.hand, path.slice(6), request, { at: `${base}/site/`, send: `${base}/site/message${ours && !(f.ok >= f.at) ? '?t=1' : ''}` }).then(x => x && keep(x)) || html(notePage('That page is not here', 'Go back to the home page.', `${base}/site/`), 404);
       const es = !!f.es && /^\/site\/es(\/|$)/.test(path), want = es ? `/site/${path.slice(9)}` : path, c = siteContext(f, f.order, f.site, { base: `${base}/site`, assets: base, send: `${base}/site/message${ours && !(f.ok >= f.at) ? '?t=1' : ''}`, lang: es ? 'es' : 'en' }), page = c.brief.pages.find(p => want === `/site/${p === 'Home' ? '' : pageSlug(p) + '/'}` || (p !== 'Home' && want === `/site/${pageSlug(p)}`));
-      const x = page && siteHtml(es ? toSpanish(drawPage(f, c, page), f.es, c.base) : drawPage(f, c, page), 200); if (x && admin) for (const [n, v, at] of [['k', r.key, base || '/'], ['o', r.admin, `${base}/site`]]) x.headers.append('set-cookie', `${n}=${v}; Path=${at}; Max-Age=86400; HttpOnly; SameSite=Lax${this.env.DEV === '1' ? '' : '; Secure'}`); // o: we see the newest version, also on its other pages
+      const x = page && siteHtml(es ? toSpanish(drawPage(f, c, page), f.es, c.base) : drawPage(f, c, page), 200); if (x) keep(x);
       return x || html(notePage('That page is not here', 'Go back to the home page.', `${base}/site/`), 404);
     }
     if (path === '/approve') {
       if (!admin) return html(notePage('That link is not right', 'Open the newest email and try again.'), 403);
+      if (r.hand || r.status === 'hand') { if (request.method === 'POST' && r.hand?.home?.draft) await this.sendHome(r); return request.method === 'POST' ? Response.redirect(`${r.origin}/approve?a=${r.admin}`, 303) : html(requestPage(r, base)); }
       if (request.method === 'POST' && r.spec && ['approve', 'held'].includes(r.status)) { r.status = 'ready'; await this.save(r); await this.ctx.storage.setAlarm(Date.now()); }
       if (request.method === 'POST' && !r.spec && r.status === 'held') { r.status = 'building'; r.tries = 0; r.mail = {}; await this.save(r); await this.ctx.storage.setAlarm(Date.now()); }
       return html(approvePage(r, `${base}/?a=${r.admin}`));
@@ -486,22 +493,27 @@ export class Preview extends DurableObject {
     if (request.method === 'POST' || request.method === 'PUT') return owner && r.status === 'ready' ? this.change(request, r, path) : json({ ok: false }, 403);
 
     if (r.status === 'building') return owner ? html(livePage(context({ brief: r.brief, spec: safeSpec(r.brief), base, live: true, google: this.google() }))) : html(notePage('Almost ready', 'This preview is still being made.'));
-    if (r.status !== 'ready' && !admin) return html(notePage('We have everything we need', `Your preview for ${r.brief.business} is getting a final look. We will email the link to you within 72 hours.`));
+    if (r.status !== 'ready' && !admin) return html(notePage('We have everything we need', `Your preview for ${r.brief.business} is getting a final look. We will email the link to you within 3 days.`));
     if (!r.spec) return html(notePage('Nothing to show yet', r.why || ''));
     if (path === '/changes' && owner && r.paid) {
       const f = await this.shown(r); if (!f) return Response.redirect(`${r.origin}/buy`, 302);
-      return html(askPage({ base, shell, r, link: this.siteLink(r), mailTo: this.mailTo(r), files: this.loose(r), ended: !!r.plan?.ended }));
+      return html(askPage({ base, shell, r, link: this.siteLink(r), mailTo: this.mailTo(r), box: this.inbox(r), files: this.loose(r), ended: !!r.plan?.ended }));
     }
     if ((path === '/buy' || path === '/paid' || path === '/setup') && owner && r.status === 'ready') {
       if (r.checkout && !r.paid && stripeOn(this.env)) await this.settle(r).catch(e => console.error('stripe', r.slug, e?.message));
       if (taken(r)) return html(donePage({ base, brief: r.brief, cart: orderOf(r), paid: r.paid, waiting: !r.paid && r.checkout?.pending && r.checkout.cart, setup: this.answers(r), full: await this.shown(r), due: doneBy(r), manage: this.env.MANAGE_URL }));
       return path !== '/buy' ? Response.redirect(`${r.origin}/buy`, 302) : html(buyPage({ base, brief: r.brief, spec: r.spec, edit: r.edit, cart: cartFor(r), pay: stripeOn(this.env) || !!this.link(r), pk: publicKey(this.env), script: scriptUrl(this.env), test: this.canPretend() }), 200, policy(this.env));
     }
+    if (r.hand || r.status === 'hand') {
+      const h = r.hand?.home || {}, f = ours ? h.draft || h.live : h.live; if (!f) return html(notePage('Not built yet', 'There is no home page here yet.'), 404); const mine = owner && r.status === 'ready' && !(ours && admin), bought = taken(r);
+      const x = await this.handFile(r, 'home', f, path, request, { at: `${base}/`, preview: true, bar: handBar({ base, brief: r.brief, owner: mine, bought: mine && bought }), extra: mine ? ownerBox({ base, until: this.until(r), wanted: bought, brief: r.brief, spec: r.spec, tabs: r.edit?.tabs, setup: r.setup, asks: r.asks, checkout: stripeOn(this.env) || !!this.env.CHECKOUT_URL, hand: true }) : '' });
+      return x ? keep(x) : html(notePage('That page is not here', 'Go back to the home page of this preview.', base + '/'), 404);
+    }
     const page = findPage(r.brief, path); if (!page) return html(notePage('That page is not here', 'Go back to the home page of this preview.', base + '/'), 404);
     const c = context({ brief: r.brief, spec: r.spec, edit: r.edit, base, owner: owner && r.status === 'ready', bought: owner && taken(r), google: this.google() });
     return html(renderPage(c, page, { extra: c.owner ? ownerBox({ base, until: this.until(r), wanted: taken(r), brief: r.brief, spec: c.s, tabs: r.edit?.tabs, setup: r.setup, asks: r.asks, checkout: stripeOn(this.env) || !!this.env.CHECKOUT_URL }) : '' }), 200, this.env.TEST === '1' && c.owner ? { 'x-build': `${((r.ms || 0) / 1000).toFixed(1)}s $${r.usd.toFixed(4)} fixed ${r.fixed || 0} tries ${r.tries}` } : {});
   }
-  answers(r) { return { v: {}, files: [], ...r.setup, needs: r.needs || [], list: (r.spec?.services?.items || []).map(x => x.name).join('\n'), pages: r.spec ? sitePages(r.brief, r.spec, r.edit?.tabs).map(p => p.name) : [], asked: (r.asks || []).map(a => a.text).join('\n').slice(0, 6000) }; } // what they typed on the preview counts as answered
+  answers(r) { return { v: {}, files: [], ...r.setup, hand: !aiOn(this.env), needs: r.needs || [], list: !aiOn(this.env) ? '' : (r.spec?.services?.items || []).map(x => x.name).join('\n'), pages: r.spec ? sitePages(r.brief, r.spec, r.edit?.tabs).map(p => p.name) : [], asked: (r.asks || []).map(a => a.text).join('\n').slice(0, 6000) }; } // what they typed on the preview counts as answered
   // For our own page: what the finished site really uses, when a change they typed is newer than the form.
   latest(r) { const a = this.answers(r), o = r.full?.status === 'ready' && r.full.order; return !o ? a : { ...a, v: { ...a.v, ...(o.phone ? { phone: o.phone } : {}), ...(o.hours.length ? { hours: o.hours.join('\n') } : {}), ...(o.address ? { address: o.address } : {}) } }; }
   google() { return !!this.env.GOOGLE_PLACES_KEY; }
@@ -591,11 +603,52 @@ export class Preview extends DurableObject {
   }
   /* ---------- the full site ---------- */
   // Starts when the money is in and the form is finished, and again when they change an answer after that.
-  wantKey(r) { return JSON.stringify([r.setup?.v && { ...r.setup.v, mail_to: undefined }, (r.setup?.files || []).filter(f => f.kind !== 'change').map(f => f.id), r.edit?.tabs, (r.asks || []).length]); }
+  wantKey(r) { return JSON.stringify([r.setup?.v && { ...r.setup.v, mail_to: undefined, box: undefined }, (r.setup?.files || []).filter(f => f.kind !== 'change').map(f => f.id), r.edit?.tabs, (r.asks || []).length]); }
   async startFull(r, again = false) {
+    if (!aiOn(this.env)) return this.handWork(r);
     if (!r.paid || r.paid.odd || (!r.setup?.sent && !again) || !r.paid.cart.lines.some(l => l.key === 'web') || r.full?.status === 'building') return;
     const n = r.full?.n || 0; if (!again && (r.full?.key === this.wantKey(r) || n >= 4)) return; if (n >= 12) return;
     await this.keepShown(r); r.full = { ...r.full, memo: again ? null : r.full?.memo, status: 'building', n: n + 1, tries: 0, wait: 0, sent: again ? r.full?.sent : 0 }; await this.save(r); await this.ctx.storage.setAlarm(Date.now() + 500);
+  }
+  /* ---------- built by hand ---------- */
+  // Paid and the form is finished: we hear about it once. Later edits to their answers only show on the order page.
+  async handWork(r, done = false) {
+    if (!r.paid || r.paid.odd || !r.setup?.sent || !r.paid.cart.lines.some(l => l.key === 'web')) return; const key = this.wantKey(r), w = r.work; if (w && w.key === key && !(done && w.changed > (w.told || 0))) return;
+    if (w && w.key !== key) { w.changed = Date.now(); w.key = key; } const tell = (t, l) => mailOwner(this.env, `${t}: ${r.brief.business}`, [l], [['Open the order', `${r.origin}/order?a=${r.admin}`]]).then(() => true, e => { console.error('email', r.slug, e?.message); return false; });
+    if (!w) { r.work = { key, at: Date.now() }; await this.save(r); await tell('Ready to build', `They paid and finished their form. We promised the full site by ${new Date(doneBy(r)).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' })}. Everything they sent is on the order page.`); }
+    else if (done) { w.told = Date.now(); await tell('They changed their answers', 'The newest answers are on the order page.'); } await this.save(r);
+  }
+  // put.mjs sends the files one by one and then says it is done. Only then the new version counts.
+  async putHand(request, r, u, path) {
+    const part = u.searchParams.get('part'), v = u.searchParams.get('v') || ''; if (!this.env.MEDIA || !PARTS.includes(part) || !/^[a-z0-9]{12}$/.test(v)) return json({ ok: false, error: 'part' }, 400);
+    if (part === 'site' && !r.paid) return json({ ok: false, error: 'not_paid' }, 409); if ([r.hand?.[part]?.live?.v, r.hand?.[part]?.draft?.v].includes(v)) return json({ ok: false, error: 'again' }, 409); const at = folder(r.slug, part, v);
+    if (path === '/hand/file') {
+      const name = cleanFile(u.searchParams.get('name')), len = +request.headers.get('content-length') || 0; if (request.method !== 'PUT') return json({ ok: false }, 405); if (!name || !len || len > BIG) return json({ ok: false, error: name ? 'size' : 'name' }, 400);
+      await this.env.MEDIA.put(at + name, request.body, { httpMetadata: { contentType: typeOf(name) } }); return json({ ok: true });
+    }
+    if (request.method !== 'POST') return json({ ok: false }, 405); let d; try { d = JSON.parse((await request.text()).slice(0, 60_000)); } catch { return json({ ok: false, error: 'json' }, 400); }
+    const files = (Array.isArray(d?.files) ? d.files : []).map(cleanFile); if (!files.length || files.length > MOST || files.includes('') || !files.includes('index.html')) return json({ ok: false, error: 'files' }, 400);
+    const have = new Set(await this.listHand(at)), gone = files.filter(f => !have.has(at + f)); if (gone.length) return json({ ok: false, error: 'missing', files: gone }, 400);
+    const h = r.hand ||= {}, p = h[part] ||= {}; p.draft = { v, files, at: Date.now() };
+    if (part === 'home') { if (['hand', 'approve', 'held'].includes(r.status)) { r.status = 'approve'; r.mail = { ...r.mail, ask: 0 }; } await this.ctx.storage.delete('shot'); }
+    else { await this.keepShown(r); r.full = { ...(r.full?.hand ? r.full : { requests: [] }), status: 'ready', hand: p.draft, at: Date.now(), sent: r.full?.sent || 0, missing: [], broken: [], open: [], order: { left: [], pages: pagesOf(files).slice(1).map(pageName), hours: [], phone: '', address: '' }, brief: r.brief }; }
+    await this.save(r); await this.clearHand(r, part, [p.draft.v, p.live?.v, r.full?.hand?.v, (await this.ctx.storage.get('live'))?.hand?.v]); if (part === 'home') await this.ctx.storage.setAlarm(Date.now() + 200);
+    return json({ ok: true, look: part === 'home' ? `${r.origin}/approve?a=${r.admin}` : `${r.origin}/order?a=${r.admin}` });
+  }
+  async listHand(prefix) { const all = []; for (let cursor; ;) { const x = await this.env.MEDIA.list({ prefix, cursor }); all.push(...x.objects.map(o => o.key)); if (!x.truncated) return all; cursor = x.cursor; } }
+  async clearHand(r, part, keep) { const at = folder(r.slug, part, '').slice(0, -1), old = (await this.listHand(at)).filter(k => !keep.includes(k.slice(at.length).split('/')[0])); for (let i = 0; i < old.length; i += 1000) await this.env.MEDIA.delete(old.slice(i, i + 1000)); }
+  // Our OK on a home page. The first time the customer gets the email, and their 14 days start now, not when they asked.
+  async sendHome(r) {
+    const h = r.hand.home; h.live = h.draft; if (r.status !== 'ready') { r.status = 'ready'; r.came = r.at; r.at = Date.now(); r.mailTries = 0; } await this.save(r); await this.ctx.storage.setAlarm(Date.now());
+  }
+  // One file of a version, or null when there is no such page.
+  async handFile(r, part, f, path, request, o) {
+    if (!['GET', 'HEAD'].includes(request.method)) return json({ ok: false }, 405); let m; try { m = findFile(f.files, path); } catch { return null; } if (!m) return null; if (m.go !== undefined) return new Response(null, { status: 302, headers: { location: `${o.at}${m.go}` } });
+    const page = m.name.endsWith('.html'), tag = `"${f.v}"`; if (!page && request.headers.get('if-none-match')?.includes(tag)) return new Response(null, { status: 304, headers: { etag: tag } });
+    const range = page || request.method === 'HEAD' ? null : request.headers.get('range'), x = await this.env.MEDIA.get(folder(r.slug, part, f.v) + m.name, range ? { range: request.headers } : {}); if (!x) return null;
+    if (page) return dress(siteHtml(await x.text(), 200), { ...o, path: m.name.replace(/index\.html$/, '') });
+    const off = x.range?.offset ?? 0, len = x.range?.length ?? x.size;
+    return new Response(x.body, { status: range ? 206 : 200, headers: { 'content-type': typeOf(m.name), 'cache-control': o.live ? 'public, max-age=300' : 'no-cache', etag: tag, 'x-content-type-options': 'nosniff', 'accept-ranges': 'bytes', 'content-length': String(len), ...(range ? { 'content-range': `bytes ${off}-${off + len - 1}/${x.size}` } : {}), ...(/svg/.test(m.name) ? { 'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" } : {}) } });
   }
   async fullSite(r) {
     const f = r.full; if (f.wait > Date.now()) return; f.tries++; f.wait = 0; await this.save(r);
@@ -619,11 +672,12 @@ export class Preview extends DurableObject {
     const f = r.full, d = r.domain?.seen ? r.domain : null; if (f.ok >= f.at) return;
     const news = (r.changes || []).filter(c => c.state === 'check'), mine = f.requests.filter(q => news.some(c => c.id === q.change));
     try {
-      if (!f.sent) { await mailLive(this.env, r, this.siteLink(r), null, d?.host); f.sent = Date.now(); if (d) d.told = f.sent; } else if (news.length) await mailChanged(this.env, r, this.siteLink(r), mine);
+      if (!f.sent) { await mailLive(this.env, r, this.siteLink(r), null, d?.host, false, this.inbox(r)); f.sent = Date.now(); if (d) d.told = f.sent; } else if (news.length) await mailChanged(this.env, r, this.siteLink(r), mine);
       for (const c of news) { const q = mine.filter(x => x.change === c.id && !['done', 'other'].includes(x.state)), need = q.filter(x => x.need); c.state = need.length ? 'ask' : q.length ? 'open' : 'done'; c.done = Date.now(); c.need = need.map(x => x.tell || x.note).filter(Boolean).join(' '); }
       f.ok = Date.now(); leftOf(f, true); await this.ctx.storage.put('live', f); r.report ??= { from: dayOf(Date.now()), next: this.reportAt() }; await this.save(r);
     } catch (e) { console.error('email', r.slug, 'live', e?.message); }
   }
+  inbox(r) { return boxOf(r, answers(r.brief, orderOf(r), this.answers(r)).box, this.mailTo(r)); }
   siteLink(r) { return r.domain?.seen ? `https://${r.domain.host}/` : `${r.origin}/site/`; }
   /* ---------- their own web address ---------- */
   // The steps on our order page: which address it is, does it open yet, take it off, a change we finished by hand, their numbers so far.
@@ -633,10 +687,14 @@ export class Preview extends DurableObject {
       const host = cleanHost(form.get('host')); if (!ownable(host, this.env)) return 'bad'; if (r.domain?.host === host) return '';
       if (!await ledger(this.env).claim(host, r.slug)) return 'taken'; r.domain = { host, at: Date.now(), next: Date.now() + LOOK }; await this.save(r); await this.ctx.storage.setAlarm(this.next(r)); return 'on';
     }
+    // Their email at that address: its name, who handles the domain's email today, and a person saying it works.
+    if (what === 'box') { const name = cleanBox(form.get('box')); if (!name) return 'boxbad'; if (name !== this.inbox(r)?.name) { r.box = { ...r.box, name, on: 0 }; await this.save(r); } return 'boxname'; }
+    if (what === 'boxlook' && r.domain) { const mx = await lookMx(r.domain.host, this.env); r.box = { ...r.box, name: this.inbox(r)?.name || '', mx: { ...mx, at: Date.now(), host: r.domain.host } }; await this.save(r); return 'boxlook'; }
+    if (what === 'boxon') { const b = this.inbox(r); if (!b?.at || b.loop) return 'boxbad'; r.box = { ...r.box, name: b.name, on: Date.now(), to: b.to }; await this.save(r); return 'boxon'; }
     if (what === 'check' && r.domain) { await this.look(r); return r.domain.seen ? 'open' : 'notyet'; }
-    if (what === 'unaddress' && r.domain) { await ledger(this.env).disconnect(r.slug); r.domain = null; await this.save(r); return 'off'; }
+    if (what === 'unaddress' && r.domain) { await ledger(this.env).disconnect(r.slug); r.domain = null; if (r.box) r.box = { name: r.box.name }; await this.save(r); return 'off'; }
     if (what === 'report' && r.full?.ok) { const from = r.report?.from || dayOf(Date.now()), to = dayOf(Date.now() + DAY); await mailReport(this.env, r, this.reportData(r, from, to), true); return 'report'; }
-    const c = what === 'finished' && (r.changes || []).find(x => x.id === +form.get('id') && x.state === 'open'); if (c) { await mailChanged(this.env, r, this.siteLink(r), [{ asked: c.text, state: 'done', note: '' }]); c.state = 'done'; c.done = Date.now(); await this.save(r); }
+    const c = what === 'finished' && (r.changes || []).find(x => x.id === +form.get('id') && x.state === 'open'); if (c) { if (r.full?.hand && !(r.full.ok >= r.full.at)) await this.sendLive(r); await mailChanged(this.env, r, this.siteLink(r), [{ asked: c.text, state: 'done', note: '' }]); c.state = 'done'; c.done = Date.now(); await this.save(r); }
     return '';
   }
   // Opens their address the way a visitor would and looks for our mark. Every half hour for four days, then we are told once.
@@ -649,7 +707,7 @@ export class Preview extends DurableObject {
   }
   async watchAddress(r) { const d = r.domain; if (!d || d.told || !d.next || Date.now() < d.next) return; await this.look(r); const at = this.next(r), set = await this.ctx.storage.getAlarm(); if (!set || set > at) await this.ctx.storage.setAlarm(at); }
   // "Your website is live": once, when their address opens and we said yes to the site.
-  async tellLive(r) { const d = r.domain; if (!d?.seen || d.told || !await this.shown(r)) return; try { d.told = Date.now(); await mailLive(this.env, r, `https://${d.host}/`, null, d.host, true); } catch (e) { d.told = 0; console.error('email', r.slug, 'address', e?.message); } }
+  async tellLive(r) { const d = r.domain; if (!d?.seen || d.told || !await this.shown(r)) return; try { d.told = Date.now(); await mailLive(this.env, r, `https://${d.host}/`, null, d.host, true, this.inbox(r)); } catch (e) { d.told = 0; console.error('email', r.slug, 'address', e?.message); } }
   // Everything a visitor of their address can reach. The preview, the order and the forms of ours are not among it.
   async ownAddress(request, r, u, path, host) {
     const mark = x => { const y = new Response(x.body, x); y.headers.set('x-site', host); return y; }, d = r?.domain?.host === host ? r.domain : null, f = d && await this.shown(r), txt = (s, type = 'text/plain') => mark(new Response(s, { headers: { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'public, max-age=3600' } }));
@@ -658,6 +716,11 @@ export class Preview extends DurableObject {
     if (path === '/message') return this.message(request, r, '', host);
     if (path === '/tap') { const k = request.method === 'POST' && +(request.headers.get('content-length') || 0) < 20 && await request.text(); if (TAPS.includes(k) && person(request)) this.add(k); return new Response(null, { status: 204 }); }
     if (!['GET', 'HEAD'].includes(request.method)) return new Response(null, { status: 405 });
+    if (f.hand) {
+      if (path === '/robots.txt' || path === '/sitemap.xml') return path === '/robots.txt' ? txt(rootFiles({}, { domain: host, pages: [] })['robots.txt']) : txt(sitemap(f.hand.files, host), 'application/xml');
+      const h = await this.handFile(r, 'site', f.hand, path, request, { at: `https://${host}/`, send: '/message', live: true, host }), x = mark(h || html(plainPage('That page is not here', 'Start again from the home page.', '/'), 404));
+      if (h?.status === 200 && /html/.test(x.headers.get('content-type'))) { x.headers.delete('x-robots-tag'); x.headers.set('cache-control', 'no-cache'); x.headers.set('referrer-policy', 'strict-origin-when-cross-origin'); if (request.method === 'GET') await this.count(request, pageName(path.replace(/^\//, '')), host).catch(e => console.error('count', r.slug, e?.message)); } return x;
+    }
     const order = { ...f.order, domain: host }, root = rootFiles(f, order)[path.slice(1)]; if (root) return txt(root, path.endsWith('.xml') ? 'application/xml' : 'text/plain');
     if (/^\/media\/(\d+|logo)$/.test(path)) return this.media(r, path.slice(7), +u.searchParams.get('w') || 0, request, f.brief);
     const go = to => Response.redirect(`https://${host}${to}${u.search}`, 301); if (path.endsWith('/index.html')) return go(path.slice(0, -10));
@@ -695,7 +758,9 @@ export class Preview extends DurableObject {
     if (all.filter(c => ['new', 'making'].includes(c.state)).length >= 5 || all.filter(c => Date.now() - c.at < 30 * DAY).length >= 20) return json({ ok: false, error: 'many' }, 429);
     for (const c of all) if (c.state === 'ask') c.state = 'answered'; all.push({ id: (all.at(-1)?.id || 0) + 1, at: Date.now(), text, files, state: 'new' }); await this.save(r); await this.nextChange(r); return json({ ok: true });
   }
-  async nextChange(r) { const c = r.full?.status === 'ready' && (r.changes || []).find(x => x.state === 'new'); if (!c) return; c.state = 'making'; await this.startFix(r, c.text, c); }
+  async nextChange(r) { const c = r.full?.status === 'ready' && (r.changes || []).find(x => x.state === 'new'); if (!c) return;
+    if (!aiOn(this.env)) { c.state = 'open'; await this.save(r); await mailOwner(this.env, `Change asked: ${r.brief.business}`, [c.text, ...(c.files.length ? [`${c.files.length} ${c.files.length > 1 ? 'files' : 'file'} came with it.`] : [])], [['Open the order', `${r.origin}/order?a=${r.admin}`]]).catch(e => console.error('email', r.slug, e?.message)); return this.nextChange(r); }
+    c.state = 'making'; await this.startFix(r, c.text, c); }
   /* ---------- messages from visitors of the finished site ---------- */
   get box() { if (!this.hasBox) { this.ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY, at INTEGER, data TEXT, test INTEGER, junk INTEGER, mailed INTEGER DEFAULT 0, tries INTEGER DEFAULT 0, next INTEGER DEFAULT 0)'); this.hasBox = true; } return this.ctx.storage.sql; }
   async message(request, r, base, own = '') {
@@ -831,6 +896,7 @@ export class Preview extends DurableObject {
   }
   // Once, right after paying: changes they typed that wait for something only they have become questions on the form. Without an answer from the AI the form is just the usual one.
   async askNeeds(r) {
+    if (!aiOn(this.env)) return;
     if (r.needs || !r.asks?.length || !r.paid?.cart.lines.some(l => l.key === 'web')) return; r.needs = [];
     try { const a = await getAi(this.env).needs({ asks: r.asks.map(x => x.text).join('\n'), trade: r.brief.trade, about: r.brief.about }); r.usd += a.usd; if (a.usd) await ledger(this.env).spent(a.usd); let story = false;
       for (const x of a.data.needs.slice(0, 3)) this.addNeed(r, x.about, x.question, x.kind === 'their_story' && !story && (story = true)); } catch (e) { console.error('needs', r.slug, e?.name, e?.message); }
@@ -867,8 +933,8 @@ export class Preview extends DurableObject {
     if (path === '/setup/remove') { const f = s.files.find(x => x.id === d?.id); if (!f || f.kind === 'change' && !this.loose(r).includes(f)) return json({ ok: false }, 404); s.files = s.files.filter(x => x !== f); await this.save(r); await this.env.MEDIA?.delete(f.key); return json({ ok: true, html: fileList(base, f.kind === 'change' ? this.loose(r) : s.files, f.kind) }); }
     if (path !== '/setup') return json({ ok: false }, 404);
     s.v = { ...s.v, ...cleanAnswers(r.brief, c, d, this.answers(r)) }; s.at = Date.now();
-    if (d.done === true) s.sent ||= Date.now(); // the 72 hours count from the first time
-    await this.save(r); if (s.sent) await this.startFull(r); const due = doneBy(r); return json({ ok: true, opens: opens(s.v), ...(due ? { due: `, by ${new Date(due).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' })}` } : {}) });
+    if (d.done === true) s.sent ||= Date.now(); // the 7 days count from the first time
+    await this.save(r); if (s.sent) await (aiOn(this.env) ? this.startFull(r) : this.handWork(r, d.done === true)); const due = doneBy(r); return json({ ok: true, opens: opens(s.v), ...(due ? { due: `, by ${new Date(due).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' })}` } : {}) });
   }
   // What they sent with the first form sits in a folder that empties itself after 30 days. Once they pay, it moves to the one that never does.
   async keepFiles(r) {

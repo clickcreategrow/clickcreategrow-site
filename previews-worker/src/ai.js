@@ -125,4 +125,6 @@ const sample = env => ({
   async readFacts() { return { build: true, reason: '', unsupported: [], usd: 0 }; },
 });
 
-export const getAi = env => ({ claude, sample })[env.AI_PROVIDER || 'claude'](env);
+// AI_BUILDS is the one switch: unless it says "1", nobody gets an AI to ask, so nothing can cost credit.
+export const getAi = env => { if (env.AI_BUILDS !== '1') throw new Error('The AI is switched off (AI_BUILDS). Sites are built by hand.'); return pick(env); };
+const pick = env => ({ claude, sample })[env.AI_PROVIDER || 'claude'](env);

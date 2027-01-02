@@ -118,9 +118,25 @@ Starts when the order is paid and the form after paying is finished. `src/change
 
 Forms on a finished site (`src/messages.js`): every form posts to `/site/message`. The message is saved first (90 days), then emailed to the address on the form after paying (`mail_to`), and tried again until it goes out. In test mode, and before our OK, it comes to our inbox. A hidden field stops robots, 5 messages per visitor in 10 minutes, 3 or more links is held as junk. The order page shows the count and anything that did not reach the owner.
 
+## Sites built by hand (since 2027-01-02)
+
+`AI_BUILDS = "0"` in `wrangler.toml` switches off every AI part: previews, full sites, changes and the questions after paying. `getAi` refuses to answer, so nothing can cost credit. The code stays and its tests run with `"1"`. To bring it back, set `"1"` and deploy.
+
+How it goes:
+1. A request comes in. We get "New request" with a link to the request page (`/approve?a=...`): who it is, what they told us, their logo and photos, and the promise (3 days).
+2. Jordan pastes that link in the project chat. Claude reads the page, builds the homepage as plain files in a folder **outside this repository (it is public)** and sends it: `node put.mjs home FOLDER "LINK"`. Use the full link of the page, with `a=`.
+3. We get "Ready for you to check". Jordan looks and presses "Looks good, send it to them". The customer gets the email with their private link and a button to pay. Their 14 days start then.
+4. They pay and finish the form. We get "Ready to build" with the order page and the promise (7 days). Same again: `node put.mjs site FOLDER "LINK OF THE ORDER PAGE"`, look, press the button.
+5. A later small change: "Change asked" arrives, change the files, `put.mjs site` again, and press "It is done, tell them" on the order page.
+
+Nobody sees an upload before the button is pressed, and visitors keep the version from before. Files live in R2 at `customers/<slug>/hand/<home|site>/<version>/`; only the newest and the shown version are kept. To get a site back on your computer, download it page by page from the link.
+
+Rules for the files (`put.mjs --check` looks for most of them): `index.html`, other pages as `services/index.html`, small letters in names, addresses relative to the page (never starting with `/`), all pictures, fonts and scripts inside the folder, `position: sticky` and never `fixed` for the header, one `h1`, title, description, viewport and language on every page. Forms: `<form data-message>` with the fields `name` and `phone` or `email`; anything else you add arrives under the words of its label. The address, the trap for robots, the thank-you line and the counting for the monthly report are added by the Worker. On the free homepage, links to pages that do not exist yet and forms say that they work once the site is live.
+
 ## After the site is theirs
 
 - **Own address** (`src/domain.js`, `ownAddress` in `src/index.js`). On the order page, "Use this address" ties a domain to a site (table `homes` in the Ledger). The domain itself is added in the dashboard: Worker > Settings > Domains & Routes > Add > Custom Domain, once without and once with www. **Never put a customer domain or any `custom_domain = true` route in `wrangler.toml`**: wrangler sends that list with `replace_state=true`, which drops every custom domain that is not on it, so every customer site would go down. With none in the file it leaves them alone (read in wrangler's own code, 2027-01-02). We look every half hour whether it opens; when it does and we said yes to the site, the "live" email goes out once. On the test version a request with the header `x-test-host: theirdomain.com` is treated as a visit to that domain.
+- **Email at their address** (`src/mailbox.js`). The form asks for the part before the @ and leaves it empty when they already have an address. The order page looks up who handles the domain's email today, warns when somebody does (turning Email Routing on deletes it), and lists the steps. Cloudflare only forwards to an inbox after its owner pressed the link in Cloudflare's email, so the "live" email tells them to look for it. Free, at most 200 inboxes per Cloudflare account. Forwarding only: answers leave from the inbox they already use. Not tried with a real domain.
 - **Small changes** (`src/ask.js`, page `/changes`, linked in the live, update and report emails). Each one runs through the ready-made tools first and the builder second (`fixFull`), then waits for our OK. At most 5 waiting and 20 in 30 days.
 - **Monthly report** (`src/report.js`, `monthly`). Counted by the Worker itself on the customer's own address only, no cookies, no addresses kept. Goes out on the first of the month, 9 or 10 AM in Florida; a site up for less than a week waits for the next one, and it stops when the plan ends.
 

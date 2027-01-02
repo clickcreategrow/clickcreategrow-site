@@ -4,7 +4,7 @@
 import { asksOf, OPEN_LINE, NEED_LINE } from './setup.js';
 import { esc } from './render.js';
 import { dollars, usd } from './prices.js';
-import { HOURS } from './setup.js';
+import { DAYS } from './setup.js';
 import { sitePages } from './trades.js';
 
 const INK = '#16161a', GREY = '#5c6470', LINE = '#e3e6ea', BLUE = '#2563EB', FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif", HOME = 'https://clickcreategrow.com';
@@ -32,9 +32,9 @@ export const nextBill = at => { const d = new Date(at), n = new Date(at); n.setU
 
 export function readyMessage(env, r, until, pic) {
   const b = r.brief, url = `${r.origin}/?k=${r.key}`, book = talk(env), rest = sitePages(b, r.spec, r.edit?.tabs).map(x => x.name).filter(n => n !== 'Home').join(', ');
-  const hi = `Hi ${first(b)}, here is the home page we made for ${b.business}. Open it on your phone and tap around.`, stay = `It is private, and it stays up until ${until}.`, like = `Press “Get this website” on your preview. It is ${dollars(usd('web'))} a month, with no setup fee and no contract.${rest ? ` Then we build your other pages: ${rest}.` : ''}`, change = 'Tell us in the box at the bottom of your preview, or reply to this email. We save it, and make all your changes right after you sign up, before your site goes online.';
-  return { subject: `Your website preview for ${b.business}`, text: plain([hi, url, stay, `Like it? ${like}`, `Want something changed? ${change}`, book && `${book[0]}: ${book[1]}`, 'ClickCreateGrow']),
-    html: frame('Your website preview is ready', p(esc(hi)) + picture(r, url, pic) + button(['See my website', url]) + (book ? quiet(book) : '') + p(esc(stay)) + h2('Like it?') + p(esc(like)) + h2('Want something changed?') + p(esc(change))) };
+  const hi = `Hi ${first(b)}, here is the home page we made for ${b.business}. Open it on your phone and tap around.`, stay = `It is private, and it stays up until ${until}. Don’t like it? You owe nothing.`, buy = ['Get this website', `${r.origin}/buy?k=${r.key}`], like = `It is ${dollars(usd('web'))} a month, with no setup fee and no contract.${rest ? ` Then we build your other pages: ${rest}.` : ''}`, change = 'Tell us in the box at the bottom of your preview, or reply to this email. We save it, and make all your changes right after you sign up, before your site goes online.';
+  return { subject: `Your website preview for ${b.business}`, text: plain([hi, url, stay, `Like it? ${like}\n${buy.join(': ')}`, `Want something changed? ${change}`, book && `${book[0]}: ${book[1]}`, 'ClickCreateGrow']),
+    html: frame('Your website preview is ready', p(esc(hi)) + picture(r, url, pic) + button(['See my website', url]) + (book ? quiet(book) : '') + p(esc(stay)) + h2('Like it?') + p(esc(like)) + button(buy) + h2('Want something changed?') + p(esc(change))) };
 }
 
 // Their free preview is about to come down. This one counts as advertising, so it carries our mailing address and a way to stop it.
@@ -49,7 +49,7 @@ export function lastDayMessage(env, r, ends, pic, stop) {
 export function paidMessage(env, r, c, at = Date.now()) {
   const b = r.brief, name = first(b), web = c.lines.some(l => l.key === 'web'), book = talk(env), next = nextBill(at), url = `${r.origin}/setup?k=${r.key}`, sent = !!r.setup?.sent;
   const hi = `Thank you${name ? `, ${name}` : ''}. Your payment went through${web ? `, and we are getting started on the full site for ${b.business}` : ' and we are getting started'}.`, pages = web ? `Your pages: ${sitePages(b, r.spec, r.edit?.tabs).map(x => x.name).join(', ')}.` : '';
-  const ask = sent ? `We have your answers${web ? `, and your site will be ready within ${HOURS} hours. We email you the link` : ''}. If something changed, you can edit them.` : `Answer a few quick questions about what you bought. It takes about 3 minutes, and we only ask what we do not know yet.${web ? ` Your site will be ready within ${HOURS} hours after you finish them.` : ''} If you already did it, you are done.`, go = [sent ? 'See my answers' : 'Finish setting up', url];
+  const ask = sent ? `We have your answers${web ? `, and your site will be ready within ${DAYS} days. We email you the link` : ''}. If something changed, you can edit them.` : `Answer a few quick questions about what you bought. It takes about 3 minutes, and we only ask what we do not know yet.${web ? ` Your site will be ready within ${DAYS} days after you finish them.` : ''} If you already did it, you are done.`, go = [sent ? 'See my answers' : 'Finish setting up', url];
   const after = web ? 'We make your changes, build your other pages and set up your web address. When your site is online, you get one more email with the link.' : 'You see it before anything is final.', own = c.monthly && env.MANAGE_URL, end = !c.monthly ? '' : own ? 'There is no contract. You can change your card or cancel anytime, and you keep everything until the end of the month you paid for.' : 'There is no contract. To cancel, just reply to this email.';
   return { subject: `You are all set${name ? `, ${name}` : ''}`,
     text: plain([hi, ask, `${go[0]}: ${url}`, ['What you got', ...c.lines.map(l => `${named(l)}: ${dollars(l.total)} ${l.every ? 'every month' : 'one time'}`), `Paid today: ${dollars(c.today)}`, ...(c.monthly ? [`Then every month: ${dollars(c.monthly)}, starting ${next}`] : [])].join('\n'), pages, `What happens next\n${after}`, book && `${book[0]}: ${book[1]}`, end, own && `Manage my plan: ${own}`, 'ClickCreateGrow']),
@@ -57,12 +57,14 @@ export function paidMessage(env, r, c, at = Date.now()) {
 }
 // Only for someone who paid for a website and whose site is finished. Their own address, the real site, and nothing to do.
 // again: they had the ready email before, so this one only says the address works now.
-export function liveMessage(env, r, url, pic, domain, again) {
+export function liveMessage(env, r, url, pic, domain, again, box) {
   const { done, other, need, open } = again ? { done: [], other: [], need: [], open: [] } : asksOf(r.full), ul = a => `<ul style="margin:0 0 16px;padding-left:22px">${a.map(x => `<li style="margin:0 0 6px">${esc(x)}</li>`).join('')}</ul>`, form = `${r.origin}/setup?k=${r.key}`, all = !need.length && !open.length;
-  const b = r.brief, name = first(b), at = domain || url.replace(/^https?:\/\/|\/.*$/g, ''), your = name ? `Hi ${name}, your` : 'Your', hi = domain ? `${your} website is ${all && !again ? 'finished and ' : ''}online at ${at}.` : all ? `${your} website is finished. Have a look.` : `${your} website is ready to look at. A few things are still open, they are listed below.`, title = domain ? 'Your website is live' : 'Your website is ready';
+  const mine = domain ? boxLine(box) : null, b = r.brief, name = first(b), at = domain || url.replace(/^https?:\/\/|\/.*$/g, ''), your = name ? `Hi ${name}, your` : 'Your', hi = domain ? `${your} website is ${all && !again ? 'finished and ' : ''}online at ${at}.` : all ? `${your} website is finished. Have a look.` : `${your} website is ready to look at. A few things are still open, they are listed below.`, title = domain ? 'Your website is live' : 'Your website is ready';
   const part = (t, a, l, go) => a.length ? h2(t) + (l ? p(esc(l)) : '') + ul(a) + (go ? quiet(go) : '') : '', flatPart = (t, a, l, go) => a.length && [`${t}:`, l, ...a.map(x => `- ${x}`), go && go.join(': ')].filter(Boolean).join('\n'), parts = [['Changes we made', done], ['Done a different way', other], ['We need this from you', need, NEED_LINE, ['Open my form', form]], ['Still open', open, OPEN_LINE]];
-  return { subject: `${title}, ${name || b.business}`, text: plain([hi, url, ...parts.map(x => flatPart(...x)), changeLine(r).flat, 'ClickCreateGrow']), html: frame(title, p(domain ? `${esc(hi.slice(0, -at.length - 1))}<b>${esc(at)}</b>.` : esc(hi)) + picture(r, url, pic) + button(['Visit my website', url]) + parts.map(x => part(...x)).join('') + changeLine(r).html) };
+  return { subject: `${title}, ${name || b.business}`, text: plain([hi, url, ...parts.map(x => flatPart(...x)), mine && mine.join('\n'), changeLine(r).flat, 'ClickCreateGrow']), html: frame(title, p(domain ? `${esc(hi.slice(0, -at.length - 1))}<b>${esc(at)}</b>.` : esc(hi)) + picture(r, url, pic) + button(['Visit my website', url]) + parts.map(x => part(...x)).join('') + (mine ? h2(mine[0]) + p(esc(mine[1])) : '') + changeLine(r).html) };
 }
+// Their new email at their own address. Cloudflare carries it, and only they can press the button that turns it on.
+const boxLine = b => !b?.at || b.loop ? null : b.on && !b.moved ? ['Your new email', `${b.at} works. What people send there arrives at ${b.to}.`] : ['Turn on your new email', `${b.at} will send everything to ${b.to}. Look there for an email from Cloudflare, the company that carries it, and press the button inside. That turns it on.`];
 const changeLine = r => { const url = `${r.origin}/changes?k=${r.key}`, t = 'Small changes are part of your plan. Tell us what you want and we do it.'; return { url, flat: `Want something changed? ${t}\n${url}`, html: h2('Want something changed?') + p(esc(t)) + quiet(['Ask for a change', url]) }; };
 // After a small change they asked for. asks: what came of it, in the same words as on their page.
 export function changedMessage(env, r, url, asks) {
@@ -92,7 +94,7 @@ export function newPreviewMessage(r, { until, title, why, go, pic }) {
 export function saleMessage(env, r, c, { odd, test, at = Date.now() } = {}) {
   const b = r.brief, head = headline(test ? 'TEST ORDER, no money paid' : odd ? 'Check this order' : 'New sale', b), web = c.lines.some(l => l.key === 'web'), url = `${r.origin}/order?a=${r.admin}`;
   const warn = odd ? `The payment and the order do not match. ${odd} Look at it in Stripe before building.` : test ? 'This is a test order. Nobody paid anything.' : '', rows = [['Business', b.business], ['What they do', b.trade], ['City', b.city], ...reach(b), ['Pages', web ? sitePages(b, r.spec, r.edit?.tabs).map(x => x.name).join(', ') : '']];
-  const next = r.setup?.sent ? `They already finished their form.${web ? ` Their site is due within ${HOURS} hours.` : ''} All their answers are on the order page.` : `They have a short form to fill in.${web ? ` The ${HOURS} hours start when they finish it.` : ''} Their answers and photos show up on the order page.`;
+  const next = r.setup?.sent ? `They already finished their form.${web ? ` Their site is due within ${DAYS} days.` : ''} All their answers are on the order page.` : `They have a short form to fill in.${web ? ` The ${DAYS} days start when they finish it.` : ''} Their answers and photos show up on the order page.`;
   return { subject: `${head}, ${dollars(c.today)}`, text: plain([warn, flat(rows), [...c.lines.map(l => `${named(l)}: ${dollars(l.total)} ${l.every ? 'a month' : 'one time'}`), `Paid today: ${dollars(c.today)}`, ...(c.monthly ? [`Then every month: ${dollars(c.monthly)}, starting ${nextBill(at)}`] : [])].join('\n'), next, `The order: ${url}`]),
     html: frame(head, (warn ? p(`<b>${esc(warn)}</b>`, 'color:#b42318') : '') + facts(rows) + h2('What they bought') + bill({ ...c, lines: c.lines.map(l => ({ ...l, name: l.name.replace(/^Your w/, 'W') })) }, nextBill(at)) + h2('What happens next') + p(esc(next)) + button(['Open the order', url]), REPLY, b.phone) };
 }
@@ -112,7 +114,7 @@ async function send(env, to, reply, m) {
 const theirs = (env, r) => env.TEST === '1' ? env.OWNER_EMAIL : r.brief.email; // in test mode nobody but us gets email
 export const mailReady = (env, r, until, pic) => send(env, theirs(env, r), env.FROM, readyMessage(env, r, until, !!pic));
 export const mailPaid = (env, r, c, at) => send(env, theirs(env, r), env.OWNER_EMAIL, paidMessage(env, r, c, at));
-export const mailLive = (env, r, url, pic, domain, again) => !r.paid?.cart.lines.some(l => l.key === 'web') ? Promise.reject(new Error('no website was paid for')) : send(env, theirs(env, r), env.OWNER_EMAIL, liveMessage(env, r, url, !!pic, domain, again));
+export const mailLive = (env, r, url, pic, domain, again, box) => !r.paid?.cart.lines.some(l => l.key === 'web') ? Promise.reject(new Error('no website was paid for')) : send(env, theirs(env, r), env.OWNER_EMAIL, liveMessage(env, r, url, !!pic, domain, again, box));
 export const mailChanged = (env, r, url, asks) => send(env, theirs(env, r), env.OWNER_EMAIL, changedMessage(env, r, url, asks));
 export const mailReport = (env, r, d, test) => send(env, test ? env.OWNER_EMAIL : theirs(env, r), env.OWNER_EMAIL, reportMessage(env, r, d, test));
 export const mailNew = (env, r, o, pic) => send(env, env.OWNER_EMAIL, theirs(env, r), newPreviewMessage(r, { ...o, pic: !!pic }));
