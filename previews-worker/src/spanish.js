@@ -18,7 +18,7 @@ export function phrases(files, skip = []) {
 }
 const nums = s => (s.match(/\d+/g) || []).sort().join(' ');
 export const goodLine = (en, es) => typeof es === 'string' && !!es.trim() && nums(en) === nums(es) && es.length <= en.length * 2 + 24 && !/[<>\u2014]/.test(es);
-const SENT = { 'Thank you. Your message was sent.': 'Gracias. Su mensaje fue enviado.', 'That did not send. Please try again in a minute.': 'No se pudo enviar. Intente de nuevo en un minuto.' };
+const SENT = { 'Check the phone number, it needs 10 digits.': 'Revise el teléfono, debe tener 10 números.', 'We already have your messages. Please call if it is urgent.': 'Ya tenemos sus mensajes. Si es urgente, por favor llame.', 'Thank you. Your message was sent.': 'Gracias. Su mensaje fue enviado.', 'That did not send. Please try again in a minute.': 'No se pudo enviar. Intente de nuevo en un minuto.' };
 // words: { English: Spanish }. base: where the English site sits. Options keep their English value, so a request reads the same to the owner.
 export function toSpanish(html, words, base, domain) {
   let h = html.replace(/<option>([^<]*)<\/option>/g, (_, x) => `<option value="${x}">${x}</option>`);

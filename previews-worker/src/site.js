@@ -113,11 +113,11 @@ export function dropLines(s, paths, safe) {
 
 /* ---------- pages into files ---------- */
 export const homeOf = r => applyEdit(r.spec, r.edit, r.brief);
-export function siteContext(r, order, site, { base = '', assets = base, live = false, lang = 'en' } = {}) {
+export function siteContext(r, order, site, { base = '', assets = base, live = false, send = live ? '/message' : '', lang = 'en' } = {}) {
   const brief = siteBrief(r.brief, order), c = context({ brief, spec: r.spec, edit: { ...r.edit, phone: order.phone || (order.noPhone ? '' : r.edit?.phone), hideGoogle: true }, base });
   // Services they added by hand had a name but no words yet.
   c.s.services.items = c.s.services.items.map((x, i) => x.text ? x : { ...x, text: site.services.items[i]?.short || '' });
-  return Object.assign(c, { assets, final: { order, site, live, domain: order.domain, es: !!r.es, lang } });
+  return Object.assign(c, { assets, final: { order, site, live, send, domain: order.domain, es: !!r.es, lang } });
 }
 // One finished page, with the pieces that were built by hand for this site.
 export const drawPage = (r, c, page, fails) => applyMade(renderPage(c, page), page, r.made, c, NOTE(c), fails);

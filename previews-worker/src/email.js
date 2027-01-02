@@ -79,6 +79,12 @@ export function saleMessage(env, r, c, { odd, test, at = Date.now() } = {}) {
   return { subject: `${head}, ${dollars(c.today)}`, text: plain([warn, flat(rows), [...c.lines.map(l => `${named(l)}: ${dollars(l.total)} ${l.every ? 'a month' : 'one time'}`), `Paid today: ${dollars(c.today)}`, ...(c.monthly ? [`Then every month: ${dollars(c.monthly)}, starting ${nextBill(at)}`] : [])].join('\n'), next, `The order: ${url}`]),
     html: frame(head, (warn ? p(`<b>${esc(warn)}</b>`, 'color:#b42318') : '') + facts(rows) + h2('What they bought') + bill({ ...c, lines: c.lines.map(l => ({ ...l, name: l.name.replace(/^Your w/, 'W') })) }, nextBill(at)) + h2('What happens next') + p(esc(next)) + button(['Open the order', url]), REPLY, b.phone) };
 }
+/* ---------- from a visitor of a finished site to its owner ---------- */
+export function visitorMessage(r, m, at, note) {
+  const b = r.brief, what = { order: 'New order from your website', booking: 'Someone wants a time', message: 'New message from your website' }[m.kind], foot = m.email ? 'Reply to this email to answer them.' : 'They left no email, so call or text them. A reply to this email does not reach them.';
+  const rows = [['Name', m.name], ['Phone', m.phone, m.phone && tel(m.phone)], ['Email', m.email, `mailto:${m.email}`], ...m.rows.map(x => [x[0], x[1]]), ['Language', m.es ? 'They used the Spanish pages' : ''], ['Sent', new Date(at).toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' Eastern']], sure = m.kind === 'message' ? '' : 'Nothing is confirmed yet. Tell them yes, or offer another time.';
+  return { subject: `${what}: ${m.name}`, text: plain([note, flat(rows), sure, foot]), html: frame(what, (note ? p(`<b>${esc(note)}</b>`, 'color:#b42318') : '') + facts(rows) + (sure ? p(esc(sure), 'margin-top:20px') : '') + (m.phone ? button([`Call ${m.phone}`, tel(m.phone)]) : ''), `${foot} Sent through the website of ${b.business}.`) };
+}
 /* ---------- sending ---------- */
 let logo; // the same small file every time
 async function send(env, to, reply, m) {
@@ -93,4 +99,6 @@ export const mailLive = (env, r, url, pic, domain) => !r.paid?.cart.lines.some(l
 export const mailNew = (env, r, o, pic) => send(env, env.OWNER_EMAIL, theirs(env, r), newPreviewMessage(r, { ...o, pic: !!pic }));
 export const mailSale = (env, r, c, o) => send(env, env.OWNER_EMAIL, theirs(env, r), saleMessage(env, r, c, o));
 export const mailLastDay = (env, r, ends, pic, stop) => send(env, theirs(env, r), env.FROM, lastDayMessage(env, r, ends, !!pic, stop));
+// ok: false = nobody said yes to this site yet, so it comes to us and not to the customer.
+export const mailVisitor = (env, r, m, at, to, ok) => send(env, ok && env.TEST !== '1' ? to : env.OWNER_EMAIL, m.email, visitorMessage(r, m, at, ok && env.TEST !== '1' ? '' : `Test. On the real site this goes to ${to}.`));
 export const mailOwner = (env, subject, lines, links = []) => send(env, env.OWNER_EMAIL, '', { subject, text: [...lines, ...links.map(l => `${l[0]}: ${l[1]}`)].join('\n\n'), html: frame(subject, lines.filter(Boolean).map(x => p(esc(x))).join('') + links.map(button).join('')) });

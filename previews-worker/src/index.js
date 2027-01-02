@@ -13,11 +13,12 @@ import { nearby } from './near.js';
 import { chooseLook, readLogo, useLogo, guideKey, shufflePhotos } from './looks.js';
 import { livePage, ownerBox, pageList, money, notePage, approvePage, expiredPage, askList, stopPage } from './pages.js';
 import { orderPage } from './order.js';
-import { mailReady, mailOwner, mailPaid, mailNew, mailSale, mailLive, mailLastDay } from './email.js';
+import { mailReady, mailOwner, mailPaid, mailNew, mailSale, mailLive, mailLastDay, mailVisitor } from './email.js';
 import { testPage } from './testpage.js';
 import { TRADES, sitePages, pageParts, changePages } from './trades.js';
 import { cartFor, cartJson, buyPage, donePage } from './buy.js';
 import { socials, samePage } from './social.js';
+import { readMessage, MAIL, KEEP, TRIES as AGAIN } from './messages.js';
 import { answers, cleanAnswers, opens, canUpload, fileList, doneBy, FILE_KINDS } from './setup.js';
 import { item, dollars, sellable, cartOf, sampleCart } from './prices.js';
 import { compareSite, compareStripe } from './price-check.js';
@@ -275,6 +276,7 @@ export class Preview extends DurableObject {
         await this.hold(r, 'It did not finish after 4 tries. Open it to try again.');
       } finally { await ledger(this.env).release(r.slug); }
     }
+    await this.mailMessages(r);
     if (r.full?.status === 'building') await this.fullSite(r);
     await this.remind(r);
     await this.deliver(r);
@@ -418,6 +420,7 @@ export class Preview extends DurableObject {
     if (k && request.method === 'GET') return new Response(null, { status: 302, headers: { location: base + path, 'cache-control': 'no-store', ...(same(k, r.key) ? { 'set-cookie': `k=${r.key}; Path=${base || '/'}; Max-Age=${30 * 86400}; HttpOnly; SameSite=Lax${this.env.DEV === '1' ? '' : '; Secure'}` } : {}) } });
     const owner = same(/(?:^|; )k=([a-z0-9]+)/.exec(cookies)?.[1], r.key), admin = same(u.searchParams.get('a'), r.admin);
     const from = request.headers.get('origin'); // our private pages hide their address, so their own buttons arrive as "null": those need the secret in the link
+    if (path === '/site/message') return this.message(request, r, base); // a public form, so any visitor may send it
     if (request.method !== 'GET' && from && (from === 'null' ? !admin : URL.parse(from)?.host !== u.host)) return json({ ok: false }, 403);
 
     if (path.startsWith('/picture/')) { const pic = r.pic && same(path.slice(9), `${r.pic}.jpg`) && await this.ctx.storage.get('shot'); return pic ? new Response(pic, { headers: { 'content-type': 'image/jpeg', 'cache-control': 'public, max-age=86400', 'x-robots-tag': 'noindex' } }) : json({ ok: false }, 404); } // for our emails
@@ -436,7 +439,7 @@ export class Preview extends DurableObject {
     if (path === '/order') { // our own page for this order, from the sale email
       if (!admin || !taken(r)) return html(notePage('That link is not right', 'Open the newest email and try again.'), 403);
       if (request.method === 'POST') { const what = u.searchParams.get('do'); if (what === 'build') { await this.startFull(r, true); } else if (what === 'fix') { await this.startFix(r, String((await request.formData()).get('what') || '')); } else if (what === 'send' && r.full?.status === 'ready') await this.sendLive(r); return Response.redirect(`${r.origin}/order?a=${r.admin}`, 303); }
-      return html(orderPage({ base, r, cart: orderOf(r), setup: this.latest(r), stripe: r.paid?.subscription && `https://dashboard.stripe.com/${this.env.TEST === '1' ? 'test/' : ''}subscriptions/${r.paid.subscription}` }));
+      return html(orderPage({ base, r, cart: orderOf(r), setup: this.latest(r), mail: this.mailbox(r), stripe: r.paid?.subscription && `https://dashboard.stripe.com/${this.env.TEST === '1' ? 'test/' : ''}subscriptions/${r.paid.subscription}` }));
     }
     if (path.startsWith('/draft/')) { // the site while it is being built, opened only by our own browser check
       const [, , id, ...rest] = path.split('/'), d = await this.ctx.storage.get('draft'); if (!d || !same(d.id, id)) return html(notePage('That page is not here', 'Go back to the home page.', `${base}/`), 404);
@@ -447,7 +450,7 @@ export class Preview extends DurableObject {
       if (!owner && !ours && !f) return html(notePage('That link is not right', 'Open the newest email and try again.'), 403);
       if (!f || ours && f.status !== 'ready' && !f.fix) return html(notePage('Not finished yet', 'Your site is still being made. We email you the link when it is ready.'));
       if (path === '/site') return Response.redirect(`${r.origin}/site/${admin ? `?a=${r.admin}` : ''}`, 302);
-      const es = !!f.es && /^\/site\/es(\/|$)/.test(path), want = es ? `/site/${path.slice(9)}` : path, c = siteContext(f, f.order, f.site, { base: `${base}/site`, assets: base, lang: es ? 'es' : 'en' }), page = c.brief.pages.find(p => want === `/site/${p === 'Home' ? '' : pageSlug(p) + '/'}` || (p !== 'Home' && want === `/site/${pageSlug(p)}`));
+      const es = !!f.es && /^\/site\/es(\/|$)/.test(path), want = es ? `/site/${path.slice(9)}` : path, c = siteContext(f, f.order, f.site, { base: `${base}/site`, assets: base, send: `${base}/site/message${ours && !(f.ok >= f.at) ? '?t=1' : ''}`, lang: es ? 'es' : 'en' }), page = c.brief.pages.find(p => want === `/site/${p === 'Home' ? '' : pageSlug(p) + '/'}` || (p !== 'Home' && want === `/site/${pageSlug(p)}`));
       const x = page && siteHtml(es ? toSpanish(drawPage(f, c, page), f.es, c.base) : drawPage(f, c, page), 200); if (x && admin) for (const [n, v, at] of [['k', r.key, base || '/'], ['o', r.admin, `${base}/site`]]) x.headers.append('set-cookie', `${n}=${v}; Path=${at}; Max-Age=86400; HttpOnly; SameSite=Lax${this.env.DEV === '1' ? '' : '; Secure'}`); // o: we see the newest version, also on its other pages
       return x || html(notePage('That page is not here', 'Go back to the home page.', `${base}/site/`), 404);
     }
@@ -518,7 +521,7 @@ export class Preview extends DurableObject {
   // Without a Stripe key only the plain plan has a ready-made payment page. Anything else reaches us by email instead of a wrong total.
   link(r) { const c = cartFor(r); return this.env.CHECKOUT_URL && c.lines.length === 1 ? `${this.env.CHECKOUT_URL}?client_reference_id=${r.slug}&prefilled_email=${encodeURIComponent(r.brief.email)}` : ''; }
   cart(r) { return cartJson(cartFor(r), stripeOn(this.env) || !!this.link(r)); }
-  next(r) { if (r.full?.status === 'building') return Math.max(Date.now() + 1000, r.full.wait || 0); if (r.checkout?.pending && !r.paid) return Date.now() + DAY / 2; const checks = r.checkout && !r.paid ? [20, 130].map(m => r.checkout.at + m * 60_000).filter(t => t > Date.now()) : []; const nudge = r.status === 'ready' && r.mail?.customer && !r.reminded && !taken(r) && Date.now() < r.at + +this.env.KEEP_DAYS * DAY ? [Math.max(this.remindAt(r), Date.now() + (r.remindTries ? 3600_000 : 1000))] : []; const plan = r.paid?.subscription && !r.plan?.ended ? [Math.max(r.plan?.next || Date.now() + (this.env.DEV === '1' && +this.env.PLAN_CHECK_MS || DAY), Date.now() + 1000)] : []; return Math.min(...checks, ...nudge, ...plan, r.paid ? (r.paidMail ? r.paidMail.next || Date.now() + 365 * DAY : Date.now() + 60_000) : r.at + +this.env.DELETE_DAYS * DAY + 1000); }
+  next(r) { if (r.full?.status === 'building') return Math.min(...this.waiting(), Math.max(Date.now() + 1000, r.full.wait || 0)); if (r.checkout?.pending && !r.paid) return Date.now() + DAY / 2; const checks = r.checkout && !r.paid ? [20, 130].map(m => r.checkout.at + m * 60_000).filter(t => t > Date.now()) : []; const nudge = r.status === 'ready' && r.mail?.customer && !r.reminded && !taken(r) && Date.now() < r.at + +this.env.KEEP_DAYS * DAY ? [Math.max(this.remindAt(r), Date.now() + (r.remindTries ? 3600_000 : 1000))] : []; const plan = r.paid?.subscription && !r.plan?.ended ? [Math.max(r.plan?.next || Date.now() + (this.env.DEV === '1' && +this.env.PLAN_CHECK_MS || DAY), Date.now() + 1000)] : []; return Math.min(...this.waiting(), ...checks, ...nudge, ...plan, r.paid ? (r.paidMail ? r.paidMail.next || Date.now() + 365 * DAY : Date.now() + 60_000) : r.at + +this.env.DELETE_DAYS * DAY + 1000); }
   bought(r, c) { return [`${r.brief.name}, ${r.brief.email}${r.brief.phone ? `, ${r.brief.phone}` : ''}.`, ...c.lines.map(l => `${l.qty > 1 ? `${l.qty} x ` : ''}${l.name}: ${dollars(l.total)} ${l.every ? 'a month' : 'one time'}`), `Today: ${dollars(c.today)}. Then ${dollars(c.monthly)} a month.`, `Pages: ${sitePages(r.brief, r.spec, r.edit?.tabs).map(p => p.name).join(', ')}.`]; }
   async want(request, r) {
     let seen; try { seen = JSON.parse((await request.text()).slice(0, 200)); } catch { return json({ ok: false }, 400); }
@@ -560,7 +563,7 @@ export class Preview extends DurableObject {
   }
   /* ---------- the full site ---------- */
   // Starts when the money is in and the form is finished, and again when they change an answer after that.
-  wantKey(r) { return JSON.stringify([r.setup?.v, (r.setup?.files || []).map(f => f.id), r.edit?.tabs, (r.asks || []).length]); }
+  wantKey(r) { return JSON.stringify([r.setup?.v && { ...r.setup.v, mail_to: undefined }, (r.setup?.files || []).map(f => f.id), r.edit?.tabs, (r.asks || []).length]); }
   async startFull(r, again = false) {
     if (!r.paid || r.paid.odd || (!r.setup?.sent && !again) || !r.paid.cart.lines.some(l => l.key === 'web') || r.full?.status === 'building') return;
     const n = r.full?.n || 0; if (!again && (r.full?.key === this.wantKey(r) || n >= 4)) return; if (n >= 12) return;
@@ -582,6 +585,32 @@ export class Preview extends DurableObject {
   }
   // Our OK: the version we looked at is the one they see, until the next OK. The email goes out the first time only.
   async sendLive(r) { const f = r.full; if (f.ok >= f.at) return; try { if (!f.sent) { await mailLive(this.env, r, `${r.origin}/site/`, null); f.sent = Date.now(); } f.ok = Date.now(); await this.ctx.storage.put('live', f); await this.save(r); } catch (e) { console.error('email', r.slug, 'live', e?.message); } }
+  /* ---------- messages from visitors of the finished site ---------- */
+  get box() { if (!this.hasBox) { this.ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY, at INTEGER, data TEXT, test INTEGER, junk INTEGER, mailed INTEGER DEFAULT 0, tries INTEGER DEFAULT 0, next INTEGER DEFAULT 0)'); this.hasBox = true; } return this.ctx.storage.sql; }
+  async message(request, r, base) {
+    const nice = (request.headers.get('accept') || '').includes('json'), say = (ok, error, status) => nice ? json(ok ? { ok: true } : { ok: false, error }, status) : html(notePage(ok ? 'Thank you' : 'That did not send', ok ? 'Your message was sent.' : error === 'phone' ? 'Go back and check the phone number, it needs 10 digits.' : 'Go back and try again in a minute.', `${base}/site/`), status);
+    if (request.method !== 'POST') return Response.redirect(`${r.origin}/site/`, 303);
+    const live = await this.shown(r), ours = same(/(?:^|; )o=([^;]+)/.exec(request.headers.get('cookie') || '')?.[1] || '', r.admin), test = new URL(request.url).searchParams.has('t'); if (test ? !ours || !r.full : !live) return say(false, 'closed', 404);
+    if (+(request.headers.get('content-length') || 0) > 40_000) return say(false, 'size', 413); const raw = await request.arrayBuffer(); if (raw.byteLength > 40_000) return say(false, 'size', 413);
+    let form; try { form = await new Response(raw, { headers: { 'content-type': request.headers.get('content-type') || '' } }).formData(); } catch { return say(false, 'form', 400); }
+    const m = readMessage(form); if (m.trap) return say(true, '', 200); if (m.error) return say(false, m.error, 400); // a robot filled the hidden box: it hears yes and nothing happens
+    const now = Date.now(), data = JSON.stringify(m), who = request.headers.get('cf-connecting-ip') || 'none', seen = this.seen ||= new Map(), mine = (seen.get(who) || []).filter(t => now - t < 600_000);
+    if (this.box.exec('SELECT 1 FROM messages WHERE data = ? AND at > ? LIMIT 1', data, now - 600_000).toArray().length) return say(true, '', 200); // a double tap
+    const today = this.box.exec('SELECT count(*) c FROM messages WHERE at > ?', now - DAY).one().c; if (mine.length >= 5 || today >= 300) return say(false, 'many', 429); seen.set(who, [...mine, now]); if (seen.size > 2000) seen.clear();
+    this.box.exec('DELETE FROM messages WHERE at < ?', now - KEEP); this.box.exec('INSERT INTO messages(at, data, test, junk) VALUES(?, ?, ?, ?)', now, data, +test, +(m.junk || today >= 100));
+    const at = await this.ctx.storage.getAlarm(); if (!at || at > now + 100) await this.ctx.storage.setAlarm(now + 100); return say(true, '', 200);
+  }
+  waiting() { if (!this.rec?.full) return []; const x = this.box.exec('SELECT min(next) n FROM messages WHERE mailed = 0 AND junk = 0').one().n; return x === null ? [] : [Math.max(Date.now() + 500, x)]; }
+  async mailMessages(r) {
+    if (!r.full) return; const v = this.answers(r).v, to = MAIL.test((v.mail_to || '').trim()) ? v.mail_to.trim() : r.brief.email;
+    for (const x of this.box.exec('SELECT * FROM messages WHERE mailed = 0 AND junk = 0 AND next <= ? ORDER BY id LIMIT 20', Date.now()).toArray()) {
+      try { if (this.env.DEV === '1' && x.tries < +(this.env.VISITOR_FAILS || 0)) throw new Error('pretend failure'); await mailVisitor(this.env, r, JSON.parse(x.data), x.at, to, !x.test); this.box.exec('UPDATE messages SET mailed = ? WHERE id = ?', Date.now(), x.id); }
+      catch (e) { console.error('email', r.slug, 'visitor', e?.message); this.box.exec('UPDATE messages SET tries = tries + 1, next = ? WHERE id = ?', Date.now() + AGAIN[Math.min(x.tries, AGAIN.length - 1)] * (this.env.DEV === '1' ? 1000 : 60_000), x.id);
+        if (x.tries === 2) await mailOwner(this.env, `Needs you: ${r.brief.business} is not getting its messages`, [`A visitor wrote through their website and our email to ${to} keeps failing. The message is saved on the order page, and we keep trying.`], [['Open the order', `${r.origin}/order?a=${r.admin}`]]).catch(() => {}); }
+    }
+  }
+  // For our own page: how many came in, and the ones that did not reach the owner.
+  mailbox(r) { if (!r.full) return null; const n = this.box.exec('SELECT count(*) c, max(at) at FROM messages WHERE junk = 0 AND test = 0').one(); return { n: n.c, last: n.at, stuck: this.box.exec('SELECT at, data, junk FROM messages WHERE junk = 1 OR (mailed = 0 AND tries > 0) ORDER BY id DESC LIMIT 20').toArray().map(x => ({ at: x.at, junk: !!x.junk, ...JSON.parse(x.data) })) }; }
   async shown(r) { return await this.ctx.storage.get('live') || (r.full?.sent && r.full.status === 'ready' ? r.full : null); }
   async keepShown(r) { if (r.full?.sent && r.full.status === 'ready' && !await this.ctx.storage.get('live')) await this.ctx.storage.put('live', r.full); }
   async buildFull(r) {

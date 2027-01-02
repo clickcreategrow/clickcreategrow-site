@@ -116,6 +116,8 @@ Not covered by tests: the real Claude, Google, Turnstile, R2 and email services.
 
 Starts when the order is paid and the form after paying is finished. `src/changes.js` turns what the customer typed into a plan made only of things the code can do, carries it out, and keeps score; `src/site.js` writes the inner pages; the finished site opens at `/p/<slug>/site/`. The order page lists every request as Done, Partly done, Not done or Ask them, and anything but Done holds back the "ready" email and writes to us. In the test version `/buy` has a "Pretend I paid" button (`/test-paid`), off as soon as `TEST` is not `"1"` or the Stripe key is a live one. Delete it before launch. The same form asks for social pages (`src/social.js`, icons at the bottom of every page), how the business started (the about section) and, right after paying, anything a typed change still needs from them (`askNeeds`).
 
+Forms on a finished site (`src/messages.js`): every form posts to `/site/message`. The message is saved first (90 days), then emailed to the address on the form after paying (`mail_to`), and tried again until it goes out. In test mode, and before our OK, it comes to our inbox. A hidden field stops robots, 5 messages per visitor in 10 minutes, 3 or more links is held as junk. The order page shows the count and anything that did not reach the owner.
+
 ## Not built
 
 Putting the finished site on the customer's own domain, delivering its contact form, reacting to cancelled plans and failed monthly payments, tax on cards and merch.

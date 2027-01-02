@@ -19,7 +19,7 @@ export function embedOf(url) {
 export const FRAMES = ['https://www.youtube-nocookie.com', 'https://player.vimeo.com', 'https://calendly.com', 'https://*.acuityscheduling.com', 'https://www.instagram.com', 'https://open.spotify.com'];
 const frame = (e, title) => `<div class="x-frame ${e.kind}"><iframe src="${esc(e.src)}" title="${esc(title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`;
 const LABEL = { booking: 'Book a time', video: 'Watch the video', order: 'Order online' };
-export const openForm = c => c.final?.live ? 'data-live method="post" action="/message"' : 'data-demo';
+export const openForm = c => c.final?.send ? `data-live method="post" action="${c.final.send}"` : 'data-demo';
 export const closeForm = note => `<label class="trap" aria-hidden="true">Leave this empty<input name="company" tabindex="-1" autocomplete="off"></label><p class="wide note" role="status" hidden>${note}</p>`;
 const who = '<label>Name<input name="name" autocomplete="name" required></label><label>Phone<input name="phone" type="tel" autocomplete="tel" required></label>';
 
