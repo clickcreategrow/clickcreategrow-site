@@ -88,23 +88,9 @@ const LINES = b => { const near = b.city ? ` around ${b.city.split(',')[0]}` : '
   Classes: 'Every class and who it is for.', Membership: 'The ways to join and what each one includes.', Buying: 'How you help people find and buy a home.', Selling: 'How you help people sell their home.', Products: 'What you sell, with photos.',
   'What is included': 'What you clean in each room, so nobody has to ask.', 'Get a quote': 'A short form that lands in your email.', 'What we take': 'What you pick up, and what you do not.', 'What we wash': 'Driveways, roofs, walls and the rest, one by one.', 'How it works': 'What happens from the first call to the end.',
   Artists: 'Each artist, with their own style and work.', Programs: 'Each program, by age.', Flowers: 'Your arrangements, with photos.', Weddings: 'Wedding work and how to ask for a date.', Repairs: 'What you fix, one by one.', Subjects: 'What you teach and for which grades.' }; };
-// What else they can pick from, for any trade. Prices and answers come from the owner once they sign up, so nothing here is made up.
-const IDEAS = ['Services', 'About', 'Gallery', 'Booking', 'Contact', 'Prices', 'Questions', 'How it works', 'Events'];
-const SAME = { Prices: /pric|rates|fees|cost/, Questions: /faq|question/, Gallery: /photo|portfolio|galler|our work|projects|before/, Events: /schedule|shows/ }; // two names for one page
 const MORE_LINES = { FAQ: 'Answers to what people ask you most.', Pricing: 'What things cost, so people know before they call.', Prices: 'What things cost, so people know before they call.', Questions: 'Answers to what people ask you most.', Events: 'What is coming up, with dates.', 'How it works': 'What happens from the first call to the end.' };
-export const PLAN_PAGES = 4, MAX_EXTRA = 6;
+export const PLAN_PAGES = 4;
 export const extraCount = tabs => Math.max(0, (tabs?.length || 0) - (PLAN_PAGES - 1));
-export const pageIdeas = (b, spec, tabs) => { const on = new Set(sitePages(b, spec, tabs).map(p => p.name.toLowerCase())), at = b.where || { come_in: 'visit', we_go: 'go' }[spec?.site?.customers];
-  return [...new Set([...sitePages(b, spec).slice(1).map(p => p.name), ...(spec?.site?.more || []), ...(b.menu ? ['Catering'] : []), ...IDEAS.filter(x => !(b.menu && /^(Services|Booking|How it works)$/.test(x)) && ![...on, ...(spec?.site?.more || []).map(m => m.toLowerCase())].some(o => SAME[x]?.test(o))), ...(at === 'visit' ? ['Location & hours'] : b.menu ? [] : ['Service area'])])].filter(x => !on.has(x.toLowerCase())).slice(0, 10); };
-// One change to the pages they picked: swap one, add one, or take an added one off. Returns the new list, or a word for what is wrong.
-export function changePages(b, spec, tabs, { op, i, name } = {}) {
-  const now = sitePages(b, spec, tabs).slice(1), n = Number.isInteger(i) && i >= 0 && i < now.length ? i : -1;
-  if (op === 'drop') return now.length > PLAN_PAGES - 1 && n >= 0 ? now.filter((_, k) => k !== n) : 'bad';
-  const x = String(name ?? '').normalize('NFC').replace(/[^\p{L}\p{N} &'-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 24).trim(); if (x.length < 2 || (op !== 'add' && (op !== 'swap' || n < 0))) return 'bad';
-  if (/^home$/i.test(x) || now.some((p, k) => k !== (op === 'swap' ? n : -1) && p.name.toLowerCase() === x.toLowerCase())) return 'twice';
-  if (op === 'add' && now.length >= PLAN_PAGES - 1 + MAX_EXTRA) return 'full';
-  const page = { name: x[0].toUpperCase() + x.slice(1) }; return op === 'add' ? [...now, page] : now.map((p, k) => k === n ? page : p);
-}
 // The checked set for this kind of business, or null when what they typed is not one we know.
 export const usualPages = b => b.typed ? kindOf(b.trade)?.pages || null : PAGES[b.tradeKey] || GO;
 // Every answer from the AI goes through here before anyone sees it.

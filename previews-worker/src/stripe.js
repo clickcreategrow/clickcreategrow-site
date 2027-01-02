@@ -19,9 +19,9 @@ async function call(env, method, path, params = {}, once) {
 }
 
 // Finds our price in Stripe by a name that includes the amount, and makes it when it is not there yet. So a new number in prices.js becomes
-// a new price in Stripe, and the old one stays as it was for the people already on it.
-export async function priceId(env, key) {
-  const x = item(key), cents = x.usd * 100, look = `ccg_${key}_${cents}_${x.every || 'once'}`, product = `ccg_${key}`;
+// a new price in Stripe, and the old one stays as it was for the people already on it. A price we set for one customer works the same way.
+export async function priceId(env, key, usd = item(key).usd) {
+  const x = item(key), id = x.id || key, cents = usd * 100, look = `ccg_${id}_${cents}_${x.every || 'once'}`, product = `ccg_${id}`;
   const right = p => p.active !== false && p.unit_amount === cents && p.currency === 'usd' && (p.recurring?.interval || '') === (x.every || '') && (p.recurring?.interval_count || 1) === 1;
   let p = (await call(env, 'GET', 'prices', { lookup_keys: [look], active: true })).data?.[0];
   if (!p) {
@@ -32,18 +32,28 @@ export async function priceId(env, key) {
   return p.id;
 }
 
-// Ways to pay follow what is switched on in the Stripe dashboard. Monthly things repeat; one-time things go on the first bill only. Closes by itself after two hours.
-export async function openCheckout(env, { slug, email, origin, cart, n, pages = '' }) {
-  const items = await Promise.all(cart.lines.map(async l => ({ price: await priceId(env, l.key), quantity: l.qty }))), what = cart.lines.map(l => `${l.key}:${l.qty}`).join(' '), here = !!publicKey(env), order = { preview: slug, cart: what, pages: pages.slice(0, 480) };
+// Takes the one-time part only, and saves the card (or bank account) for the monthly plan, which startPlan makes when the site is live. `terms` is what
+// they agree to, shown beside Stripe's own button. Ways to pay follow what is switched on in the Stripe dashboard. Closes by itself after two hours.
+export async function openCheckout(env, { slug, email, origin, cart, n, terms }) {
+  const items = await Promise.all(cart.lines.filter(l => !l.every).map(async l => ({ price: await priceId(env, l.key, l.usd), quantity: l.qty }))), what = cart.lines.map(l => `${l.key}:${l.qty}`).join(' '), here = !!publicKey(env), order = { preview: slug, cart: what, monthly: cart.monthly };
   if (here) await call(env, 'POST', 'payment_method_domains', { domain_name: new URL(origin).hostname }).catch(e => console.error('wallets', e?.message)); // Apple Pay and Google Pay need to know our address
   const s = await call(env, 'POST', 'checkout/sessions', {
-    mode: 'subscription', line_items: items, client_reference_id: slug, customer_email: email, adaptive_pricing: { enabled: false },
-    metadata: order, subscription_data: { metadata: order }, expires_at: Math.floor(Date.now() / 1000) + 7200,
+    mode: 'payment', customer_creation: 'always', line_items: items, client_reference_id: slug, customer_email: email, adaptive_pricing: { enabled: false },
+    metadata: order, payment_intent_data: { setup_future_usage: 'off_session', metadata: order }, custom_text: { submit: { message: terms } }, expires_at: Math.floor(Date.now() / 1000) + 7200,
     ...(here ? { ui_mode: 'embedded_page', return_url: `${origin}/paid` } : { success_url: `${origin}/paid`, cancel_url: `${origin}/buy` }),
   }, `${slug}-${n}`);
   // The last word on the total: if Stripe would charge anything but what we showed, nobody gets sent there.
   if (s.amount_total !== cart.today * 100 || s.currency !== 'usd' || !(here ? s.client_secret : s.url)) { await closeCheckout(env, s.id); throw new Error(`Stripe wanted ${s.amount_total}, we showed ${cart.today * 100}`); }
   return here ? { id: s.id, form: s.client_secret, lines: items } : { id: s.id, url: s.url, lines: items };
+}
+// The monthly plan, on the card or bank account they paid with. `first` is the day of the first $200: an hour from now, or a month from now when the first
+// month is free. It goes in as a trial, so that first bill is a normal monthly one and Stripe tries again and emails them by itself when a card fails.
+export async function startPlan(env, { slug, customer, intent, cart, first, n }) {
+  const had = (await call(env, 'GET', 'subscriptions', { customer, limit: 100 })).data?.find(s => s.metadata?.preview === slug); if (had) return had.id; // never two plans for one site
+  const pm = (await call(env, 'GET', `payment_intents/${intent}`)).payment_method, card = typeof pm === 'string' ? pm : pm?.id; if (!card) throw new Error('Stripe has no saved card for them');
+  await call(env, 'POST', `customers/${customer}`, { invoice_settings: { default_payment_method: card } });
+  const items = await Promise.all(cart.lines.filter(l => l.every).map(async l => ({ price: await priceId(env, l.key, l.usd), quantity: l.qty })));
+  return (await call(env, 'POST', 'subscriptions', { customer, items, default_payment_method: card, off_session: true, trial_end: Math.floor(Math.max(first, Date.now() + 3600_000) / 1000), metadata: { preview: slug } }, `${slug}-plan-${n}`)).id;
 }
 export const closeCheckout = (env, id) => call(env, 'POST', `checkout/sessions/${id}/expire`);
 export const readPlan = (env, id) => call(env, 'GET', `subscriptions/${id}`);

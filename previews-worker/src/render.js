@@ -1,6 +1,6 @@
 // Turns a brief + spec + the owner's changes into finished pages. Six designs share this file;
 // each has its own page openings and service layouts here and its own look in designs.js.
-import { item, priceText } from './prices.js';
+import { item, priceText, dollars, buildPrice } from './prices.js';
 import { PHOTOS, FOCUS, LOW } from './stock-photos.js';
 import { palette, cssVars } from './color.js';
 import { BASE_CSS, innerCss } from './designs.js';
@@ -240,7 +240,7 @@ const PAGES = {
 // Our own bar over a preview. Plain white with our mark, so it reads as ours and never as part of their site. The second line only shows
 // to an owner whose business we did not find on Google.
 const topBar = c => { const b = c.brief, mine = c.owner && !c.bought;
-  return `<div class="preview">${MARK}<p><span>Preview built for <b>${esc(b.business)}</b></span>${mine ? `<i><u>Your full website, </u>${priceText(item('web'))}. Cancel anytime.</i>` : c.bought ? '' : '<i>Made by ClickCreateGrow</i>'}</p>${c.owner ? `<div>${c.bought ? '' : '<a class="lite" href="#ccg-ask">Ask for changes</a>'}<a class="get" href="${c.base}${c.bought ? '/paid">What happens next' : '/buy">Get this website'}</a></div>` : ''}</div>${mine && !b.placeId && !b.listed ? `<div class="ongoogle">${icon('map-pin')}<p><b>Not on Google yet?</b> Help with your Google Business Profile is included.</p><button type="button" aria-label="Close" onclick="this.parentNode.remove()"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>` : ''}`; };
+  return `<div class="preview">${MARK}<p><span>Preview built for <b>${esc(b.business)}</b></span>${mine ? `<i>${dollars(buildPrice({ price: c.price }))}<u> for your full website</u>, then ${priceText(item('web'))}<u> once it is live</u></i>` : c.bought ? '' : '<i>Made by ClickCreateGrow</i>'}</p>${c.owner ? `<div>${c.bought ? '' : '<a class="lite" href="#ccg-ask">Ask for changes</a>'}<a class="get" href="${c.base}${c.bought ? '/paid">What happens next' : '/buy">Get this website'}</a></div>` : ''}</div>${mine && !b.placeId && !b.listed ? `<div class="ongoogle">${icon('map-pin')}<p><b>Not on Google yet?</b> Help with your Google Business Profile is included.</p><button type="button" aria-label="Close" onclick="this.parentNode.remove()"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>` : ''}`; };
 
 /* ---------- inner pages of a finished site ---------- */
 // Photos the home page doesn't use yet come first, then the gallery ones. Photos that belong to one service come last.

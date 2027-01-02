@@ -49,15 +49,13 @@ binding = "BROWSER"
 enabled = true
 
 [vars]
-# Stripe SANDBOX link: no real money moves. Replace with the live link only after Jordan approves going live.
-CHECKOUT_URL = "https://buy.stripe.com/test_14A9AUcQz5YN4ljbqR5Vu00"
 TEST = "1"
 ROOT_DOMAIN = "clickcreategrow.com"
 OWNER_EMAIL = "clickcreategrow@gmail.com"
 FROM = "contact@clickcreategrow.com"
 # Where people change their card or cancel. This is the SANDBOX link; the live one will be different. Empty = no link, and the email says to reply instead.
 MANAGE_URL = "https://billing.stripe.com/p/login/test_14A9AUcQz5YN4ljbqR5Vu00"
-BOOK_URL = ""            # the link to book a 15-minute call; empty = no link in the emails
+BOOK_URL = "https://claude-project-thread-vzgve9.clickcreategrow-site.pages.dev/call"   # where people book a call. TEST COPY: becomes https://clickcreategrow.com/call when that page is live. Empty = no link
 MAIL_ADDRESS = ""        # OUR MAILING ADDRESS GOES HERE (a P.O. box works). Required by law on the last-day reminder: outside test mode it is not sent while this is empty
 PICTURES = "1"           # put a picture of their site in the emails; "0" = leave it out
 AI_BUILDS = "0"          # the AI that builds previews, full sites and changes. "0" = off: nothing asks the AI, every site is built by hand (put.mjs). "1" = on again

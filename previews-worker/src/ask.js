@@ -1,7 +1,7 @@
 // The page where a customer asks for a small change once their site is theirs, opened from our emails. Nothing else to pick or fill in:
 // one box, photos if they want, and under it what happened with everything they asked before.
 import { esc } from './render.js';
-import { fileList, SETUP_CSS } from './setup.js';
+import { fileList, SETUP_CSS, EDIT_DAYS } from './setup.js';
 
 // What still needs a person on a finished site. settle: we looked at it and said yes, so it does not come up again with the next change.
 export function leftOf(f, settle = false) {
@@ -25,7 +25,7 @@ if(/[?&]sent=1/.test(location.search)){document.getElementById('got').hidden=fal
 export function askPage({ base, shell, r, link, mailTo, files, ended, box }) {
   const list = [...(r.changes || [])].reverse();
   return shell(base, 'Change something on your site', `<style>${SETUP_CSS}${CSS}</style><main class="setup changes"><h1>Change something on your site</h1><p id="got" class="ok" role="status" hidden>Got it. We email you when it is on your site.</p>
-${ended ? '<p class="lead">Your plan has ended, so we can’t take changes here. Reply to one of our emails and we will help you.</p>' : `<p class="lead">Small changes are part of your plan. New hours, a new photo, a new price, different words, just tell us.</p>
+${ended ? '<p class="lead">Your plan has ended, so we can’t take changes here. Reply to one of our emails and we will help you.</p>' : `<p class="lead">Small changes are part of your plan. New hours, a new photo, a new price, different words, just tell us. We do it within ${EDIT_DAYS} business days.</p>
 <form id="ask"><div class="f"><label class="lab" for="text">What do you want to change?</label><p class="hint" id="h">Write it the way you would say it. If it is about one page, tell us which one.</p><textarea id="text" name="text" rows="5" maxlength="1500" aria-describedby="h" placeholder="Example: we now open Sundays 10 to 2"></textarea></div>
 <div class="f" data-kind="change"><ul class="files">${fileList(base, files, 'change')}</ul><label class="drop"><input type="file" accept="image/*,video/mp4,video/quicktime" multiple><span>Add photos</span></label><p class="err" role="alert"></p></div>
 <div class="send"><button data-send>Send</button><p class="err" role="alert"></p></div></form>`}
