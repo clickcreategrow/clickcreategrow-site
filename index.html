@@ -1685,11 +1685,10 @@ html.lk-new .hero h1.hoffer{font-size:clamp(38px,3.9vw,64px);line-height:1.02;ma
 .hsite{position:absolute;width:72%;margin:0;border-radius:14px;overflow:hidden;background:#fff;border:1px solid #e3e3e6;box-shadow:0 24px 60px -24px rgba(0,0,0,.4)}
 .hsite .wkb{display:flex;gap:6px;padding:10px 12px;background:#ececef}.hsite .wkb i{width:9px;height:9px;border-radius:50%;background:#c4c4ca}
 .hsite img{display:block;width:100%;height:auto}
-.hsite figcaption{position:absolute;left:10px;bottom:10px;padding:5px 10px;border-radius:99px;background:rgba(0,0,0,.75);color:#fff;font-size:11.5px;font-weight:600}
+.hsite figcaption{position:absolute;left:64px;top:0;height:29px;display:flex;align-items:center;color:#55555c;font-size:12px;font-weight:600}
 .hsite.b{left:0;top:0}.hsite.c{right:0;top:13%}.hsite.a{left:12%;bottom:0;z-index:2}
-.hsite.b figcaption,.hsite.c figcaption{display:none}
 .hsnote{margin:18px 0 0;text-align:center;font-size:15px;color:#6e6e73}
-#how .hwdemo{max-width:900px;margin:56px auto 0}
+#how .hwdemo{max-width:900px;margin:56px auto 0}#how .hwdemo[hidden]{display:none}
 #how .hwdemo .vid{box-shadow:0 0 0 1px #d2d2d7,0 24px 60px -28px rgba(0,0,0,.35)}#how .hwdemo .vcap{color:#6e6e73}
 html.is-phone #how .hwdemo .vid,html.is-phone #how .hwdemo .vcap{display:none}
 .svrow,.fqmore{display:none}
@@ -1701,7 +1700,6 @@ html.is-phone #how .hwdemo .vid,html.is-phone #how .hwdemo .vcap{display:none}
   /* a swipe row that runs off the edge, so it is clear there is more */
   .hsites{aspect-ratio:auto;display:flex;gap:12px;margin:0 calc(50% - 50vw);padding:4px 20px 26px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:20px;scrollbar-width:none}.hsites::-webkit-scrollbar,#numbers .stpanel::-webkit-scrollbar{display:none}
   .hsite,.hsite.a,.hsite.b,.hsite.c{position:relative;inset:auto;flex:0 0 84%;width:auto;scroll-snap-align:start;box-shadow:0 12px 28px -16px rgba(0,0,0,.35)}
-  .hsite.b figcaption,.hsite.c figcaption{display:block}
   .hsnote{margin:0}
   /* add-ons: one list */
   html.lk-new #services .slide:not(#sv0){padding:0!important;margin:0!important;border:0!important;border-top:1px solid #e5e5ea!important;border-radius:0!important;box-shadow:none!important;background:none!important}
@@ -1725,6 +1723,83 @@ html.is-phone #how .hwdemo .vid,html.is-phone #how .hwdemo .vcap{display:none}
 }
 @media(max-width:374px){.topbar .lgw{font-size:15px!important}.topbar #navgo{padding:0 11px!important;font-size:13px!important}}
 @media(max-width:345px){.topbar .lgw{display:none}}
+
+/* How it works: every service plays its own short animation. JS adds s1, s2... to .hwx as time passes */
+.hwx{position:relative;max-width:900px;margin:56px auto 0;--c1:#1d1d1f;--c2:#E4572E}.hwx[hidden]{display:none}
+.hxex{position:absolute;left:16px;top:16px;z-index:3;padding:5px 11px;border-radius:99px;background:#fff;color:#55555c;font-size:12px;font-weight:600}
+.hxs{display:none;position:relative;height:500px;border-radius:18px;background:#f0f1f4;overflow:hidden}.hxs.on{display:block}
+.hxs *{box-sizing:border-box}.hxs p,.hxs ul{margin:0;padding:0;list-style:none}
+.hxcap{max-width:none!important;margin:18px 0 0!important;text-align:center;font-size:16px;font-weight:600;color:#1d1d1f;min-height:1.5em}
+.hxs :is(.hxmsg,.hxmsg p,.hxcal,.hxcall,.hxmail,.hxreply,li,em,.hxsent,.hxopts,.hxopts>div,.hxfinal>div,.hxfiles span,.hxcw,.hxcard,.hxst,.hxok,.hxship,.hxg,.pr){transition:opacity .45s,transform .6s cubic-bezier(.2,.8,.2,1),filter .45s,background .3s}
+.hxav{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#dfe3ea;color:#3a3f4a;font-weight:700}
+.hxs svg path,.hxs svg circle{vector-effect:none}
+/* missed call */
+.hxph{position:absolute;left:50%;top:26px;width:264px;height:540px;margin-left:-132px;border:8px solid #111;border-radius:42px;background:#fff;overflow:hidden;box-shadow:0 26px 50px -26px rgba(0,0,0,.5)}
+.hxcall{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;padding-top:74px;background:#17181b;color:#fff;text-align:center}
+.hxcall .hxav{width:84px;height:84px;font-size:34px;margin-bottom:16px;background:#3a3d45;color:#fff}.hxcall>b{font-size:23px}.hxcall small{margin-top:3px;font-size:14px;color:#b9bbc2}
+.hxcall em{position:absolute;top:246px;font-style:normal;font-size:15px;color:#b9bbc2}.hxcall .c2{opacity:0;color:#FF6B5E;font-weight:600}
+.hxbtns{position:absolute;top:320px;display:flex;gap:56px}.hxbtns i{width:58px;height:58px;border-radius:50%;background:#FF453A}.hxbtns .ok{background:#30D158}
+.hwx.s1 .hxcall .hxav{animation:hxring 1s ease-in-out infinite}@keyframes hxring{0%{box-shadow:0 0 0 0 rgba(255,255,255,.28)}100%{box-shadow:0 0 0 26px rgba(255,255,255,0)}}
+.hwx.s2 .hxcall .hxav{animation:none}.hwx.s2 .c1{opacity:0}.hwx.s2 .c2{opacity:1}.hwx.s2 .hxbtns{opacity:.25}
+.hwx.s3 .hxcall{opacity:0;transform:scale(.94)}
+.hxmsg{position:absolute;inset:0;padding:40px 14px 0;display:flex;flex-direction:column;gap:9px;font-size:14px;line-height:1.42;text-align:left}
+.hxto{padding-bottom:10px!important;border-bottom:1px solid #ececef;text-align:center;font-size:15px}
+.hxmsg .us,.hxmsg .me{max-width:88%;padding:10px 13px;border-radius:18px;opacity:0;transform:translateY(10px)}.hxmsg .us{align-self:flex-end;background:#2563EB;color:#fff}.hxmsg .me{align-self:flex-start;background:#e9e9ec;color:#111}
+.hwx.s3 .t1,.hwx.s4 .t2,.hwx.s5 .t3{opacity:1;transform:none}
+.hxcal{position:absolute;left:10px;right:10px;top:34px;z-index:3;display:flex;gap:11px;align-items:center;padding:12px 13px;border-radius:18px;background:#fff;box-shadow:0 12px 34px -8px rgba(0,0,0,.38);font-size:13.5px;text-align:left;transform:translateY(-130px)}.hxcal i{width:5px;height:36px;border-radius:3px;background:var(--c2)}.hxcal b,.hxcal span{display:block}.hxcal span{color:#66666d}
+.hwx.s6 .hxcal{transform:none}
+/* lead finder */
+.hx-lead ul{position:absolute;left:50%;top:60px;width:min(420px,calc(100% - 32px));transform:translateX(-50%)}
+.hx-lead li{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;padding:12px 16px;border-radius:13px;background:#fff;text-align:left;font-size:15px;opacity:0;transform:translateY(14px)}.hx-lead li b,.hx-lead li small{display:block}.hx-lead li small{color:#66666d;font-size:13px}
+.hx-lead li em{font-style:normal;font-size:13px;font-weight:600;color:#15803D;opacity:0;white-space:nowrap}.hx-lead li.n em{color:#77777f}
+.hwx.s1 .hx-lead li{opacity:1;transform:none}.hx-lead li:nth-child(2){transition-delay:.12s}.hx-lead li:nth-child(3){transition-delay:.24s}.hx-lead li:nth-child(4){transition-delay:.36s}.hx-lead li:nth-child(5){transition-delay:.48s}
+.hwx.s2 .hx-lead li em{opacity:1}.hwx.s2 .hx-lead li.n{opacity:.45}
+.hwx.s3 .hx-lead li{opacity:.16;filter:blur(1.5px);transition-delay:0s}
+.hxmail{position:absolute;left:50%;top:104px;width:min(400px,calc(100% - 44px));padding:22px;border-radius:18px;background:#fff;box-shadow:0 26px 60px -26px rgba(0,0,0,.45);text-align:left;font-size:16px;line-height:1.5;opacity:0;transform:translate(-50%,26px)}.hxmail small{display:block;margin-bottom:10px;color:#66666d;font-size:13.5px}
+.hwx.s3 .hxmail{opacity:1;transform:translate(-50%,0)}
+.hxsent{display:inline-flex;align-items:center;gap:6px;margin-top:14px;color:#15803D;font-weight:600;font-size:14.5px;opacity:0}.hwx.s4 .hxsent{opacity:1}
+.hxs :is(.hxsent,.hxok) svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.hxreply{position:absolute;left:50%;bottom:48px;display:flex;gap:12px;align-items:center;width:min(360px,calc(100% - 44px));padding:14px 16px;border-radius:18px;background:#fff;box-shadow:0 20px 46px -18px rgba(0,0,0,.45);text-align:left;font-size:15px;opacity:0;transform:translate(-50%,24px)}.hxreply b,.hxreply div span{display:block}.hxreply div span{color:#55555c}
+.hwx.s5 .hxreply{opacity:1;transform:translate(-50%,0)}
+/* the made-up roofing logo */
+.hxl{display:inline-flex;align-items:center;gap:.35em;color:var(--c1);font-size:26px}.hxl svg{width:2.1em}.hxl span{display:block;line-height:1}.hxl b{display:block;font:800 1em/1 "Schibsted Grotesk",Inter,sans-serif;letter-spacing:-.02em}.hxl small{display:block;margin-top:.28em;font-size:.48em!important;font-weight:600;letter-spacing:.02em}
+/* logo design */
+.hxopts{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:18px;padding:0 24px}
+.hxopts>div{display:grid;place-items:center;flex:0 1 240px;height:190px;border-radius:16px;background:#fff;opacity:0;transform:translateY(20px)}
+.hwx.s1 .hxopts>div{opacity:1;transform:none}.hxopts .o2{transition-delay:.15s}.hxopts .o3{transition-delay:.3s}
+.hxw{font:700 27px Georgia,serif;letter-spacing:.14em;color:#1d1d1f}.hxr{display:grid;place-items:center;width:92px;height:92px;border:6px solid #1d1d1f;border-radius:50%;font:800 44px "Schibsted Grotesk",Inter,sans-serif;color:#1d1d1f}
+.hwx.s2 .hxopts>div{transition-delay:0s}.hwx.s2 .o1,.hwx.s2 .o3{opacity:.35!important}.hwx.s2 .o2{box-shadow:0 0 0 3px #2563EB,0 20px 44px -22px rgba(0,0,0,.4);transform:scale(1.06)!important}
+.hwx.s3 .hxopts{opacity:0;transform:scale(.96)}
+.hxfinal{position:absolute;left:50%;top:60px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(620px,calc(100% - 32px));transform:translateX(-50%)}.hxfinal>div{display:grid;place-items:center;border-radius:16px;background:#fff;opacity:0;transform:scale(.95)}
+.hxfinal .f1{grid-column:1/-1;height:190px}.hxfinal .f1 .hxl{font-size:46px}.hxfinal .f2{grid-column:span 2;height:120px;--c1:#fff;--c2:#fff;background:#111}.hxfinal .f3{background:var(--c2)!important;--c1:#fff;--c2b:#fff}.hxfinal .f3 svg path+path{fill:#fff}.hxfinal .f4{--c2:#1d1d1f}.hxfinal .f3 svg,.hxfinal .f4 svg{width:64%}
+.hwx.s3 .hxfinal .f1,.hwx.s4 .hxfinal>div{opacity:1;transform:none}
+.hxfiles{position:absolute;left:0;right:0;bottom:36px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.hxfiles span{padding:8px 14px;border-radius:99px;background:#fff;font-size:14px;font-weight:600;color:#1d1d1f;opacity:0;transform:translateY(8px)}.hwx.s5 .hxfiles span{opacity:1;transform:none}
+/* business cards */
+.hxcw{position:absolute;left:50%;top:84px;width:min(390px,calc(100% - 56px));aspect-ratio:1.75;transform:translateX(-50%);perspective:1400px}
+.hxcard,.hxcard>div,.hxst{position:absolute;inset:0;border-radius:12px}.hxcard{transform-style:preserve-3d;opacity:0;transform:translateY(60px) rotateX(24deg);transition-duration:.45s,.9s!important}
+.hxcard>div{backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 24px 50px -24px rgba(0,0,0,.5)}.hxcard .fr{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:8%;background:#fff;text-align:left;font-size:14px;line-height:1.5}.hxcard .fr p span,.hxcard .fr p b{display:block}.hxcard .fr p span{color:#55555c}
+.hxcard .bk{display:grid;place-items:center;background:#161616;--c1:#fff;transform:rotateY(180deg)}.hxcard .bk svg{width:34%}
+.hwx.s1 .hxcard{opacity:1;transform:none}.hwx.s2 .hxcard{transform:rotateY(180deg)}.hwx.s3 .hxcard{transform:none}
+.hxst{background:#fff;box-shadow:0 14px 30px -18px rgba(0,0,0,.5);opacity:0}.hwx.s4 .hxst{opacity:1;transform:rotate(-7deg) translate(-4%,3%)}.hwx.s4 .hxst.s2{transform:rotate(-3.5deg) translate(-2%,1.5%)}
+.hxok{position:absolute;left:50%;bottom:112px;display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:99px;background:#fff;color:#15803D;font-size:15px!important;font-weight:600;white-space:nowrap;opacity:0;transform:translate(-50%,14px)}.hwx.s3 .hxok{opacity:1;transform:translate(-50%,0)}.hwx.s4 .hxok{opacity:0}
+.hxship{position:absolute;left:50%;bottom:54px;display:flex;align-items:center;gap:16px;padding:16px 22px;border-radius:18px;background:#fff;box-shadow:0 20px 46px -22px rgba(0,0,0,.45);text-align:left;font-size:15px;white-space:nowrap;opacity:0;transform:translate(-90%,0)}.hxship b,.hxship div span{display:block}.hxship div span{color:#55555c}.hxship svg{width:46px;fill:none;stroke:#1d1d1f;stroke-width:2.6;stroke-linejoin:round}.hxship svg circle{fill:#fff}
+.hwx.s4 .hxship{opacity:1;transform:translate(-50%,0);transition-duration:.45s,1s}
+/* merch */
+.hxg{position:absolute;opacity:0}.hxg>svg{display:block;width:100%}.hxg2 .pr svg{display:block;width:100%}.hxg .pr{position:absolute;opacity:0;transform:scale(.8)}
+.hxg1{left:50%;top:50px;width:350px;margin-left:-330px;transform:translateY(24px);--c1:#fff}.hxg1 .pr{left:0;right:0;top:31%;text-align:center}.hxg1 .hxl{font-size:22px}
+.hxg2{left:50%;top:58px;width:250px;margin-left:60px;transform:translateY(24px);--c1:#fff}.hxg2 .pr{left:31%;top:42%;width:23%;rotate:-5deg}
+.hxg3{left:50%;top:262px;width:290px;height:150px;margin-left:42px;border-radius:14px;background:#fff;box-shadow:0 16px 34px -20px rgba(0,0,0,.45);transform:rotate(-3deg) translateY(24px)}.hxg3 .pr{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}.hxg3 .hxl{font-size:31px}.hxg3 .pr>small{font-size:19px;font-weight:700;color:#1d1d1f}
+.hwx.s1 .hxg1{opacity:1;transform:none}.hwx.s2 .hxg1 .pr,.hwx.s3 .hxg2 .pr,.hwx.s4 .hxg3 .pr{opacity:1;transform:none}.hwx.s3 .hxg2{opacity:1;transform:none}.hwx.s4 .hxg3{opacity:1;transform:rotate(-3deg)}
+@media(max-width:700px){
+  .hwx{margin-top:30px}.hxs{height:460px}
+  .hxph{top:54px}.hxmail{top:60px}.hxreply{bottom:30px}
+  .hx-lead ul{top:52px}.hx-lead li{padding:10px 14px}
+  .hxopts{flex-direction:column;gap:12px;padding:44px 24px 12px}.hxopts>div{flex:0 0 112px;width:min(260px,100%);height:112px}.hxr{width:70px;height:70px;font-size:34px;border-width:5px}
+  .hxfinal{top:56px;gap:10px}.hxfinal .f1{height:150px}.hxfinal .f1 .hxl{font-size:36px}.hxfinal .f2{height:84px}.hxfinal .f2 .hxl{font-size:21px}.hxfiles{bottom:22px;padding:0 14px}.hxfiles span{padding:7px 12px;font-size:13px}
+  .hxcw{top:78px}.hxcard .fr .hxl{font-size:22px}.hxcard .fr{font-size:12.5px}.hxok{bottom:96px}.hxship{bottom:44px;padding:13px 16px;gap:13px}
+  .hxg1{width:236px;margin-left:-154px;top:44px}.hxg1 .hxl{font-size:15px}.hxg2{width:150px;margin-left:10px;top:236px}.hxg3{width:182px;height:100px;margin-left:-160px;top:312px}.hxg3 .hxl{font-size:20px}.hxg3 .pr>small{font-size:13px}.hxg3 .pr{gap:7px}
+}
+@media(prefers-reduced-motion:reduce){.hxs *{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -1755,8 +1830,8 @@ html.is-phone #how .hwdemo .vid,html.is-phone #how .hwdemo .vcap{display:none}
     <div class="also"><span>We also do:</span><a href="#services" data-go="1">Missed-call text back</a><a href="#services" data-go="2">Lead finder</a><a href="#services" data-go="3">Logo design</a><a href="#services" data-go="4">Business cards</a><a href="#services" data-go="5">Merch</a></div>
   </div>
 <div class="rcol">
-  <div class="hsites" id="hsites" tabindex="0" role="group" aria-label="Example home pages"><figure class="hsite a"><span class="wkb"><i></i><i></i><i></i></span><img src="/assets/examples/barking-dog-miami-top.webp" alt="Example home page: dog boarding in Miami" width="1200" height="792" decoding="async"><figcaption>Example site</figcaption></figure><figure class="hsite b"><span class="wkb"><i></i><i></i><i></i></span><img src="/assets/examples/fade-district-top.webp" alt="Example home page: barber shop" width="1200" height="792" decoding="async"><figcaption>Example site</figcaption></figure><figure class="hsite c"><span class="wkb"><i></i><i></i><i></i></span><img src="/assets/examples/lucias-pizzeria-top.webp" alt="Example home page: pizzeria" width="1200" height="792" decoding="async"><figcaption>Example site</figcaption></figure></div>
-  <p class="hsnote">Example sites. Every site is designed for one business.</p>
+  <div class="hsites" id="hsites" tabindex="0" role="group" aria-label="Example home pages"><figure class="hsite a"><span class="wkb"><i></i><i></i><i></i></span><img src="/assets/examples/biscayne-home-top.webp" alt="Example home page: plumbing and electrical" width="1200" height="792" decoding="async"><figcaption>Example site</figcaption></figure><figure class="hsite b"><span class="wkb"><i></i><i></i><i></i></span><img src="/assets/examples/fade-district-top.webp" alt="Example home page: barber shop" width="1200" height="792" decoding="async"><figcaption>Example site</figcaption></figure><figure class="hsite c"><span class="wkb"><i></i><i></i><i></i></span><img src="/assets/examples/lucias-pizzeria-top.webp" alt="Example home page: pizzeria" width="1200" height="792" decoding="async"><figcaption>Example site</figcaption></figure></div>
+  <p class="hsnote">Every site is designed for one business.</p>
 <section class="builder" id="builder" aria-live="polite">
     <div class="top"><span id="steplbl">Website preview</span><div class="prog" id="prog"><i></i><i></i><i></i></div></div>
     <div class="start" data-s="0">
@@ -2113,6 +2188,35 @@ html.is-phone #how .hwdemo .vid,html.is-phone #how .hwdemo .vcap{display:none}
   </div>
   
 </div>
+  <div class="hwx" id="hwx" role="img" aria-label="" hidden>
+    <span class="hxex">Example</span>
+    <div class="hxs hx-mct" data-k="mct"><div class="hxph">
+      <div class="hxcall"><span class="hxav">M</span><b>Maria R.</b><small>(305) 555-0148</small><em class="c1">Incoming call</em><em class="c2">Missed call</em><div class="hxbtns"><i class="no"></i><i class="ok"></i></div></div>
+      <div class="hxmsg"><p class="hxto"><b>Maria R.</b></p><p class="us t1">Hi, this is Dave from Summit Roofing. Sorry I missed you! When can I call you back?<br>1. Today, 4:30 PM<br>2. Tomorrow, 9:00 AM</p><p class="me t2">2</p><p class="us t3">You're booked for tomorrow at 9:00 AM. Talk soon!</p></div>
+      <div class="hxcal"><i></i><div><b>Call Maria R.</b><span>Tomorrow, 9:00 AM</span></div></div>
+    </div></div>
+    <div class="hxs hx-lead" data-k="lead">
+      <ul><li class="y"><div><b>Coral Way Dental</b><small>Dentist, 1.2 miles</small></div><em>Good fit</em></li><li class="y"><div><b>Gables Law Office</b><small>Law firm, 2.0 miles</small></div><em>Good fit</em></li><li class="n"><div><b>Nico's Taco Truck</b><small>Food truck, 2.4 miles</small></div><em>Not a fit</em></li><li class="y"><div><b>Doral Auto Care</b><small>Auto shop, 3.1 miles</small></div><em>Good fit</em></li><li class="y"><div><b>Palm Yoga</b><small>Studio, 3.8 miles</small></div><em>Good fit</em></li></ul>
+      <div class="hxmail"><small>To: Coral Way Dental</small><p>Hi Ana, I saw you opened a second office on Coral Way. We clean dental offices after hours. Want a free quote?</p><span class="hxsent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7.5"/></svg>Sent</span></div>
+      <div class="hxreply"><span class="hxav">A</span><div><b>Ana replied</b><span>Yes, can you come by Thursday?</span></div></div>
+    </div>
+    <div class="hxs hx-logo" data-k="logo">
+      <div class="hxopts"><div class="o1"><span class="hxw">SUMMIT</span></div><div class="o2"><span class="hxl"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 26 8l9 13 6-8 19 27H48L40.5 28 34 37 26 24 15 40Z" fill="var(--c1)"/><path d="M34 37l6.5-9L48 40H32Z" fill="var(--c2)"/></svg><span><b>Summit</b><small>Roofing</small></span></span></div><div class="o3"><span class="hxr">S</span></div></div>
+      <div class="hxfinal"><div class="f1"><span class="hxl"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 26 8l9 13 6-8 19 27H48L40.5 28 34 37 26 24 15 40Z" fill="var(--c1)"/><path d="M34 37l6.5-9L48 40H32Z" fill="var(--c2)"/></svg><span><b>Summit</b><small>Roofing</small></span></span></div><div class="f2"><span class="hxl"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 26 8l9 13 6-8 19 27H48L40.5 28 34 37 26 24 15 40Z" fill="var(--c1)"/><path d="M34 37l6.5-9L48 40H32Z" fill="var(--c2)"/></svg><span><b>Summit</b><small>Roofing</small></span></span></div><div class="f3"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 26 8l9 13 6-8 19 27H48L40.5 28 34 37 26 24 15 40Z" fill="var(--c1)"/><path d="M34 37l6.5-9L48 40H32Z" fill="var(--c2)"/></svg></div><div class="f4"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 26 8l9 13 6-8 19 27H48L40.5 28 34 37 26 24 15 40Z" fill="var(--c1)"/><path d="M34 37l6.5-9L48 40H32Z" fill="var(--c2)"/></svg></div></div>
+      <div class="hxfiles"><span>Website</span><span>Print</span><span>Google</span><span>Instagram</span></div>
+    </div>
+    <div class="hxs hx-cards" data-k="cards">
+      <div class="hxcw"><div class="hxst"></div><div class="hxst s2"></div><div class="hxcard"><div class="fr"><span class="hxl"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 26 8l9 13 6-8 19 27H48L40.5 28 34 37 26 24 15 40Z" fill="var(--c1)"/><path d="M34 37l6.5-9L48 40H32Z" fill="var(--c2)"/></svg><span><b>Summit</b><small>Roofing</small></span></span><p><b>Dave Ortiz</b><span>(305) 555-0123</span><span>summitroofing.example</span></p></div><div class="bk"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 26 8l9 13 6-8 19 27H48L40.5 28 34 37 26 24 15 40Z" fill="var(--c1)"/><path d="M34 37l6.5-9L48 40H32Z" fill="var(--c2)"/></svg></div></div></div>
+      <span class="hxok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4.5 4.5L19 7.5"/></svg>You approved it</span>
+      <div class="hxship"><svg viewBox="0 0 48 34" aria-hidden="true"><path d="M2 4h27v22H2zM29 11h9l8 8v7H29z"/><circle cx="12" cy="28" r="4"/><circle cx="37" cy="28" r="4"/></svg><div><b>100 cards on the way</b><span>Shipped to your door</span></div></div>
+    </div>
+    <div class="hxs hx-merch" data-k="merch">
+      <div class="hxg hxg1"><svg class="hxtee" viewBox="0 0 300 300" aria-hidden="true"><path d="M108 30c8 14 24 22 42 22s34-8 42-22l52 20c10 4 18 11 23 20l26 52-44 22-14-26v150c0 6-4 10-10 11-25 4-50 6-75 6s-50-2-75-6c-6-1-10-5-10-11V118l-14 26-44-22 26-52c5-9 13-16 23-20Z" fill="#1b1c20"/><path d="M108 30c8 14 24 22 42 22s34-8 42-22" stroke="#34363d" stroke-width="9" fill="none"/><path d="M65 118V90M235 118V90" stroke="#000" stroke-opacity=".5" stroke-width="2"/><path d="M92 128c3 50 1 96-3 146M208 128c-3 50-1 96 3 146" stroke="#000" stroke-opacity=".25" stroke-width="7" fill="none"/></svg><span class="pr"><span class="hxl"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 26 8l9 13 6-8 19 27H48L40.5 28 34 37 26 24 15 40Z" fill="var(--c1)"/><path d="M34 37l6.5-9L48 40H32Z" fill="var(--c2)"/></svg><span><b>Summit</b><small>Roofing</small></span></span></span></div>
+      <div class="hxg hxg2"><svg viewBox="0 0 250 150" aria-hidden="true"><path d="M78 112C60 112 22 116 8 124c-8 5-6 11 4 12 22 2 54-2 82-10Z" fill="#0f1013"/><path d="M66 116C64 60 104 24 150 24c46 0 78 34 80 84 0 6-2 10-8 12-40 8-104 8-150 2-4-1-6-3-6-6Z" fill="#1f2126"/><path d="M150 24c-22 22-34 56-36 96M150 24c14 26 20 58 18 96M150 24c28 18 46 46 56 86" stroke="#000" stroke-opacity=".45" stroke-width="1.6" fill="none"/><ellipse cx="150" cy="25" rx="7" ry="3" fill="#33363d"/></svg><span class="pr"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 26 8l9 13 6-8 19 27H48L40.5 28 34 37 26 24 15 40Z" fill="var(--c1)"/><path d="M34 37l6.5-9L48 40H32Z" fill="var(--c2)"/></svg></span></div>
+      <div class="hxg hxg3"><span class="pr"><span class="hxl"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 26 8l9 13 6-8 19 27H48L40.5 28 34 37 26 24 15 40Z" fill="var(--c1)"/><path d="M34 37l6.5-9L48 40H32Z" fill="var(--c2)"/></svg><span><b>Summit</b><small>Roofing</small></span></span><small>(305) 555-0123</small></span></div>
+    </div>
+    <p class="hxcap" id="hxcap"></p>
+  </div>
   <div class="hwgo rv d2"><a class="btn pri" id="hwbtn" href="#builder">Get website preview</a><span id="hwprice">$200 a month. No contract.</span></div>
 </div></section>
 
@@ -2543,7 +2647,19 @@ $('logox').onclick=()=>{LOGO='';$('logo').value='';$('logoprev').hidden=true;$('
  logo:['Pick from a few directions','We design a few options from what you tell us about your business.','Get your files','We refine the one you like, then send every file for print, web and social.','See pricing','#start','$100 one time.'],
  cards:['Approve them on screen','We design your cards to match your logo and site, and you see them before anything prints.','Shipped to your door','We print 100, 300 or 500 cards and ship them to you.','See pricing','#start','100 cards $59, 300 cards $75, 500 cards $89, shipping included.'],
  merch:['See it with your logo','Tell us what you need, like shirts, hats or truck stickers, and we show you a mockup.','Get a price, then gear','We price it for you. Once you say yes, we order it and ship it to you.','See pricing','#start','Priced by quote.']};
- const set=k=>{const d=HW[k];box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+ /* the animation under the steps follows the pick: the website plays the real demo, the rest play their own scene */
+ const X=$('hwx'),SC={mct:[['A customer calls while you are on a job',1900],['You miss the call',1500],['They get a text from your number right away',2800],['They pick a time',1300],['They are booked',1700],['It lands on your calendar',3200]],
+ lead:[['We find businesses near you',1900],['We pick the ones that fit',2200],['We write each one a personal email',2800],['We send it for you',1500],['Replies go straight to you',3400]],
+ logo:[['We design a few options',2200],['You pick the one you like',1900],['We finish it',1600],['You get every version',1900],['Ready to use everywhere',3200]],
+ cards:[['We design your card, front',2200],['And back',1900],['You approve it on screen',1900],['We print and ship them to you',3600]],
+ merch:[['Tell us what you need',1500],['See it with your logo first',2100],['Hats for the crew',1900],['Stickers for the truck',3600]]};
+ let xk='web',xv=false,xt=0;const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const wipe=()=>{for(let n=1;n<7;n++)X.classList.remove('s'+n)};
+ const play=()=>{clearTimeout(xt);wipe();const L=SC[xk];if(!L||!xv)return;if(calm){L.forEach((_,n)=>X.classList.add('s'+(n+1)));$('hxcap').textContent=L[L.length-1][0];return}
+  let n=0;const next=()=>{if(n===L.length){wipe();n=0;xt=setTimeout(next,600);return}X.classList.add('s'+(n+1));$('hxcap').textContent=L[n][0];xt=setTimeout(next,L[n++][1])};$('hxcap').textContent=L[0][0];xt=setTimeout(next,250)};
+ new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v!==xv){xv=v;v?play():clearTimeout(xt)}},{threshold:.25}).observe(X);
+ const scene=k=>{xk=k;const web=k==='web';document.querySelector('.hwdemo').hidden=!web;X.hidden=web;if(!web){X.querySelectorAll('.hxs').forEach(e=>e.classList.toggle('on',e.dataset.k===k));X.setAttribute('aria-label','Short animation: '+SC[k].map(x=>x[0]).join('. '))}play()};
+ const set=k=>{const d=HW[k];scene(k);box.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
   $('hw2t').textContent=d[0];$('hw2p').textContent=d[1];$('hw3t').textContent=d[2];$('hw3p').textContent=d[3];
   const a=$('hwbtn');a.textContent=d[4];a.setAttribute('href',d[5]);$('hwprice').textContent=d[6];$('hwsoon').hidden=!d[7];document.querySelectorAll('.hw3>li:not(:first-child)').forEach(li=>{li.classList.remove('sw');void li.offsetWidth;li.classList.add('sw')})};
  box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)set(b.dataset.k)});$('hwbtn').addEventListener('click',e=>{if($('hwbtn').getAttribute('href')==='#start'){e.preventDefault();$('navprice').click()}});set('web');}}
