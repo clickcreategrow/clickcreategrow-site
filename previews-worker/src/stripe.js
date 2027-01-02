@@ -34,14 +34,15 @@ export async function priceId(env, key, usd = item(key).usd) {
 
 // Takes the one-time part only, and saves the card (or bank account) for the monthly plan, which startPlan makes when the site is live. `terms` is what
 // they agree to, shown beside Stripe's own button. Ways to pay follow what is switched on in the Stripe dashboard. Closes by itself after two hours.
-export async function openCheckout(env, { slug, email, origin, cart, n, terms }) {
-  const items = await Promise.all(cart.lines.filter(l => !l.every).map(async l => ({ price: await priceId(env, l.key, l.usd), quantity: l.qty }))), what = cart.lines.map(l => `${l.key}:${l.qty}`).join(' '), here = !!publicKey(env), order = { preview: slug, cart: what, monthly: cart.monthly };
+// cart.run: only the monthly plan, charged now and every month, so Stripe makes the subscription itself. add: something bought later, by the same Stripe customer.
+export async function openCheckout(env, { slug, email, origin, cart, n, terms, add, customer }) {
+  const items = await Promise.all(cart.lines.filter(l => cart.run || !l.every).map(async l => ({ price: await priceId(env, l.key, l.usd), quantity: l.qty }))), what = cart.lines.map(l => `${l.key}:${l.qty}`).join(' '), here = !!publicKey(env), order = { preview: slug, cart: what, monthly: cart.monthly }, at = `${origin}${add ? '/add' : ''}`;
   if (here) await call(env, 'POST', 'payment_method_domains', { domain_name: new URL(origin).hostname }).catch(e => console.error('wallets', e?.message)); // Apple Pay and Google Pay need to know our address
   const s = await call(env, 'POST', 'checkout/sessions', {
-    mode: 'payment', customer_creation: 'always', line_items: items, client_reference_id: slug, customer_email: email, adaptive_pricing: { enabled: false },
-    metadata: order, payment_intent_data: { setup_future_usage: 'off_session', metadata: order }, custom_text: { submit: { message: terms } }, expires_at: Math.floor(Date.now() / 1000) + 7200,
-    ...(here ? { ui_mode: 'embedded_page', return_url: `${origin}/paid` } : { success_url: `${origin}/paid`, cancel_url: `${origin}/buy` }),
-  }, `${slug}-${n}`);
+    ...(cart.run ? { mode: 'subscription', subscription_data: { metadata: order } } : { mode: 'payment', payment_intent_data: { ...(add ? {} : { setup_future_usage: 'off_session' }), metadata: order }, ...(customer ? {} : { customer_creation: 'always' }) }),
+    ...(customer ? { customer } : { customer_email: email }), line_items: items, client_reference_id: slug, adaptive_pricing: { enabled: false }, metadata: order, ...(terms ? { custom_text: { submit: { message: terms } } } : {}), expires_at: Math.floor(Date.now() / 1000) + 7200,
+    ...(here ? { ui_mode: 'embedded_page', return_url: `${at}/paid` } : { success_url: `${at}/paid`, cancel_url: add ? at : `${origin}/buy` }),
+  }, `${slug}${add ? '-add' : ''}-${n}`);
   // The last word on the total: if Stripe would charge anything but what we showed, nobody gets sent there.
   if (s.amount_total !== cart.today * 100 || s.currency !== 'usd' || !(here ? s.client_secret : s.url)) { await closeCheckout(env, s.id); throw new Error(`Stripe wanted ${s.amount_total}, we showed ${cart.today * 100}`); }
   return here ? { id: s.id, form: s.client_secret, lines: items } : { id: s.id, url: s.url, lines: items };

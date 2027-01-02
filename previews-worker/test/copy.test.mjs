@@ -192,7 +192,7 @@ test('a hard moment gets quiet colors, unless the owner has their own', () => {
   const own = makeBrief({ ...lead, colors: { choice: 'I have colors in mind', text: 'red' } }); if (own.colorsFrom !== 'trade') assert.equal(normalize({ ...samples[0].sample, site: site(true) }, own).look.brand, own.look.brand);
 });
 test('the 7 days start at the payment and wait while we wait on them, and business days skip the weekend', () => {
-  const D = 86400_000, at = Date.now() - 10 * D, r = { paid: { at, cart: { lines: [{ key: 'web' }] } } }; assert.equal(doneBy(r), at + 7 * D);
+  const D = 86400_000, at = Date.now() - 10 * D, r = { paid: { at, cart: { lines: [{ key: 'build' }, { key: 'web' }] } } }; assert.equal(doneBy(r), at + 7 * D); assert.equal(doneBy({ paid: { at, cart: { lines: [{ key: 'web' }] } } }), 0, 'nothing to build, no 7 days');
   r.waits = [{ from: at + D, to: at + 3 * D }]; assert.equal(doneBy(r), at + 9 * D); assert.equal(onHold(r), null); r.waits.push({ from: Date.now() - 4 * D }); assert.ok(onHold(r)); assert.ok(doneBy(r) > Date.now() + 2 * D, 'an open pause keeps moving it'); assert.equal(doneBy({ paid: { at, cart: { lines: [{ key: 'logo' }] } } }), 0);
   const d = s => new Date(s + 'T15:00:00-05:00').getTime(); assert.equal(workdays(d('2027-01-08'), 3), d('2027-01-13')); assert.equal(workdays(d('2027-01-02'), 2), d('2027-01-05')); assert.equal(workdays(d('2027-01-04'), 2), d('2027-01-06'));
 });
